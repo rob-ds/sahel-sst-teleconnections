@@ -7,8 +7,12 @@
 >
 > **Estado de cada decisión:** `propuesta` → `aprobada` → `implementada`.
 > Esta es la **entrega (A): auditoría del core** sobre las 10 funciones de
-> `MCA_sst_pcp_SAHEL_JAS/MCA_sst_pcp/MCA_functions/`. Nada está implementado todavía;
-> a la espera de revisión y aprobación.
+> `MCA_sst_pcp_SAHEL_JAS/MCA_sst_pcp/MCA_functions/`.
+>
+> **2026-06-03 — D-1 … D-9 APROBADAS** por el autor. D-10 (robustez de la selección de
+> modelos) añadida tras revisar el draft; **pendiente de elegir dirección** (ver abajo).
+> Licencia: MIT (confirmada). Handle de GitHub: pendiente (TODO en CITATION.cff/README).
+> Nada implementado todavía: el core se programa una vez cerrada D-10.
 
 Leyenda de impacto:
 - 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
@@ -37,8 +41,15 @@ de covarianza); esto no afecta a patrones ni a ratios, pero conviene fijarlo por
 cuadrada total (SC) y el ratio NC para tablas. Mantener `C = Y@Z.T / (nt-1)` para que los
 valores singulares sean covarianzas interpretables.
 
-**Impacto.** Si en el paper se reportó "SCF" usando la fórmula vieja, el número cambia.
-👉 **A confirmar contra el texto/figuras actuales** antes de fijar.
+**Impacto.** 🟥 **APROBADA — y confirmada contra el draft.** El manuscrito
+(§ *Maximum covariance analysis*) **define la SCF correctamente**: "*proportion of the total
+squared covariance*", con `SCF_k = λ_k / Σλ_i` donde `λ` es el **autovalor** del modo. Como
+en la SVD `λ = σ²`, la definición del paper es `σ²/Σσ²` (la canónica). **`MCA.m` calculó
+`σ/Σσ`, que NO coincide con la ecuación del propio paper.** Por tanto no es reetiquetado: el
+port implementa la definición del paper (`s**2/sum(s**2)`) y **hay que recalcular los valores
+de SCF**; los números que aparezcan en el draft / pie de Fig. 1 (si salieron de `MCA.m`)
+deben actualizarse. Acción al implementar: localizar los valores SCF citados en el texto y
+las figuras y regenerarlos.
 
 ---
 
@@ -197,22 +208,84 @@ reproducibilidad. 🟧
 
 ---
 
+## D-10 · Robustez del método de selección de modelos por skill de SST  🟥  *(pendiente de dirección)*
+
+**Método actual (draft, § "SST prediction skill", párr. 234-236).**
+1. Hipótesis de trabajo: el skill de las teleconexiones forzadas por SST depende del skill de
+   la propia SST predicha.
+2. Por región oceánica (Pacífico trop., Atlántico trop., Mediterráneo): ACC punto-a-punto
+   entre SST del hindcast (media de ensemble) y SST observada.
+3. Se cuenta el nº de puntos con **ACC positivo significativo**.
+4. **Fórmula de tamaño muestral de Cochran (1977)** → nº mínimo de puntos significativos para
+   considerar la muestra "representativa" (umbral de extensión espacial).
+5. Un sistema se **selecciona** si supera el umbral en **las tres regiones** a un lead dado.
+   → Resultan **CMCC, DWD, ECMWF, UKMO, NorCPM** a lead 1.
+6. Taylor diagrams (Fig. 2) para los sistemas seleccionados.
+
+**Problemas de robustez.**
+- **(P1) Uso de Cochran fuera de su dominio.** La fórmula de Cochran dimensiona el tamaño de
+  *muestra* para estimar una proporción en un muestreo aleatorio. Los puntos de malla **no son
+  independientes** (fuerte autocorrelación espacial): el "tamaño muestral" efectivo es mucho
+  menor que el nº de puntos, así que el umbral derivado de Cochran está **sesgado** y es
+  difícil de justificar ante un revisor.
+- **(P2) Multiplicidad espacial / significancia de campo.** Contar puntos significativos sin
+  corregir por test múltiple ni por correlación espacial **infla** el área aparentemente
+  significativa (problema clásico; Livezey & Chen 1983; Wilks 2016). Conecta con D-6.
+- **(P3) Bajos grados de libertad temporales.** n = 24 años (1993-2016); además el filtrado
+  Butterworth de 8 años altera el espectro → los DOF efectivos para el test de ACC punto-a-punto
+  son aún menores. El test de significancia del ACC debe tenerlo en cuenta.
+- **(P4) Umbral binario frágil.** Pasa/no-pasa sobre un umbral duro: pequeños cambios pueden
+  cambiar qué sistemas entran. Falta análisis de sensibilidad.
+
+**Opciones de mejora (a elegir/combinar).**
+- **A — Significancia de campo por Monte Carlo (recomendada).** Sustituir Cochran por un test
+  de **significancia de campo** (Livezey & Chen 1983): con surrogates de **fases aleatorizadas
+  (Ebisuzaki 1997)** — método que ya usas para series — se construye la distribución nula del
+  *área fracción de puntos significativos* esperable por azar bajo autocorrelación espacial;
+  una región "pasa" si el área significativa observada excede el percentil 95 de esa nula.
+  Atiende P1, P2 y P3 a la vez y es coherente con el resto de la metodología.
+- **B — Control de FDR (Wilks 2016).** Aplicar control de la *false discovery rate* a los
+  p-valores del ACC punto-a-punto antes de contar. Sencillo, estándar, conservador; complementa
+  o sustituye a A para los mapas de Fig. 1.
+- **C — DOF efectivos.** Calcular el tamaño muestral efectivo (autocorrelación de lag-1) o usar
+  el test de Ebisuzaki **también punto-a-punto** para la significancia del ACC. Atiende P3.
+- **D — Análisis de sensibilidad / selección continua.** Mostrar que el conjunto seleccionado
+  es **estable** ante: nivel de significancia (0.01/0.05/0.10), umbral de área, datos crudos
+  vs filtrados, y métrica (ACC vs MSSS). Opcional: **ranking continuo** por un índice de skill
+  combinado entre regiones que confirme el clúster seleccionado. Atiende P4 y refuerza el paper.
+
+**Recomendación.** **A + C** como núcleo metodológico (reemplazan Cochran con una base
+defendible), **B** para los mapas, y **D** como tabla/figura suplementaria de robustez. Hay
+que verificar que el resultado (los 5 sistemas a lead 1) se mantiene; si cambia, es un
+hallazgo en sí.
+
+**Pendiente de ti (decisión científica):**
+1. ¿Reemplazamos Cochran por significancia de campo (A), o lo **mantenemos como referencia** y
+   añadimos A/B/C/D como robustez complementaria?
+2. ¿Incluimos el análisis de sensibilidad (D) en el cuerpo del paper o como material suplementario?
+3. Antes de implementar conviene **localizar el script MATLAB** que hace el conteo + Cochron
+   (probablemente en `processing_regression_data_MCA/proc_sst_data/` o un script de skill) para
+   reproducir el punto de partida exacto.
+
+---
+
 ## Resumen para aprobar
 
-| ID  | Tema | Impacto | Recomendación |
-|-----|------|---------|---------------|
-| D-1 | SCF mal definida | 🟥 | Corregir a σ²/Σσ² — **confirmar vs paper** |
-| D-2 | Sig. regresión = t-test pareado | 🟥 | Sustituir por permutación / test de r |
-| D-3 | Sig. diferencias = ttest2 sobre productos | 🟥 | Deprecar → Monte Carlo de diferencias |
-| D-4 | Monte Carlo: 300 perms, sin semilla | 🟧 | ≥1000 perms, semilla fija, vectorizado |
-| D-5 | Signo del modo a mano | 🟧 | Convención determinista |
-| D-6 | Dos criterios de sig. coexisten | 🟧 | Unificar (+ opción FDR de campo) |
-| D-7 | Butterworth | 🟩 | Port fiel, parametrizado |
-| D-8 | NaN con bucle | 🟩 | Vectorizar |
-| D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF |
+| ID  | Tema | Impacto | Recomendación | Estado |
+|-----|------|---------|---------------|--------|
+| D-1 | SCF mal definida | 🟥 | Corregir a σ²/Σσ² (= def. del paper) | ✅ aprobada |
+| D-2 | Sig. regresión = t-test pareado | 🟥 | Sustituir por permutación / test de r | ✅ aprobada |
+| D-3 | Sig. diferencias = ttest2 sobre productos | 🟥 | Deprecar → Monte Carlo de diferencias | ✅ aprobada |
+| D-4 | Monte Carlo: 300 perms, sin semilla | 🟧 | ≥1000 perms, semilla fija, vectorizado | ✅ aprobada |
+| D-5 | Signo del modo a mano | 🟧 | Convención determinista | ✅ aprobada |
+| D-6 | Dos criterios de sig. coexisten | 🟧 | Unificar (+ opción FDR de campo) | ✅ aprobada |
+| D-7 | Butterworth | 🟩 | Port fiel, parametrizado | ✅ aprobada |
+| D-8 | NaN con bucle | 🟩 | Vectorizar | ✅ aprobada |
+| D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ✅ aprobada |
+| D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo + FDR + DOF efectivos + sensibilidad | ⏳ elegir dirección |
 
-**Cómo proceder:** revisa la tabla y marca cada D-x como *aprobada* / *modificar* /
-*rechazada*. Las 🟥 (D-1, D-2, D-3) son las que conviene cerrar primero porque pueden
-afectar a las afirmaciones del artículo. En cuanto estén aprobadas, implemento el core
-(`src/medsahel/core/`) con tests que comparen contra referencias exportadas de MATLAB
-(como *baseline*, documentando las divergencias deliberadas).
+**Cómo proceder.** D-1 … D-9 aprobadas (2026-06-03). Solo queda **cerrar la dirección de
+D-10** (3 preguntas al final de su sección). Una vez decidida, implemento el core
+(`src/medsahel/core/`) con tests que comparan contra referencias exportadas de MATLAB
+—como *baseline*, documentando las divergencias deliberadas (D-1, D-2, D-3, D-4, D-6)— y a
+continuación el módulo de selección de modelos según D-10.
