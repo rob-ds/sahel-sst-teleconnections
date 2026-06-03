@@ -1,0 +1,69 @@
+# =====================================================================
+# Configuración central del pipeline. Una sola fuente de verdad para
+# rutas, periodos, regiones y modelos. La leen los scripts y el Snakefile.
+# (Borrador inicial — ajustar a los valores exactos del estudio MATLAB.)
+# =====================================================================
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  figures: figures
+
+period:
+  season: JAS          # julio-agosto-septiembre
+  year_start: 1993
+  year_end: 2016
+
+mca:
+  mode: 1              # modo de co-variabilidad analizado
+  filter:
+    apply: true        # análisis interanual (high-pass = total - low-pass)
+    cutoff_years: 8    # periodo de corte del Butterworth (ver lowButter.m)
+    butter_order: 4
+
+significance:
+  method: montecarlo   # ver docs/methodology_decisions.md (D-2, D-4)
+  level: 95            # %
+  n_permutations: 1000 # MATLAB usaba 300 (ver D-4)
+  random_seed: 20240601
+
+# Cajas regionales [lon_min, lon_max, lat_min, lat_max]  (CONFIRMAR valores)
+regions:
+  SAHEL:  [-20, 40, 10, 20]    # predictando: precipitación
+  MED:    [-5, 40, 30, 46]     # Mediterráneo (SST)
+  ETATL:  [-50, 0, -5, 25]     # Atlántico tropical este (SST)
+  ETPAC:  [-150, -90, -10, 10] # Pacífico tropical este (SST)
+
+# Observaciones y reanálisis
+observations:
+  sst: oisst           # NOAA OISST v2
+  precip: gpcc         # GPCC
+reanalysis: era5       # ERA5 (SST, q850, u850, v850, mslp, psi, phi, ...)
+
+# Hindcasts estacionales C3S (lead times en meses)
+forecast:
+  dataset: c3s-seasonal
+  lead_times: [1, 4]
+  systems:
+    - cmcc
+    - dwd
+    - eccc
+    - ecmwf
+    - jma
+    - meteo_france
+    - ukmo
+    - ncep
+    - norcpm1          # NorCPM1 (no-C3S, fuente aparte)
+
+variables:
+  - sst
+  - pcp
+  - q850
+  - u850
+  - v850
+  - mslp
+  - psi200
+  - psi850
+  - phi200
+  - phi850

@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "med-sahel-teleconnection: reproducible analysis of the Mediterranean–Sahel teleconnection"
+abstract: >-
+  Maximum Covariance Analysis (MCA/SVD) between sea-surface temperature and JAS Sahel
+  precipitation across reanalysis, observations and C3S seasonal hindcasts, with cross
+  regressions of atmospheric fields onto the MCA expansion coefficients.
+type: software
+authors:
+  - given-names: Roberto
+    family-names: ""              # completar
+    email: 184363332+rob-ds@users.noreply.github.com
+    # orcid: "https://orcid.org/0000-0000-0000-0000"   # añadir
+version: "0.1.0"
+license: MIT
+repository-code: "https://github.com/"   # completar al crear el remoto
+keywords:
+  - climate
+  - teleconnection
+  - Sahel
+  - Mediterranean
+  - maximum covariance analysis
+  - seasonal forecasting
+# Al publicar: añadir 'doi:' del release de Zenodo y, si procede, 'preferred-citation' del artículo.

@@ -1,0 +1,44 @@
+# --- Datos (NUNCA al repo: ~25 GB de .mat originales + NetCDF regenerables) ---
+# Se ignora el CONTENIDO pero se conserva la estructura de carpetas (.gitkeep).
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+*.mat
+*.nc
+*.nc4
+*.grib
+*.grb
+
+# --- Salidas generadas ---
+figures/*
+!figures/.gitkeep
+!figures/thumbnails/        # miniaturas ligeras para el README (si las hay)
+
+# --- Credenciales del Climate Data Store ---
+.cdsapirc
+*.cdsapirc
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.ipynb_checkpoints/
+
+# --- Snakemake ---
+.snakemake/
+
+# --- IDE / SO ---
+.idea/
+.vscode/
+.DS_Store
+
+# --- Tests / coverage ---
+.pytest_cache/
+.coverage
+htmlcov/

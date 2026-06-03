@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medsahel"
+version = "0.1.0.dev0"
+description = "Reproducible analysis of the Mediterranean–Sahel teleconnection (MCA of SST vs. JAS Sahel precipitation) in seasonal hindcasts and reanalysis."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Roberto", email = "184363332+rob-ds@users.noreply.github.com" },
+]
+keywords = ["climate", "teleconnection", "Sahel", "Mediterranean", "MCA", "SVD", "seasonal forecasting"]
+dependencies = [
+    "numpy",
+    "scipy",
+    "xarray",
+    "pandas",
+    "netcdf4",
+    "matplotlib",
+    "cartopy",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "black", "pre-commit"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "NPY"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

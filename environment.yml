@@ -1,0 +1,35 @@
+name: medsahel
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  # --- núcleo científico ---
+  - numpy
+  - scipy
+  - pandas
+  - xarray
+  - dask
+  - netcdf4
+  - h5netcdf
+  - bottleneck
+  # --- regridding / geo ---
+  - xesmf
+  - esmpy
+  - cartopy
+  - matplotlib
+  # --- descarga de datos ---
+  - cdsapi          # ERA5 + C3S seasonal (Climate Data Store)
+  - requests
+  # --- orquestación ---
+  - snakemake-minimal
+  # --- calidad / tests ---
+  - pytest
+  - ruff
+  - black
+  - pre-commit
+  - ipykernel
+  - jupyterlab
+  # --- el propio paquete en modo editable ---
+  - pip
+  - pip:
+      - -e .
