@@ -9,10 +9,11 @@
 > Esta es la **entrega (A): auditoría del core** sobre las 10 funciones de
 > `MCA_sst_pcp_SAHEL_JAS/MCA_sst_pcp/MCA_functions/`.
 >
-> **2026-06-03 — D-1 … D-9 APROBADAS** por el autor. D-10 (robustez de la selección de
-> modelos) añadida tras revisar el draft; **pendiente de elegir dirección** (ver abajo).
-> Licencia: MIT (confirmada). Handle de GitHub: pendiente (TODO en CITATION.cff/README).
-> Nada implementado todavía: el core se programa una vez cerrada D-10.
+> **2026-06-03 — D-1 … D-9 APROBADAS** por el autor. **D-10 DECIDIDA** (criterio):
+> reemplazar Cochran por **significancia de campo Monte Carlo** (opción A + DOF efectivos C);
+> FDR (B) en los mapas; análisis de sensibilidad (D) → **ubicación pendiente** (cuerpo vs
+> suplementario; decidir al ver resultados). Licencia: MIT (confirmada). Handle de GitHub:
+> pendiente (TODO en CITATION.cff/README). El core ya está listo para implementarse.
 
 Leyenda de impacto:
 - 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
@@ -259,13 +260,15 @@ defendible), **B** para los mapas, y **D** como tabla/figura suplementaria de ro
 que verificar que el resultado (los 5 sistemas a lead 1) se mantiene; si cambia, es un
 hallazgo en sí.
 
-**Pendiente de ti (decisión científica):**
-1. ¿Reemplazamos Cochran por significancia de campo (A), o lo **mantenemos como referencia** y
-   añadimos A/B/C/D como robustez complementaria?
-2. ¿Incluimos el análisis de sensibilidad (D) en el cuerpo del paper o como material suplementario?
-3. Antes de implementar conviene **localizar el script MATLAB** que hace el conteo + Cochron
-   (probablemente en `processing_regression_data_MCA/proc_sst_data/` o un script de skill) para
-   reproducir el punto de partida exacto.
+**Decisiones (2026-06-03):**
+1. ✅ **DECIDIDO — reemplazar Cochran por significancia de campo Monte Carlo (A)** + DOF
+   efectivos (C); FDR (B) en los mapas de Fig. 1.
+2. ⏳ Ubicación del análisis de sensibilidad (D): **decidir más adelante** (cuerpo vs
+   suplementario), al ver los resultados.
+3. ⏳ *(tarea de implementación, no decisión)* **localizar el script MATLAB** que hace el
+   conteo + Cochran (probable: `processing_regression_data_MCA/proc_sst_data/` o un script de
+   skill) para reproducir el punto de partida exacto. **Verificar** si los 5 sistemas a lead 1
+   se mantienen con el nuevo criterio; si cambian, es un hallazgo.
 
 ---
 
@@ -282,10 +285,10 @@ hallazgo en sí.
 | D-7 | Butterworth | 🟩 | Port fiel, parametrizado | ✅ aprobada |
 | D-8 | NaN con bucle | 🟩 | Vectorizar | ✅ aprobada |
 | D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ✅ aprobada |
-| D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo + FDR + DOF efectivos + sensibilidad | ⏳ elegir dirección |
+| D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | **Reemplazar por sig. de campo Monte Carlo (A)** + DOF efectivos (C) + FDR (B); sensibilidad (D) | ✅ criterio decidido · ⏳ ubic. sensibilidad |
 
-**Cómo proceder.** D-1 … D-9 aprobadas (2026-06-03). Solo queda **cerrar la dirección de
-D-10** (3 preguntas al final de su sección). Una vez decidida, implemento el core
-(`src/medsahel/core/`) con tests que comparan contra referencias exportadas de MATLAB
-—como *baseline*, documentando las divergencias deliberadas (D-1, D-2, D-3, D-4, D-6)— y a
-continuación el módulo de selección de modelos según D-10.
+**Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
+empezar: el core (`src/medsahel/core/`) con tests contra referencias MATLAB —documentando las
+divergencias deliberadas (D-1, D-2, D-3, D-4, D-6)— y después el módulo de selección de modelos
+según D-10 (significancia de campo Monte Carlo). Único fleco abierto: dónde ubicar el análisis
+de sensibilidad (no bloquea).
