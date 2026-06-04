@@ -1,8 +1,4 @@
-"""Smoke tests for the package skeleton.
-
-The real numerical tests (against MATLAB reference baselines in tests/reference/)
-arrive with the core implementation, once D-1…D-6 are approved.
-"""
+"""Smoke tests: the package and core modules import and expose their public API."""
 
 import importlib
 
@@ -16,18 +12,21 @@ def test_package_imports():
 @pytest.mark.parametrize(
     "module",
     [
+        "medsahel.core",
         "medsahel.core.mca",
         "medsahel.core.regression",
         "medsahel.core.filtering",
         "medsahel.core.masking",
+        "medsahel.core.stats",
     ],
 )
 def test_core_modules_importable(module):
     importlib.import_module(module)
 
 
-def test_mca_is_stub_until_approved():
-    from medsahel.core.mca import mca
+def test_core_public_api():
+    import medsahel.core as core
 
-    with pytest.raises(NotImplementedError):
-        mca(None, None)
+    for name in ("mca", "regression_map", "regression_diff", "lowpass_butter",
+                 "interannual", "drop_nan_columns", "benjamini_hochberg"):
+        assert hasattr(core, name), name

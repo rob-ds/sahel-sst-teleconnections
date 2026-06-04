@@ -14,6 +14,13 @@
 > FDR (B) en los mapas; análisis de sensibilidad (D) → **ubicación pendiente** (cuerpo vs
 > suplementario; decidir al ver resultados). Licencia: MIT (confirmada). Handle de GitHub:
 > pendiente (TODO en CITATION.cff/README). El core ya está listo para implementarse.
+>
+> **2026-06-04 — D-1 … D-8 IMPLEMENTADAS** en `src/medsahel/core/` (`mca.py`, `regression.py`,
+> `filtering.py`, `masking.py`, `stats.py`), con 32 tests en verde (`tests/test_{mca,regression,
+> filtering,stats,core_smoke}.py`). Pendiente: baselines numéricos contra MATLAB en
+> `tests/reference/` (cuando haya datos), recálculo de SCF (D-1) sobre datos reales, y D-9
+> (I/O xarray/NetCDF) que se materializa en la fase de preprocesado. D-10 sigue pendiente de
+> implementar (módulo de selección de modelos).
 
 Leyenda de impacto:
 - 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
@@ -276,15 +283,15 @@ hallazgo en sí.
 
 | ID  | Tema | Impacto | Recomendación | Estado |
 |-----|------|---------|---------------|--------|
-| D-1 | SCF mal definida | 🟥 | Corregir a σ²/Σσ² (= def. del paper) | ✅ aprobada |
-| D-2 | Sig. regresión = t-test pareado | 🟥 | Sustituir por permutación / test de r | ✅ aprobada |
-| D-3 | Sig. diferencias = ttest2 sobre productos | 🟥 | Deprecar → Monte Carlo de diferencias | ✅ aprobada |
-| D-4 | Monte Carlo: 300 perms, sin semilla | 🟧 | ≥1000 perms, semilla fija, vectorizado | ✅ aprobada |
-| D-5 | Signo del modo a mano | 🟧 | Convención determinista | ✅ aprobada |
-| D-6 | Dos criterios de sig. coexisten | 🟧 | Unificar (+ opción FDR de campo) | ✅ aprobada |
-| D-7 | Butterworth | 🟩 | Port fiel, parametrizado | ✅ aprobada |
-| D-8 | NaN con bucle | 🟩 | Vectorizar | ✅ aprobada |
-| D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ✅ aprobada |
+| D-1 | SCF mal definida | 🟥 | Corregir a σ²/Σσ² (= def. del paper) | ✅ implementada (`mca.py`) |
+| D-2 | Sig. regresión = t-test pareado | 🟥 | Sustituir por permutación / test de r | ✅ implementada (`regression.py`) |
+| D-3 | Sig. diferencias = ttest2 sobre productos | 🟥 | Deprecar → Monte Carlo de diferencias | ✅ implementada (`regression_diff`) |
+| D-4 | Monte Carlo: 300 perms, sin semilla | 🟧 | ≥1000 perms, semilla fija, vectorizado | ✅ implementada (`montecarlo_significance`) |
+| D-5 | Signo del modo a mano | 🟧 | Convención determinista | ✅ implementada (`mca.py`, `sign_reference`) |
+| D-6 | Dos criterios de sig. coexisten | 🟧 | Unificar (+ opción FDR de campo) | ✅ implementada (`stats.benjamini_hochberg`, flag `fdr`) |
+| D-7 | Butterworth | 🟩 | Port fiel, parametrizado | ✅ implementada (`filtering.py`) |
+| D-8 | NaN con bucle | 🟩 | Vectorizar | ✅ implementada (`masking.py`) |
+| D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ⏳ aprobada (se materializa en preprocesado) |
 | D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | **Reemplazar por sig. de campo Monte Carlo (A)** + DOF efectivos (C) + FDR (B); sensibilidad (D) | ✅ criterio decidido · ⏳ ubic. sensibilidad |
 
 **Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
