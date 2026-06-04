@@ -11,13 +11,13 @@ Ports of ``RGttest.m``, ``RGvarsig.m``, ``difRGttest1/2.m``, ``RgMontecarlo(2).m
 * **D-4** -- Monte Carlo is vectorised, seeded (reproducible), with ``n_permutations``
   configurable (default 1000, vs the original unseeded 300).
 * **D-6** -- a single significance method for the whole study, with optional
-  field/FDR control (Wilks 2016) via :func:`medsahel.core.stats.benjamini_hochberg`.
+  field/FDR control (Wilks 2016) via :func:`sahelsst.core.stats.benjamini_hochberg`.
 
 Convention: ``u`` is a (standardised) MCA expansion coefficient ``(time,)`` and ``field``
 is ``(time, space)``. The regression *slope* is the least-squares coefficient of ``field``
 on ``u`` (``cov(u, x) / var(u)``); when ``u`` is unit-variance this is the change in the
 field per one standard deviation of ``u`` -- the standard "regression onto the expansion
-coefficient" map. Drop NaN columns first (see :mod:`medsahel.core.masking`).
+coefficient" map. Drop NaN columns first (see :mod:`sahelsst.core.masking`).
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Numerical tests for regression maps and their significance (``medsahel.core.regression``).
+"""Numerical tests for regression maps and their significance (``sahelsst.core.regression``).
 
 Covers the corrected significance testing (D-2), the Monte Carlo difference test (D-3),
 reproducibility/seeding (D-4) and the optional FDR control (D-6).
@@ -7,7 +7,7 @@ reproducibility/seeding (D-4) and the optional FDR control (D-6).
 import numpy as np
 import pytest
 
-from medsahel.core.regression import (
+from sahelsst.core.regression import (
     montecarlo_significance,
     regression_diff,
     regression_map,

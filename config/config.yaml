@@ -29,11 +29,13 @@ significance:
   random_seed: 20240601
 
 # Cajas regionales [lon_min, lon_max, lat_min, lat_max]  (CONFIRMAR valores)
+# El estudio cubre las tres cuencas motoras de SST que teleconectan con el Sahel:
+# Pacífico tropical, Atlántico tropical y Mediterráneo. SAHEL es el predictando (precip).
 regions:
   SAHEL:  [-20, 40, 10, 20]    # predictando: precipitación
   MED:    [-5, 40, 30, 46]     # Mediterráneo (SST)
-  ETATL:  [-50, 0, -5, 25]     # Atlántico tropical este (SST)
-  ETPAC:  [-150, -90, -10, 10] # Pacífico tropical este (SST)
+  TATL:   [-50, 0, -5, 25]     # Atlántico tropical (SST)
+  TPAC:   [-150, -90, -10, 10] # Pacífico tropical (SST)
 
 # Observaciones y reanálisis
 observations:

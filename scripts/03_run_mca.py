@@ -1,6 +1,6 @@
 """Fase 4 — análisis: MCA(SST, precip Sahel) + regresiones cruzadas sobre los coef. de expansión.
 
-Pendiente de implementar. Usa medsahel.core (tras aprobar D-1…D-6) y medsahel.analysis.
+Pendiente de implementar. Usa sahelsst.core (tras aprobar D-1…D-6) y sahelsst.analysis.
 """
 
 if __name__ == "__main__":

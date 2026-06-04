@@ -1,4 +1,4 @@
-"""medsahel — Mediterranean–Sahel teleconnection analysis.
+"""sahelsst — Mediterranean–Sahel teleconnection analysis.
 
 Python port (and methodological upgrade) of the original MATLAB code. See
 ``docs/methodology_decisions.md`` for the documented divergences from MATLAB.

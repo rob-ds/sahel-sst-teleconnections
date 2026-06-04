@@ -1,8 +1,9 @@
-# med-sahel-teleconnection
+# sahel-sst-teleconnections
 
-Reproducible analysis of the **Mediterranean–Sahel teleconnection**: Maximum Covariance
-Analysis (MCA/SVD) between sea-surface temperature and JAS Sahel precipitation across
-reanalysis (ERA5), observations (OISST, GPCC) and C3S seasonal hindcasts, with cross
+Reproducible analysis of the **SST-forced teleconnections to Sahel rainfall** from the three
+driving ocean basins — **tropical Pacific, tropical Atlantic and the Mediterranean**. Maximum
+Covariance Analysis (MCA/SVD) between sea-surface temperature and JAS Sahel precipitation
+across reanalysis (ERA5), observations (OISST, GPCC) and C3S seasonal hindcasts, with cross
 regressions of atmospheric fields onto the MCA expansion coefficients.
 
 > Python port and methodological upgrade of an original MATLAB analysis. Companion code for
@@ -18,7 +19,7 @@ regressions of atmospheric fields onto the MCA expansion coefficients.
 ```bash
 # 1. Create the environment (conda or mamba)
 conda env create -f environment.yml
-conda activate medsahel
+conda activate sahelsst
 
 # 2. Install git hooks
 pre-commit install
@@ -30,7 +31,7 @@ pytest
 ## Layout
 
 ```
-src/medsahel/      # installable package (core math, data, preprocess, analysis, plotting)
+src/sahelsst/      # installable package (core math, data, preprocess, analysis, plotting)
 scripts/           # thin CLI entrypoints (01_download … 04_make_figures)
 config/config.yaml # single source of truth: periods, regions, models, significance
 Snakefile          # reproducible pipeline (download → preprocess → analysis → figures)

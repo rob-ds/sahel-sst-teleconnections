@@ -1,4 +1,4 @@
-"""Fase 5 — figuras del artículo (Fig 1–7 + Tablas) con medsahel.plotting.
+"""Fase 5 — figuras del artículo (Fig 1–7 + Tablas) con sahelsst.plotting.
 
 Pendiente de implementar. Genera los PNG/EPS en figures/.
 """

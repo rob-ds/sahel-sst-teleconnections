@@ -1,9 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "med-sahel-teleconnection: reproducible analysis of the Mediterranean–Sahel teleconnection"
+title: "sahel-sst-teleconnections: reproducible analysis of SST-forced teleconnections to Sahel rainfall"
 abstract: >-
   Maximum Covariance Analysis (MCA/SVD) between sea-surface temperature and JAS Sahel
-  precipitation across reanalysis, observations and C3S seasonal hindcasts, with cross
+  precipitation for the tropical Pacific, tropical Atlantic and Mediterranean driving
+  basins, across reanalysis, observations and C3S seasonal hindcasts, with cross
   regressions of atmospheric fields onto the MCA expansion coefficients.
 type: software
 authors:
@@ -18,6 +19,9 @@ keywords:
   - climate
   - teleconnection
   - Sahel
+  - sea-surface temperature
+  - tropical Pacific
+  - tropical Atlantic
   - Mediterranean
   - maximum covariance analysis
   - seasonal forecasting

@@ -94,7 +94,7 @@ def mca(
     y, z
         Anomaly fields shaped ``(space, time)`` sharing the same time dimension. ``y`` is
         typically the predictor (e.g. SST), ``z`` the predictand (e.g. precipitation).
-        Both must be free of NaN columns (use :func:`medsahel.core.masking.drop_nan_columns`
+        Both must be free of NaN columns (use :func:`sahelsst.core.masking.drop_nan_columns`
         on the ``(time, space)`` view first).
     mode
         1-based co-variability mode to return.

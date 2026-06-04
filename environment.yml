@@ -1,4 +1,4 @@
-name: medsahel
+name: sahelsst
 channels:
   - conda-forge
 dependencies:

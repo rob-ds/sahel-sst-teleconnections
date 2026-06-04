@@ -1,4 +1,4 @@
-"""Numerical tests for the MCA core (``medsahel.core.mca``).
+"""Numerical tests for the MCA core (``sahelsst.core.mca``).
 
 Covers the deliberate divergences from ``MCA.m``: the corrected SCF definition (D-1) and
 the deterministic sign convention (D-5), plus recovery of a known coupled mode.
@@ -7,7 +7,7 @@ the deterministic sign convention (D-5), plus recovery of a known coupled mode.
 import numpy as np
 import pytest
 
-from medsahel.core.mca import mca
+from sahelsst.core.mca import mca
 
 
 def _coupled_fields(seed=0, nt=40, ny=12, nz=9, strength=3.0):

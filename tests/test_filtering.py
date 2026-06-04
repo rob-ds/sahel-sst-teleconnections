@@ -1,10 +1,10 @@
-"""Tests for the Butterworth interannual filter (``medsahel.core.filtering``) -- D-7."""
+"""Tests for the Butterworth interannual filter (``sahelsst.core.filtering``) -- D-7."""
 
 import numpy as np
 import pytest
 
-from medsahel.core.filtering import interannual, lowpass_butter
-from medsahel.core.masking import drop_nan_columns, restore_nan_columns
+from sahelsst.core.filtering import interannual, lowpass_butter
+from sahelsst.core.masking import drop_nan_columns, restore_nan_columns
 
 
 def test_lowpass_preserves_shape_and_length():

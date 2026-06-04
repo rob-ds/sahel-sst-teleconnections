@@ -15,7 +15,7 @@
 > suplementario; decidir al ver resultados). Licencia: MIT (confirmada). Handle de GitHub:
 > pendiente (TODO en CITATION.cff/README). El core ya está listo para implementarse.
 >
-> **2026-06-04 — D-1 … D-8 IMPLEMENTADAS** en `src/medsahel/core/` (`mca.py`, `regression.py`,
+> **2026-06-04 — D-1 … D-8 IMPLEMENTADAS** en `src/sahelsst/core/` (`mca.py`, `regression.py`,
 > `filtering.py`, `masking.py`, `stats.py`), con 32 tests en verde (`tests/test_{mca,regression,
 > filtering,stats,core_smoke}.py`). Pendiente: baselines numéricos contra MATLAB en
 > `tests/reference/` (cuando haya datos), recálculo de SCF (D-1) sobre datos reales, y D-9
@@ -295,7 +295,7 @@ hallazgo en sí.
 | D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | **Reemplazar por sig. de campo Monte Carlo (A)** + DOF efectivos (C) + FDR (B); sensibilidad (D) | ✅ criterio decidido · ⏳ ubic. sensibilidad |
 
 **Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
-empezar: el core (`src/medsahel/core/`) con tests contra referencias MATLAB —documentando las
+empezar: el core (`src/sahelsst/core/`) con tests contra referencias MATLAB —documentando las
 divergencias deliberadas (D-1, D-2, D-3, D-4, D-6)— y después el módulo de selección de modelos
 según D-10 (significancia de campo Monte Carlo). Único fleco abierto: dónde ubicar el análisis
 de sensibilidad (no bloquea).

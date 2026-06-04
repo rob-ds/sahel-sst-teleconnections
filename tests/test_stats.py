@@ -1,8 +1,8 @@
-"""Tests for shared stats helpers (``medsahel.core.stats``) -- FDR and effective DOF."""
+"""Tests for shared stats helpers (``sahelsst.core.stats``) -- FDR and effective DOF."""
 
 import numpy as np
 
-from medsahel.core.stats import (
+from sahelsst.core.stats import (
     benjamini_hochberg,
     effective_sample_size,
     lag1_autocorr,
