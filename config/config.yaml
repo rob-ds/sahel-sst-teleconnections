@@ -12,8 +12,9 @@ paths:
 
 period:
   season: JAS          # julio-agosto-septiembre
-  year_start: 1993
-  year_end: 2016
+  year_start: 1993     # inicio común de reforecast (solo ECMWF llega a 1981)
+  year_end: 2016       # fin común de reforecast (VERIFICADO 2026-06-04; topado por ecmwf/ukmo/
+                       # cmcc35/ncep). Post-2016 = forecast en tiempo real -> NO se incluye (D-11).
 
 mca:
   mode: 1              # modo de co-variabilidad analizado
@@ -79,7 +80,8 @@ forecast:
 
   snapshot_date: 2026-06-04      # fecha de acceso al catálogo CDS (reproducibilidad)
   version_policy: two_per_centre # 1 versión operativa primaria + 1 de sensibilidad por centro;
-                                 # el centro es la unidad de independencia (conteo por centro)
+                                 # el centro es la unidad de independencia (conteo por centro).
+                                 # Excepciones: NCEP/BOM (1 sistema); ECCC (CanSIPSv3 = 2 componentes).
 
   eligibility:                   # criterios pre-especificados, ciegos a resultados (D-11)
     period_must_cover: [1993, 2016]
@@ -93,32 +95,38 @@ forecast:
       - specific_humidity        #   de humedad (caso NCEP)
     requires_ensemble: true
 
-  # Pool resuelto desde el snapshot CDS 2026-06-04 (atributos -> Tablas 1-2). `role`: primary =
-  # versión operativa; sensitivity = alternativa para la robustez por versión (D-11).
+  # Pool resuelto y VERIFICADO con la doc C3S de reforecast (snapshot 2026-06-04). `ensemble` =
+  # tamaño del HINDCAST (no del forecast en tiempo real). `role`: primary = versión operativa
+  # vigente en el snapshot; sensitivity = versión anterior del mismo centro (robustez, D-11).
   pool:
-    - {centre: ecmwf,        system: "51",  model: SEAS5.1,            ensemble: 25, role: primary}
-    - {centre: ecmwf,        system: "5",   model: SEAS5,              ensemble: 25, role: sensitivity}
-    - {centre: ukmo,         system: "604", model: "GloSea5 GC3.1u4",  ensemble: 20, role: primary}
-    - {centre: ukmo,         system: "605", model: "GloSea6 GC5",      ensemble: 20, role: sensitivity}
-    - {centre: meteo_france, system: "9",   model: "System 9",         ensemble: 25, role: primary}
-    - {centre: meteo_france, system: "8",   model: "System 8",         ensemble: 25, role: sensitivity}
-    - {centre: dwd,          system: "22",  model: GCFS2.2,            ensemble: 30, role: primary}
-    - {centre: dwd,          system: "21",  model: GCFS2.1,            ensemble: 30, role: sensitivity}
-    - {centre: cmcc,         system: "4",   model: SPS3.5,             ensemble: 50, role: primary}
-    - {centre: cmcc,         system: "35",  model: "SPS3.5 variant",   ensemble: 50, role: sensitivity}
-    - {centre: jma,          system: "4",   model: CPS3,               ensemble: 10, role: primary}
-    - {centre: jma,          system: "3",   model: "CPS3 (prev)",      ensemble: 10, role: sensitivity}
-    - {centre: eccc,         system: "4",   model: "CanSIPS v3",       ensemble: 20, role: primary}
-    - {centre: eccc,         system: "5",   model: "CanSIPS v3 var.",  ensemble: 20, role: sensitivity}
-    - {centre: ncep,         system: "2",   model: CFSv2,              ensemble: 24, role: primary,
-       missing: [specific_humidity]}   # entra; se omiten diagnósticos de humedad
-    - {centre: bom,          system: "2",   model: ACCESS-S2,          ensemble: 11, role: primary}
-    # NCEP y BOM no tienen 2ª versión elegible -> sin alternativa de sensibilidad.
+    - {centre: ecmwf,        system: "51",  model: SEAS5.1,                ensemble: 25, role: primary}
+    - {centre: ecmwf,        system: "5",   model: SEAS5,                  ensemble: 25, role: sensitivity}
+    # UKMO: operativa en el snapshot = 605 (GloSea6-GC5.1, desde mar-2026); 604 (GC3.2) hasta feb-2026.
+    - {centre: ukmo,         system: "605", model: "GloSea6-GC5.1",        ensemble: 28, role: primary}
+    - {centre: ukmo,         system: "604", model: "GloSea6-GC3.2",        ensemble: 28, role: sensitivity}
+    - {centre: meteo_france, system: "9",   model: "System9 (ARPEGE6.5/NEMO4.2)", ensemble: 31, role: primary}
+    - {centre: meteo_france, system: "8",   model: "System8 (ARPEGE6.4/NEMO3.6)", ensemble: 25, role: sensitivity}
+    - {centre: dwd,          system: "22",  model: GCFS2.2,                ensemble: 30, role: primary}
+    - {centre: dwd,          system: "21",  model: GCFS2.1,                ensemble: 30, role: sensitivity}
+    - {centre: cmcc,         system: "4",   model: "SPS4 (CMCC-CM3)",      ensemble: 30, role: primary}
+    - {centre: cmcc,         system: "35",  model: "SPS3.5 (CMCC-CM2)",    ensemble: 40, role: sensitivity}
+    - {centre: jma,          system: "4",   model: CPS4,                   ensemble: 10, role: primary}
+    - {centre: jma,          system: "3",   model: CPS3,                   ensemble: 10, role: sensitivity}
+    # ECCC: CanSIPSv3 = DOS COMPONENTES (no dos versiones); se usan juntos -> ambos primary y se
+    # combinan (40 miembros). Su alternativa de sensibilidad sería CanSIPSv2 (retirada) -> PENDIENTE.
+    - {centre: eccc,         system: "4",   model: "CanESM5.1 (CanSIPSv3)",   ensemble: 20, role: primary, group: CanSIPSv3}
+    - {centre: eccc,         system: "5",   model: "GEM5.2-NEMO (CanSIPSv3)", ensemble: 20, role: primary, group: CanSIPSv3}
+    - {centre: ncep,         system: "2",   model: CFSv2,                  ensemble: 24, role: primary,
+       missing: [specific_humidity],
+       caveat: "reforecast dedicado 1993-2010; 2011-2016 = forecasts en tiempo real reutilizados"}
+    - {centre: bom,          system: "2",   model: ACCESS-S2,              ensemble: 27, role: primary}
+    # NCEP y BOM: un solo sistema operativo -> sin alternativa de sensibilidad.
+    # Nota de datos: UKMO no tiene enero-1993 en CDS (issue G4).
 
   # Sistema de investigación externo a C3S, incluido explícitamente (D-11).
   external:
     - {name: norcpm1, source: "NorCPM v1 (Bethke et al. 2021, setup i2; no-CDS)",
-       note: "reforecast ~1985-2016; ref. climatológica 1982-2016 -> probable tope en 2016"}
+       note: "reforecast ~1985-2016; ref. climatológica 1982-2016 -> tope en 2016 (coherente)"}
 
   # Ningún sistema excluido por completo (NCEP entra con carencia de humedad anotada).
   excluded: []

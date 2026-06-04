@@ -294,7 +294,7 @@ hallazgo en sí.
 
 ---
 
-## D-11 · Protocolo de inclusión de sistemas estacionales  🟥  *(pool resuelto; periodo reforecast en verificación)*
+## D-11 · Protocolo de inclusión de sistemas estacionales  🟥  *(pool resuelto; periodo 1993–2016 confirmado)*
 
 **Problema.** El borrador presenta los sistemas analizados como dados ("usamos CMCC, DWD, …"),
 lo que expone al paper a la pregunta de revisor *"¿por qué estos sistemas y no otros?"* y al
@@ -339,23 +339,36 @@ borrador, ambos por criterio objetivo:
   → participa en skill SST, MCA y circulación; se omiten sus diagnósticos de humedad (transporte
   de humedad, regresiones de q). Sin 2ª versión (solo system 2).
 - **BOM (ACCESS-S2) entra:** centro **nuevo** no presente en el borrador, elegible. Sin 2ª versión.
-- Primarias: ecmwf 51, ukmo 604, meteo_france 9, dwd 22, cmcc 4, jma 4, eccc 4, ncep 2, bom 2.
-- Sensibilidad: ecmwf 5, ukmo 605 (GloSea6), meteo_france 8, dwd 21, cmcc 35, jma 3, eccc 5.
+- Primarias: ecmwf 51, **ukmo 605**, meteo_france 9, dwd 22, cmcc 4, jma 4, **eccc (4+5)**, ncep 2, bom 2.
+- Sensibilidad: ecmwf 5, ukmo 604, meteo_france 8, dwd 21, cmcc 35, jma 3.
 
-**Periodo de estudio — reforecast, no forecast.** Se mantiene **1993–2016** como periodo común de
-*reforecast*. **No se incluyen** los años de forecast en tiempo real (post-2016): son otro producto,
-con distinto tamaño de ensemble y configuración → mezclarlos introduce un cambio de régimen. Está
-**en verificación** (consulta a la doc C3S "Summary of available data") si el reforecast común
-permite extender el extremo más allá de 2016 sin tocar años de forecast; probable tope en 2016 por
-NorCPM1 (ref. climatológica 1982–2016).
+**Correcciones tras verificar las descripciones de sistema (doc C3S de reforecast, 2026-06-04):**
+- **UKMO:** la operativa vigente en el snapshot es **605 (GloSea6-GC5.1**, operativa desde mar-2026),
+  no 604 (GC3.2, hasta feb-2026) → primaria 605, sensibilidad 604 (regla "operativa en el snapshot").
+- **ECCC:** `4` y `5` **no son dos versiones**, son los **dos componentes de CanSIPSv3** (CanESM5.1 +
+  GEM5.2-NEMO), usados juntos (40 miembros) → ECCC = **1 sistema** (ambos `primary`, se combinan).
+  Su sensibilidad sería CanSIPSv2 (retirada) → **pendiente** decidir si se incluye.
+- **NCEP:** el reforecast *dedicado* de CFSv2 es **1993–2010**; **2011–2016 son forecasts en tiempo
+  real reutilizados** como pseudo-hindcast → caveat anotado (además de la carencia de humedad).
+- Etiquetas/ensembles de hindcast corregidos (CMCC 4 = SPS4/CMCC-CM3, JMA 4 = CPS4, Météo 9 = 31
+  miembros, etc.). UKMO sin enero-1993 en CDS (issue G4).
+
+**Periodo de estudio — CONFIRMADO 1993–2016 (reforecast, no forecast).** El reforecast común está
+**topado en 2016** por ecmwf, ukmo, cmcc35 y ncep (los demás llegan a 2020–2024, pero el común no
+pasa de 2016 sin sacrificar a ECMWF/UKMO). Inicio común 1993 (solo ECMWF llega a 1981). **No se
+incluyen** años de forecast en tiempo real (post-2016): otro producto, distinto ensemble/config →
+cambio de régimen. El bajo nº de años (24) se mitiga con los **DOF efectivos** (D-10), no forzando
+años heterogéneos.
 
 **Descarga.** `product_type: ensemble_mean` (CDS da la media de ensemble que usa el paper; evita
 bajar todos los miembros). `data_format: netcdf` con **gate de validación** (netcdf4 es Experimental
 en CDS → validar que un fichero decodifica bien todas las dimensiones antes de la descarga masiva;
 fallback a grib+cfgrib).
 
-**Pendiente.** Fijar el extremo del periodo con la respuesta del browser sobre reforecast; ubicación
-del análisis de sensibilidad por versión (junto al de D-10).
+**Pendiente (2 decisiones menores).** (1) ECCC: ¿añadir CanSIPSv2 (retirada) como versión de
+sensibilidad, o dejar ECCC sin alternativa? (2) NCEP: ¿mantener 1993–2016 con el caveat del
+pseudo-hindcast, o restringir NCEP a su reforecast dedicado 1993–2010? Y la ubicación del análisis
+de sensibilidad por versión (junto al de D-10).
 
 ---
 
@@ -373,7 +386,7 @@ del análisis de sensibilidad por versión (junto al de D-10).
 | D-8 | NaN con bucle | 🟩 | Vectorizar | ✅ implementada (`masking.py`) |
 | D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ⏳ aprobada (se materializa en preprocesado) |
 | D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ implementada (`analysis/sst_skill.py`) · ⏳ datos reales + ubic. sensibilidad |
-| D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟥 | Pool por **elegibilidad** ciega a resultados; **2 versiones/centro** (primaria+sensibilidad, conteo por centro); NCEP entra sin humedad, BOM nuevo entra; periodo = reforecast común (no forecast); no esconder fallos; flujo PRISMA + snapshot fechado | ✅ pool resuelto (snapshot 2026-06-04) · ⏳ extremo del periodo (reforecast) |
+| D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟥 | Pool por **elegibilidad** ciega a resultados; **2 versiones/centro** (primaria+sensibilidad, conteo por centro; ECCC=2 componentes); NCEP entra sin humedad, BOM nuevo entra; periodo = reforecast común **1993–2016** (no forecast); no esconder fallos; flujo PRISMA + snapshot fechado | ✅ pool + periodo resueltos (snapshot 2026-06-04) · ⏳ 2 decisiones menores (ECCC v2, NCEP 2011-16) |
 
 **Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
 empezar: el core (`src/sahelsst/core/`) con tests contra referencias MATLAB —documentando las
