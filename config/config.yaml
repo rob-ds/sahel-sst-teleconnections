@@ -28,14 +28,34 @@ significance:
   n_permutations: 1000 # MATLAB usaba 300 (ver D-4)
   random_seed: 20240601
 
-# Cajas regionales [lon_min, lon_max, lat_min, lat_max]  (CONFIRMAR valores)
-# El estudio cubre las tres cuencas motoras de SST que teleconectan con el Sahel:
-# Pacífico tropical, Atlántico tropical y Mediterráneo. SAHEL es el predictando (precip).
+# Cajas regionales [lon_min, lon_max, lat_min, lat_max] en convención de longitud -180..180.
+# VERIFICADAS (2026-06-04) contra el MATLAB original (malla 1°x1°; lat=-90+(i-1), lon=-180+(i-1)):
+#   SST -> calculations/observations/sst/OISST/proc_oisst_inputs_MCA.m
+#   PCP -> calculations/observations/pcp/GPCC/proc_gpcc_pcp.m
+# DISEÑO: tres MCA independientes, cada uno entre la SST de UNA cuenca y la PCP del Sahel.
+# Las mismas cajas alimentan el skill de SST (ACC) y la selección de modelos (D-10).
 regions:
-  SAHEL:  [-20, 40, 10, 20]    # predictando: precipitación
-  MED:    [-5, 40, 30, 46]     # Mediterráneo (SST)
-  TATL:   [-50, 0, -5, 25]     # Atlántico tropical (SST)
-  TPAC:   [-150, -90, -10, 10] # Pacífico tropical (SST)
+  SAHEL:                        # predictando: precipitación (GPCC)
+    box: [-15, 15, 10, 18]      # 15W-15E, 10-18N    (proc_gpcc_pcp.m:258-259)
+  ETPAC:                        # SST Pacífico tropical (engloba índices Niño 1.2/3/3.4)
+    box: [-170, -80, -10, 5]    # 170W-80W, 10S-5N   (proc_oisst_inputs_MCA.m:196-198)
+  ETATL:                        # SST Atlántico tropical este (modo ecuatorial atlántico, AEM)
+    box: [-30, 10, -20, 5]      # 30W-10E, 20S-5N    (proc_oisst_inputs_MCA.m:223-225)
+  MED:                          # SST Mediterráneo, excluyendo Mar Negro y Golfo de Vizcaya
+    box: [-5, 37, 30, 46]       # 5W-37E, 30-46N     (proc_oisst_inputs_MCA.m:277-288)
+    exclude:                    # enmascaradas en preprocesado (no son Mediterráneo abierto)
+      - {name: black_sea,     box: [20, 37, 42, 46]}   # NaN en MED_1, lat 42-46N
+      - {name: bay_of_biscay, box: [-5,  0, 43, 46]}   # NaN en MED_3, lat 43-46N
+
+# Baseline del método original de selección (Cochran, 95%/5%): nº mínimo de puntos con ACC
+# positivo significativo por región. Constantes hardcoded en MATLAB; sirven de REFERENCIA para
+# D-10 (que las reemplaza por significancia de campo Monte Carlo). Verificar si los 5 sistemas
+# (CMCC, DWD, ECMWF, UKMO, NorCPM @ lead 1) se mantienen con el nuevo criterio.
+sst_skill_baseline_cochran:
+  ETPAC: 304   # proc_oisst_inputs_MCA.m:341
+  ETATL: 281   # proc_oisst_inputs_MCA.m:345
+  MED:   145   # proc_oisst_inputs_MCA.m:349
+  SAHEL: 162   # proc_gpcc_pcp.m:298 (predictando)
 
 # Observaciones y reanálisis
 observations:
