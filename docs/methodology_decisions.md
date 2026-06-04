@@ -16,11 +16,18 @@
 > pendiente (TODO en CITATION.cff/README). El core ya está listo para implementarse.
 >
 > **2026-06-04 — D-1 … D-8 IMPLEMENTADAS** en `src/sahelsst/core/` (`mca.py`, `regression.py`,
-> `filtering.py`, `masking.py`, `stats.py`), con 32 tests en verde (`tests/test_{mca,regression,
-> filtering,stats,core_smoke}.py`). Pendiente: baselines numéricos contra MATLAB en
-> `tests/reference/` (cuando haya datos), recálculo de SCF (D-1) sobre datos reales, y D-9
-> (I/O xarray/NetCDF) que se materializa en la fase de preprocesado. D-10 sigue pendiente de
-> implementar (módulo de selección de modelos).
+> `filtering.py`, `masking.py`, `stats.py`, `surrogates.py`). Pendiente: baselines numéricos
+> contra MATLAB en `tests/reference/` (cuando haya datos), recálculo de SCF (D-1) sobre datos
+> reales, y D-9 (I/O xarray/NetCDF) que se materializa en la fase de preprocesado.
+>
+> **2026-06-04 — D-10 IMPLEMENTADA** en `src/sahelsst/analysis/sst_skill.py`: significancia de
+> campo Monte Carlo (Ebisuzaki acoplado, `core/surrogates.py`) + DOF efectivos (Bretherton 1999)
+> + FDR (Wilks 2016) como **puerta primaria de ACC**, y **MSSS/Murphy (1988)** como segunda
+> métrica. Diseño acordado: MSSS como **diagnóstico (opción C)** con interruptor `msss_gate=True`
+> para subirlo a **puerta dura (opción B)** sin tocar más código. 46 tests en verde (incl. la
+> propiedad clave: el test de campo controla los falsos positivos donde el conteo+Cochran
+> sobre-rechaza). **Pendiente:** correr sobre datos reales y verificar si los 5 sistemas a lead 1
+> se mantienen; ubicación del análisis de sensibilidad (cuerpo vs suplementario).
 
 Leyenda de impacto:
 - 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
@@ -267,15 +274,23 @@ defendible), **B** para los mapas, y **D** como tabla/figura suplementaria de ro
 que verificar que el resultado (los 5 sistemas a lead 1) se mantiene; si cambia, es un
 hallazgo en sí.
 
-**Decisiones (2026-06-03):**
-1. ✅ **DECIDIDO — reemplazar Cochran por significancia de campo Monte Carlo (A)** + DOF
-   efectivos (C); FDR (B) en los mapas de Fig. 1.
-2. ⏳ Ubicación del análisis de sensibilidad (D): **decidir más adelante** (cuerpo vs
+**Decisiones (2026-06-03 / 2026-06-04):**
+1. ✅ **Reemplazar Cochran por significancia de campo Monte Carlo (A)** + DOF efectivos (C);
+   FDR (B) en los mapas de Fig. 1. → **IMPLEMENTADO** (`analysis/sst_skill.py`,
+   `core/surrogates.py`).
+2. ✅ **Segunda métrica = MSSS con descomposición de Murphy (1988)** (2026-06-04). Motivo: el
+   ACC solo ve la fase/timing; las Taylor diagrams ya muestran infraestimación de amplitud en el
+   Mediterráneo. Sobre anomalías estandarizadas el RMSE es redundante con el ACC (`MSE≈2(1−r)`);
+   el MSSS separa fase (`r²`), sesgo condicional (amplitud) y sesgo medio. **Diseño C-con-opción-B:**
+   MSSS como diagnóstico junto a la puerta ACC; `msss_gate=True` lo convierte en puerta dura.
+   → **IMPLEMENTADO**.
+3. ⏳ Ubicación del análisis de sensibilidad (D): **decidir más adelante** (cuerpo vs
    suplementario), al ver los resultados.
-3. ⏳ *(tarea de implementación, no decisión)* **localizar el script MATLAB** que hace el
+4. ⏳ *(tarea de implementación, no decisión)* **localizar el script MATLAB** que hace el
    conteo + Cochran (probable: `processing_regression_data_MCA/proc_sst_data/` o un script de
    skill) para reproducir el punto de partida exacto. **Verificar** si los 5 sistemas a lead 1
-   se mantienen con el nuevo criterio; si cambian, es un hallazgo.
+   se mantienen con el nuevo criterio; si cambian, es un hallazgo. (Baselines Cochran ya en
+   `config.yaml`: ETPAC=304, ETATL=281, MED=145, SAHEL=162.)
 
 ---
 
@@ -292,7 +307,7 @@ hallazgo en sí.
 | D-7 | Butterworth | 🟩 | Port fiel, parametrizado | ✅ implementada (`filtering.py`) |
 | D-8 | NaN con bucle | 🟩 | Vectorizar | ✅ implementada (`masking.py`) |
 | D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ⏳ aprobada (se materializa en preprocesado) |
-| D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | **Reemplazar por sig. de campo Monte Carlo (A)** + DOF efectivos (C) + FDR (B); sensibilidad (D) | ✅ criterio decidido · ⏳ ubic. sensibilidad |
+| D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ implementada (`analysis/sst_skill.py`) · ⏳ datos reales + ubic. sensibilidad |
 
 **Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
 empezar: el core (`src/sahelsst/core/`) con tests contra referencias MATLAB —documentando las
