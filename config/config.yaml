@@ -73,27 +73,55 @@ forecast:
     pressure_level: seasonal-monthly-pressure-levels
   lead_times: [1, 4]             # meses; JAS vía start months mar-jun + leadtime 1-6
   start_months: [3, 4, 5, 6]     # marzo-junio (cubren JAS a leads 1 y 4)
-  product_type: monthly_mean     # por miembro; la media de ensemble la calculamos nosotros
+  product_type: ensemble_mean    # CDS ya da la media de ensemble que usa el paper (D-11)
+  data_format: netcdf            # netcdf4 (Experimental en CDS) -> validar 1 fichero antes
+  data_format_validate: true     #   de la descarga masiva; fallback a grib+cfgrib si falla
 
-  snapshot_date: null            # TODO: fecha de acceso a CDS (reproducibilidad) — del browser
-  version_policy: one_per_centre_latest   # primaria: versión operativa vigente por centro
-                                          # + análisis de sensibilidad por versión (D-11)
+  snapshot_date: 2026-06-04      # fecha de acceso al catálogo CDS (reproducibilidad)
+  version_policy: two_per_centre # 1 versión operativa primaria + 1 de sensibilidad por centro;
+                                 # el centro es la unidad de independencia (conteo por centro)
 
   eligibility:                   # criterios pre-especificados, ciegos a resultados (D-11)
     period_must_cover: [1993, 2016]
-    requires_variables: all      # debe ofrecer TODAS las de `variables.download`
+    requires_variables_core:     # obligatorias (MCA + skill + circulación)
+      - sea_surface_temperature
+      - total_precipitation
+      - mean_sea_level_pressure
+      - u_component_of_wind
+      - v_component_of_wind
+    optional_variables:          # si faltan, el sistema ENTRA y se omiten sus diagnósticos
+      - specific_humidity        #   de humedad (caso NCEP)
     requires_ensemble: true
 
-  # Pool candidato (rellenar desde el snapshot del browser). Una entrada por centro+sistema
-  # elegible, con sus atributos para Tablas 1-2.
-  pool: []                       # TODO: [{centre, system, hindcast_years, ensemble_size, current, doc_url}]
-
-  # Cada descarte con su motivo objetivo (sin variable X / sin cobertura 1993-2016 / ...).
-  excluded: []                   # TODO: [{centre, system, reason}]
+  # Pool resuelto desde el snapshot CDS 2026-06-04 (atributos -> Tablas 1-2). `role`: primary =
+  # versión operativa; sensitivity = alternativa para la robustez por versión (D-11).
+  pool:
+    - {centre: ecmwf,        system: "51",  model: SEAS5.1,            ensemble: 25, role: primary}
+    - {centre: ecmwf,        system: "5",   model: SEAS5,              ensemble: 25, role: sensitivity}
+    - {centre: ukmo,         system: "604", model: "GloSea5 GC3.1u4",  ensemble: 20, role: primary}
+    - {centre: ukmo,         system: "605", model: "GloSea6 GC5",      ensemble: 20, role: sensitivity}
+    - {centre: meteo_france, system: "9",   model: "System 9",         ensemble: 25, role: primary}
+    - {centre: meteo_france, system: "8",   model: "System 8",         ensemble: 25, role: sensitivity}
+    - {centre: dwd,          system: "22",  model: GCFS2.2,            ensemble: 30, role: primary}
+    - {centre: dwd,          system: "21",  model: GCFS2.1,            ensemble: 30, role: sensitivity}
+    - {centre: cmcc,         system: "4",   model: SPS3.5,             ensemble: 50, role: primary}
+    - {centre: cmcc,         system: "35",  model: "SPS3.5 variant",   ensemble: 50, role: sensitivity}
+    - {centre: jma,          system: "4",   model: CPS3,               ensemble: 10, role: primary}
+    - {centre: jma,          system: "3",   model: "CPS3 (prev)",      ensemble: 10, role: sensitivity}
+    - {centre: eccc,         system: "4",   model: "CanSIPS v3",       ensemble: 20, role: primary}
+    - {centre: eccc,         system: "5",   model: "CanSIPS v3 var.",  ensemble: 20, role: sensitivity}
+    - {centre: ncep,         system: "2",   model: CFSv2,              ensemble: 24, role: primary,
+       missing: [specific_humidity]}   # entra; se omiten diagnósticos de humedad
+    - {centre: bom,          system: "2",   model: ACCESS-S2,          ensemble: 11, role: primary}
+    # NCEP y BOM no tienen 2ª versión elegible -> sin alternativa de sensibilidad.
 
   # Sistema de investigación externo a C3S, incluido explícitamente (D-11).
   external:
-    - {name: norcpm1, source: "Norwegian Climate Prediction Model v1 (no-CDS)"}
+    - {name: norcpm1, source: "NorCPM v1 (Bethke et al. 2021, setup i2; no-CDS)",
+       note: "reforecast ~1985-2016; ref. climatológica 1982-2016 -> probable tope en 2016"}
+
+  # Ningún sistema excluido por completo (NCEP entra con carencia de humedad anotada).
+  excluded: []
 
   # OUTPUT de D-10 (no editar a mano): sistemas que pasan el gate de skill de SST.
   selected: []                   # se rellena al correr analysis/sst_skill.py sobre datos reales
