@@ -294,6 +294,47 @@ hallazgo en sí.
 
 ---
 
+## D-11 · Protocolo de inclusión de sistemas estacionales  🟥  *(pool pendiente del snapshot CDS)*
+
+**Problema.** El borrador presenta los sistemas analizados como dados ("usamos CMCC, DWD, …"),
+lo que expone al paper a la pregunta de revisor *"¿por qué estos sistemas y no otros?"* y al
+riesgo de *cherry-picking*. Además, varios centros ofrecen **múltiples versiones de sistema** en
+CDS, y un número de sistema distinto **no implica solo "más reciente"**: a menudo cambia el
+modelo océano-atmósfera subyacente, la resolución, el DA o el tamaño de ensemble.
+
+**Decisión (2026-06-04).** Hacer la inclusión **explícita, pre-especificada y reproducible**,
+separando dos capas que antes estaban mezcladas:
+
+1. **Elegibilidad (pool candidato) — criterios objetivos, ciegos a resultados.** Un sistema
+   entra si y solo si: (a) ofrece **todas** las variables requeridas (`variables.download`) a
+   resolución mensual; (b) su hindcast **cubre 1993–2016**; (c) tiene **ensemble**; (d) está en
+   C3S/CDS (+ **NorCPM1**, incluido explícitamente como sistema de investigación). Se criba
+   **todo** el catálogo CDS, no una lista preseleccionada.
+2. **Cribado por skill (output) — el gate de D-10.** Único filtro basado en resultados,
+   legítimo porque deriva de una **hipótesis física a priori** (la fidelidad de la teleconexión
+   exige fidelidad en la SST), aplicado uniformemente con significancia de campo + MSSS.
+
+**Política de versiones.** Primaria = **una versión por centro** (la operativa vigente en el
+**snapshot CDS fechado**; atributos en Tablas 1–2). Para centros con varias versiones en CDS,
+**análisis de sensibilidad por versión** (repetir el cribado de skill entre versiones) → demuestra
+que las conclusiones no dependen de la versión elegida. Conviene primero un **panorama completo**
+de centros×versiones (lo provee la exploración del catálogo del CDS) antes de fijar la lista.
+
+**Anti-cherry-picking.** (i) Criterios de elegibilidad fijados **antes** de mirar teleconexiones;
+(ii) el paso de skill de SST se aplica a **todo el pool** (Figs 1–2 con todos); (iii) se **reporta
+el skill de teleconexión del pool completo** (incluidos los que no pasan el gate), de modo que el
+efecto del cribado es visible y comprobable, no asumido.
+
+**Artefactos de reproducibilidad.** Diagrama de flujo tipo **PRISMA** (N en CDS → −sin variables
+→ −sin cobertura → pool → gate → analizados, cada exclusión con motivo) en el suplemento; snapshot
+CDS fechado; Tablas 1–2 con atributos de cada sistema. En `config.yaml`: `forecast.pool`,
+`forecast.excluded` (con motivo), `forecast.snapshot_date`, `forecast.selected` (output de D-10).
+
+**Pendiente.** Rellenar `forecast.pool`/`excluded`/`snapshot_date` desde el snapshot de CDS;
+decidir ubicación del análisis de sensibilidad por versión (junto al de D-10).
+
+---
+
 ## Resumen para aprobar
 
 | ID  | Tema | Impacto | Recomendación | Estado |
@@ -308,6 +349,7 @@ hallazgo en sí.
 | D-8 | NaN con bucle | 🟩 | Vectorizar | ✅ implementada (`masking.py`) |
 | D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ⏳ aprobada (se materializa en preprocesado) |
 | D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ implementada (`analysis/sst_skill.py`) · ⏳ datos reales + ubic. sensibilidad |
+| D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟥 | Pool por **elegibilidad** (variables + cobertura 1993-2016 + ensemble) ciega a resultados; 1 versión/centro + sensibilidad por versión; no esconder fallos; flujo PRISMA + snapshot CDS fechado | ✅ decidida · ⏳ pool desde snapshot CDS |
 
 **Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
 empezar: el core (`src/sahelsst/core/`) con tests contra referencias MATLAB —documentando las

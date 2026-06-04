@@ -63,29 +63,56 @@ observations:
   precip: gpcc         # GPCC
 reanalysis: era5       # ERA5 (SST, q850, u850, v850, mslp, psi, phi, ...)
 
-# Hindcasts estacionales C3S (lead times en meses)
+# Hindcasts estacionales — protocolo de inclusión de sistemas (ver D-11).
+# La lista de sistemas NO es un input preseleccionado: el `pool` se obtiene aplicando el
+# filtro de `eligibility` a TODOS los sistemas de C3S (+ NorCPM1) sobre un snapshot fechado
+# del catálogo CDS; `selected` es un OUTPUT del gate de skill de SST (D-10), no se fija aquí.
 forecast:
-  dataset: c3s-seasonal
-  lead_times: [1, 4]
-  systems:
-    - cmcc
-    - dwd
-    - eccc
-    - ecmwf
-    - jma
-    - meteo_france
-    - ukmo
-    - ncep
-    - norcpm1          # NorCPM1 (no-C3S, fuente aparte)
+  datasets:                      # datasets CDS (C3S seasonal monthly)
+    single_level: seasonal-monthly-single-levels
+    pressure_level: seasonal-monthly-pressure-levels
+  lead_times: [1, 4]             # meses; JAS vía start months mar-jun + leadtime 1-6
+  start_months: [3, 4, 5, 6]     # marzo-junio (cubren JAS a leads 1 y 4)
+  product_type: monthly_mean     # por miembro; la media de ensemble la calculamos nosotros
 
+  snapshot_date: null            # TODO: fecha de acceso a CDS (reproducibilidad) — del browser
+  version_policy: one_per_centre_latest   # primaria: versión operativa vigente por centro
+                                          # + análisis de sensibilidad por versión (D-11)
+
+  eligibility:                   # criterios pre-especificados, ciegos a resultados (D-11)
+    period_must_cover: [1993, 2016]
+    requires_variables: all      # debe ofrecer TODAS las de `variables.download`
+    requires_ensemble: true
+
+  # Pool candidato (rellenar desde el snapshot del browser). Una entrada por centro+sistema
+  # elegible, con sus atributos para Tablas 1-2.
+  pool: []                       # TODO: [{centre, system, hindcast_years, ensemble_size, current, doc_url}]
+
+  # Cada descarte con su motivo objetivo (sin variable X / sin cobertura 1993-2016 / ...).
+  excluded: []                   # TODO: [{centre, system, reason}]
+
+  # Sistema de investigación externo a C3S, incluido explícitamente (D-11).
+  external:
+    - {name: norcpm1, source: "Norwegian Climate Prediction Model v1 (no-CDS)"}
+
+  # OUTPUT de D-10 (no editar a mano): sistemas que pasan el gate de skill de SST.
+  selected: []                   # se rellena al correr analysis/sst_skill.py sobre datos reales
+
+# Variables. Se DESCARGAN las crudas; ψ (streamfunction), χ (velocity potential) y el
+# transporte de humedad se DERIVAN por cálculo (no existen como variable en CDS).
 variables:
-  - sst
-  - pcp
-  - q850
-  - u850
-  - v850
-  - mslp
-  - psi200
-  - psi850
-  - phi200
-  - phi850
+  download:
+    single_level:              # nombres CDS (confirmar con el browser)
+      - sea_surface_temperature      # sst
+      - total_precipitation          # pcp
+      - mean_sea_level_pressure      # mslp
+    pressure_level:
+      levels_hpa: [200, 850]
+      names:
+        - u_component_of_wind        # u200, u850
+        - v_component_of_wind        # v200, v850
+        - specific_humidity          # q850 (200 no necesario)
+  derived:
+    - {name: streamfunction,   symbol: psi, levels_hpa: [200, 850], from: [u, v]}  # windspharm
+    - {name: velocity_potential, symbol: chi, levels_hpa: [200, 850], from: [u, v]} # phi/χ (Fig. 7)
+    - {name: moisture_transport, levels_hpa: [850], from: [q, u, v]}               # q·(u,v)
