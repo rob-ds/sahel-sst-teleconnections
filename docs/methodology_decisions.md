@@ -294,7 +294,7 @@ hallazgo en sí.
 
 ---
 
-## D-11 · Protocolo de inclusión de sistemas estacionales  🟥  *(pool resuelto; periodo 1993–2016 confirmado)*
+## D-11 · Protocolo de inclusión de sistemas estacionales  🟩  *(CERRADO: pool, periodo y 2 decisiones resueltos)*
 
 **Problema.** El borrador presenta los sistemas analizados como dados ("usamos CMCC, DWD, …"),
 lo que expone al paper a la pregunta de revisor *"¿por qué estos sistemas y no otros?"* y al
@@ -345,9 +345,13 @@ borrador, ambos por criterio objetivo:
 **Correcciones tras verificar las descripciones de sistema (doc C3S de reforecast, 2026-06-04):**
 - **UKMO:** la operativa vigente en el snapshot es **605 (GloSea6-GC5.1**, operativa desde mar-2026),
   no 604 (GC3.2, hasta feb-2026) → primaria 605, sensibilidad 604 (regla "operativa en el snapshot").
-- **ECCC:** `4` y `5` **no son dos versiones**, son los **dos componentes de CanSIPSv3** (CanESM5.1 +
-  GEM5.2-NEMO), usados juntos (40 miembros) → ECCC = **1 sistema** (ambos `primary`, se combinan).
-  Su sensibilidad sería CanSIPSv2 (retirada) → **pendiente** decidir si se incluye.
+- **ECCC — CERRADO (2026-06-05):** cada CanSIPS son **dos componentes combinados**, no dos versiones.
+  **Primaria = CanSIPSv3** (CanESM5.1 + GEM5.2-NEMO = `system` 4+5); **sensibilidad = CanSIPSv2**
+  (CanCM4i + GEM-NEMO = `system` 2+3). CanSIPSv2 **entra por elegibilidad, no por juicio**: el browser
+  verificó en el snapshot CDS (2026-06-05) que `system` 2 y 3 están **activos** (sin marca de retirado),
+  cubren **1993–2016**, y exponen **todas las variables core** (SST/precip/mslp en single; u/v/q a
+  200 y 850 hPa en pressure). Coherente con tratar 4+5 como una sola versión. Así ECCC tiene su gemelo
+  de sensibilidad como el resto de centros, sin aplicar ningún criterio post-hoc.
 - **NCEP:** el reforecast *dedicado* de CFSv2 es **1993–2010**; **2011–2016 son forecasts en tiempo
   real reutilizados** como pseudo-hindcast → caveat anotado (además de la carencia de humedad).
 - Etiquetas/ensembles de hindcast corregidos (CMCC 4 = SPS4/CMCC-CM3, JMA 4 = CPS4, Météo 9 = 31
@@ -365,10 +369,16 @@ bajar todos los miembros). `data_format: netcdf` con **gate de validación** (ne
 en CDS → validar que un fichero decodifica bien todas las dimensiones antes de la descarga masiva;
 fallback a grib+cfgrib).
 
-**Pendiente (2 decisiones menores).** (1) ECCC: ¿añadir CanSIPSv2 (retirada) como versión de
-sensibilidad, o dejar ECCC sin alternativa? (2) NCEP: ¿mantener 1993–2016 con el caveat del
-pseudo-hindcast, o restringir NCEP a su reforecast dedicado 1993–2010? Y la ubicación del análisis
-de sensibilidad por versión (junto al de D-10).
+**NCEP — CERRADO (2026-06-05): se mantiene 1993–2016 con caveat.** Restringir NCEP a 1993–2010 le
+daría una muestra distinta a la del resto y confundiría *skill* con *periodo*; se conserva el rango
+común con el caveat del pseudo-hindcast (2011–2016) documentado en `config.yaml` y aquí.
+
+**ECCC — CERRADO (2026-06-05): CanSIPSv2 entra como sensibilidad** (verificada elegible en el
+snapshot; ver nota de ECCC arriba). Con esto, **las dos decisiones de D-11 quedan resueltas** y el
+pool está cerrado: 9 centros, todos con primaria + sensibilidad salvo NCEP y BOM (un solo sistema).
+
+**Fleco no bloqueante.** Ubicación del análisis de sensibilidad por versión (junto al de D-10; cuerpo
+vs material suplementario).
 
 ---
 
@@ -386,7 +396,7 @@ de sensibilidad por versión (junto al de D-10).
 | D-8 | NaN con bucle | 🟩 | Vectorizar | ✅ implementada (`masking.py`) |
 | D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ⏳ aprobada (se materializa en preprocesado) |
 | D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ implementada (`analysis/sst_skill.py`) · ⏳ datos reales + ubic. sensibilidad |
-| D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟥 | Pool por **elegibilidad** ciega a resultados; **2 versiones/centro** (primaria+sensibilidad, conteo por centro; ECCC=2 componentes); NCEP entra sin humedad, BOM nuevo entra; periodo = reforecast común **1993–2016** (no forecast); no esconder fallos; flujo PRISMA + snapshot fechado | ✅ pool + periodo resueltos (snapshot 2026-06-04) · ⏳ 2 decisiones menores (ECCC v2, NCEP 2011-16) |
+| D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟩 | Pool por **elegibilidad** ciega a resultados; **2 versiones/centro** (primaria+sensibilidad, conteo por centro; ECCC=2 componentes/versión); NCEP entra sin humedad, BOM nuevo entra; periodo = reforecast común **1993–2016** (no forecast); no esconder fallos; flujo PRISMA + snapshot fechado | ✅ **CERRADO** (snapshot 2026-06-04/05): pool + periodo + NCEP (1993–2016+caveat) + ECCC (CanSIPSv2 sensibilidad, elegible) |
 
 **Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
 empezar: el core (`src/sahelsst/core/`) con tests contra referencias MATLAB —documentando las
