@@ -1,0 +1,20 @@
+# ---------------------------------------------------------------------------
+# Rutas de almacenamiento LOCALES de la máquina (NO se versiona; este es solo
+# el ejemplo). Copia este fichero a `paths.local.yaml` y pon tus rutas.
+#
+#   cp paths.local.yaml.example paths.local.yaml   # y edítalo
+#   python scripts/setup_storage.py                # crea árboles + symlinks
+#
+# `setup_storage.py` crea symlinks desde el repo a estas rutas:
+#   data/raw       -> raw
+#   data/interim   -> interim
+#   data/processed -> processed
+#
+# Deja un campo vacío (o borra la línea) para mantener ese directorio DENTRO
+# del repo (data/<nombre>), sin symlink — útil si no tienes discos externos.
+#
+# Las rutas pueden llevar espacios; entrecomíllalas. Usa rutas absolutas.
+# ---------------------------------------------------------------------------
+raw:       "/ruta/a/disco/datos-crudos"
+interim:   "/ruta/a/disco/datos-intermedios"
+processed: "/ruta/a/disco/datos-procesados"

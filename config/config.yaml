@@ -4,6 +4,9 @@
 # (Borrador inicial — ajustar a los valores exactos del estudio MATLAB.)
 # =====================================================================
 
+# Rutas LÓGICAS (relativas a la raíz del repo). El código solo usa estas. Las rutas FÍSICAS
+# (discos externos) se configuran en paths.local.yaml y se enlazan con scripts/setup_storage.py;
+# así reubicar el almacenamiento NO toca ni el código ni este fichero.
 paths:
   raw: data/raw
   interim: data/interim

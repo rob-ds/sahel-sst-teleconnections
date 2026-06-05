@@ -24,9 +24,22 @@ conda activate sahelsst
 # 2. Install git hooks
 pre-commit install
 
-# 3. Run the tests (once the core is implemented)
+# 3. (Optional) Point data storage at external drives, then create the symlinks
+cp paths.local.yaml.example paths.local.yaml   # edit with your absolute paths
+python scripts/setup_storage.py                # creates data/{raw,interim,processed} symlinks
+
+# 4. Add your CDS API key (for the download step)
+cp <your-key> ~/.cdsapirc   # see https://cds.climate.copernicus.eu/how-to-api
+
+# 5. Run the tests (once the core is implemented)
 pytest
 ```
+
+**Storage locations.** `data/{raw,interim,processed}` are machine-local. By default they live
+inside the repo. To put them on external drives, set absolute paths in `paths.local.yaml`
+(gitignored) and run `scripts/setup_storage.py`, which creates the directory trees and symlinks.
+Code and `config/config.yaml` only ever use the logical paths (`data/raw`, …), so relocating
+storage never touches the analysis. Re-run the script anytime; it is idempotent and non-destructive.
 
 ## Layout
 
@@ -36,7 +49,8 @@ scripts/           # thin CLI entrypoints (01_download … 04_make_figures)
 config/config.yaml # single source of truth: periods, regions, models, significance
 Snakefile          # reproducible pipeline (download → preprocess → analysis → figures)
 tests/             # pytest + MATLAB reference baselines
-data/              # gitignored — regenerated from source (CDS, GPCC, OISST)
+data/              # gitignored — raw/interim/processed are local symlinks (see Storage locations)
+paths.local.yaml   # gitignored — machine-local storage roots (copy from .example)
 ```
 
 ## Reproducing the analysis

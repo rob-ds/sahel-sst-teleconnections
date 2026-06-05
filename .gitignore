@@ -1,11 +1,10 @@
 # --- Datos (NUNCA al repo: ~25 GB de .mat originales + NetCDF regenerables) ---
-# Se ignora el CONTENIDO pero se conserva la estructura de carpetas (.gitkeep).
-data/raw/*
-data/interim/*
-data/processed/*
-!data/raw/.gitkeep
-!data/interim/.gitkeep
-!data/processed/.gitkeep
+# data/{raw,interim,processed} son machine-local: symlinks a discos externos
+# creados por scripts/setup_storage.py (o dirs locales). Se ignoran por completo
+# (entrada incluida), sean symlink o directorio. `data/` se conserva via .gitkeep.
+/data/raw
+/data/interim
+/data/processed
 *.mat
 *.nc
 *.nc4
@@ -20,6 +19,9 @@ figures/*
 # --- Credenciales del Climate Data Store ---
 .cdsapirc
 *.cdsapirc
+
+# --- Rutas de almacenamiento locales de la máquina ---
+paths.local.yaml
 
 # --- Python ---
 __pycache__/
