@@ -364,10 +364,15 @@ incluyen** años de forecast en tiempo real (post-2016): otro producto, distinto
 cambio de régimen. El bajo nº de años (24) se mitiga con los **DOF efectivos** (D-10), no forzando
 años heterogéneos.
 
-**Descarga.** `product_type: ensemble_mean` (CDS da la media de ensemble que usa el paper; evita
-bajar todos los miembros). `data_format: netcdf` con **gate de validación** (netcdf4 es Experimental
-en CDS → validar que un fichero decodifica bien todas las dimensiones antes de la descarga masiva;
-fallback a grib+cfgrib).
+**Descarga.** `product_type: monthly_mean` (**todos los miembros**, dim `number`). Corregido el
+2026-06-05: aunque el formulario del CDS ofrece `ensemble_mean`, ese producto (MARS `type=em`)
+devuelve `MarsNoDataError` para los datasets seasonal-monthly; solo `monthly_mean` trae datos
+(verificado con una matriz de peticiones mínimas sobre system 5/51, variables tp/sst/t2m). La
+**media de ensemble** que usa el paper/MCA se calcula promediando sobre `number` en el preprocesado
+(D-9); de paso queda disponible el spread. Coste: el volumen crudo crece ~25× (p.ej. SEAS5.1 = 25
+miembros), absorbido por el disco externo. Malla servida = 1°×1° (coincide con la del análisis).
+`data_format: netcdf` con **gate de validación** (netcdf4 es Experimental en CDS → validar que un
+fichero decodifica bien todas las dimensiones antes de la descarga masiva; fallback a grib+cfgrib).
 
 **NCEP — CERRADO (2026-06-05): se mantiene 1993–2016 con caveat.** Restringir NCEP a 1993–2010 le
 daría una muestra distinta a la del resto y confundiría *skill* con *periodo*; se conserva el rango

@@ -105,7 +105,11 @@ forecast:
     pressure_level: seasonal-monthly-pressure-levels
   lead_times: [1, 4]             # meses; JAS vía start months mar-jun + leadtime 1-6
   start_months: [3, 4, 5, 6]     # marzo-junio (cubren JAS a leads 1 y 4)
-  product_type: ensemble_mean    # CDS ya da la media de ensemble que usa el paper (D-11)
+  # product_type monthly_mean = TODOS los miembros (dim `number`). Verificado 2026-06-05:
+  # `ensemble_mean` (MARS type=em) devuelve MarsNoDataError para estos datasets seasonal-monthly
+  # aunque el formulario lo ofrezca; solo `monthly_mean` trae datos. La media de ensemble (lo que
+  # usa el paper/MCA) se calcula promediando sobre `number` en el preprocesado (D-9).
+  product_type: monthly_mean     # todos los miembros -> media de ensemble en preprocesado
   data_format: netcdf            # netcdf4 (Experimental en CDS) -> validar 1 fichero antes
   data_format_validate: true     #   de la descarga masiva; fallback a grib+cfgrib si falla
 
