@@ -58,14 +58,14 @@ def main() -> int:
     print(f"Fuente: {args.source} · {len(jobs)} jobs enumerados")
 
     if args.validate_only:
-        download_jobs(jobs, skip_existing=not args.no_skip,
-                      validate_first=True, limit=1)
+        download_jobs(jobs, skip_existing=not args.no_skip, validate_first=True,
+                      continue_on_error=False, limit=1)
         print("Gate de validación superado. Relanza sin --validate-only para la descarga completa.")
         return 0
 
-    download_jobs(jobs, skip_existing=not args.no_skip, validate_first=True,
-                  limit=args.limit, dry_run=args.dry_run)
-    return 0
+    _, failed = download_jobs(jobs, skip_existing=not args.no_skip, validate_first=True,
+                              limit=args.limit, dry_run=args.dry_run)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

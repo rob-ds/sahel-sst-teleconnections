@@ -204,14 +204,18 @@ def download_jobs(
     *,
     skip_existing: bool = True,
     validate_first: bool = True,
+    continue_on_error: bool = True,
     limit: int | None = None,
     dry_run: bool = False,
     log=print,
-) -> list[Job]:
-    """Descarga una lista de jobs. Devuelve los efectivamente descargados.
+) -> tuple[list[Job], list[tuple[Job, str]]]:
+    """Descarga una lista de jobs. Devuelve (descargados, fallidos).
 
-    `validate_first`: tras bajar el PRIMER fichero, valida que abre bien antes de
-    seguir con el resto (gate de formato netcdf "Experimental"). Si falla, aborta.
+    `validate_first`: tras bajar el PRIMER fichero con éxito, valida que abre bien
+    antes de seguir (gate de formato netcdf "Experimental"); si falla, ABORTA toda
+    la tanda (problema sistémico de formato/config).
+    `continue_on_error`: los fallos POSTERIORES (p.ej. un sistema sin cierta variable
+    -> MarsNoDataError) se registran y se continúa; se resumen al final.
     """
     pending = [j for j in jobs if not (skip_existing and j.out_path.exists())]
     skipped = len(jobs) - len(pending)
@@ -223,21 +227,32 @@ def download_jobs(
     if dry_run:
         for j in pending:
             log(f"  [dry] {j.label} -> {j.out_path}" + (f"  ({j.note})" if j.note else ""))
-        return []
+        return [], []
 
     import cdsapi  # perezoso
 
     client = cdsapi.Client()
     done: list[Job] = []
+    failed: list[tuple[Job, str]] = []
+    validated = False
     for i, j in enumerate(pending):
         j.out_path.parent.mkdir(parents=True, exist_ok=True)
         log(f"[{i + 1}/{len(pending)}] {j.label}" + (f"  ({j.note})" if j.note else ""))
         tmp = j.out_path.with_suffix(j.out_path.suffix + ".part")
-        client.retrieve(j.dataset, j.request).download(str(tmp))
-        tmp.replace(j.out_path)  # rename atómico: solo queda el fichero si completó
+        try:
+            client.retrieve(j.dataset, j.request).download(str(tmp))
+            tmp.replace(j.out_path)  # rename atómico: solo queda el fichero si completó
+        except Exception as exc:  # noqa: BLE001
+            tmp.unlink(missing_ok=True)
+            msg = str(exc).splitlines()[0]
+            failed.append((j, msg))
+            log(f"  ✗ FALLO: {msg}")
+            if not continue_on_error:
+                raise
+            continue
         done.append(j)
 
-        if validate_first and i == 0:
+        if validate_first and not validated:        # gate de formato en el 1er éxito
             ok, msg = validate_netcdf(j.out_path)
             if not ok:
                 raise RuntimeError(
@@ -245,4 +260,9 @@ def download_jobs(
                     f"Aborto antes de la descarga masiva. Revisa data_format (¿netcdf vs grib?)."
                 )
             log(f"  ✓ validación OK: {msg}")
-    return done
+            validated = True
+
+    log(f"Resumen: {len(done)} descargados · {skipped} ya presentes · {len(failed)} fallidos")
+    for j, msg in failed:
+        log(f"  ✗ {j.label}: {msg}")
+    return done, failed
