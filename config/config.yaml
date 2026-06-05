@@ -175,17 +175,16 @@ forecast:
 # Variables. Se DESCARGAN las crudas; ψ (streamfunction), χ (velocity potential) y el
 # transporte de humedad se DERIVAN por cálculo (no existen como variable en CDS).
 variables:
+  # Granularidad de descarga: UN netcdf por (variable[, nivel]); TODOS los años en el mismo fichero.
   download:
-    single_level:              # nombres CDS (confirmar con el browser)
+    single_level:                    # nombres CDS (un fichero por variable)
       - sea_surface_temperature      # sst
       - total_precipitation          # pcp
       - mean_sea_level_pressure      # mslp
-    pressure_level:
-      levels_hpa: [200, 850]
-      names:
-        - u_component_of_wind        # u200, u850
-        - v_component_of_wind        # v200, v850
-        - specific_humidity          # q850 (200 no necesario)
+    pressure_level:                  # niveles POR variable (un fichero por variable+nivel)
+      - {name: u_component_of_wind, levels_hpa: [200, 850]}   # u200, u850
+      - {name: v_component_of_wind, levels_hpa: [200, 850]}   # v200, v850
+      - {name: specific_humidity,   levels_hpa: [850]}        # q850 (200 no necesario)
   derived:
     - {name: streamfunction,   symbol: psi, levels_hpa: [200, 850], from: [u, v]}  # windspharm
     - {name: velocity_potential, symbol: chi, levels_hpa: [200, 850], from: [u, v]} # phi/χ (Fig. 7)

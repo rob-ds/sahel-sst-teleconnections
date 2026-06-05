@@ -5,20 +5,20 @@ testean sin red. La parte de I/O (`download_jobs`, `validate_netcdf`) importa
 `cdsapi`/`xarray` de forma perezosa, para que los tests no requieran ni red ni
 esas dependencias.
 
-Granularidad de descarga: **un fichero por (sistema/variable, año)**, de modo que
-una descarga interrumpida se reanuda saltando los ficheros ya presentes y un fallo
-puntual solo obliga a repetir un año. Para C3S se descargan TODOS los leadtimes 1–6
-de los start months mar–jun; el recorte a JAS (leads 1 y 4) se hace en el
-preprocesado, así no dependemos de la convención exacta de leadtime aquí.
+Granularidad: **un fichero por (variable[, nivel]); todos los años en el mismo
+netcdf** (cada fichero = serie temporal completa de un campo). Para C3S se
+descargan TODOS los leadtimes 1–6 de los start months mar–jun; el recorte a JAS
+(leads 1 y 4) se hace en el preprocesado, así no dependemos aquí de la convención
+exacta de leadtime. La descarga salta ficheros ya presentes (reanudable).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 from ..config import data_dir, load_config, study_years
 
-# Nombres cortos para los ficheros ERA5 (CDS usa nombres largos).
+# Nombres cortos para los ficheros (CDS usa nombres largos).
 SHORT_NAMES = {
     "mean_sea_level_pressure": "msl",
     "sea_surface_temperature": "sst",
@@ -34,13 +34,18 @@ C3S_LEADTIMES = [1, 2, 3, 4, 5, 6]
 
 @dataclass
 class Job:
-    """Una petición de descarga atómica."""
+    """Una petición de descarga atómica (un campo, todos los años)."""
     source: str          # "c3s" | "era5"
     dataset: str         # id del dataset CDS
     request: dict        # cuerpo de la petición cdsapi
     out_path: Path       # destino del fichero
     label: str           # etiqueta legible (logs)
-    note: str = ""       # aviso opcional (p.ej. variable omitida)
+    note: str = ""       # aviso opcional
+
+
+def _pressure_var_levels(varspec: list[dict]) -> list[tuple[str, int]]:
+    """Aplana [{name, levels_hpa:[...]}] en pares (variable, nivel)."""
+    return [(item["name"], lv) for item in varspec for lv in item["levels_hpa"]]
 
 
 # --------------------------------------------------------------------------- #
@@ -49,27 +54,27 @@ class Job:
 def build_c3s_request(
     centre: str,
     system: str,
-    variables: list[str],
+    variable: str,
     years: list[int],
     start_months: list[int],
     leadtimes: list[int],
     product_type: str,
     data_format: str,
-    pressure_levels: list[int] | None = None,
+    pressure_level: int | None = None,
 ) -> dict:
-    """Cuerpo de petición para un dataset C3S seasonal-monthly."""
+    """Cuerpo de petición C3S seasonal-monthly para UNA variable (todos los años)."""
     req = {
         "originating_centre": centre,
         "system": str(system),
-        "variable": list(variables),
+        "variable": [variable],
         "year": [str(y) for y in years],
         "month": [f"{m:02d}" for m in start_months],
         "leadtime_month": [str(l) for l in leadtimes],
         "product_type": [product_type] if isinstance(product_type, str) else list(product_type),
         "data_format": data_format,
     }
-    if pressure_levels:
-        req["pressure_level"] = [str(p) for p in pressure_levels]
+    if pressure_level is not None:
+        req["pressure_level"] = [str(pressure_level)]
     return req
 
 
@@ -78,38 +83,37 @@ def c3s_jobs(cfg: dict | None = None) -> list[Job]:
     cfg = cfg or load_config()
     fc = cfg["forecast"]
     ds = fc["datasets"]
-    sl_vars = cfg["variables"]["download"]["single_level"]
-    pl = cfg["variables"]["download"]["pressure_level"]
-    pl_vars, pl_levels = pl["names"], pl["levels_hpa"]
+    single_vars = cfg["variables"]["download"]["single_level"]
+    pressure_pairs = _pressure_var_levels(cfg["variables"]["download"]["pressure_level"])
     years = study_years(cfg)
     start_months = fc["start_months"]
     product_type = fc["product_type"]
     data_format = fc["data_format"]
     raw = data_dir("raw", cfg) / "c3s"
 
-    levels_spec = [
-        ("single", ds["single_level"], sl_vars, None),
-        ("pressure", ds["pressure_level"], pl_vars, pl_levels),
-    ]
-
     jobs: list[Job] = []
     for entry in fc["pool"]:
         centre, system = entry["centre"], str(entry["system"])
         missing = set(entry.get("missing", []))
-        for level_key, dataset_id, varnames, levels in levels_spec:
-            vars_here = [v for v in varnames if v not in missing]
-            if not vars_here:
+        tag = f"{centre}_s{system}"
+
+        for var in single_vars:               # single-level: un fichero por variable
+            if var in missing:
                 continue
-            dropped = [v for v in varnames if v in missing]
-            note = f"omite {', '.join(dropped)}" if dropped else ""
-            for year in years:
-                req = build_c3s_request(
-                    centre, system, vars_here, [year], start_months,
-                    C3S_LEADTIMES, product_type, data_format, levels,
-                )
-                out = raw / f"{centre}_s{system}_{level_key}_{year}.nc"
-                jobs.append(Job("c3s", dataset_id, req, out,
-                                f"C3S {centre} s{system} {level_key} {year}", note))
+            req = build_c3s_request(centre, system, var, years, start_months,
+                                    C3S_LEADTIMES, product_type, data_format)
+            out = raw / f"{tag}_{SHORT_NAMES.get(var, var)}.nc"
+            jobs.append(Job("c3s", ds["single_level"], req, out,
+                            f"C3S {centre} s{system} {SHORT_NAMES.get(var, var)}"))
+
+        for var, lv in pressure_pairs:         # pressure: un fichero por (variable, nivel)
+            if var in missing:
+                continue
+            req = build_c3s_request(centre, system, var, years, start_months,
+                                    C3S_LEADTIMES, product_type, data_format, pressure_level=lv)
+            out = raw / f"{tag}_{SHORT_NAMES.get(var, var)}_{lv}.nc"
+            jobs.append(Job("c3s", ds["pressure_level"], req, out,
+                            f"C3S {centre} s{system} {SHORT_NAMES.get(var, var)}@{lv}"))
     return jobs
 
 
@@ -120,24 +124,24 @@ def build_era5_request(
     product_type: str,
     variable: str,
     months: list[str],
-    year: int,
+    years: list[int],
     time: list[str],
     data_format: str,
     download_format: str,
-    pressure_levels: list[int] | None = None,
+    pressure_level: int | None = None,
 ) -> dict:
-    """Cuerpo de petición para un dataset ERA5 monthly-means (una variable, un año)."""
+    """Cuerpo de petición ERA5 monthly-means para UNA variable (todos los años)."""
     req = {
         "product_type": [product_type] if isinstance(product_type, str) else list(product_type),
         "variable": [variable],
-        "year": [str(year)],
+        "year": [str(y) for y in years],
         "month": [f"{int(m):02d}" for m in months],
         "time": list(time),
         "data_format": data_format,
         "download_format": download_format,
     }
-    if pressure_levels:
-        req["pressure_level"] = [str(p) for p in pressure_levels]
+    if pressure_level is not None:
+        req["pressure_level"] = [str(pressure_level)]
     return req
 
 
@@ -155,28 +159,21 @@ def era5_jobs(cfg: dict | None = None, *, include_reference: bool = False) -> li
 
     jobs: list[Job] = []
 
-    # Single-level: core (mslp) + opcionalmente referencia (sst, tp).
     sl = list(r["variables"]["single_level"]["core"])
     if include_reference:
         sl += list(r["variables"]["single_level"].get("reference_only", []))
-    for var in sl:
-        for year in years:
-            req = build_era5_request(product_type, var, months, year, time,
-                                     data_format, download_format)
-            out = raw / "single_level" / f"era5_{SHORT_NAMES.get(var, var)}_{year}.nc"
-            jobs.append(Job("era5", ds["single_level"], req, out,
-                            f"ERA5 {var} single {year}"))
+    for var in sl:                              # single-level: un fichero por variable
+        req = build_era5_request(product_type, var, months, years, time,
+                                 data_format, download_format)
+        out = raw / "single_level" / f"era5_{SHORT_NAMES.get(var, var)}.nc"
+        jobs.append(Job("era5", ds["single_level"], req, out, f"ERA5 {SHORT_NAMES.get(var, var)}"))
 
-    # Pressure-level: selección de niveles POR variable (u/v en 200+850, q solo 850).
-    for item in r["variables"]["pressure_level"]:
-        var, levels = item["name"], item["levels_hpa"]
-        for year in years:
-            req = build_era5_request(product_type, var, months, year, time,
-                                     data_format, download_format, pressure_levels=levels)
-            lv = "-".join(str(l) for l in levels)
-            out = raw / "pressure_level" / f"era5_{SHORT_NAMES.get(var, var)}_{lv}_{year}.nc"
-            jobs.append(Job("era5", ds["pressure_level"], req, out,
-                            f"ERA5 {var} @{lv}hPa {year}"))
+    for var, lv in _pressure_var_levels(r["variables"]["pressure_level"]):
+        req = build_era5_request(product_type, var, months, years, time,
+                                 data_format, download_format, pressure_level=lv)
+        out = raw / "pressure_level" / f"era5_{SHORT_NAMES.get(var, var)}_{lv}.nc"
+        jobs.append(Job("era5", ds["pressure_level"], req, out,
+                        f"ERA5 {SHORT_NAMES.get(var, var)}@{lv}"))
     return jobs
 
 
