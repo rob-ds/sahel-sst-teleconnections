@@ -30,13 +30,33 @@ from sahelsst.config import load_config  # noqa: E402
 from sahelsst.data.cds import c3s_jobs, era5_jobs, download_jobs  # noqa: E402
 
 
-def build_jobs(source: str, include_reference: bool):
+def _centre_of(job) -> str | None:
+    """Centro originario de un job C3S (None para ERA5).
+
+    Los ficheros C3S se nombran `{centre}_s{system}_...`; ERA5 `era5_...`.
+    """
+    if job.source != "c3s":
+        return None
+    return job.out_path.name.split("_", 1)[0]
+
+
+def build_jobs(source: str, include_reference: bool,
+               exclude_centre=None, only_centre=None):
     cfg = load_config()
     jobs = []
     if source in ("c3s", "all"):
         jobs += c3s_jobs(cfg)
     if source in ("era5", "all"):
         jobs += era5_jobs(cfg, include_reference=include_reference)
+
+    # Filtros operativos por centro (NO tocan la ciencia: el pool del config
+    # queda intacto; solo se decide qué se baja en esta corrida).
+    if only_centre:
+        only = {c.lower() for c in only_centre}
+        jobs = [j for j in jobs if _centre_of(j) in only]
+    if exclude_centre:
+        excl = {c.lower() for c in exclude_centre}
+        jobs = [j for j in jobs if _centre_of(j) not in excl]
     return jobs
 
 
@@ -52,9 +72,14 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=None, help="máximo de jobs a descargar")
     ap.add_argument("--no-skip", action="store_true",
                     help="no saltar ficheros ya presentes (re-descarga)")
+    ap.add_argument("--exclude-centre", action="append", metavar="CENTRE",
+                    help="omitir un centro C3S en esta corrida (repetible); p.ej. --exclude-centre cmcc")
+    ap.add_argument("--only-centre", action="append", metavar="CENTRE",
+                    help="bajar SOLO estos centros C3S (repetible)")
     args = ap.parse_args()
 
-    jobs = build_jobs(args.source, args.include_reference)
+    jobs = build_jobs(args.source, args.include_reference,
+                      exclude_centre=args.exclude_centre, only_centre=args.only_centre)
     print(f"Fuente: {args.source} · {len(jobs)} jobs enumerados")
 
     if args.validate_only:
