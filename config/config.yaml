@@ -51,6 +51,29 @@ regions:
       - {name: black_sea,     box: [20, 37, 42, 46]}   # NaN en MED_1, lat 42-46N
       - {name: bay_of_biscay, box: [-5,  0, 43, 46]}   # NaN en MED_3, lat 43-46N
 
+# --- Dominios y ponderación de las métricas de teleconexión (D-12 / D-13) ------
+# Para SST la métrica va sobre la caja de la cuenca; para precip (faro M1) sobre la
+# caja SAHEL. El MECANISMO (circulación) no vive en una caja obvia y es DISTINTO por
+# cuenca -> sectores PRE-REGISTRADOS (results-blind) según la vía física fuente->Sahel.
+# Métrica de fidelidad de patrón (M1) primaria: congruencia/pattern-corr PONDERADA por
+# |Rg_obs| (se mide donde la dinámica observada actúa, sin borde de caja ajustable),
+# con peso de área cos(lat) y máscara mar/tierra. Sensibilidad: máscara de significancia
+# de campo observada. Los nombres de campo (ψ/χ, flujo de humedad) se fijan en D-9.
+teleconnection_metrics:
+  pattern_weighting: obs_magnitude    # |Rg_obs|; alternativa 'obs_significance' (sensibilidad)
+  area_weighting: cos_lat
+  precip_footprint_domain: SAHEL      # faro M1: caja Sahel dura (solo tierra)
+  mechanism_sectors:                  # [lon_min, lon_max, lat_min, lat_max], -180..180
+    ETPAC:                            # Walker/overturning planetario -> pan-tropical
+      box: [-180, 180, -20, 30]
+      fields: [vpot200, divwind200, mslp]
+    ETATL:                            # flujo monzónico de capas bajas + humedad
+      box: [-60, 30, -10, 30]
+      fields: [uvq850, mslp]
+    MED:                              # transporte de humedad Med -> Sáhara -> Sahel
+      box: [-20, 45, 5, 47]
+      fields: [vq850, q850, mslp]
+
 # Baseline del método original de selección (Cochran, 95%/5%): nº mínimo de puntos con ACC
 # positivo significativo por región. Constantes hardcoded en MATLAB; sirven de REFERENCIA para
 # D-10 (que las reemplaza por significancia de campo Monte Carlo). Verificar si los 5 sistemas
@@ -63,8 +86,40 @@ sst_skill_baseline_cochran:
 
 # Observaciones y reanálisis
 observations:
-  sst: oisst           # NOAA OISST v2
-  precip: gpcc         # GPCC
+  # Primarios elegidos por mérito (D-15, 2026-06-15; sin convergencia con MATLAB):
+  #   SST   -> OISST v2.1 (0.25°, satelital): mejor resolución para el Mediterráneo; 1993-2016
+  #            es plena era satelital.
+  #   Precip-> GPCC (gauge PURO = árbitro independiente del skill; estándar Sahel).
+  # Twins de ROBUSTEZ: OPCIONALES y al MISMO nivel (incertidumbre observacional, se deciden al
+  #   ver resultados). ERSST/HadISST para SST; CHIRPS para precip (ataca la densidad decreciente
+  #   de pluviómetros en el Sahel). Ninguno entra en el pipeline por defecto.
+  sst:
+    primary: oisst_v21
+    robustness_optional: [ersst_v5, hadisst]
+  precip:
+    primary: gpcc           # GPCC Full Data Reconstruction (última versión)
+    robustness_optional: [chirps]
+
+  # Endpoints de descarga de los PRIMARIOS (HTTP simple, no CDS; los baja scripts/02_download_obs.py).
+  # Manifiesto con URL+versión+DOI+sha256+fecha en data/raw/obs_manifest.json (reproducibilidad).
+  download:
+    oisst:                  # OISST v2.1 highres (AVHRR+VIIRS), 0.25°, mensual, 1981-09 -> presente
+      subdir: oisst
+      version: "NOAA OISST v2.1 highres (PSL)"
+      # THREDDS fileServer: ~22x más rápido que downloads.psl (que da 504 en este fichero de 2.1 GB).
+      base_url: "https://psl.noaa.gov/thredds/fileServer/Datasets/noaa.oisst.v2.highres/"
+      files: [sst.mon.mean.nc]                 # 2.1 GB; regrid 0.25->1deg en D-9
+    gpcc:                   # GPCC Full Data Monthly v2022, 1.0deg; décadas que cubren 1981-2020
+      subdir: gpcc
+      version: "GPCC Full Data Monthly v2022 1.0deg"
+      doi: "10.5676/DWD_GPCC/FD_M_V2022_100"
+      base_url: "https://opendata.dwd.de/climate_environment/GPCC/full_data_monthly_v2022/10/"
+      gunzip: true
+      files:
+        - full_data_monthly_v2022_1981_1990_10.nc.gz
+        - full_data_monthly_v2022_1991_2000_10.nc.gz
+        - full_data_monthly_v2022_2001_2010_10.nc.gz
+        - full_data_monthly_v2022_2011_2020_10.nc.gz
 
 # ERA5 monthly means — VERIFICADO en el formulario CDS (2026-06-05). Es la "verdad" de
 # circulación para las regresiones cruzadas (Figs 4-7): ψ/χ y transporte de humedad se DERIVAN

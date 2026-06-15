@@ -18,3 +18,7 @@
 raw:       "/ruta/a/disco/datos-crudos"
 interim:   "/ruta/a/disco/datos-intermedios"
 processed: "/ruta/a/disco/datos-procesados"
+
+# Dataset externo NorCPM1 (no se descarga del CDS; se obtiene aparte). Apunta a la raíz
+# que contiene monthly/{netcdf,netcdf_derived}. Déjalo vacío si no usas NorCPM1.
+norcpm1_raw: "/ruta/a/NorCPM_NorESM1_ME"

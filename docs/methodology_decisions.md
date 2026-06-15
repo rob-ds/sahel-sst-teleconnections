@@ -28,6 +28,14 @@
 > propiedad clave: el test de campo controla los falsos positivos donde el conteo+Cochran
 > sobre-rechaza). **Pendiente:** correr sobre datos reales y verificar si los 5 sistemas a lead 1
 > se mantienen; ubicación del análisis de sensibilidad (cuerpo vs suplementario).
+>
+> **2026-06-15 — D-12 y D-13 APROBADAS** (discusión metodológica de la 2ª parte: análisis de
+> teleconexiones tras el cribado SST). **D-12:** métricas objetivas de comparación + **opción A
+> unificada** (todo el bloque de teleconexión con el coeficiente de expansión **propio** de cada
+> caso, `U_sist`; se corrige el `U_obs` impuesto sobre campos de modelo del borrador). **D-13:**
+> cribado **per-cuenca** (no AND de las tres) + **conjunto amplio** para el scatter fidelidad↔skill
+> + **eje lead 1–4** completo (cubo sistemas × cuencas × leads). Figura síntesis "mapa de
+> predecibilidad" queda **abierta** (decidir al ver resultados).
 
 Leyenda de impacto:
 - 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
@@ -387,6 +395,145 @@ vs material suplementario).
 
 ---
 
+## D-12 · Comparación objetiva de teleconexiones + convención de proyección (opción A)  🟥  *(APROBADA 2026-06-15)*
+
+**Método actual (borrador).** La comparación modelo-vs-obs de la teleconexión se hace por
+**mapas de diferencia** (obs − modelo) con significancia (MC / t-test, ver D-2/D-3), sin un
+**escalar de fidelidad de patrón** rankeable (no hay pattern-correlation ni congruencia ni
+Taylor sobre los patrones MCA). Los escalares que sí calcula son **SCF** y **rUV** (= `corr(U,V)`,
+fuerza del acoplamiento) del MCA propio, y por otra rama **ACC/RMSE** de skill de lluvia. La
+convención de proyección es **mixta**: el footprint **SST/precip** se calcula imponiendo el EC
+observado `U_obs` sobre los campos del modelo (`A2_proc_regression_dif_MCA.m`, l. 96/132), mientras
+que los **mecanismos de circulación** usan el EC **propio** `U_sist` (árbol
+`Us_sst_pcp_heter_regression/`, l. ~102). Las métricas se calculan solo sobre **media de ensemble**
+y **sin CIs** sobre SCF/rUV/patrón.
+
+**Problemas.**
+- **(P1) Convención mixta = dos preguntas distintas mezcladas.** Imponer `U_obs` mide la *respuesta
+  forzada sincronizada con la observación* (incluye skill de timing); usar `U_sist` mide el
+  *mecanismo intrínseco* del modo propio del modelo. El borrador aplica la primera a SST/precip y la
+  segunda a circulación → no se mide lo mismo en cada campo. El `U_obs` impuesto sobre SST/precip del
+  modelo es, de hecho, una elección de "eje respuesta-forzada" **colada** en un análisis que en
+  circulación es "eje proceso". El autor confirma que **fue un error no intencionado**; la intención
+  siempre fue el camino de proceso (`U_sist`), como en los mecanismos.
+- **(P2) Sin escalar de fidelidad de patrón** → la comparación de patrones queda **visual**, no
+  rankeable ni con incertidumbre.
+- **(P3) No existe el puente fidelidad↔predecibilidad** que promete el título: MCA y skill viven en
+  ramas separadas, sin figura/número que los una.
+- **(P4) Sin incertidumbre en los escalares** y solo media de ensemble (correlaciones de patrón
+  infladas; sin distribución entre miembros).
+
+**Decisión (2026-06-15).**
+1. **Opción A unificada.** **Todo** el bloque de teleconexión (footprint SST, footprint precip,
+   y mecanismos de circulación) se calcula con el coeficiente de expansión **propio** de cada caso:
+   `U_obs` sobre variables observacionales/ERA5, `U_sist` sobre las variables del propio sistema.
+   Se **elimina** el `U_obs` impuesto sobre campos de modelo (divergencia corregida respecto al
+   borrador). Razón: separa limpiamente **proceso** (fidelidad de teleconexión) de **timing**
+   (skill), que son los dos ejes del paper. Válido aun siendo hindcasts; además, como el cribado
+   SST (D-10) ya selecciona sistemas con `U_sist ≈ U_obs`, en SST ambas convenciones casi coinciden
+   (la diferencia se nota en precip y circulación). La ambigüedad de signo de `U_sist` se resuelve
+   con la convención determinista de **D-5**.
+2. **Cuatro métricas objetivas** (calculadas por celda `(cuenca, lead)`; ver cubo en D-13):
+   - **(M1) Fidelidad de patrón** — **coeficiente de congruencia** (robusto al signo) como primaria
+     + **correlación de patrón centrada** como secundaria, entre `Rg_obs(U_obs)` y `Rg_modelo(U_sist)`
+     para cada campo, sobre **dominios fijados a priori** (results-blind). **Faro** para el
+     scatter/mapa = **footprint de precip** (la teleconexión de lluvia); los campos de circulación
+     (u/v/q/mslp) son **diagnóstico de mecanismo**, no entran en el escalar único.
+   - **(M2) Fuerza de acoplamiento** — `rUV = corr(U_sist, V_sist)` (MCA propio) + **SCF**, frente a
+     los valores de obs.
+   - **(M3) Puente fidelidad↔skill** — **scatter** de M1 (fidelidad de precip) vs **ACC** de lluvia
+     JAS (D-10), **resultado central** del paper; alimenta la figura de predecibilidad (D-13).
+   - **(M4) Incertidumbre** — **bootstrap sobre años y sobre miembros** → CIs en cada escalar;
+     reportar **media de ensemble vs distribución entre miembros**; en la estadística, **centro**
+     (D-11) y **lead** (D-13) son **no-independientes** (no pooling ingenuo).
+
+**Dominios y ponderación de las métricas (2026-06-15).** Sobre qué región se calcula cada métrica:
+- **Footprint SST** → caja de la **cuenca predictora** (ETPAC/ETATL/MED, las del MCA) + SST global
+  como diagnóstico de cargas remotas espurias.
+- **Footprint precip (faro M1)** → caja **SAHEL** (solo tierra, GPCC), caja dura.
+- **Mecanismo / circulación** → el "puente" dinámico **no vive en una caja obvia y es distinto por
+  cuenca** (igual que las variables): **sectores pre-registrados** por la vía física fuente→Sahel
+  (PAC = pan-tropical para χ200/Walker; ATL = Atlántico trop.+África O.; MED = Med–Sáhara–Sahel; en
+  `config.yaml: teleconnection_metrics.mechanism_sectors`). La métrica de patrón es **congruencia/
+  pattern-corr ponderada por `|Rg_obs|`** (se mide donde la dinámica **observada** actúa → results-
+  blind y sin borde de caja ajustable, evita dilución del lejano-campo), con **peso de área
+  `cos(lat)`** y máscara mar/tierra. **Sensibilidad:** máscara de **significancia de campo observada**
+  (opción ii). Esto evita el cherry-picking del borde y es coherente con M1 (la fidelidad se evalúa
+  donde existe la teleconexión, no donde se puso una caja).
+
+**Impacto.** 🟥 Define las figuras y los números cuantitativos de la 2ª parte; corrige una
+convención del borrador (P1).
+
+---
+
+## D-13 · Diseño del análisis de teleconexión: per-cuenca + cubo de leads + figura síntesis  🟥  *(APROBADA 2026-06-15)*
+
+**Método actual (borrador).** El cribado de SST exige que un sistema pase **las tres cuencas**
+(PAC, ATL, MED) a un lead dado (AND global) → resultan ~5 sistemas; el análisis de teleconexión se
+restringe a ese subconjunto y se centra en **lead 1** (aunque el skill se calcula a leads 1–4).
+
+**Problemas.**
+- **(P1) El AND global condiciona la muestra sobre el propio resultado.** La tesis central es
+  "fidelidad → skill" (M3); filtrar antes por "pasa las 3 cuencas" **restringe el rango del
+  predictor** (range restriction) → **atenúa/sesga** justo esa relación, y convierte una
+  **hipótesis comprobable** en un **filtro impuesto** (petición de principio).
+- **(P2) Confla tres teleconexiones físicamente distintas** (ENSO-Sahel, Atl-Sahel, Med-Sahel): un
+  sistema bueno en MED y malo en PAC se descarta entero.
+- **(P3) Mata el tamaño muestral** justo para la estadística objetiva de la 2ª parte (CIs, ranking).
+- **(P4) Centrar en lead 1** desaprovecha el eje de predecibilidad.
+
+**Decisión (2026-06-15).**
+1. **Cribado per-cuenca, no AND global.** Para analizar la teleconexión de la cuenca *b* a un lead
+   solo se exige que el sistema pase el gate de *b* a ese lead (gate mínimo: que exista el modo SST
+   al que responder). Tres análisis paralelos por cuenca.
+2. **Conjunto amplio para el scatter.** El resultado central M3 se reporta sobre el conjunto más
+   amplio defendible (todos, o todos los que pasan el gate por-cuenca), para un test honesto sin
+   restricción de rango. **Centro = unidad de independencia** (D-11) en los estadísticos.
+3. **Eje lead completo (1–4) desde el principio.** El análisis es un **cubo
+   `sistemas × cuencas × leads`**; cada celda lleva un **MCA propio** (→ fidelidad M1/M2) y un
+   **ACC** de lluvia JAS (→ skill). El **gate del cribado es per `(cuenca, lead)`**. El **lead es
+   no-independiente** (autocorrelado dentro de un sistema) → tratarlo como tal (scatter por lead, o
+   lead modelado; nunca pooling `sistema×lead` como puntos independientes). Interpretación física:
+   **lead corto = memoria de SST inicializada** (persistencia); **lead largo = teleconexión generada
+   por la dinámica del modelo** (test más exigente) → la **co-decadencia fidelidad/skill con el
+   lead, por cuenca**, es el argumento mecanicista del paper.
+4. **Figura síntesis "mapa de predecibilidad" (`cuenca × sistema × lead`) — ABIERTA.** Se decide al
+   ver resultados. Candidatas (evitar **3D literal**, mal visto en revisión): **(a) trayectorias en
+   el plano fidelidad–skill** (cada sistema una polilínea sobre los leads; faro narrativo);
+   **(b) heatmap con colormap bivariado** (color 2D = skill × fidelidad; resumen exhaustivo);
+   **(c) huellas radiales** por sistema. Guardarraíles: escala de color común entre cuencas, orden
+   de filas por centro, stippling de significancia (bootstrap, M4).
+
+**Impacto.** 🟥 Cambia qué sistemas entran y sobre qué muestra se hacen las afirmaciones centrales;
+multiplica el análisis por el eje lead.
+
+---
+
+## D-15 · Datasets observacionales de referencia (SST y precip)  🟧  *(APROBADA 2026-06-15)*
+
+**Contexto.** Elección de la "verdad" observacional para el MCA, el cribado de SST (ACC) y la
+verificación de lluvia. **No se exige convergencia con el MATLAB**; se elige por mérito para este
+estudio (periodo 1993–2016, cuencas trop. Pacífico/Atlántico/Mediterráneo, lluvia del Sahel).
+
+**Decisión.**
+- **SST → OISST v2.1 (primario).** 0.25°, satelital: mejor resolución para el **Mediterráneo**
+  (cuenca pequeña/costa compleja, donde HadISST 1° o ERSST 2° pierden detalle); 1993–2016 es plena
+  era satelital. **Twin de SST opcional/diferido** (HadISST o ERSSTv5) para incertidumbre observacional.
+- **Precip → GPCC Full Data Reconstruction (primario).** **Gauge puro** → árbitro
+  **independiente** del skill (CHIRPS mezcla satélite IR + estaciones, es blended) y estándar en la
+  literatura del Sahel; a 1°/mensual/interanual la alta resolución de CHIRPS (0.05°) se pierde al
+  regriddear.
+- **Twins de robustez — OPCIONALES y al mismo nivel para ambas variables** (incertidumbre
+  observacional; se deciden al ver resultados, no entran en el pipeline por defecto):
+  **ERSSTv5/HadISST** para SST y **CHIRPS** para precip. CHIRPS ataca el caveat real de **densidad
+  decreciente de pluviómetros** en el Sahel (cubre 1981–presente, 50°S–50°N → todo 1993–2016): si
+  el resultado se sostiene con un producto de naturaleza distinta, es una robustez potente. En
+  `config.yaml: observations.*.robustness_optional`.
+
+**Impacto.** 🟧 Mejora robustez/independencia del árbitro; no cambia el método.
+
+---
+
 ## Resumen para aprobar
 
 | ID  | Tema | Impacto | Recomendación | Estado |
@@ -402,6 +549,10 @@ vs material suplementario).
 | D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ⏳ aprobada (se materializa en preprocesado) |
 | D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ implementada (`analysis/sst_skill.py`) · ⏳ datos reales + ubic. sensibilidad |
 | D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟩 | Pool por **elegibilidad** ciega a resultados; **2 versiones/centro** (primaria+sensibilidad, conteo por centro; ECCC=2 componentes/versión); NCEP entra sin humedad, BOM nuevo entra; periodo = reforecast común **1993–2016** (no forecast); no esconder fallos; flujo PRISMA + snapshot fechado | ✅ **CERRADO** (snapshot 2026-06-04/05): pool + periodo + NCEP (1993–2016+caveat) + ECCC (CanSIPSv2 sensibilidad, elegible) |
+| D-12 | Comparación objetiva de teleconexiones + convención de proyección | 🟥 | **Opción A unificada** (`U_sist` propio en todo el bloque; se corrige el `U_obs` impuesto sobre modelos); 4 métricas: congruencia/pattern-corr de patrón (faro = precip), rUV+SCF, scatter fidelidad↔ACC (central), bootstrap años+miembros con centro/lead no-independientes | ✅ **APROBADA** (2026-06-15) · ⏳ implementar en análisis 2ª parte |
+| D-13 | Diseño análisis teleconexión: per-cuenca + cubo de leads + figura | 🟥 | Cribado **per-cuenca** (no AND); **conjunto amplio** para el scatter; **cubo sistemas × cuencas × leads (1–4)**, gate per `(cuenca,lead)`, lead no-independiente; figura "mapa de predecibilidad" **abierta** (trayectorias / colormap bivariado / huellas; sin 3D literal) | ✅ **APROBADA** (2026-06-15) · ⏳ implementar |
+| D-14 | Plan de figuras (manuscrito + suplementario) | 🟧 | Manuscrito **destilado** (7 figs: regiones, obs benchmark, mecanismo obs por cuenca a–c, cribado, footprint precip, **trayectorias faro F6**, **heatmap bivariado F7**) + suplementario = **cubo completo** + robustez. Mecanismo de sistemas = escalar en manuscrito, mapas en supp. Ver `docs/figure_plan.md` | ✅ **APROBADA** (2026-06-15) · F6/F7 abiertas |
+| D-15 | Datasets observacionales de referencia | 🟧 | Primarios: SST = **OISST v2.1** (mejor para el Med), precip = **GPCC** (gauge puro, árbitro independiente). Twins de robustez **opcionales y al mismo nivel**: ERSSTv5/HadISST (SST) y CHIRPS (precip). No convergencia con MATLAB | ✅ **APROBADA** (2026-06-15) · ⏳ descargar primarios |
 
 **Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
 empezar: el core (`src/sahelsst/core/`) con tests contra referencias MATLAB —documentando las
