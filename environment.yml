@@ -12,16 +12,17 @@ dependencies:
   - netcdf4
   - h5netcdf
   - bottleneck
-  # --- regridding / geo ---
+  # --- regridding / geo / dinámica ---
   - xesmf
   - esmpy
   - cartopy
   - matplotlib
+  - windspharm        # ψ/χ, viento divergente/rotacional (campos derivados, D-16)
   # --- descarga de datos ---
   - cdsapi          # ERA5 + C3S seasonal (Climate Data Store)
   - requests
-  # --- orquestación ---
-  - snakemake-minimal
+  # --- orquestación: script plano scripts/03_preprocess.py (D-16). Snakemake opcional
+  #     más adelante (requiere canal bioconda; no se incluye para no atarlo ahora). ---
   # --- calidad / tests ---
   - pytest
   - ruff

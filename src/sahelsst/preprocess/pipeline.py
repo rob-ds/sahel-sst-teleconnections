@@ -1,0 +1,122 @@
+"""Etapas uniformes del preprocesado (D-16), aplicadas igual a toda fuente adaptada.
+
+Orden (por campo): media de ensemble → extracción JAS por lead → (derivar χ/ψ/flujo) →
+anomalía con deriva corregida → regrid 1°. Los `processed` resultantes son NEUTROS.
+`linear_detrend` y `standardize_precip` pertenecen a la CAPA DE ANÁLISIS (no a `processed`),
+pero viven aquí como utilidades para reutilizarlas.
+
+Deterministas implementadas; regrid (xesmf) y derivados (windspharm) usan import perezoso
+y requieren el env `sahelsst`.
+"""
+from __future__ import annotations
+
+import numpy as np
+import xarray as xr
+
+from . import model as M
+
+# lead → start month (D-13): lead 1=Jun, 2=May, 3=Abr (JAS completo con fM C3S 1-6)
+LEAD_TO_START = {1: 6, 2: 5, 3: 4}
+
+
+# --------------------------------------------------------------------------- #
+# Ensemble
+# --------------------------------------------------------------------------- #
+def ensemble_mean(da: xr.DataArray) -> tuple[xr.DataArray, xr.DataArray]:
+    """Devuelve (media, spread=std) sobre la dim de miembros si existe; si no, (da, None)."""
+    if M.DIM_MEMBER not in da.dims:
+        return da, None
+    return da.mean(M.DIM_MEMBER, keep_attrs=True), da.std(M.DIM_MEMBER, keep_attrs=True)
+
+
+# --------------------------------------------------------------------------- #
+# Extracción estacional / lead
+# --------------------------------------------------------------------------- #
+def extract_jas_by_lead(da: xr.DataArray, leads=M.ANALYSIS_LEADS) -> xr.DataArray:
+    """Forecast (forecast_reference_time, forecastMonth, lat, lon) → (year, lead, lat, lon) JAS.
+
+    Para cada lead se toma su start month (LEAD_TO_START), los forecastMonth cuyo mes válido
+    (`start + fM − 1`) ∈ {7,8,9}, y se promedia JAS. Requiere coords `start_month`, `year`.
+    """
+    frt = "forecast_reference_time"
+    out = []
+    for lead in leads:
+        sm = LEAD_TO_START[lead]
+        sub = da.where(da["start_month"] == sm, drop=True)
+        fmonths = [m - sm + 1 for m in M.SEASON_MONTHS]      # fM que caen en JAS
+        sub = sub.sel(forecastMonth=fmonths).mean("forecastMonth", keep_attrs=True)
+        sub = sub.swap_dims({frt: "year"}).reset_coords(drop=True)
+        out.append(sub.assign_coords(lead=lead))
+    return xr.concat(out, dim="lead")
+
+
+def extract_jas_obs(da: xr.DataArray) -> xr.DataArray:
+    """Obs/reanálisis mensual (time, lat, lon) → (year, lat, lon) media JAS por año."""
+    jas = da.sel(time=da["time"].dt.month.isin(M.SEASON_MONTHS))
+    return jas.groupby(jas["time"].dt.year).mean("time", keep_attrs=True).rename({"year": "year"})
+
+
+# --------------------------------------------------------------------------- #
+# Anomalías con deriva corregida (D-16)
+# --------------------------------------------------------------------------- #
+def anomaly_drift(da: xr.DataArray, baseline=M.BASELINE) -> xr.DataArray:
+    """Anomalía vs climatología PROPIA por (lead, punto) [forecast] o por punto [obs].
+
+    Para forecasts la dim `lead` ya separa cada start → la media climatológica por (lead, punto)
+    sobre el baseline elimina la deriva dependiente del lead.
+    """
+    y = da["year"]
+    clim = da.sel(year=slice(baseline[0], baseline[1])).mean("year", keep_attrs=True)
+    return (da - clim)
+
+
+# --------------------------------------------------------------------------- #
+# Derivados (windspharm) — malla GLOBAL; import perezoso (env sahelsst)
+# --------------------------------------------------------------------------- #
+def derive_circulation(u: xr.DataArray, v: xr.DataArray) -> dict[str, xr.DataArray]:
+    """χ (velocity potential), ψ (streamfunction) y viento divergente desde (u, v) GLOBALES.
+
+    Operaciones LINEALES → conmutan con el detrend (D-16). Requiere `windspharm`.
+    """
+    from windspharm.xarray import VectorWind  # perezoso
+    w = VectorWind(u, v)
+    chi = w.velocitypotential()
+    psi = w.streamfunction()
+    uchi, vchi = w.irrotationalcomponent()
+    return {"chi": chi, "psi": psi, "uchi": uchi, "vchi": vchi}
+
+
+def moisture_flux(q: xr.DataArray, u: xr.DataArray, v: xr.DataArray) -> dict[str, xr.DataArray]:
+    """Flujo de humedad q·u, q·v (NO lineal → calcular aquí y luego anomalía/detrend)."""
+    return {"qu": (q * u).rename("qu"), "qv": (q * v).rename("qv")}
+
+
+# --------------------------------------------------------------------------- #
+# Regrid a 1° (xesmf) — import perezoso (env sahelsst)
+# --------------------------------------------------------------------------- #
+def regrid_to_1deg(da: xr.DataArray, method: str = "bilinear") -> xr.DataArray:
+    """Regrid a la malla común 1° (D-16). `method`: 'bilinear' (suaves) | 'conservative' (precip).
+
+    Regrid ENMASCARADO recomendado para SST/precip (no contaminar costas) — TODO: pasar máscara.
+    """
+    import xesmf as xe  # perezoso
+    target = M.target_grid_1deg()
+    regridder = xe.Regridder(da.to_dataset(name=da.name), target, method, periodic=True)
+    return regridder(da, keep_attrs=True)
+
+
+# --------------------------------------------------------------------------- #
+# CAPA DE ANÁLISIS (no se hornea en processed): detrend + estandarización
+# --------------------------------------------------------------------------- #
+def linear_detrend(da: xr.DataArray, dim: str = "year") -> xr.DataArray:
+    """Quita la tendencia lineal por punto a lo largo de `dim` (D-16). Switch de análisis."""
+    coef = da.polyfit(dim=dim, deg=1)
+    trend = xr.polyval(da[dim], coef.polyfit_coefficients)
+    return da - trend
+
+
+def standardize_precip(da: xr.DataArray, dim: str = "year"
+                       ) -> tuple[xr.DataArray, xr.DataArray]:
+    """z-score por punto a lo largo de `dim` (solo precip, D-16). Devuelve (z, std)."""
+    std = da.std(dim, keep_attrs=False)
+    return da / std, std
