@@ -1,7 +1,7 @@
 # Plan de figuras (D-14)
 
 > **Aprobado 2026-06-15.** Acompaña a D-12 (métricas objetivas + opción A) y D-13 (diseño
-> per-cuenca + cubo de leads). Principio rector dado el tamaño del cubo (3 cuencas × 4 leads ×
+> per-cuenca + cubo de leads). Principio rector dado el tamaño del cubo (3 cuencas × 3 leads ×
 > 18 sistemas / 9 centros):
 >
 > **Manuscrito = destilado** (observación + composite multi-modelo + las dos figuras de síntesis).
@@ -11,7 +11,7 @@
 
 ## Cubo de análisis
 
-`sistemas (9 centros × 2 versiones) × cuencas (ETPAC, ETATL, MED) × leads (1–4)`. Cada celda:
+`sistemas (9 centros × 2 versiones) × cuencas (ETPAC, ETATL, MED) × leads (1–3, JAS completo)`. Cada celda:
 **MCA propio** (opción A, `U_sist`) → fidelidad (M1 congruencia/pattern-corr; M2 rUV+SCF) y
 **ACC** de lluvia JAS (D-10) → skill. Gate del cribado **per `(cuenca, lead)`** (D-13).
 
@@ -39,7 +39,7 @@ se explican igual): PAC = χ200/viento divergente; ATL = uvq850; MED = vq850/q85
 | **F3** | **Mecanismo observado (ERA5)**, **tres bloques a–c, uno por cuenca, cada uno con SUS variables** (PAC χ200; ATL uvq850; MED vq850+mslp). NO homogénea. | vía física | original (re-enfocado) |
 | **F4** | Cribado SST (D-10) destilado: matriz `sistema × lead` (3 paneles cuenca) del índice de skill SST (área campo-significativa + MSSS) con el gate marcado + Taylor SST. | D-10/D-13 | mejorado |
 | **F5** | Fidelidad destilada: **solo footprint de precip** (variable común) — obs vs composite multi-modelo vs diferencia, con congruencia anotada. | M1 (faro) | re-enfocado |
-| **F6** | **FARO — trayectorias fidelidad–skill**: cada sistema una polilínea sobre leads 1→4, panel por cuenca, color por centro. | M3 | **nuevo · ABIERTA** |
+| **F6** | **FARO — trayectorias fidelidad–skill**: cada sistema una polilínea sobre leads 1→3, panel por cuenca, color por centro. | M3 | **nuevo · ABIERTA** |
 | **F7** | **Síntesis — heatmap bivariado** `sistema × lead` (3 paneles), color 2D = skill × fidelidad; columna extra = fidelidad de mecanismo (escalar). | M3/síntesis | **nuevo · ABIERTA** |
 
 **El mecanismo de los sistemas** no va como mapas al manuscrito: entra como **escalar** (congruencia

@@ -34,8 +34,14 @@
 > unificada** (todo el bloque de teleconexión con el coeficiente de expansión **propio** de cada
 > caso, `U_sist`; se corrige el `U_obs` impuesto sobre campos de modelo del borrador). **D-13:**
 > cribado **per-cuenca** (no AND de las tres) + **conjunto amplio** para el scatter fidelidad↔skill
-> + **eje lead 1–4** completo (cubo sistemas × cuencas × leads). Figura síntesis "mapa de
+> + **eje lead** (cubo sistemas × cuencas × leads). Figura síntesis "mapa de
 > predecibilidad" queda **abierta** (decidir al ver resultados).
+>
+> **2026-06-16 — D-16 APROBADA + leads revisados.** Cubo a **leads 1–3** (JAS completo; C3S solo da
+> leadtime 1–6, verificado contra CDS) — D-13 actualizada. **D-16** (preprocesado D-9 + convenciones):
+> `processed` neutro (anomalías físicas con deriva corregida); **detrend lineal** a todo como switch
+> de análisis (primario on, **suplemento = estudio completo off**); precip estandarizada por punto;
+> regresión sobre campo-como-entra; baseline 1993–2016. Observaciones primarias (OISST/GPCC) ya en disco.
 
 Leyenda de impacto:
 - 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
@@ -489,14 +495,23 @@ restringe a ese subconjunto y se centra en **lead 1** (aunque el skill se calcul
 2. **Conjunto amplio para el scatter.** El resultado central M3 se reporta sobre el conjunto más
    amplio defendible (todos, o todos los que pasan el gate por-cuenca), para un test honesto sin
    restricción de rango. **Centro = unidad de independencia** (D-11) en los estadísticos.
-3. **Eje lead completo (1–4) desde el principio.** El análisis es un **cubo
-   `sistemas × cuencas × leads`**; cada celda lleva un **MCA propio** (→ fidelidad M1/M2) y un
+3. **Eje lead = 1, 2, 3 con JAS COMPLETO** (revisado 2026-06-16; antes "1–4"). El análisis es un
+   **cubo `sistemas × cuencas × leads`**; cada celda lleva un **MCA propio** (→ fidelidad M1/M2) y un
    **ACC** de lluvia JAS (→ skill). El **gate del cribado es per `(cuenca, lead)`**. El **lead es
    no-independiente** (autocorrelado dentro de un sistema) → tratarlo como tal (scatter por lead, o
    lead modelado; nunca pooling `sistema×lead` como puntos independientes). Interpretación física:
    **lead corto = memoria de SST inicializada** (persistencia); **lead largo = teleconexión generada
    por la dinámica del modelo** (test más exigente) → la **co-decadencia fidelidad/skill con el
    lead, por cuenca**, es el argumento mecanicista del paper.
+   - **Por qué 1–3 y no 1–4 (verificado contra CDS, 2026-06-16):** C3S solo ofrece `leadtime_month`
+     1–6 (=lag 0–5; el 7 devuelve **400 Bad Request**, no `MarsNoDataError`). Con `fM1 = mes de init`
+     (mes válido = `start + fM − 1`), **JAS completo (Jul-Ago-Sep) solo se forma para inicios
+     Abr/May/Jun** (leads 3/2/1); el inicio **Marzo (lead 4) no alcanza Septiembre** (necesitaría
+     fM7). Re-descargar no resuelve (el fM7 no existe en C3S). Se elige **leads 1–3 full-JAS** (justo
+     y consistente entre todos los sistemas) frente a un lead-4 incompleto/sesgado. El start de Marzo
+     (ya descargado) queda como posible sensibilidad "JA a lead 4".
+   - **NorCPM1** tiene 7 pasos (lag 0–6); se **alinea a C3S quedándose con lag 0–5**, con extracción
+     de JAS por **mes válido verificado** (su calendario es `months since 1900`). Su lag 6 se descarta.
 4. **Figura síntesis "mapa de predecibilidad" (`cuenca × sistema × lead`) — ABIERTA.** Se decide al
    ver resultados. Candidatas (evitar **3D literal**, mal visto en revisión): **(a) trayectorias en
    el plano fidelidad–skill** (cada sistema una polilínea sobre los leads; faro narrativo);
@@ -534,6 +549,60 @@ estudio (periodo 1993–2016, cuencas trop. Pacífico/Atlántico/Mediterráneo, 
 
 ---
 
+## D-16 · Preprocesado (D-9) y convenciones de análisis  🟥  *(APROBADA 2026-06-16)*
+
+**Contexto.** Cómo se pasa del crudo (C3S, ERA5, NorCPM1, OISST, GPCC) a los campos
+analizables, y qué convenciones de anomalías/detrend/estandarización usa el análisis. Decidido en
+discusión 2026-06-16 (independiente de lo hecho en MATLAB donde proceda).
+
+**Arquitectura: adaptadores de fuente → modelo común → pipeline uniforme → `processed` NEUTRO.**
+Toda la heterogeneidad (nombres, lon 0–360→−180..180, calendario, unidades, orientación, concat de
+décadas GPCC, GRIB de NorCPM) vive en **adaptadores por fuente**; a partir de ahí, **un solo
+pipeline** se aplica igual a todos. Los `processed` son **neutros**: media de ensemble, JAS,
+anomalías con deriva corregida, unidades físicas, enmascarado, 1° (+ spread). El **detrend y la
+estandarización de precip son transformaciones de la CAPA DE ANÁLISIS**, no se hornean en disco.
+
+**Pipeline por campo:** media de ensemble (sobre `number` C3S / `ensemble0` NorCPM, +spread) →
+extracción **JAS por mes válido**, leads 1–3 (D-13) → (derivar χ/ψ/flujo si aplica) → **anomalía
+vs climatología PROPIA `(start, lead, punto)`** (corrige deriva del hindcast) → regrid a **1°**
+(conservativo precip, bilineal resto, enmascarado) → *(capa de análisis: detrend, estandarización)*.
+
+**Decisiones.**
+1. **Anomalías (1a/1b).** Cada modelo vs su climatología propia `(start, lead)` (deriva); obs vs la
+   suya. **Baseline común 1993–2016** (disponibilidad C3S; ERA5/OISST/GPCC igualadas por *match*).
+   **Periodo completo** en MCA y ACC (sin leave-one-year-out, por simplicidad).
+2. **Detrend (6b).** **Lineal, por punto, 1993–2016**, aplicado a **obs y a TODOS los sistemas,
+   cada uno por su propia tendencia**, y a **TODAS las variables** (SST, precip, circulación,
+   derivados) → el estudio entero vive en la **banda interanual** (coherente con el título;
+   evita que el modo líder del MCA sea la tendencia coincidente en 24 años). **NO** Butterworth (el
+   high-pass de 8 años es frágil en 24 años; D-7 queda implementado pero no se usa en el estudio).
+   Es un **switch global de análisis** (`detrend on/off`): **primario = on**; **suplementario =
+   estudio COMPLETO con detrend off** (MCA, homogéneas/heterogéneas, mecanismo, fidelidad, scatter,
+   ACC y figuras) → cuantifica el aporte de la tendencia y prueba robustez.
+3. **Estandarización (6a/6c).** Solo la **precip** se estandariza (**z-score por punto**), como
+   predictando del MCA (→ matriz híbrida: SST en covarianza, precip en correlación; peso uniforme en
+   el Sahel). El resto **no**. Los **coeficientes de expansión** se estandarizan (varianza unidad).
+   **Mapas de regresión = regresar el EC sobre el campo TAL COMO entró**: precip → estandarizada
+   (std/std), SST/circulación → físicas (**unidad/std**). Se **conserva la std de precip por punto**
+   para reconstruir el footprint físico (mm·mes⁻¹/std) como **diagnóstico de amplitud** (suplemento).
+4. **Regrid.** Malla común **1°** (360×180, lon −180..180). Conservativo para precip; bilineal para
+   SST/vientos/mslp/q; regrid **enmascarado** en SST/precip (no contaminar costas).
+5. **Derivados (windspharm).** χ/ψ/viento divergente sobre malla **global** 1° (armónicos esféricos);
+   al ser **lineales conmutan** con el detrend. **Flujo de humedad `q·u` es no lineal** → se calcula
+   sobre medias estacionales y luego pasa por anomalía→detrend como un campo más.
+6. **Unidades.** SST→°C, precip→mm/mes (C3S `tprate` [m/s] requiere conversión), viento m/s, q kg/kg.
+   (Las anomalías hacen las unidades casi irrelevantes para el MCA; se fijan por los mapas.)
+7. **Persistencia.** `interim` (SSD): medias de ensemble estacionales JAS + spread. `processed`
+   (SSD): anomalías físicas con deriva corregida + spread. **Per-miembro solo para los índices
+   clave** (SST de cuenca, precip Sahel) para fiabilidad (M4). NorCPM1 alineado a lag 0–5 (D-13).
+8. **Orquestación.** Empezar con **`scripts/03_preprocess.py`** config-driven y resumible
+   (skip-existing), al estilo de los de descarga; Snakemake opcional si el DAG crece.
+
+**Impacto.** 🟥 Define todas las entradas numéricas del análisis (modos, mapas, skill) y un
+suplemento completo sin detrend.
+
+---
+
 ## Resumen para aprobar
 
 | ID  | Tema | Impacto | Recomendación | Estado |
@@ -550,9 +619,10 @@ estudio (periodo 1993–2016, cuencas trop. Pacífico/Atlántico/Mediterráneo, 
 | D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ implementada (`analysis/sst_skill.py`) · ⏳ datos reales + ubic. sensibilidad |
 | D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟩 | Pool por **elegibilidad** ciega a resultados; **2 versiones/centro** (primaria+sensibilidad, conteo por centro; ECCC=2 componentes/versión); NCEP entra sin humedad, BOM nuevo entra; periodo = reforecast común **1993–2016** (no forecast); no esconder fallos; flujo PRISMA + snapshot fechado | ✅ **CERRADO** (snapshot 2026-06-04/05): pool + periodo + NCEP (1993–2016+caveat) + ECCC (CanSIPSv2 sensibilidad, elegible) |
 | D-12 | Comparación objetiva de teleconexiones + convención de proyección | 🟥 | **Opción A unificada** (`U_sist` propio en todo el bloque; se corrige el `U_obs` impuesto sobre modelos); 4 métricas: congruencia/pattern-corr de patrón (faro = precip), rUV+SCF, scatter fidelidad↔ACC (central), bootstrap años+miembros con centro/lead no-independientes | ✅ **APROBADA** (2026-06-15) · ⏳ implementar en análisis 2ª parte |
-| D-13 | Diseño análisis teleconexión: per-cuenca + cubo de leads + figura | 🟥 | Cribado **per-cuenca** (no AND); **conjunto amplio** para el scatter; **cubo sistemas × cuencas × leads (1–4)**, gate per `(cuenca,lead)`, lead no-independiente; figura "mapa de predecibilidad" **abierta** (trayectorias / colormap bivariado / huellas; sin 3D literal) | ✅ **APROBADA** (2026-06-15) · ⏳ implementar |
+| D-13 | Diseño análisis teleconexión: per-cuenca + cubo de leads + figura | 🟥 | Cribado **per-cuenca** (no AND); **conjunto amplio** para el scatter; **cubo sistemas × cuencas × leads (1–3, JAS completo)** — C3S solo da leadtime 1–6 → lead-4/Marzo no alcanza Sep (verificado 2026-06-16); gate per `(cuenca,lead)`, lead no-independiente; NorCPM1 alineado a lag 0–5; figura "mapa de predecibilidad" **abierta** | ✅ **APROBADA** (2026-06-15; leads revisados 2026-06-16) · ⏳ implementar |
 | D-14 | Plan de figuras (manuscrito + suplementario) | 🟧 | Manuscrito **destilado** (7 figs: regiones, obs benchmark, mecanismo obs por cuenca a–c, cribado, footprint precip, **trayectorias faro F6**, **heatmap bivariado F7**) + suplementario = **cubo completo** + robustez. Mecanismo de sistemas = escalar en manuscrito, mapas en supp. Ver `docs/figure_plan.md` | ✅ **APROBADA** (2026-06-15) · F6/F7 abiertas |
-| D-15 | Datasets observacionales de referencia | 🟧 | Primarios: SST = **OISST v2.1** (mejor para el Med), precip = **GPCC** (gauge puro, árbitro independiente). Twins de robustez **opcionales y al mismo nivel**: ERSSTv5/HadISST (SST) y CHIRPS (precip). No convergencia con MATLAB | ✅ **APROBADA** (2026-06-15) · ⏳ descargar primarios |
+| D-15 | Datasets observacionales de referencia | 🟧 | Primarios: SST = **OISST v2.1** (mejor para el Med), precip = **GPCC** (gauge puro, árbitro independiente). Twins de robustez **opcionales y al mismo nivel**: ERSSTv5/HadISST (SST) y CHIRPS (precip). No convergencia con MATLAB | ✅ **APROBADA** (2026-06-15) · ✅ primarios descargados |
+| D-16 | Preprocesado (D-9) y convenciones de análisis | 🟥 | Adaptadores→pipeline uniforme→`processed` **neutro** (anomalías físicas con deriva corregida `(start,lead)`+spread, 1°). **Detrend lineal** (no Butterworth) a TODO (obs+sistemas, todas las variables) como **switch de análisis**: primario on, **suplemento = estudio completo off**. Precip estandarizada (z-score/punto); EC unit-variance; regresión sobre campo-como-entra. Baseline 1993–2016, periodo completo. Regrid conservativo precip/bilineal resto | ✅ **APROBADA** (2026-06-16) · ⏳ implementar |
 
 **Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
 empezar: el core (`src/sahelsst/core/`) con tests contra referencias MATLAB —documentando las
