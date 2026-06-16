@@ -1,83 +1,87 @@
 #!/usr/bin/env python3
 """Preprocesado (D-9 / D-16): crudo → `processed` NEUTRO (CF-NetCDF).
 
-Orquesta adaptadores + pipeline uniforme por `(dataset, variable[, nivel], lead)`. Resumible
-(salta lo ya presente). Requiere el env `sahelsst` (xesmf/windspharm) para ejecutar de verdad;
-`--dry-run` (enumeración) funciona en `base`.
+Orquesta adaptadores + pipeline uniforme. Resumible (salta lo ya presente). Requiere el env
+`sahelsst` (xesmf/windspharm) para ejecutar; `--dry-run` (enumeración) funciona en `base`.
 
-ESTADO: esqueleto (2026-06-16). La enumeración de jobs y el flujo están definidos; partes del
-procesado dependen de TODOs en `adapters`/`pipeline` (calendario NorCPM, unidades, regrid/derivados)
-que se completan/testean con el env creado.
+Jobs:
+- Obs/reanálisis (era5/oisst/gpcc): uno por variable[,nivel] (sin lead) → un fichero.
+- Forecast (c3s/norcpm1): uno por (sistema, variable[,nivel]); produce los 3 leads en UNA
+  lectura del crudo, con media de ensemble, **spread** (M4) y, para SST/precip, **índices por
+  miembro** `(member, lead, year, region)` (M4). El detrend/estandarización son de análisis.
 
 Ejemplos:
     python scripts/03_preprocess.py --dry-run
     conda run -n sahelsst python scripts/03_preprocess.py --source oisst
-    conda run -n sahelsst python scripts/03_preprocess.py --source c3s --var sst
+    conda run -n sahelsst python scripts/03_preprocess.py --source c3s --var sst --limit 1
 """
 from __future__ import annotations
 
 import argparse
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from sahelsst.config import data_dir, load_config, study_years  # noqa: E402
-from sahelsst.preprocess import model as M                       # noqa: E402
-from sahelsst.preprocess import adapters as A                    # noqa: E402
-from sahelsst.preprocess import pipeline as P                    # noqa: E402
+from sahelsst.config import data_dir, load_config  # noqa: E402
+from sahelsst.preprocess import model as M          # noqa: E402
+from sahelsst.preprocess import adapters as A       # noqa: E402
+from sahelsst.preprocess import pipeline as P       # noqa: E402
+
+# Regiones con índice por miembro (M4): SST→cuencas, precip→Sahel.
+_INDEX_REGIONS = {"sst": ("ETPAC", "ETATL", "MED"), "tp": ("SAHEL",)}
 
 
 @dataclass
 class PreJob:
     dataset: str            # c3s | era5 | oisst | gpcc | norcpm1
-    canon_var: str          # sst|tp|msl|u|v|q|olr
+    canon_var: str          # sst|tp|msl|u|v|q
     level: int | None
-    lead: int | None        # None para obs/reanálisis
-    out_path: Path
+    tag: str | None         # sistema forecast (p.ej. ecmwf_s51) | None (obs)
+    out_path: Path          # obs: fichero; forecast: base (stem) para derivar *_lead{L}.nc
     label: str
+    leads: tuple = field(default_factory=tuple)   # forecast: leads; () para obs
 
+    @property
+    def is_forecast(self) -> bool:
+        return self.dataset in ("c3s", "norcpm1")
 
-def _processed_dir(cfg) -> Path:
-    return data_dir("processed", cfg)
+    def expected_outputs(self) -> list[Path]:
+        if not self.is_forecast:
+            return [self.out_path]
+        stem = self.out_path.stem
+        return [self.out_path.with_name(f"{stem}_lead{L}.nc") for L in self.leads]
 
 
 def enumerate_jobs(cfg, source: str) -> list[PreJob]:
-    """Enumera los `processed` esperados a partir del config (cubo D-13/D-16).
-
-    Forecast (c3s/norcpm1): un fichero por (sistema, variable[,nivel], lead).
-    Obs/reanálisis (era5/oisst/gpcc): un fichero por variable[,nivel] (sin lead).
-    """
-    out = _processed_dir(cfg)
-    leads = cfg["forecast"].get("analysis_leads", list(M.ANALYSIS_LEADS))
+    out = data_dir("processed", cfg)
+    leads = tuple(cfg["forecast"].get("analysis_leads", list(M.ANALYSIS_LEADS)))
     jobs: list[PreJob] = []
 
     # --- Forecast: C3S (pool) + NorCPM1 ---
+    fc_sources = []
     if source in ("c3s", "all"):
-        for entry in cfg["forecast"]["pool"]:
-            tag = f"{entry['centre']}_s{entry['system']}"
-            # `missing` en config usa nombres largos → normalizar a canónicos
-            missing = {M.CANON_FROM_DOWNLOAD.get(m, m) for m in entry.get("missing", [])}
-            for var, lev in _forecast_var_levels(cfg):
-                if var in missing:
-                    continue
-                for lead in leads:
-                    name = f"{tag}_{var}{'' if lev is None else f'_{lev}'}_lead{lead}.nc"
-                    jobs.append(PreJob("c3s", var, lev, lead, out / "c3s" / name,
-                                       f"C3S {tag} {var}{'' if lev is None else f'@{lev}'} lead{lead}"))
+        fc_sources += [("c3s", e["centre"], str(e["system"]), set(e.get("missing", [])))
+                       for e in cfg["forecast"]["pool"]]
     if source in ("norcpm1", "all"):
+        fc_sources += [("norcpm1", "norcpm1", None, set())]
+    for ds, centre, system, missing_raw in fc_sources:
+        tag = "norcpm1" if ds == "norcpm1" else f"{centre}_s{system}"
+        missing = {M.CANON_FROM_DOWNLOAD.get(m, m) for m in missing_raw}
         for var, lev in _forecast_var_levels(cfg):
-            for lead in leads:
-                name = f"norcpm1_{var}{'' if lev is None else f'_{lev}'}_lead{lead}.nc"
-                jobs.append(PreJob("norcpm1", var, lev, lead, out / "norcpm1" / name,
-                                   f"NorCPM1 {var}{'' if lev is None else f'@{lev}'} lead{lead}"))
+            if var in missing:
+                continue
+            stem = f"{tag}_{var}" + ("" if lev is None else f"_{lev}")
+            jobs.append(PreJob(ds, var, lev, tag, out / ds / f"{stem}.nc",
+                               f"{tag} {var}{'' if lev is None else f'@{lev}'}", leads))
 
     # --- Obs / reanálisis (sin lead) ---
     if source in ("era5", "all"):
         for var, lev in _reanalysis_var_levels(cfg):
             name = f"era5_{var}{'' if lev is None else f'_{lev}'}.nc"
-            jobs.append(PreJob("era5", var, lev, None, out / "era5" / name, f"ERA5 {var}"))
+            jobs.append(PreJob("era5", var, lev, None, out / "era5" / name,
+                               f"ERA5 {var}{'' if lev is None else f'@{lev}'}"))
     if source in ("oisst", "all"):
         jobs.append(PreJob("oisst", "sst", None, None, out / "obs" / "oisst_sst.nc", "OISST sst"))
     if source in ("gpcc", "all"):
@@ -86,7 +90,6 @@ def enumerate_jobs(cfg, source: str) -> list[PreJob]:
 
 
 def _forecast_var_levels(cfg):
-    """(canon_var, level|None) para forecasts, desde variables.download del config."""
     dl = cfg["variables"]["download"]
     pairs = [(M.CANON_FROM_DOWNLOAD.get(v, v), None) for v in dl["single_level"]]
     for item in dl["pressure_level"]:
@@ -104,55 +107,91 @@ def _reanalysis_var_levels(cfg):
     return pairs
 
 
-def _write_cf(da, job: PreJob) -> None:
-    """Escribe el `processed` con atributos CF mínimos (anomalía física, neutra)."""
-    meta = M.CANON.get(job.canon_var, {})
-    da = da.rename(job.canon_var)
-    da.attrs.update({"long_name": meta.get("long", job.canon_var),
+def _cf_attrs(da, canon_var, dataset):
+    meta = M.CANON.get(canon_var, {})
+    da.attrs.update({"long_name": meta.get("long", canon_var),
                      "units": meta.get("units", da.attrs.get("units", "")),
                      "cell_methods": "year: anomaly (JAS mean, drift-corrected)",
-                     "sahelsst_dataset": job.dataset})
+                     "sahelsst_dataset": dataset})
+    return da
+
+
+def _write_obs(da, job: PreJob) -> None:
+    da = _cf_attrs(da.rename(job.canon_var), job.canon_var, job.dataset)
     if job.level is not None:
         da = da.assign_coords(level=job.level)
-        da["level"].attrs.update({"units": "hPa", "long_name": "pressure_level"})
     job.out_path.parent.mkdir(parents=True, exist_ok=True)
     da.to_dataset(name=job.canon_var).to_netcdf(job.out_path)
 
 
-def process_job(job: PreJob, cfg) -> None:
-    """Procesa UN job hasta su `processed` NEUTRO (anomalías físicas con deriva corregida).
+def _regrid_method(canon_var: str) -> str:
+    return "conservative" if canon_var == "tp" else "bilinear"
 
-    El detrend y la estandarización NO se aplican aquí (capa de análisis).
-    """
+
+def process_job(job: PreJob, cfg) -> None:
+    """Procesa un job hasta sus `processed` NEUTROS (anomalías físicas con deriva corregida)."""
     raw = data_dir("raw", cfg)
     y0, y1 = M.BASELINE
 
+    # ---------- Obs / reanálisis ----------
     if job.dataset == "oisst":
         da = A.adapt_oisst(raw / "oisst" / "sst.mon.mean.nc")
-        da = P.extract_jas_obs(da).sel(year=slice(y0, y1))
-        da = P.anomaly_drift(da)
-        da = P.regrid_to_1deg(da, method="bilinear")
-        _write_cf(da, job)
     elif job.dataset == "gpcc":
-        files = sorted((raw / "gpcc").glob("full_data_monthly_v2022_*_10.nc"))
-        da = A.adapt_gpcc(files)
-        da = P.extract_jas_obs(da).sel(year=slice(y0, y1))
-        da = P.anomaly_drift(da)
-        da = P.regrid_to_1deg(da, method="conservative")  # TODO: bounds para conservative
-        _write_cf(da, job)
+        da = A.adapt_gpcc(sorted((raw / "gpcc").glob("full_data_monthly_v2022_*_10.nc")))
     elif job.dataset == "era5":
-        if job.level is None:
-            path = raw / "era5" / "single_level" / f"era5_{job.canon_var}.nc"
-        else:
-            path = raw / "era5" / "pressure_level" / f"era5_{job.canon_var}_{job.level}.nc"
-        da = A.adapt_era5(path, job.canon_var)
-        da = P.extract_jas_obs(da).sel(year=slice(y0, y1))
-        da = P.anomaly_drift(da)
-        da = P.regrid_to_1deg(da, method="bilinear")
-        _write_cf(da, job)
+        sub = "single_level" if job.level is None else "pressure_level"
+        fn = f"era5_{job.canon_var}" + ("" if job.level is None else f"_{job.level}") + ".nc"
+        da = A.adapt_era5(raw / "era5" / sub / fn, job.canon_var)
+    elif job.dataset == "c3s":
+        return _process_forecast(job, cfg, A.adapt_c3s(_c3s_path(raw, job), job.canon_var))
+    elif job.dataset == "norcpm1":
+        return _process_forecast(job, cfg, A.adapt_norcpm1(raw / "norcpm1", job.canon_var, job.level))
     else:
-        # TODO: forecast (C3S/NorCPM1) y ERA5 — siguiente paso
-        raise NotImplementedError(f"process_job: {job.dataset} pendiente")
+        raise ValueError(f"dataset desconocido: {job.dataset}")
+
+    da = P.extract_jas_obs(da).sel(year=slice(y0, y1))
+    da = P.anomaly_drift(da)
+    da = P.regrid_to_1deg(da, method=_regrid_method(job.canon_var))
+    _write_obs(da, job)
+
+
+def _c3s_path(raw: Path, job: PreJob) -> Path:
+    stem = f"{job.tag}_{job.canon_var}" + ("" if job.level is None else f"_{job.level}")
+    return raw / "c3s" / f"{stem}.nc"
+
+
+def _process_forecast(job: PreJob, cfg, da) -> None:
+    """Forecast: 1 lectura → media+spread+índices por miembro, 3 leads escritos."""
+    y0, y1 = M.BASELINE
+    jas_m = P.extract_jas_by_lead(da)                    # (member, lead, year, lat, lon)
+    jas_m = jas_m.sel(year=slice(y0, y1))
+    emean = jas_m.mean(M.DIM_MEMBER, keep_attrs=True)
+    spread = jas_m.std(M.DIM_MEMBER, keep_attrs=True)
+    anom = P.anomaly_drift(emean)
+    method = _regrid_method(job.canon_var)
+    anom = P.regrid_to_1deg(anom, method=method)
+    spread = P.regrid_to_1deg(spread, method=method)
+
+    stem = job.out_path.stem
+    job.out_path.parent.mkdir(parents=True, exist_ok=True)
+    for L in job.leads:
+        a = _cf_attrs(anom.sel(lead=L).rename(job.canon_var), job.canon_var, job.dataset)
+        s = spread.sel(lead=L).rename(job.canon_var + "_spread")
+        if job.level is not None:
+            a = a.assign_coords(level=job.level); s = s.assign_coords(level=job.level)
+        ds_out = a.to_dataset(name=job.canon_var)
+        ds_out[job.canon_var + "_spread"] = s
+        ds_out.to_netcdf(job.out_path.with_name(f"{stem}_lead{L}.nc"))
+
+    # Índices por miembro (M4) solo para SST (cuencas) y precip (Sahel)
+    if job.canon_var in _INDEX_REGIONS:
+        regions = {}
+        for name in _INDEX_REGIONS[job.canon_var]:
+            r = cfg["regions"][name]
+            regions[name] = {"box": r["box"], "excludes": r.get("exclude")}
+        idx = P.member_indices(jas_m, regions)           # (member, lead, year, region)
+        idx.to_dataset(name=f"{job.canon_var}_index").to_netcdf(
+            job.out_path.with_name(f"{stem}_idx_members.nc"))
 
 
 def main() -> int:
@@ -160,8 +199,7 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", default="all",
                     choices=["c3s", "era5", "oisst", "gpcc", "norcpm1", "all"])
-    ap.add_argument("--var", default=None, help="filtrar por variable canónica")
-    ap.add_argument("--lead", type=int, default=None, help="filtrar por lead")
+    ap.add_argument("--var", default=None)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-skip", action="store_true")
     ap.add_argument("--limit", type=int, default=None)
@@ -171,21 +209,18 @@ def main() -> int:
     jobs = enumerate_jobs(cfg, args.source)
     if args.var:
         jobs = [j for j in jobs if j.canon_var == args.var]
-    if args.lead is not None:
-        jobs = [j for j in jobs if j.lead == args.lead]
-    pending = [j for j in jobs if args.no_skip or not j.out_path.exists()]
+    pending = [j for j in jobs if args.no_skip or not all(p.exists() for p in j.expected_outputs())]
     if args.limit:
         pending = pending[:args.limit]
 
     print(f"Fuente: {args.source} · {len(jobs)} jobs · {len(pending)} pendientes")
     if args.dry_run:
         for j in pending:
-            print(f"  [dry] {j.label} -> {j.out_path}")
+            print(f"  [dry] {j.label} -> {len(j.expected_outputs())} fichero(s)")
         return 0
 
     done, failed = 0, []
     for i, j in enumerate(pending):
-        j.out_path.parent.mkdir(parents=True, exist_ok=True)
         print(f"[{i+1}/{len(pending)}] {j.label}")
         try:
             process_job(j, cfg)
@@ -194,6 +229,8 @@ def main() -> int:
             print(f"  ✗ {exc}")
             failed.append((j, str(exc)))
     print(f"Resumen: {done} OK · {len(failed)} fallidos")
+    for j, m in failed:
+        print(f"  ✗ {j.label}: {m}")
     return 1 if failed else 0
 
 

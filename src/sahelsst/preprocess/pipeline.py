@@ -57,6 +57,35 @@ def extract_jas_obs(da: xr.DataArray) -> xr.DataArray:
 
 
 # --------------------------------------------------------------------------- #
+# Índices por miembro (M4): per-miembro SOLO para los índices clave (D-16)
+# --------------------------------------------------------------------------- #
+def region_mean(da: xr.DataArray, box, excludes=None) -> xr.DataArray:
+    """Media de área (cos-lat) en una caja [lon0,lon1,lat0,lat1], excluyendo sub-cajas."""
+    lon0, lon1, lat0, lat1 = box
+    sub = da.sel(lat=slice(lat0, lat1), lon=slice(lon0, lon1))
+    for ex in (excludes or []):
+        b = ex["box"]
+        m = ((sub.lon >= b[0]) & (sub.lon <= b[1]) & (sub.lat >= b[2]) & (sub.lat <= b[3]))
+        sub = sub.where(~m)
+    w = np.cos(np.deg2rad(sub.lat))
+    return sub.weighted(w).mean(("lat", "lon"))
+
+
+def member_indices(jas_members: xr.DataArray, regions: dict, baseline=M.BASELINE) -> xr.DataArray:
+    """Índice por miembro y región (anomalía con deriva corregida) → (member, lead, year, region).
+
+    `regions` = {nombre: {"box":[...], "excludes":[...]}}. La climatología (deriva) usa la
+    media de ENSEMBLE por (lead, región) sobre el baseline, restada a cada miembro.
+    """
+    series = []
+    for name, spec in regions.items():
+        idx = region_mean(jas_members, spec["box"], spec.get("excludes"))
+        clim = idx.mean(M.DIM_MEMBER).sel(year=slice(*baseline)).mean("year")
+        series.append((idx - clim).assign_coords(region=name))
+    return xr.concat(series, dim="region")
+
+
+# --------------------------------------------------------------------------- #
 # Anomalías con deriva corregida (D-16)
 # --------------------------------------------------------------------------- #
 def anomaly_drift(da: xr.DataArray, baseline=M.BASELINE) -> xr.DataArray:
