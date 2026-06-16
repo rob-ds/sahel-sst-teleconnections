@@ -1,0 +1,52 @@
+{
+  "full_data_monthly_v2022_1981_1990_10.nc.gz": {
+    "access_date": "2026-06-15",
+    "bytes": 21548109,
+    "doi": "10.5676/DWD_GPCC/FD_M_V2022_100",
+    "sha256": "f140c20491fcf528367e41c2f4328f4c92b962237394f3e086dd65f614a410b8",
+    "source": "gpcc",
+    "url": "https://opendata.dwd.de/climate_environment/GPCC/full_data_monthly_v2022/10/full_data_monthly_v2022_1981_1990_10.nc.gz",
+    "usable_file": "full_data_monthly_v2022_1981_1990_10.nc",
+    "version": "GPCC Full Data Monthly v2022 1.0deg"
+  },
+  "full_data_monthly_v2022_1991_2000_10.nc.gz": {
+    "access_date": "2026-06-15",
+    "bytes": 22158408,
+    "doi": "10.5676/DWD_GPCC/FD_M_V2022_100",
+    "sha256": "804189973c593bd814097108ef7d3c10ffb727692440ce825a9d8d9f897d5161",
+    "source": "gpcc",
+    "url": "https://opendata.dwd.de/climate_environment/GPCC/full_data_monthly_v2022/10/full_data_monthly_v2022_1991_2000_10.nc.gz",
+    "usable_file": "full_data_monthly_v2022_1991_2000_10.nc",
+    "version": "GPCC Full Data Monthly v2022 1.0deg"
+  },
+  "full_data_monthly_v2022_2001_2010_10.nc.gz": {
+    "access_date": "2026-06-15",
+    "bytes": 22420580,
+    "doi": "10.5676/DWD_GPCC/FD_M_V2022_100",
+    "sha256": "86347ffac6d4ff4dc1a49cb128c68ab69cf9e881c3789c569c6bf841b314c8bb",
+    "source": "gpcc",
+    "url": "https://opendata.dwd.de/climate_environment/GPCC/full_data_monthly_v2022/10/full_data_monthly_v2022_2001_2010_10.nc.gz",
+    "usable_file": "full_data_monthly_v2022_2001_2010_10.nc",
+    "version": "GPCC Full Data Monthly v2022 1.0deg"
+  },
+  "full_data_monthly_v2022_2011_2020_10.nc.gz": {
+    "access_date": "2026-06-15",
+    "bytes": 22993580,
+    "doi": "10.5676/DWD_GPCC/FD_M_V2022_100",
+    "sha256": "76a1e9b4ee77d016179cc6566a749ff09501cf62ceb6e2130e5cac8a78c8f951",
+    "source": "gpcc",
+    "url": "https://opendata.dwd.de/climate_environment/GPCC/full_data_monthly_v2022/10/full_data_monthly_v2022_2011_2020_10.nc.gz",
+    "usable_file": "full_data_monthly_v2022_2011_2020_10.nc",
+    "version": "GPCC Full Data Monthly v2022 1.0deg"
+  },
+  "sst.mon.mean.nc": {
+    "access_date": "2026-06-15",
+    "bytes": 2227120453,
+    "doi": "",
+    "sha256": "3c847230f8daa6084f9ac3f30fc9d0b854ca179764d8a27254a8664faba5fda0",
+    "source": "oisst",
+    "url": "https://psl.noaa.gov/thredds/fileServer/Datasets/noaa.oisst.v2.highres/sst.mon.mean.nc",
+    "usable_file": "sst.mon.mean.nc",
+    "version": "NOAA OISST v2.1 highres (PSL)"
+  }
+}

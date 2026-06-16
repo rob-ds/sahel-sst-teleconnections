@@ -30,8 +30,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from sahelsst.config import data_dir, load_config  # noqa: E402
-from sahelsst.data.cds import validate_netcdf       # noqa: E402
+from sahelsst.config import data_dir, load_config, repo_root  # noqa: E402
+from sahelsst.data.cds import validate_netcdf                  # noqa: E402
+
+# Manifiesto versionado (machine-agnostic) que viaja con el repo (para "Data availability").
+TRACKED_PROVENANCE = repo_root() / "docs" / "data_provenance.json"
 
 _UA = "sahelsst-obs-downloader/1.0 (research; netCDF fetch)"
 
@@ -73,6 +76,15 @@ def build_jobs(cfg: dict, source: str) -> list[ObsJob]:
                 doi=spec.get("doi", ""),
             ))
     return jobs
+
+
+def _write_manifests(manifest: dict, raw_path: Path) -> None:
+    """Escribe el manifiesto local (con local_path) y la copia VERSIONADA (sin él)."""
+    raw_path.write_text(json.dumps(manifest, indent=2, sort_keys=True))
+    stripped = {k: {kk: vv for kk, vv in v.items() if kk != "local_path"}
+                for k, v in manifest.items()}
+    TRACKED_PROVENANCE.parent.mkdir(parents=True, exist_ok=True)
+    TRACKED_PROVENANCE.write_text(json.dumps(stripped, indent=2, sort_keys=True))
 
 
 def _sha256(path: Path, chunk: int = 1 << 20) -> str:
@@ -200,7 +212,7 @@ def main() -> int:
                 "local_path": str(j.out_path),
                 "usable_file": usable.name,
             }
-            manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True))
+            _write_manifests(manifest, manifest_path)
         except Exception as exc:  # noqa: BLE001 — se CONSERVA el .part para reanudar
             print(f"  ✗ FALLO: {exc}")
             failed.append((j, str(exc)))
