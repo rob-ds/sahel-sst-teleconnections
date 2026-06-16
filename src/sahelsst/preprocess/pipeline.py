@@ -53,7 +53,7 @@ def extract_jas_by_lead(da: xr.DataArray, leads=M.ANALYSIS_LEADS) -> xr.DataArra
 def extract_jas_obs(da: xr.DataArray) -> xr.DataArray:
     """Obs/reanálisis mensual (time, lat, lon) → (year, lat, lon) media JAS por año."""
     jas = da.sel(time=da["time"].dt.month.isin(M.SEASON_MONTHS))
-    return jas.groupby(jas["time"].dt.year).mean("time", keep_attrs=True).rename({"year": "year"})
+    return jas.groupby("time.year").mean("time", keep_attrs=True)
 
 
 # --------------------------------------------------------------------------- #
@@ -102,7 +102,8 @@ def regrid_to_1deg(da: xr.DataArray, method: str = "bilinear") -> xr.DataArray:
     import xesmf as xe  # perezoso
     target = M.target_grid_1deg()
     regridder = xe.Regridder(da.to_dataset(name=da.name), target, method, periodic=True)
-    return regridder(da, keep_attrs=True)
+    # skipna: no contaminar con NaN de costa/tierra (SST) los puntos casi-completos
+    return regridder(da, keep_attrs=True, skipna=True, na_thres=0.5)
 
 
 # --------------------------------------------------------------------------- #

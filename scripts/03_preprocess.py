@@ -25,6 +25,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from sahelsst.config import data_dir, load_config, study_years  # noqa: E402
 from sahelsst.preprocess import model as M                       # noqa: E402
+from sahelsst.preprocess import adapters as A                    # noqa: E402
+from sahelsst.preprocess import pipeline as P                    # noqa: E402
 
 
 @dataclass
@@ -102,16 +104,42 @@ def _reanalysis_var_levels(cfg):
     return pairs
 
 
-def process_job(job: PreJob, cfg) -> None:
-    """Procesa UN job hasta su `processed`. TODO: completar al cerrar adapters/pipeline.
+def _write_cf(da, job: PreJob) -> None:
+    """Escribe el `processed` con atributos CF mínimos (anomalía física, neutra)."""
+    meta = M.CANON.get(job.canon_var, {})
+    da = da.rename(job.canon_var)
+    da.attrs.update({"long_name": meta.get("long", job.canon_var),
+                     "units": meta.get("units", da.attrs.get("units", "")),
+                     "cell_methods": "year: anomaly (JAS mean, drift-corrected)",
+                     "sahelsst_dataset": job.dataset})
+    job.out_path.parent.mkdir(parents=True, exist_ok=True)
+    da.to_dataset(name=job.canon_var).to_netcdf(job.out_path)
 
-    Flujo previsto (D-16):
-      forecast: adapt → ensemble_mean(+spread) → extract_jas_by_lead → [derivar si aplica]
-                → anomaly_drift → regrid_to_1deg → escribir CF (+ spread).
-      obs/rea:  adapt → extract_jas_obs → anomaly_drift → regrid_to_1deg → escribir CF.
+
+def process_job(job: PreJob, cfg) -> None:
+    """Procesa UN job hasta su `processed` NEUTRO (anomalías físicas con deriva corregida).
+
     El detrend y la estandarización NO se aplican aquí (capa de análisis).
     """
-    raise NotImplementedError("process_job: cablear adapters+pipeline al completar TODOs con el env")
+    raw = data_dir("raw", cfg)
+    y0, y1 = M.BASELINE
+
+    if job.dataset == "oisst":
+        da = A.adapt_oisst(raw / "oisst" / "sst.mon.mean.nc")
+        da = P.extract_jas_obs(da).sel(year=slice(y0, y1))
+        da = P.anomaly_drift(da)
+        da = P.regrid_to_1deg(da, method="bilinear")
+        _write_cf(da, job)
+    elif job.dataset == "gpcc":
+        files = sorted((raw / "gpcc").glob("full_data_monthly_v2022_*_10.nc"))
+        da = A.adapt_gpcc(files)
+        da = P.extract_jas_obs(da).sel(year=slice(y0, y1))
+        da = P.anomaly_drift(da)
+        da = P.regrid_to_1deg(da, method="conservative")  # TODO: bounds para conservative
+        _write_cf(da, job)
+    else:
+        # TODO: forecast (C3S/NorCPM1) y ERA5 — siguiente paso
+        raise NotImplementedError(f"process_job: {job.dataset} pendiente")
 
 
 def main() -> int:
