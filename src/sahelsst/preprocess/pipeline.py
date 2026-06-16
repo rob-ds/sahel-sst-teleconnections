@@ -99,8 +99,17 @@ def regrid_to_1deg(da: xr.DataArray, method: str = "bilinear") -> xr.DataArray:
 
     Regrid ENMASCARADO recomendado para SST/precip (no contaminar costas) — TODO: pasar máscara.
     """
-    import xesmf as xe  # perezoso
     target = M.target_grid_1deg()
+    # Atajo: si ya está EN la malla común (p.ej. GPCC 1°), evitar xesmf (sería identidad).
+    if (da.sizes.get(M.DIM_LAT) == target[M.DIM_LAT].size
+            and da.sizes.get(M.DIM_LON) == target[M.DIM_LON].size
+            and np.allclose(da[M.DIM_LAT].values, target[M.DIM_LAT].values)
+            and np.allclose(da[M.DIM_LON].values, target[M.DIM_LON].values)):
+        return da
+    import xesmf as xe  # perezoso
+    if method == "conservative":
+        # TODO(CHIRPS 0.05°): conservative requiere bounds (lat_b/lon_b) en origen y destino.
+        raise NotImplementedError("regrid conservative con malla distinta: añadir bounds (CHIRPS)")
     regridder = xe.Regridder(da.to_dataset(name=da.name), target, method, periodic=True)
     # skipna: no contaminar con NaN de costa/tierra (SST) los puntos casi-completos
     return regridder(da, keep_attrs=True, skipna=True, na_thres=0.5)
