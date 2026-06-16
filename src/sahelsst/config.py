@@ -31,6 +31,22 @@ def resolve_path(p: str | Path) -> Path:
     return p if p.is_absolute() else (repo_root() / p)
 
 
+@lru_cache(maxsize=None)
+def _local_paths() -> dict:
+    """Lee `paths.local.yaml` (gitignored) si existe — rutas físicas de esta máquina."""
+    p = repo_root() / "paths.local.yaml"
+    if p.exists():
+        with open(p, "r", encoding="utf-8") as fh:
+            return yaml.safe_load(fh) or {}
+    return {}
+
+
+def local_path(key: str) -> Path | None:
+    """Ruta física local por clave (p.ej. 'norcpm1_raw'), de paths.local.yaml. None si falta."""
+    v = _local_paths().get(key)
+    return resolve_path(v) if v else None
+
+
 def data_dir(kind: str, cfg: dict | None = None) -> Path:
     """Directorio de datos resuelto: kind in {raw, interim, processed, figures}."""
     cfg = cfg or load_config()

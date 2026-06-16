@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import xarray as xr
 
 from . import model as M
@@ -155,31 +156,64 @@ def adapt_gpcc(paths: list[str | Path]) -> xr.DataArray:
 # --------------------------------------------------------------------------- #
 # NorCPM1 (crudo .nc4): dims (ensemble0=60, forecast_time1=7, lat=181, lon=360 0-360)
 # --------------------------------------------------------------------------- #
-# GRIB var -> canónica (según inspección 2026-06-16)
-_NORCPM_VARNAME = {
-    "SSTK_GDS0_SFC": "sst", "U200_GDS0_ISBL": "u", "V200_GDS0_ISBL": "v",
-    # ... (msl, q850, tp, olr): completar tras inventario fino
-}
+# meses de inicio necesarios para leads 1-3 (Jun/May/Abr); Mar (lead 4) fuera del cubo (D-13)
+_NORCPM_START_MONTHS = (4, 5, 6)
 
 
-def adapt_norcpm1(start_dir: str | Path, canon_var: str, level: int | None = None) -> xr.DataArray:
-    """NorCPM1 crudo (un start) → modelo común. Alineación por MES VÁLIDO (D-13/D-16).
+def _norcpm_prefix(canon_var: str, level: int | None) -> str:
+    """Prefijo de fichero NorCPM (tab_c3s) para (variable, nivel)."""
+    if level is None:
+        return {"sst": "sea_surface_temperature", "tp": "total_precipitation",
+                "msl": "mean_sea_level_pressure"}[canon_var]
+    if canon_var in ("u", "v"):
+        return f"{canon_var}{level}_component_of_wind"
+    if canon_var == "q":
+        return f"specific_humidity_{level}"
+    raise ValueError(f"NorCPM: variable/nivel no soportado: {canon_var}@{level}")
 
-    CONVENCIÓN DE TIEMPO (verificado 2026-06-16):
-    - El crudo `.nc4` usa `forecast_time1` con units='hours', "offset from initial time";
-      el **init es la fecha de la carpeta** `..._YYYYMMDD` (día 15). El tiempo del netcdf_derived
-      (0..6, "months since 1900") es un PLACEHOLDER → NO usar.
-    - `valid_date = init_date + offset_horas`; tomar su (año, mes). NorCPM, inicializado a día 15,
-      **empieza en el primer mes COMPLETO siguiente** (excluye el mes de init), a diferencia de C3S.
-      → NO indexar por posición; **seleccionar por mes válido** (JAS = meses {7,8,9}); el lead se
-      asigna por **mes de init** (Jun→1, May→2, Abr→3), coherente con C3S.
 
-    Implementación (deterministas claras; pendiente solo cablear con el env para abrir/concatenar):
-    - leer `forecast_time1` (decode_times=False), calcular valid_date e indexar por (year, month);
-    - renombrar GRIB→canónico (`_NORCPM_VARNAME`), `ensemble0`→`member`, wrap lon 0-360→−180..180,
-      lat ascendente; unidades: SSTK [K]→degC, u/v m/s, q kg/kg.
+def adapt_norcpm1(root: str | Path, canon_var: str, level: int | None = None,
+                  years=range(1993, 2017)) -> xr.DataArray:
+    """NorCPM1 crudo (.nc4 por start) → cubo común estilo C3S (member, frt, forecastMonth, lat, lon).
 
-    TODO(verificación final antes de resultados): confirmar start/end-of-month con un test empírico
-    (correlación de SST NorCPM por paso vs OISST por mes candidato) — discrimina por el ciclo estacional.
+    Reensambla los starts de Abr/May/Jun (leads 1-3) × años. Convención de tiempo verificada
+    (2026-06-16): `forecast_time1` = horas desde init (día 15); el step 0 = primer mes COMPLETO
+    tras el init (excluye el mes de init) → `forecastMonth = step + 2`, compatible con
+    `extract_jas_by_lead` (selecciona por mes válido). lon 0-360→−180..180, lat ascendente,
+    SSTK→degC, tp [m mensual]→mm/día (÷ días del mes válido).
     """
-    raise NotImplementedError("adapt_norcpm1: cablear apertura/concatenación con el env (convención de tiempo ya resuelta)")
+    base = Path(root) / "monthly" / "netcdf"
+    prefix = _norcpm_prefix(canon_var, level)
+    das = []
+    for y in years:
+        for m in _NORCPM_START_MONTHS:
+            f = base / f"norcpm-cf-system1_hindcast1_{y}{m:02d}15" / f"{prefix}_bccr_1_{y}_{m}.nc4"
+            if not f.exists():
+                continue
+            ds = xr.open_dataset(f, decode_times=False,
+                                 chunks={"ensemble0": 20, "forecast_time1": -1})
+            dv = next(v for v in ds.data_vars if v != "ensemble0_info")
+            da = ds[dv].rename({"ensemble0": M.DIM_MEMBER, "g0_lat_2": M.DIM_LAT,
+                                "g0_lon_3": M.DIM_LON, "forecast_time1": "forecastMonth"})
+            nstep = da.sizes["forecastMonth"]
+            da = da.assign_coords(forecastMonth=("forecastMonth",
+                                                 (np.arange(nstep) + 2).astype(int)))
+            da = da.expand_dims(forecast_reference_time=[np.datetime64(f"{y}-{m:02d}-01")])
+            da = da.assign_coords(start_month=("forecast_reference_time", [m]),
+                                  year=("forecast_reference_time", [y]))
+            das.append(da.rename(canon_var))
+    if not das:
+        raise FileNotFoundError(f"NorCPM: sin ficheros para {prefix} en {base}")
+    out = xr.concat(das, dim="forecast_reference_time")
+    out = M.wrap_lon_180(out.to_dataset())[canon_var]
+    out = M.ensure_lat_ascending(out.to_dataset())[canon_var]
+
+    if canon_var == "sst":
+        out = _k_to_degc(out)
+    elif canon_var == "tp":
+        # NorCPM `total_precipitation` es TASA media en m/día (verificado: Sahel ~1.6e-3 m → 1.6 mm/día)
+        out = (out * 1000.0).rename(canon_var)          # m/día → mm/día
+        out.attrs["units"] = "mm day-1"
+    else:
+        out.attrs["units"] = M.CANON.get(canon_var, {}).get("units", out.attrs.get("units", ""))
+    return out
