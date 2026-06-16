@@ -27,15 +27,16 @@ def _k_to_degc(da: xr.DataArray) -> xr.DataArray:
     return out
 
 
-def _tprate_to_mm_month(da: xr.DataArray) -> xr.DataArray:
-    """C3S `tprate` [m s-1] (tasa de precip) → mm/mes.
+def _tprate_to_mm_day(da: xr.DataArray) -> xr.DataArray:
+    """C3S `tprate` [m s-1] (tasa media de precip) → mm/día.
 
-    TODO(verificar con datos): mm/mes = tprate * 1000 [mm/m] * segundos_del_mes. Como las
-    medias mensuales C3S son tasas, multiplicar por la duración real de cada mes válido
-    (depende del mes → se hace tras conocer el mes válido en el pipeline, o aquí con un
-    factor de días por mes). De momento marcado para fijar al validar magnitudes vs GPCC.
+    mm/día = tprate [m/s] * 1000 [mm/m] * 86400 [s/día]. `tprate` ya es una TASA media del mes,
+    así que no depende de la duración del mes (a diferencia de un acumulado). Validar magnitud vs
+    GPCC (Sahel JAS ~ varios mm/día).
     """
-    raise NotImplementedError("tprate→mm/mes: fijar factor temporal al validar con datos")
+    out = da * 1000.0 * 86400.0
+    out.attrs["units"] = "mm day-1"
+    return out
 
 
 # --------------------------------------------------------------------------- #
@@ -53,7 +54,14 @@ def adapt_c3s(path: str | Path, canon_var: str) -> xr.DataArray:
     coord `start_month` derivada de forecast_reference_time, var canónica y unidades físicas.
     """
     ds = xr.open_dataset(path)
-    ds = ds.rename({k: v for k, v in _C3S_RENAME.items() if k in ds.dims or k in ds.coords})
+    ren = {k: v for k, v in _C3S_RENAME.items() if k in ds.dims or k in ds.coords}
+    # la dim de tiempo de inicio se llama distinto según el centro (forecast_reference_time
+    # vs indexing_time) → detectarla y normalizarla a 'forecast_reference_time'
+    start_dim = next(d for d in ds.dims
+                     if d not in ("latitude", "longitude", "number", "forecastMonth"))
+    if start_dim != "forecast_reference_time":
+        ren[start_dim] = "forecast_reference_time"
+    ds = ds.rename(ren)
     # localizar la única variable de datos y renombrar a canónica
     raw = list(ds.data_vars)[0]
     da = ds[raw].rename(canon_var)
@@ -67,8 +75,9 @@ def adapt_c3s(path: str | Path, canon_var: str) -> xr.DataArray:
     if canon_var == "sst":
         da = _k_to_degc(da)
     elif canon_var == "tp":
-        da = _tprate_to_mm_month(da)   # TODO
-    da.attrs["units"] = M.CANON.get(canon_var, {}).get("units", da.attrs.get("units", ""))
+        da = _tprate_to_mm_day(da)
+    else:
+        da.attrs["units"] = M.CANON.get(canon_var, {}).get("units", da.attrs.get("units", ""))
     return da
 
 
@@ -137,7 +146,9 @@ def adapt_gpcc(paths: list[str | Path]) -> xr.DataArray:
     da = ds["precip"].rename("tp")
     da = M.wrap_lon_180(da.to_dataset())["tp"]
     da = M.ensure_lat_ascending(da.to_dataset())["tp"]
-    da.attrs["units"] = "mm month-1"
+    # GPCC `precip` es ACUMULADO mensual (mm/mes) → mm/día dividiendo por los días de cada mes
+    da = da / da["time"].dt.days_in_month
+    da.attrs["units"] = "mm day-1"
     return da
 
 

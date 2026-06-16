@@ -16,7 +16,7 @@ import xarray as xr
 # --- Nombres canónicos de variable (cortos) usados en todo el pipeline/processed --------
 CANON = {
     "sst": {"long": "sea_surface_temperature",      "units": "degC"},
-    "tp":  {"long": "total_precipitation",          "units": "mm month-1"},
+    "tp":  {"long": "total_precipitation",          "units": "mm day-1"},
     "msl": {"long": "mean_sea_level_pressure",      "units": "Pa"},
     "u":   {"long": "eastward_wind",                "units": "m s-1"},
     "v":   {"long": "northward_wind",               "units": "m s-1"},

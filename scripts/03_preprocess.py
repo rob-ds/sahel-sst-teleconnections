@@ -66,8 +66,11 @@ def enumerate_jobs(cfg, source: str) -> list[PreJob]:
                        for e in cfg["forecast"]["pool"]]
     if source in ("norcpm1", "all"):
         fc_sources += [("norcpm1", "norcpm1", None, set())]
+    exclude = set(cfg["forecast"].get("analysis_exclude", []))
     for ds, centre, system, missing_raw in fc_sources:
         tag = "norcpm1" if ds == "norcpm1" else f"{centre}_s{system}"
+        if tag in exclude:
+            continue
         missing = {M.CANON_FROM_DOWNLOAD.get(m, m) for m in missing_raw}
         for var, lev in _forecast_var_levels(cfg):
             if var in missing:
@@ -194,6 +197,15 @@ def _process_forecast(job: PreJob, cfg, da) -> None:
             job.out_path.with_name(f"{stem}_idx_members.nc"))
 
 
+def _run_one(job: PreJob, cfg) -> tuple[bool, str]:
+    """Worker (picklable): procesa un job y devuelve (ok, mensaje_error)."""
+    try:
+        process_job(job, cfg)
+        return True, ""
+    except Exception as exc:  # noqa: BLE001
+        return False, str(exc)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -203,6 +215,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-skip", action="store_true")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--jobs", type=int, default=1, help="procesos en paralelo (compute-bound)")
     args = ap.parse_args()
 
     cfg = load_config()
@@ -220,14 +233,32 @@ def main() -> int:
         return 0
 
     done, failed = 0, []
-    for i, j in enumerate(pending):
-        print(f"[{i+1}/{len(pending)}] {j.label}")
-        try:
-            process_job(j, cfg)
-            done += 1
-        except Exception as exc:  # noqa: BLE001
-            print(f"  ✗ {exc}")
-            failed.append((j, str(exc)))
+    if args.jobs > 1 and len(pending) > 1:
+        import multiprocessing as mp
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+        # spawn: evita problemas de fork con ESMF/xesmf (regrid de JMA y similares)
+        ctx = mp.get_context("spawn")
+        with ProcessPoolExecutor(max_workers=args.jobs, mp_context=ctx) as ex:
+            futs = {ex.submit(_run_one, j, cfg): j for j in pending}
+            for fut in as_completed(futs):
+                j = futs[fut]
+                ok, err = fut.result()
+                n = done + len(failed) + 1
+                if ok:
+                    done += 1
+                    print(f"[{n}/{len(pending)}] OK  {j.label}", flush=True)
+                else:
+                    failed.append((j, err))
+                    print(f"[{n}/{len(pending)}] ✗  {j.label}: {err}", flush=True)
+    else:
+        for i, j in enumerate(pending):
+            print(f"[{i+1}/{len(pending)}] {j.label}", flush=True)
+            ok, err = _run_one(j, cfg)
+            if ok:
+                done += 1
+            else:
+                print(f"  ✗ {err}", flush=True)
+                failed.append((j, err))
     print(f"Resumen: {done} OK · {len(failed)} fallidos")
     for j, m in failed:
         print(f"  ✗ {j.label}: {m}")

@@ -39,9 +39,12 @@ def extract_jas_by_lead(da: xr.DataArray, leads=M.ANALYSIS_LEADS) -> xr.DataArra
     (`start + fM − 1`) ∈ {7,8,9}, y se promedia JAS. Requiere coords `start_month`, `year`.
     """
     frt = "forecast_reference_time"
+    present = set(np.unique(da["start_month"].values).tolist())
     out = []
     for lead in leads:
         sm = LEAD_TO_START[lead]
+        if sm not in present:          # start month ausente (p.ej. UKMO 605 solo marzo) → omitir lead
+            continue
         sub = da.where(da["start_month"] == sm, drop=True)
         fmonths = [m - sm + 1 for m in M.SEASON_MONTHS]      # fM que caen en JAS
         sub = sub.sel(forecastMonth=fmonths).mean("forecastMonth", keep_attrs=True)
@@ -123,6 +126,18 @@ def moisture_flux(q: xr.DataArray, u: xr.DataArray, v: xr.DataArray) -> dict[str
 # --------------------------------------------------------------------------- #
 # Regrid a 1° (xesmf) — import perezoso (env sahelsst)
 # --------------------------------------------------------------------------- #
+def _add_bounds(ds: xr.Dataset) -> xr.Dataset:
+    """Añade aristas de celda lat_b/lon_b (n+1) a una malla rectilínea, para conservative."""
+    def edges(c):
+        c = np.asarray(c, dtype=float)
+        mid = (c[:-1] + c[1:]) / 2.0
+        return np.concatenate([[c[0] - (c[1] - c[0]) / 2.0], mid,
+                               [c[-1] + (c[-1] - c[-2]) / 2.0]])
+    lat_b = np.clip(edges(ds[M.DIM_LAT].values), -90.0, 90.0)   # las celdas no pasan del polo
+    return ds.assign_coords(lat_b=("lat_b", lat_b),
+                            lon_b=("lon_b", edges(ds[M.DIM_LON].values)))
+
+
 def regrid_to_1deg(da: xr.DataArray, method: str = "bilinear") -> xr.DataArray:
     """Regrid a la malla común 1° (D-16). `method`: 'bilinear' (suaves) | 'conservative' (precip).
 
@@ -137,8 +152,11 @@ def regrid_to_1deg(da: xr.DataArray, method: str = "bilinear") -> xr.DataArray:
         return da
     import xesmf as xe  # perezoso
     if method == "conservative":
-        # TODO(CHIRPS 0.05°): conservative requiere bounds (lat_b/lon_b) en origen y destino.
-        raise NotImplementedError("regrid conservative con malla distinta: añadir bounds (CHIRPS)")
+        # conservative requiere bounds (lat_b/lon_b = aristas de celda) en origen y destino
+        src = _add_bounds(da.to_dataset(name=da.name))
+        tgt = _add_bounds(target)
+        regridder = xe.Regridder(src, tgt, "conservative", periodic=True)
+        return regridder(da, keep_attrs=True)
     regridder = xe.Regridder(da.to_dataset(name=da.name), target, method, periodic=True)
     # skipna: no contaminar con NaN de costa/tierra (SST) los puntos casi-completos
     return regridder(da, keep_attrs=True, skipna=True, na_thres=0.5)
