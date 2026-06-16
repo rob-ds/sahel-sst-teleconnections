@@ -112,6 +112,9 @@ def _write_cf(da, job: PreJob) -> None:
                      "units": meta.get("units", da.attrs.get("units", "")),
                      "cell_methods": "year: anomaly (JAS mean, drift-corrected)",
                      "sahelsst_dataset": job.dataset})
+    if job.level is not None:
+        da = da.assign_coords(level=job.level)
+        da["level"].attrs.update({"units": "hPa", "long_name": "pressure_level"})
     job.out_path.parent.mkdir(parents=True, exist_ok=True)
     da.to_dataset(name=job.canon_var).to_netcdf(job.out_path)
 
@@ -136,6 +139,16 @@ def process_job(job: PreJob, cfg) -> None:
         da = P.extract_jas_obs(da).sel(year=slice(y0, y1))
         da = P.anomaly_drift(da)
         da = P.regrid_to_1deg(da, method="conservative")  # TODO: bounds para conservative
+        _write_cf(da, job)
+    elif job.dataset == "era5":
+        if job.level is None:
+            path = raw / "era5" / "single_level" / f"era5_{job.canon_var}.nc"
+        else:
+            path = raw / "era5" / "pressure_level" / f"era5_{job.canon_var}_{job.level}.nc"
+        da = A.adapt_era5(path, job.canon_var)
+        da = P.extract_jas_obs(da).sel(year=slice(y0, y1))
+        da = P.anomaly_drift(da)
+        da = P.regrid_to_1deg(da, method="bilinear")
         _write_cf(da, job)
     else:
         # TODO: forecast (C3S/NorCPM1) y ERA5 — siguiente paso

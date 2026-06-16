@@ -86,6 +86,12 @@ def adapt_era5(path: str | Path, canon_var: str) -> xr.DataArray:
     if "longitude" in ds.coords:
         ren["longitude"] = M.DIM_LON
     ds = ds.rename(ren)
+    # coords/dim sobrantes en ERA5 CDS: number (reanálisis, tam 1), expver, pressure_level (tam 1)
+    for c in ("number", "expver"):
+        if c in ds.coords:
+            ds = ds.drop_vars(c)
+    if "pressure_level" in ds.dims:
+        ds = ds.squeeze("pressure_level", drop=True)
     raw = list(ds.data_vars)[0]
     da = ds[raw].rename(canon_var)
     da = M.wrap_lon_180(da.to_dataset())[canon_var]
