@@ -7,12 +7,14 @@ fidelidad↔ACC, y persiste:
   - data/interim/screening/sst_screening{,_nodetrend}.csv   (tabla plana, una fila por combo)
   - data/interim/screening/sst_masks{,_nodetrend}.nc        (máscara FDR por combo, para F4)
 
-detrend = switch de análisis (D-16): por defecto ON (primario). `--no-detrend` corre el
-suplemento "estudio completo" (sin detrend). `--quick` reduce los surrogates para una prueba.
+D-16 (revisado 2026-06-17, predecibilidad operativa): el **PRIMARIO es señal completa**
+(sin filtrar, sin detrend) — el high-pass interanual queda descartado (acausal) y el detrend
+lineal pasa a **suplemento de atribución**. Por defecto se corre el primario; `--detrend`
+corre el suplemento. `--quick` reduce los surrogates para una prueba.
 
 Uso:
-    python scripts/04_screen_sst.py                 # primario (detrend ON, 1000 surrogates)
-    python scripts/04_screen_sst.py --no-detrend    # suplemento estudio completo
+    python scripts/04_screen_sst.py                 # PRIMARIO (señal completa, 1000 surrogates)
+    python scripts/04_screen_sst.py --detrend       # suplemento de atribución (detrend ON)
     python scripts/04_screen_sst.py --quick         # 200 surrogates, prueba rápida
 """
 from __future__ import annotations
@@ -32,8 +34,8 @@ from sahelsst.analysis import screening as SC
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--no-detrend", dest="detrend", action="store_false",
-                    help="suplemento estudio completo (sin detrend); primario = detrend ON")
+    ap.add_argument("--detrend", dest="detrend", action="store_true", default=False,
+                    help="suplemento de atribución (detrend ON); primario = señal completa")
     ap.add_argument("--n-surrogates", type=int, default=1000)
     ap.add_argument("--quick", action="store_true", help="200 surrogates (prueba)")
     ap.add_argument("--seed", type=int, default=0)
@@ -42,7 +44,7 @@ def main() -> int:
 
     cfg = C.load_config()
     n_surr = 200 if args.quick else args.n_surrogates
-    suffix = "" if args.detrend else "_nodetrend"
+    suffix = "_detrend" if args.detrend else ""    # primario (señal completa) = sin sufijo
 
     out_dir = C.data_dir("interim", cfg) / "screening"
     out_dir.mkdir(parents=True, exist_ok=True)

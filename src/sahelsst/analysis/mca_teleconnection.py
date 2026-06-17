@@ -1,0 +1,181 @@
+"""Cableado del MCA de teleconexión SST↔precip (D-12, opción A) a los `processed`.
+
+`core/mca.py` y `core/regression.py` contienen la CIENCIA pura (SVD del MCA con D-1/D-5,
+mapas de regresión con significación D-2/D-4/D-6). Este módulo es el PUENTE: por cada celda
+del cubo (cuenca, lead) — OBS — o (sistema, cuenca, lead) — sistemas — monta el MCA entre la
+SST de la cuenca y la precip del Sahel y devuelve el bloque de teleconexión.
+
+OPCIÓN A (D-12): cada caso usa SU PROPIO par de coeficientes de expansión `U`/`V`; nunca se
+impone `U_obs` sobre campos de modelo. Para un sistema, `mca_cell(...)` corre su MCA propio.
+
+Convenciones (D-16 rev. 2026-06-17, idénticas a D-10):
+- SST entra en unidad física (anomalía); precip se ESTANDARIZA z-score por punto.
+- filtrado: **PRIMARIO = señal completa** (sin filtrar, sin detrend); el high-pass interanual
+  queda descartado (acausal → irrealizable operativamente) y el detrend lineal es **suplemento
+  de atribución**. Salvaguarda: `trend_corr` mide si el modo líder es la tendencia (ver abajo).
+- signo del modo (D-5) anclado al índice de área de SST de la cuenca → U>0 = cuenca cálida.
+- años 1993–2016, malla 1°, columnas con NaN fuera (`core/masking`).
+
+Mapas devueltos por celda (mode 1 y 2):
+- `sst_homog`  : SST regresada sobre U  (patrón de cuenca; verificación).
+- `precip_het` : precip regresada sobre U (FARO/footprint — respuesta de lluvia al modo SST).
+- escalares de acoplamiento (M2): `scf`, `r_uv`.
+Cada mapa de regresión incluye su significación (permutación + FDR).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import xarray as xr
+
+from .. import config as C
+from ..core.mca import mca as mca_svd
+from ..core import masking as MK
+from ..core import regression as RG
+from ..preprocess import pipeline as P
+from . import screening as SC
+
+MODES = (1, 2)
+
+
+# --------------------------------------------------------------------------- #
+# IO de precip (la de SST la reutilizamos de screening.py)
+# --------------------------------------------------------------------------- #
+def load_precip(system: str, lead: int, cfg: dict | None = None) -> xr.DataArray:
+    """Precip media de ensemble (year, lat, lon) de un (sistema, lead)."""
+    cfg = cfg or C.load_config()
+    proc = C.data_dir("processed", cfg)
+    sub = "norcpm1" if system == "norcpm1" else "c3s"
+    return xr.open_dataset(proc / sub / f"{system}_tp_lead{lead}.nc")["tp"]
+
+
+def load_obs_precip(cfg: dict | None = None) -> xr.DataArray:
+    """Precip observada (GPCC) procesada (year, lat, lon)."""
+    cfg = cfg or C.load_config()
+    proc = C.data_dir("processed", cfg)
+    return xr.open_dataset(proc / "obs" / "gpcc_tp.nc")["tp"]
+
+
+# --------------------------------------------------------------------------- #
+# Preparación de un campo de cuenca/Sahel → (time, space) listo para el MCA
+# --------------------------------------------------------------------------- #
+def _prep_field(da: xr.DataArray, spec: dict, *, detrend: bool, standardize: bool):
+    """Recorta caja, detrend opcional, estandariza opcional, → (stacked DataArray)."""
+    sub = SC.crop_basin(da, spec)
+    if detrend:
+        sub = P.linear_detrend(sub)
+    if standardize:
+        sub, _ = P.standardize_precip(sub)         # z-score por punto (solo precip, D-16)
+    return SC.to_time_space(sub)                    # (year, space) con MultiIndex
+
+
+@dataclass
+class TeleconnectionCell:
+    """Bloque de teleconexión de una celda (cuenca, lead) [× sistema]."""
+
+    system: str
+    basin: str
+    lead: int
+    detrend: bool
+    # por modo (índice 0 = modo 1, índice 1 = modo 2)
+    u: np.ndarray                  # (mode, year)
+    v: np.ndarray                  # (mode, year)
+    scf: np.ndarray                # (mode,)
+    r_uv: np.ndarray               # (mode,)  corr(U,V) -> M2
+    sign: np.ndarray               # (mode,)
+    trend_corr_u: np.ndarray       # (mode,)  corr(U, rampa lineal) -> salvaguarda D-16
+    trend_corr_v: np.ndarray       # (mode,)  corr(V, rampa lineal)
+    sst_homog: xr.DataArray        # (mode, lat, lon) pendiente; .significant aparte
+    precip_het: xr.DataArray       # (mode, lat, lon) FARO
+    sst_homog_sig: xr.DataArray    # (mode, lat, lon) pendiente enmascarada por significación
+    precip_het_sig: xr.DataArray   # (mode, lat, lon)
+
+
+def _unstack_like(template_stacked: xr.DataArray, values_2d: np.ndarray,
+                  valid_mask: np.ndarray, name: str) -> xr.DataArray:
+    """(mode, n_valid) → (mode, lat, lon) reusando el MultiIndex space del template."""
+    full = MK.restore_nan_columns(values_2d, valid_mask)      # (mode, space)
+    da = xr.DataArray(full, dims=("mode", "space"),
+                      coords={"mode": list(MODES), "space": template_stacked["space"]})
+    return da.unstack("space").rename(name)
+
+
+def mca_cell(
+    system: str,
+    basin: str,
+    lead: int,
+    *,
+    cfg: dict | None = None,
+    sst_obs: xr.DataArray | None = None,
+    precip_obs: xr.DataArray | None = None,
+    detrend: bool = False,   # primario = señal completa (D-16 rev. 2026-06-17)
+    n_permutations: int = 1000,
+    seed: int | None = 0,
+) -> TeleconnectionCell:
+    """MCA de una celda (opción A). `system='obs'` usa OISST/GPCC; resto usa el sistema."""
+    cfg = cfg or C.load_config()
+    sst_spec = SC.basin_spec(cfg, basin)
+    sahel_spec = SC.basin_spec(cfg, "SAHEL")
+
+    if system == "obs":
+        sst_da = sst_obs if sst_obs is not None else SC.load_obs_sst(cfg)
+        pcp_da = precip_obs if precip_obs is not None else load_obs_precip(cfg)
+    else:
+        sst_da = SC.load_sst(system, lead, cfg)
+        pcp_da = load_precip(system, lead, cfg)
+
+    # SST de cuenca (unidad física) y precip Sahel (estandarizada) → (year, space)
+    y_st = _prep_field(sst_da, sst_spec, detrend=detrend, standardize=False)
+    z_st = _prep_field(pcp_da, sahel_spec, detrend=detrend, standardize=True)
+
+    # años comunes
+    yrs = np.intersect1d(y_st["year"].values, z_st["year"].values)
+    y_st = y_st.sel(year=yrs); z_st = z_st.sel(year=yrs)
+
+    # columnas válidas (océano para SST; tierra-Sahel para precip)
+    y_valid_arr, y_mask = MK.drop_nan_columns(y_st.values)    # (time, ny)
+    z_valid_arr, z_mask = MK.drop_nan_columns(z_st.values)    # (time, nz)
+
+    # ancla de signo (D-5): índice de área cos-lat de SST de la cuenca
+    sst_for_idx = SC.crop_basin(sst_da, sst_spec)
+    if detrend:
+        sst_for_idx = P.linear_detrend(sst_for_idx)
+    sst_idx = P.region_mean(sst_for_idx, sst_spec["box"], sst_spec.get("excludes"))
+    sst_idx = sst_idx.sel(year=yrs).values
+
+    # rampa lineal centrada para el diagnóstico de contaminación por tendencia (D-16)
+    ramp = np.arange(len(yrs), dtype=float)
+    ramp = ramp - ramp.mean()
+
+    us, vs, scfs, ruvs, signs = [], [], [], [], []
+    tcu, tcv = [], []              # corr(U/V, rampa) -> salvaguarda
+    sst_h, pcp_h = [], []          # pendientes (mode, n_valid)
+    sst_hs, pcp_hs = [], []        # pendientes significativas
+    for m in MODES:
+        res = mca_svd(y_valid_arr.T, z_valid_arr.T, mode=m, sign_reference=sst_idx)
+        us.append(res.u); vs.append(res.v); scfs.append(res.scf); signs.append(res.sign)
+        ruvs.append(float(np.corrcoef(res.u, res.v)[0, 1]))
+        tcu.append(float(np.corrcoef(res.u, ramp)[0, 1]))
+        tcv.append(float(np.corrcoef(res.v, ramp)[0, 1]))
+        # regresiones sobre U (mode m), con significación (permutación + FDR)
+        rg_sst = RG.regression_map(res.u, y_valid_arr, n_permutations=n_permutations,
+                                   seed=seed, fdr=True)
+        rg_pcp = RG.regression_map(res.u, z_valid_arr, n_permutations=n_permutations,
+                                   seed=seed, fdr=True)
+        sst_h.append(rg_sst.slope); sst_hs.append(rg_sst.significant)
+        pcp_h.append(rg_pcp.slope); pcp_hs.append(rg_pcp.significant)
+
+    sst_h = _unstack_like(y_st, np.vstack(sst_h), y_mask, "sst_homog")
+    sst_hs = _unstack_like(y_st, np.vstack(sst_hs), y_mask, "sst_homog_sig")
+    pcp_h = _unstack_like(z_st, np.vstack(pcp_h), z_mask, "precip_het")
+    pcp_hs = _unstack_like(z_st, np.vstack(pcp_hs), z_mask, "precip_het_sig")
+
+    return TeleconnectionCell(
+        system=system, basin=basin, lead=lead, detrend=detrend,
+        u=np.vstack(us), v=np.vstack(vs), scf=np.array(scfs),
+        r_uv=np.array(ruvs), sign=np.array(signs),
+        trend_corr_u=np.array(tcu), trend_corr_v=np.array(tcv),
+        sst_homog=sst_h, precip_het=pcp_h,
+        sst_homog_sig=sst_hs, precip_het_sig=pcp_hs,
+    )

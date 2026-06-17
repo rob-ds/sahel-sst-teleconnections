@@ -54,6 +54,27 @@
 > (índice de área cos-lat) emitido para el scatter de D-13. Salidas: `data/interim/screening/sst_screening{,_nodetrend}.csv`
 > + `sst_masks{,_nodetrend}.nc` (FDR→F4). Diagnósticas en `figures/diagnostic/`. **Fleco abierto:** ubicación
 > del análisis de sensibilidad (sin cambios).
+>
+> **2026-06-17 — D-16 REVISADA: filtrado y primario (tras revisar Suárez-Moreno et al. 2018, JClim).**
+> El MATLAB MO2DAP y el paper de 2018 aíslan lo interanual con un **high-pass Butterworth (8-yr MO2DAP /
+> 7-yr paper, `filtfilt`)**. **Se DESCARTA ese filtrado para este estudio** (no como suplemento, fuera) por
+> tres razones, dominando la pregunta de **predecibilidad operativa de sistemas dinámicos**: (1) `filtfilt`
+> es **acausal** (usa el futuro) → ningún forecast operativo puede realizarlo, así que medir skill sobre la
+> serie filtrada mide algo irrealizable; (2) borra la **predecibilidad real** ligada a la componente
+> decadal/tendencia que un modelo sí puede acertar; (3) sobre **24 años** un high-pass de 8-yr deja ~3 ciclos
+> y hunde los DOF. El high-pass tenía sentido en el paper (1921–2010, 90 yr) porque la pregunta era
+> diagnosticar el mecanismo/(no)estacionariedad interanual frente al fondo multidecadal — **pregunta distinta**.
+> **Consecuencia (cambia el primario de D-16):** el detrend lineal es igualmente *in-sample*/acausal y
+> también elimina predecibilidad por tendencia → **PRIMARIO = señal completa (sin filtrar, sin detrend)** en
+> TODO (ACC D-10 y MCA), lectura única coherente para el scatter central. **Detrend lineal ON pasa a
+> SUPLEMENTO de atribución** (cuánto del skill/teleconexión es interanual vs tendencia; D-10 ya lo dio:
+> 156 señal completa vs 143 detrended). **Salvaguarda en el MCA:** diagnóstico de contaminación por tendencia
+> — se correla `U`/`V` del modo líder con una rampa lineal; si el modo 1 sobre señal completa es esencialmente
+> la tendencia en alguna cuenca, se reporta y para esa cuenca se usa el suplemento detrend. La validación
+> física del cableado MCA (2026-06-17) reproduce la (no)estacionariedad del paper: tPAC y eMED en fase SC
+> (significativa) en 1993–2016 → fuertes y con signo correcto (El Niño→Sahel seco; Med cálido→Sahel húmedo;
+> `rUV` tPAC 0.54 = idéntico al paper); tATL en fase **NSC** (rota tras ~1990, Fig 2b) → modo líder débil
+> (SCF 0.54), footprint no significativo y signo ambiguo = la teleconexión rota, no un error.
 
 Leyenda de impacto:
 - 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
@@ -628,13 +649,13 @@ suplemento completo sin detrend.
 | D-7 | Butterworth | 🟩 | Port fiel, parametrizado | ✅ implementada (`filtering.py`) |
 | D-8 | NaN con bucle | 🟩 | Vectorizar | ✅ implementada (`masking.py`) |
 | D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ⏳ aprobada (se materializa en preprocesado) |
-| D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ **EJECUTADA** (2026-06-17) sobre datos reales (`analysis/screening.py` + `scripts/04_screen_sst.py`): cubo 18×3×3, **143/162** pasan (primario); detrend ON validado. ⏳ ubic. sensibilidad |
+| D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ **EJECUTADA** (2026-06-17) sobre datos reales (`analysis/screening.py` + `scripts/04_screen_sst.py`): cubo 18×3×3. **PRIMARIO = señal completa: 156/162** pasan (D-16 rev. 2026-06-17); detrend ON = suplemento de atribución (143/162). ⏳ ubic. sensibilidad |
 | D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟩 | Pool por **elegibilidad** ciega a resultados; **2 versiones/centro** (primaria+sensibilidad, conteo por centro; ECCC=2 componentes/versión); NCEP entra sin humedad, BOM nuevo entra; periodo = reforecast común **1993–2016** (no forecast); no esconder fallos; flujo PRISMA + snapshot fechado | ✅ **CERRADO** (snapshot 2026-06-04/05): pool + periodo + NCEP (1993–2016+caveat) + ECCC (CanSIPSv2 sensibilidad, elegible) |
 | D-12 | Comparación objetiva de teleconexiones + convención de proyección | 🟥 | **Opción A unificada** (`U_sist` propio en todo el bloque; se corrige el `U_obs` impuesto sobre modelos); 4 métricas: congruencia/pattern-corr de patrón (faro = precip), rUV+SCF, scatter fidelidad↔ACC (central), bootstrap años+miembros con centro/lead no-independientes | ✅ **APROBADA** (2026-06-15) · ⏳ implementar en análisis 2ª parte |
 | D-13 | Diseño análisis teleconexión: per-cuenca + cubo de leads + figura | 🟥 | Cribado **per-cuenca** (no AND); **conjunto amplio** para el scatter; **cubo sistemas × cuencas × leads (1–3, JAS completo)** — C3S solo da leadtime 1–6 → lead-4/Marzo no alcanza Sep (verificado 2026-06-16); gate per `(cuenca,lead)`, lead no-independiente; NorCPM1 alineado a lag 0–5; figura "mapa de predecibilidad" **abierta** | ✅ **APROBADA** (2026-06-15; leads revisados 2026-06-16) · ⏳ implementar |
 | D-14 | Plan de figuras (manuscrito + suplementario) | 🟧 | Manuscrito **destilado** (7 figs: regiones, obs benchmark, mecanismo obs por cuenca a–c, cribado, footprint precip, **trayectorias faro F6**, **heatmap bivariado F7**) + suplementario = **cubo completo** + robustez. Mecanismo de sistemas = escalar en manuscrito, mapas en supp. Ver `docs/figure_plan.md` | ✅ **APROBADA** (2026-06-15) · F6/F7 abiertas |
 | D-15 | Datasets observacionales de referencia | 🟧 | Primarios: SST = **OISST v2.1** (mejor para el Med), precip = **GPCC** (gauge puro, árbitro independiente). Twins de robustez **opcionales y al mismo nivel**: ERSSTv5/HadISST (SST) y CHIRPS (precip). No convergencia con MATLAB | ✅ **APROBADA** (2026-06-15) · ✅ primarios descargados |
-| D-16 | Preprocesado (D-9) y convenciones de análisis | 🟥 | Adaptadores→pipeline uniforme→`processed` **neutro** (anomalías físicas con deriva corregida `(start,lead)`+spread, 1°). **Detrend lineal** (no Butterworth) a TODO (obs+sistemas, todas las variables) como **switch de análisis**: primario on, **suplemento = estudio completo off**. Precip estandarizada (z-score/punto); EC unit-variance; regresión sobre campo-como-entra. Baseline 1993–2016, periodo completo. Regrid conservativo precip/bilineal resto | ✅ **APROBADA** (2026-06-16) · ⏳ implementar |
+| D-16 | Preprocesado (D-9) y convenciones de análisis | 🟥 | Adaptadores→pipeline uniforme→`processed` **neutro** (anomalías físicas con deriva corregida `(start,lead)`+spread, 1°). **REVISADO 2026-06-17 (predecibilidad operativa):** high-pass Butterworth **DESCARTADO** (`filtfilt` acausal → irrealizable operativamente; borra predecibilidad por tendencia; agresivo en 24 yr). **PRIMARIO = señal completa (sin filtrar, sin detrend)** en ACC y MCA; **detrend lineal ON = suplemento de atribución**; salvaguarda de contaminación por tendencia en el MCA. Precip estandarizada (z-score/punto); EC unit-variance; regresión sobre campo-como-entra. Baseline 1993–2016. Regrid conservativo precip/bilineal resto | ✅ **APROBADA** (2026-06-16) · **REVISADA** (2026-06-17) · ⏳ implementar |
 
 **Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
 empezar: el core (`src/sahelsst/core/`) con tests contra referencias MATLAB —documentando las

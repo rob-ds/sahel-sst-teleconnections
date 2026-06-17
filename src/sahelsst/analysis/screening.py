@@ -4,8 +4,8 @@
 sobre arrays `(time, space)`. Este módulo es el PUENTE a los datos reales: lee los
 ficheros `data/processed/.../{sistema}_sst_lead{N}.nc` (media de ensemble, anomalías JAS
 con deriva corregida, malla 1°) y la SST observada (OISST), recorta cada CUENCA, aplica el
-detrend opcional (switch de análisis, primario ON — D-16) y produce un registro por
-**(sistema, cuenca, lead)**.
+detrend opcional (switch de análisis; **primario = señal completa**, detrend = suplemento de
+atribución — D-16 rev. 2026-06-17) y produce un registro por **(sistema, cuenca, lead)**.
 
 Decisión D-13: el gate es **por cuenca** (no AND de las tres) y se conserva el **conjunto
 amplio** de combinaciones para el scatter fidelidad↔ACC. Por eso aquí NO se colapsa con
@@ -125,7 +125,7 @@ def screen_combo(
     obs: xr.DataArray,
     cfg: dict,
     *,
-    detrend: bool = True,
+    detrend: bool = False,  # primario = señal completa (D-16 rev. 2026-06-17)
     n_surrogates: int = 1000,
     seed: int | None = 0,
 ) -> tuple[ScreenRecord, xr.DataArray]:
@@ -172,7 +172,7 @@ def screen_all(
     systems: list[str] | None = None,
     basins: tuple[str, ...] = BASINS,
     leads: tuple[int, ...] | None = None,
-    detrend: bool = True,
+    detrend: bool = False,  # primario = señal completa (D-16 rev. 2026-06-17)
     n_surrogates: int = 1000,
     seed: int | None = 0,
     progress=None,
