@@ -42,6 +42,18 @@
 > `processed` neutro (anomalías físicas con deriva corregida); **detrend lineal** a todo como switch
 > de análisis (primario on, **suplemento = estudio completo off**); precip estandarizada por punto;
 > regresión sobre campo-como-entra; baseline 1993–2016. Observaciones primarias (OISST/GPCC) ya en disco.
+>
+> **2026-06-17 — D-10 EJECUTADA sobre datos reales.** Cableado en `src/sahelsst/analysis/screening.py`
+> (puente `processed`→ciencia) + `scripts/04_screen_sst.py`. Cubo **18 sistemas × 3 cuencas × 3 leads
+> = 162** combinaciones; gate **por cuenca** (no AND, D-13), 1000 surrogates. **Primario (detrend ON):
+> 143/162 pasan** — ETPAC 18/18/18 (ACC del índice .90→.76), ETATL 18/18/12 (.51→.24, barrera de
+> primavera), MED 17/13/11 (.33→.05, marginal/persistencia); único fallo en lead 1 = `cmcc_s4` MED.
+> **Suplemento (detrend OFF): 156/162** — los pases extra se concentran en ETATL-L3 y MED-L2/3 (skill
+> aliaseado por la tendencia compartida modelo↔obs; ETPAC inmune) → **valida detrend ON como primario**
+> (aísla el skill interanual de teleconexión, foco del paper). Skill escalar continuo `acc_index`/`msss_index`
+> (índice de área cos-lat) emitido para el scatter de D-13. Salidas: `data/interim/screening/sst_screening{,_nodetrend}.csv`
+> + `sst_masks{,_nodetrend}.nc` (FDR→F4). Diagnósticas en `figures/diagnostic/`. **Fleco abierto:** ubicación
+> del análisis de sensibilidad (sin cambios).
 
 Leyenda de impacto:
 - 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
@@ -616,7 +628,7 @@ suplemento completo sin detrend.
 | D-7 | Butterworth | 🟩 | Port fiel, parametrizado | ✅ implementada (`filtering.py`) |
 | D-8 | NaN con bucle | 🟩 | Vectorizar | ✅ implementada (`masking.py`) |
 | D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ⏳ aprobada (se materializa en preprocesado) |
-| D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ implementada (`analysis/sst_skill.py`) · ⏳ datos reales + ubic. sensibilidad |
+| D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ **EJECUTADA** (2026-06-17) sobre datos reales (`analysis/screening.py` + `scripts/04_screen_sst.py`): cubo 18×3×3, **143/162** pasan (primario); detrend ON validado. ⏳ ubic. sensibilidad |
 | D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟩 | Pool por **elegibilidad** ciega a resultados; **2 versiones/centro** (primaria+sensibilidad, conteo por centro; ECCC=2 componentes/versión); NCEP entra sin humedad, BOM nuevo entra; periodo = reforecast común **1993–2016** (no forecast); no esconder fallos; flujo PRISMA + snapshot fechado | ✅ **CERRADO** (snapshot 2026-06-04/05): pool + periodo + NCEP (1993–2016+caveat) + ECCC (CanSIPSv2 sensibilidad, elegible) |
 | D-12 | Comparación objetiva de teleconexiones + convención de proyección | 🟥 | **Opción A unificada** (`U_sist` propio en todo el bloque; se corrige el `U_obs` impuesto sobre modelos); 4 métricas: congruencia/pattern-corr de patrón (faro = precip), rUV+SCF, scatter fidelidad↔ACC (central), bootstrap años+miembros con centro/lead no-independientes | ✅ **APROBADA** (2026-06-15) · ⏳ implementar en análisis 2ª parte |
 | D-13 | Diseño análisis teleconexión: per-cuenca + cubo de leads + figura | 🟥 | Cribado **per-cuenca** (no AND); **conjunto amplio** para el scatter; **cubo sistemas × cuencas × leads (1–3, JAS completo)** — C3S solo da leadtime 1–6 → lead-4/Marzo no alcanza Sep (verificado 2026-06-16); gate per `(cuenca,lead)`, lead no-independiente; NorCPM1 alineado a lag 0–5; figura "mapa de predecibilidad" **abierta** | ✅ **APROBADA** (2026-06-15; leads revisados 2026-06-16) · ⏳ implementar |

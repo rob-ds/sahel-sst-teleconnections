@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from sahelsst.config import data_dir, load_config  # noqa: E402
+from sahelsst.config import data_dir, load_config, local_path  # noqa: E402
 from sahelsst.preprocess import model as M          # noqa: E402
 from sahelsst.preprocess import adapters as A       # noqa: E402
 from sahelsst.preprocess import pipeline as P       # noqa: E402
@@ -148,7 +148,10 @@ def process_job(job: PreJob, cfg) -> None:
     elif job.dataset == "c3s":
         return _process_forecast(job, cfg, A.adapt_c3s(_c3s_path(raw, job), job.canon_var))
     elif job.dataset == "norcpm1":
-        return _process_forecast(job, cfg, A.adapt_norcpm1(raw / "norcpm1", job.canon_var, job.level))
+        nroot = local_path("norcpm1_raw")
+        if nroot is None:
+            raise FileNotFoundError("falta 'norcpm1_raw' en paths.local.yaml")
+        return _process_forecast(job, cfg, A.adapt_norcpm1(nroot, job.canon_var, job.level))
     else:
         raise ValueError(f"dataset desconocido: {job.dataset}")
 
