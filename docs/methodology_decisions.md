@@ -75,6 +75,27 @@
 > (significativa) en 1993–2016 → fuertes y con signo correcto (El Niño→Sahel seco; Med cálido→Sahel húmedo;
 > `rUV` tPAC 0.54 = idéntico al paper); tATL en fase **NSC** (rota tras ~1990, Fig 2b) → modo líder débil
 > (SCF 0.54), footprint no significativo y signo ambiguo = la teleconexión rota, no un error.
+>
+> **2026-06-17 — D-12 REFINADA: M1 de DOS FACETAS + dominios de regresión + huella system-specific.**
+> Al cablear M1 sobre datos reales se constató que **sobre la caja Sahel el footprint es casi uniforme**
+> (todo el Sahel se seca/humedece a la vez) → la **congruencia** (sin centrar) capta signo+amplitud de la
+> RESPUESTA media, pero la **pattern-corr centrada ≈ 0** (no hay estructura espacial intra-caja que casar;
+> verificado: pcorr@Sahel 0.03/0.07/−0.09 vs pcorr@ÁfrOcc 0.42/0.19/0.16). Por eso **M1 reporta dos facetas
+> complementarias** (validado por el autor): `m1_response` = **congruencia @ SAHEL** (fidelidad de respuesta,
+> PRIMARIA, pre-registrada, operativamente relevante) y `m1_structure` = **pattern-corr @ África Occidental**
+> (fidelidad de la estructura espacial, p.ej. el dipolo Guinea–Sahel). Pesos `w = cos(lat)·|Rg_obs|` (máscara
+> SUAVE, sin borde de caja ajustable); sensibilidad = peso por significación obs. Esto **no altera la
+> pre-registración** (Sahel sigue siendo el dominio de la respuesta). **Convenio de regresión** (config
+> `regression_domains`): U/V se calculan en la caja del MCA pero los mapas se regresan sobre un **dominio
+> mayor** (caja MCA dotted): SST por cuenca (ENSO/Atlántico/Med, escala de color POR CUENCA para que MED no
+> sea una mota), precip África Occidental. **Interpretación del scatter central (M3):** X = ACC (skill de
+> SST), Y = `m1_response` (fidelidad). Si skill≡fidelidad caerían en una diagonal; **NO lo hacen** → skill de
+> SST es **necesario pero no suficiente** (cuadrante "SST correcta, teleconexión equivocada": p.ej. eccc_s3/s5,
+> meteo_france_s9, ncep_s2 en ETPAC). **Caveat:** donde el footprint obs no es significativo (tATL/NSC) la
+> congruencia está **mal condicionada** → la dispersión ahí es ruido; lo cuantificará M4. Vista
+> **system-specific** = matriz huella (sistemas × cuenca·lead, color=fidelidad, rayado=no pasa gate; embrión F7).
+> Implementado en `analysis/metrics.py` + `scripts/06_metrics.py`. **Pendiente: M4** (bootstrap → barras de
+> error + marcar fidelidad no evaluable donde obs no significativa).
 
 Leyenda de impacto:
 - 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
@@ -651,7 +672,7 @@ suplemento completo sin detrend.
 | D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ⏳ aprobada (se materializa en preprocesado) |
 | D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ **EJECUTADA** (2026-06-17) sobre datos reales (`analysis/screening.py` + `scripts/04_screen_sst.py`): cubo 18×3×3. **PRIMARIO = señal completa: 156/162** pasan (D-16 rev. 2026-06-17); detrend ON = suplemento de atribución (143/162). ⏳ ubic. sensibilidad |
 | D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟩 | Pool por **elegibilidad** ciega a resultados; **2 versiones/centro** (primaria+sensibilidad, conteo por centro; ECCC=2 componentes/versión); NCEP entra sin humedad, BOM nuevo entra; periodo = reforecast común **1993–2016** (no forecast); no esconder fallos; flujo PRISMA + snapshot fechado | ✅ **CERRADO** (snapshot 2026-06-04/05): pool + periodo + NCEP (1993–2016+caveat) + ECCC (CanSIPSv2 sensibilidad, elegible) |
-| D-12 | Comparación objetiva de teleconexiones + convención de proyección | 🟥 | **Opción A unificada** (`U_sist` propio en todo el bloque; se corrige el `U_obs` impuesto sobre modelos); 4 métricas: congruencia/pattern-corr de patrón (faro = precip), rUV+SCF, scatter fidelidad↔ACC (central), bootstrap años+miembros con centro/lead no-independientes | ✅ **APROBADA** (2026-06-15) · ⏳ implementar en análisis 2ª parte |
+| D-12 | Comparación objetiva de teleconexiones + convención de proyección | 🟥 | **Opción A unificada** (`U_sist` propio en todo el bloque; se corrige el `U_obs` impuesto sobre modelos); 4 métricas: congruencia/pattern-corr de patrón (faro = precip), rUV+SCF, scatter fidelidad↔ACC (central), bootstrap años+miembros con centro/lead no-independientes. **REFINADA 2026-06-17:** M1 de **dos facetas** (`m1_response`=congruencia@Sahel primaria; `m1_structure`=pattern-corr@ÁfrOcc); regresión sobre dominio mayor (config `regression_domains`); huella system-specific | ✅ **APROBADA** (2026-06-15) · **M1–M3 IMPLEMENTADAS** (2026-06-17, `analysis/metrics.py`+`scripts/06_metrics.py`) · ⏳ M4 |
 | D-13 | Diseño análisis teleconexión: per-cuenca + cubo de leads + figura | 🟥 | Cribado **per-cuenca** (no AND); **conjunto amplio** para el scatter; **cubo sistemas × cuencas × leads (1–3, JAS completo)** — C3S solo da leadtime 1–6 → lead-4/Marzo no alcanza Sep (verificado 2026-06-16); gate per `(cuenca,lead)`, lead no-independiente; NorCPM1 alineado a lag 0–5; figura "mapa de predecibilidad" **abierta** | ✅ **APROBADA** (2026-06-15; leads revisados 2026-06-16) · ⏳ implementar |
 | D-14 | Plan de figuras (manuscrito + suplementario) | 🟧 | Manuscrito **destilado** (7 figs: regiones, obs benchmark, mecanismo obs por cuenca a–c, cribado, footprint precip, **trayectorias faro F6**, **heatmap bivariado F7**) + suplementario = **cubo completo** + robustez. Mecanismo de sistemas = escalar en manuscrito, mapas en supp. Ver `docs/figure_plan.md` | ✅ **APROBADA** (2026-06-15) · F6/F7 abiertas |
 | D-15 | Datasets observacionales de referencia | 🟧 | Primarios: SST = **OISST v2.1** (mejor para el Med), precip = **GPCC** (gauge puro, árbitro independiente). Twins de robustez **opcionales y al mismo nivel**: ERSSTv5/HadISST (SST) y CHIRPS (precip). No convergencia con MATLAB | ✅ **APROBADA** (2026-06-15) · ✅ primarios descargados |
