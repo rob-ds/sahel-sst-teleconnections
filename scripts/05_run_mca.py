@@ -45,10 +45,17 @@ def _scalar_rows(cell, label: str) -> list[dict]:
 
 
 def _footprint_da(cell, label: str) -> xr.Dataset:
-    """precip_het y precip_het_sig (mode, lat, lon) con coord `cell`."""
+    """precip_het y precip_het_sig (mode, lat, lon) con coord `cell` (malla África Occ. común)."""
     fp = cell.precip_het.expand_dims(cell=[label])
     fps = cell.precip_het_sig.expand_dims(cell=[label])
     return xr.Dataset({"precip_het": fp, "precip_het_sig": fps})
+
+
+def _sst_da(cell, label: str) -> xr.Dataset:
+    """sst_homog y sst_homog_sig (mode, lat, lon) con coord `cell` (malla del dominio de cuenca)."""
+    sh = cell.sst_homog.expand_dims(cell=[label])
+    shs = cell.sst_homog_sig.expand_dims(cell=[label])
+    return xr.Dataset({"sst_homog": sh, "sst_homog_sig": shs})
 
 
 def main() -> int:
@@ -80,14 +87,18 @@ def main() -> int:
 
     rows: list[dict] = []
     fps: list[xr.Dataset] = []
+    ssts: dict[str, list[xr.Dataset]] = {b: [] for b in basins}   # SST por cuenca (mallas distintas)
+
+    def _collect(cell, label):
+        rows.extend(_scalar_rows(cell, label))
+        fps.append(_footprint_da(cell, label))
+        ssts[cell.basin].append(_sst_da(cell, label))
 
     # --- OBS: una celda por cuenca (sin lead) ---
     for basin in basins:
         cell = MT.mca_cell("obs", basin, 0, cfg=cfg, sst_obs=sst_obs, precip_obs=pcp_obs,
                            detrend=args.detrend, n_permutations=nperm, seed=args.seed)
-        label = f"obs_{basin}"
-        rows += _scalar_rows(cell, label)
-        fps.append(_footprint_da(cell, label))
+        _collect(cell, f"obs_{basin}")
         print(f"  OBS {basin:<6} SCF1={cell.scf[0]:.2f} rUV1={cell.r_uv[0]:+.2f} "
               f"trU1={cell.trend_corr_u[0]:+.2f}")
 
@@ -97,9 +108,7 @@ def main() -> int:
             for basin in basins:
                 cell = MT.mca_cell(system, basin, lead, cfg=cfg,
                                    detrend=args.detrend, n_permutations=nperm, seed=args.seed)
-                label = f"{system}_{basin}_lead{lead}"
-                rows += _scalar_rows(cell, label)
-                fps.append(_footprint_da(cell, label))
+                _collect(cell, f"{system}_{basin}_lead{lead}")
         print(f"  {system:<16} hecho")
 
     # --- persistir ---
@@ -111,9 +120,17 @@ def main() -> int:
     nc_path = out_dir / f"mca_footprints{suffix}.nc"
     xr.concat(fps, dim="cell").to_netcdf(nc_path)
 
+    sst_paths = []
+    for basin in basins:
+        p = out_dir / f"mca_sst_homog_{basin}{suffix}.nc"
+        xr.concat(ssts[basin], dim="cell").to_netcdf(p)
+        sst_paths.append(p)
+
     print(f"\nOK: {len(rows)//len(MT.MODES)} celdas.")
     print(f"  escalares -> {csv_path}")
     print(f"  footprints-> {nc_path}")
+    for p in sst_paths:
+        print(f"  sst_homog -> {p}")
     return 0
 
 

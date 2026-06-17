@@ -67,6 +67,9 @@ def _prep_field(da: xr.DataArray, spec: dict, *, detrend: bool, standardize: boo
         sub = P.linear_detrend(sub)
     if standardize:
         sub, _ = P.standardize_precip(sub)         # z-score por punto (solo precip, D-16)
+        # puntos de varianza ~0 (p.ej. Sáhara, precip≈0) → inf; a NaN para que `drop_nan_columns`
+        # los elimine (no se puede regresar donde no hay variabilidad).
+        sub = sub.where(np.isfinite(sub))
     return SC.to_time_space(sub)                    # (year, space) con MultiIndex
 
 
@@ -148,9 +151,19 @@ def mca_cell(
     ramp = np.arange(len(yrs), dtype=float)
     ramp = ramp - ramp.mean()
 
+    # Campos de REGRESIÓN sobre dominio MAYOR (2026-06-17): U/V salen de la caja del MCA, pero
+    # los mapas se regresan sobre un dominio amplio (caja del MCA = dotted). M1 sigue sobre SAHEL.
+    rd = cfg["regression_domains"]
+    sst_reg_spec = {"box": rd["sst"][basin], "excludes": None}
+    pcp_reg_spec = {"box": rd["precip"]["box"], "excludes": None}
+    yreg_st = _prep_field(sst_da, sst_reg_spec, detrend=detrend, standardize=False).sel(year=yrs)
+    zreg_st = _prep_field(pcp_da, pcp_reg_spec, detrend=detrend, standardize=True).sel(year=yrs)
+    yreg_arr, yreg_mask = MK.drop_nan_columns(yreg_st.values)
+    zreg_arr, zreg_mask = MK.drop_nan_columns(zreg_st.values)
+
     us, vs, scfs, ruvs, signs = [], [], [], [], []
     tcu, tcv = [], []              # corr(U/V, rampa) -> salvaguarda
-    sst_h, pcp_h = [], []          # pendientes (mode, n_valid)
+    sst_h, pcp_h = [], []          # pendientes (mode, n_valid) sobre dominio de regresión
     sst_hs, pcp_hs = [], []        # pendientes significativas
     for m in MODES:
         res = mca_svd(y_valid_arr.T, z_valid_arr.T, mode=m, sign_reference=sst_idx)
@@ -158,18 +171,18 @@ def mca_cell(
         ruvs.append(float(np.corrcoef(res.u, res.v)[0, 1]))
         tcu.append(float(np.corrcoef(res.u, ramp)[0, 1]))
         tcv.append(float(np.corrcoef(res.v, ramp)[0, 1]))
-        # regresiones sobre U (mode m), con significación (permutación + FDR)
-        rg_sst = RG.regression_map(res.u, y_valid_arr, n_permutations=n_permutations,
+        # regresiones de los campos GRANDES sobre U (mode m), con significación (permut + FDR)
+        rg_sst = RG.regression_map(res.u, yreg_arr, n_permutations=n_permutations,
                                    seed=seed, fdr=True)
-        rg_pcp = RG.regression_map(res.u, z_valid_arr, n_permutations=n_permutations,
+        rg_pcp = RG.regression_map(res.u, zreg_arr, n_permutations=n_permutations,
                                    seed=seed, fdr=True)
         sst_h.append(rg_sst.slope); sst_hs.append(rg_sst.significant)
         pcp_h.append(rg_pcp.slope); pcp_hs.append(rg_pcp.significant)
 
-    sst_h = _unstack_like(y_st, np.vstack(sst_h), y_mask, "sst_homog")
-    sst_hs = _unstack_like(y_st, np.vstack(sst_hs), y_mask, "sst_homog_sig")
-    pcp_h = _unstack_like(z_st, np.vstack(pcp_h), z_mask, "precip_het")
-    pcp_hs = _unstack_like(z_st, np.vstack(pcp_hs), z_mask, "precip_het_sig")
+    sst_h = _unstack_like(yreg_st, np.vstack(sst_h), yreg_mask, "sst_homog")
+    sst_hs = _unstack_like(yreg_st, np.vstack(sst_hs), yreg_mask, "sst_homog_sig")
+    pcp_h = _unstack_like(zreg_st, np.vstack(pcp_h), zreg_mask, "precip_het")
+    pcp_hs = _unstack_like(zreg_st, np.vstack(pcp_hs), zreg_mask, "precip_het_sig")
 
     return TeleconnectionCell(
         system=system, basin=basin, lead=lead, detrend=detrend,

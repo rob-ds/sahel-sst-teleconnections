@@ -74,6 +74,20 @@ teleconnection_metrics:
       box: [-20, 45, 5, 47]
       fields: [vq850, q850, mslp]
 
+# --- Dominios de regresión (2026-06-17) -------------------------------------
+# U/V se calculan en la caja del MCA (regions.*), pero los MAPAS de regresión (SST homogénea,
+# faro de precip) se hacen sobre un dominio MAYOR para mostrar la expresión espacial completa
+# del modo (lengua ENSO global, dipolo Guinea-Sahel); la caja del MCA se dibuja DOTTED.
+# Escala de color POR CUENCA en SST (ENSO no aplasta a ETATL/MED). Dominios por cuenca para
+# que MED no quede como una mota (vs un global único).
+regression_domains:
+  sst:                                # [lon_min, lon_max, lat_min, lat_max], -180..180
+    ETPAC: [-180, -70, -30, 30]       # lengua ENSO + subtrópico
+    ETATL: [-70,  20, -30, 30]        # Atlántico tropical, ambos hemisferios
+    MED:   [-15,  42,  25, 50]        # Med con halo modesto, llena el panel
+  precip:
+    box: [-25, 35, 0, 30]             # África Occidental (faro); M1 sigue sobre SAHEL (sensib. = este)
+
 # Baseline del método original de selección (Cochran, 95%/5%): nº mínimo de puntos con ACC
 # positivo significativo por región. Constantes hardcoded en MATLAB; sirven de REFERENCIA para
 # D-10 (que las reemplaza por significancia de campo Monte Carlo). Verificar si los 5 sistemas

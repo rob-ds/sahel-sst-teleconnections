@@ -1,0 +1,86 @@
+"""Helpers de mapas (cartopy) compartidos por figuras diagnósticas y de manuscrito.
+
+Cocina común: ejes con costas/gridlines, campo divergente centrado en cero, stippling de
+significación (no se esconde el patrón — D-12: M1 mide la forma), cajas de región y colorbar
+compartida. Convenios de estilo (acordados 2026-06-17): precip → BrBG (verde húmedo / marrón
+seco), SST → RdBu_r; significación = stippling; proyección PlateCarree (regional; el mecanismo
+pan-tropical de ETPAC usará extent ancho).
+"""
+from __future__ import annotations
+
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
+import numpy as np
+import xarray as xr
+
+# paletas por tipo de campo
+CMAP = {"precip": "BrBG", "sst": "RdBu_r", "msl": "RdBu_r", "wind": "RdBu_r"}
+PROJ = ccrs.PlateCarree()
+
+
+def make_map_ax(ax, extent=None, *, coast_lw=0.6, land=False, gridlines=True,
+                labels_left=True, labels_bottom=True):
+    """Configura un eje cartopy: costas, (tierra), extent y gridlines con etiquetas."""
+    ax.add_feature(cfeature.COASTLINE, linewidth=coast_lw)
+    if land:
+        ax.add_feature(cfeature.LAND, facecolor="0.9", zorder=0)
+    if extent is not None:
+        ax.set_extent(extent, crs=PROJ)
+    if gridlines:
+        gl = ax.gridlines(draw_labels=True, linewidth=0.3, color="0.6", alpha=0.5)
+        gl.top_labels = False
+        gl.right_labels = False
+        gl.left_labels = labels_left
+        gl.bottom_labels = labels_bottom
+        gl.xlabel_style = gl.ylabel_style = {"size": 7}
+    return ax
+
+
+def plot_field(ax, da: xr.DataArray, *, kind="precip", vmax=None, levels=None,
+               cmap=None, contourf=True):
+    """Campo 2-D (lat, lon) divergente centrado en cero. Devuelve el mappable."""
+    cmap = cmap or CMAP.get(kind, "RdBu_r")
+    a = da.transpose("lat", "lon")
+    if vmax is None:
+        vmax = float(np.nanmax(np.abs(a.values)))
+        vmax = vmax if vmax > 0 else 1.0
+    if contourf:
+        if levels is None:
+            levels = np.linspace(-vmax, vmax, 13)
+        m = ax.contourf(a.lon, a.lat, a.values, levels=levels, cmap=cmap,
+                        extend="both", transform=PROJ)
+    else:
+        m = ax.pcolormesh(a.lon, a.lat, a.values, vmin=-vmax, vmax=vmax,
+                          cmap=cmap, shading="auto", transform=PROJ)
+    return m
+
+
+def stipple(ax, sig: xr.DataArray, *, marker=".", size=3, color="k", step=1):
+    """Puntos donde `sig` es finito (significativo). No oculta el campo de fondo."""
+    a = sig.transpose("lat", "lon")
+    lon, lat = np.meshgrid(a.lon.values, a.lat.values)
+    mask = np.isfinite(a.values)
+    if step > 1:
+        sub = np.zeros_like(mask)
+        sub[::step, ::step] = True
+        mask = mask & sub
+    ax.scatter(lon[mask], lat[mask], s=size, c=color, marker=marker,
+               linewidths=0, transform=PROJ, zorder=5)
+
+
+def region_box(ax, box, *, ec="k", lw=1.3, ls="-"):
+    """Dibuja la caja [lon0, lon1, lat0, lat1] de una región."""
+    import matplotlib.patches as mpatches
+    lon0, lon1, lat0, lat1 = box
+    ax.add_patch(mpatches.Rectangle((lon0, lat0), lon1 - lon0, lat1 - lat0,
+                                    fill=False, edgecolor=ec, linewidth=lw,
+                                    linestyle=ls, transform=PROJ, zorder=6))
+
+
+def shared_colorbar(fig, mappable, axes, *, label="", **kw):
+    """Colorbar compartida para un conjunto de ejes."""
+    cb = fig.colorbar(mappable, ax=axes, fraction=kw.pop("fraction", 0.025),
+                      pad=kw.pop("pad", 0.02), **kw)
+    cb.set_label(label, size=9)
+    cb.ax.tick_params(labelsize=8)
+    return cb
