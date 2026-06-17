@@ -96,6 +96,24 @@
 > **system-specific** = matriz huella (sistemas × cuenca·lead, color=fidelidad, rayado=no pasa gate; embrión F7).
 > Implementado en `analysis/metrics.py` + `scripts/06_metrics.py`. **Pendiente: M4** (bootstrap → barras de
 > error + marcar fidelidad no evaluable donde obs no significativa).
+>
+> **2026-06-17 — M4 IMPLEMENTADA (bootstrap de años) + reordenación de facetas.** Bootstrap de AÑOS
+> **uniforme obs↔sistema** (remuestreo emparejado de los 24 años, 1000 réplicas; `bootstrap_fidelity` en
+> `analysis/mca_teleconnection.py`, `scripts/07_bootstrap.py`). Es la incertidumbre **consistente** (todas
+> las celdas y ambos lados comparten 1993–2016). **Hallazgo que reordena D-12:** (1) el footprint OBSERVADO
+> @Sahel apenas es significativo (FDR: ETPAC 0/240, ETATL 0/240, MED 4/240) → el TARGET es ruidoso a n=24;
+> (2) por eso `m1_response` (congruencia @Sahel) tiene **IC enormes** (ancho ~1.4 incluso en ENSO), mientras
+> que `m1_structure` (pattern-corr @ÁfrOcc, ~1400 puntos) es **robusta** (IC ~0.5–0.7, acotada lejos de 0).
+> **Decisión (A, validada):** el **scatter central usa `m1_structure` como Y primario** (robusto, con IC) y
+> `m1_response` como **complemento honesto** (con su IC ancho a la vista); se mantiene "skill ≠ fidelidad"
+> pero la fidelidad robusta es la **estructural**. **Flag de no-evaluable** anclado a la **robustez del modo
+> observado** = SCF de obs < 0.70 (marca ETATL: SCF_obs 0.56; ETPAC/MED ~0.88) — más defendible que la FDR
+> del footprint (que, sobre el dominio grande, era demasiado estricta y marcaba todo). En el scatter de
+> estructura emerge una **relación positiva** skill↔fidelidad (ETPAC arriba-dcha), con dispersión real.
+> **MIEMBROS = limitación documentada:** D-16 solo persistió per-miembro los ÍNDICES clave (no los mapas),
+> así que el bootstrap de miembros del *footprint* exigiría re-leer crudo y N varía (10–60) y obs no tiene
+> miembros → el bootstrap de años (dominante, uniforme) es el primario; el complemento de spread de miembros
+> a nivel de índice (opción 3) queda disponible pero no implementado.
 
 Leyenda de impacto:
 - 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
@@ -672,7 +690,7 @@ suplemento completo sin detrend.
 | D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ⏳ aprobada (se materializa en preprocesado) |
 | D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ **EJECUTADA** (2026-06-17) sobre datos reales (`analysis/screening.py` + `scripts/04_screen_sst.py`): cubo 18×3×3. **PRIMARIO = señal completa: 156/162** pasan (D-16 rev. 2026-06-17); detrend ON = suplemento de atribución (143/162). ⏳ ubic. sensibilidad |
 | D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟩 | Pool por **elegibilidad** ciega a resultados; **2 versiones/centro** (primaria+sensibilidad, conteo por centro; ECCC=2 componentes/versión); NCEP entra sin humedad, BOM nuevo entra; periodo = reforecast común **1993–2016** (no forecast); no esconder fallos; flujo PRISMA + snapshot fechado | ✅ **CERRADO** (snapshot 2026-06-04/05): pool + periodo + NCEP (1993–2016+caveat) + ECCC (CanSIPSv2 sensibilidad, elegible) |
-| D-12 | Comparación objetiva de teleconexiones + convención de proyección | 🟥 | **Opción A unificada** (`U_sist` propio en todo el bloque; se corrige el `U_obs` impuesto sobre modelos); 4 métricas: congruencia/pattern-corr de patrón (faro = precip), rUV+SCF, scatter fidelidad↔ACC (central), bootstrap años+miembros con centro/lead no-independientes. **REFINADA 2026-06-17:** M1 de **dos facetas** (`m1_response`=congruencia@Sahel primaria; `m1_structure`=pattern-corr@ÁfrOcc); regresión sobre dominio mayor (config `regression_domains`); huella system-specific | ✅ **APROBADA** (2026-06-15) · **M1–M3 IMPLEMENTADAS** (2026-06-17, `analysis/metrics.py`+`scripts/06_metrics.py`) · ⏳ M4 |
+| D-12 | Comparación objetiva de teleconexiones + convención de proyección | 🟥 | **Opción A unificada** (`U_sist` propio en todo el bloque; se corrige el `U_obs` impuesto sobre modelos); 4 métricas: congruencia/pattern-corr de patrón (faro = precip), rUV+SCF, scatter fidelidad↔ACC (central), bootstrap años+miembros con centro/lead no-independientes. **REFINADA 2026-06-17:** M1 de **dos facetas** (`m1_response`=congruencia@Sahel primaria; `m1_structure`=pattern-corr@ÁfrOcc); regresión sobre dominio mayor (config `regression_domains`); huella system-specific. **M4 (2026-06-17):** bootstrap de años uniforme; `m1_structure`@ÁfrOcc = fidelidad primaria robusta (`m1_response`@Sahel complementaria, IC anchos a n=24); flag no-evaluable por SCF_obs<0.70 (ETATL); miembros = limitación documentada | ✅ **APROBADA** (2026-06-15) · **M1–M4 IMPLEMENTADAS** (2026-06-17, `metrics.py`+`mca_teleconnection.py`+`scripts/06_,07_`) |
 | D-13 | Diseño análisis teleconexión: per-cuenca + cubo de leads + figura | 🟥 | Cribado **per-cuenca** (no AND); **conjunto amplio** para el scatter; **cubo sistemas × cuencas × leads (1–3, JAS completo)** — C3S solo da leadtime 1–6 → lead-4/Marzo no alcanza Sep (verificado 2026-06-16); gate per `(cuenca,lead)`, lead no-independiente; NorCPM1 alineado a lag 0–5; figura "mapa de predecibilidad" **abierta** | ✅ **APROBADA** (2026-06-15; leads revisados 2026-06-16) · ⏳ implementar |
 | D-14 | Plan de figuras (manuscrito + suplementario) | 🟧 | Manuscrito **destilado** (7 figs: regiones, obs benchmark, mecanismo obs por cuenca a–c, cribado, footprint precip, **trayectorias faro F6**, **heatmap bivariado F7**) + suplementario = **cubo completo** + robustez. Mecanismo de sistemas = escalar en manuscrito, mapas en supp. Ver `docs/figure_plan.md` | ✅ **APROBADA** (2026-06-15) · F6/F7 abiertas |
 | D-15 | Datasets observacionales de referencia | 🟧 | Primarios: SST = **OISST v2.1** (mejor para el Med), precip = **GPCC** (gauge puro, árbitro independiente). Twins de robustez **opcionales y al mismo nivel**: ERSSTv5/HadISST (SST) y CHIRPS (precip). No convergencia con MATLAB | ✅ **APROBADA** (2026-06-15) · ✅ primarios descargados |

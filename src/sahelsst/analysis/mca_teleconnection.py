@@ -192,3 +192,104 @@ def mca_cell(
         sst_homog=sst_h, precip_het=pcp_h,
         sst_homog_sig=sst_hs, precip_het_sig=pcp_hs,
     )
+
+
+# --------------------------------------------------------------------------- #
+# M4: bootstrap de años (uniforme obs + sistemas). Versión LIGERA del modo 1
+# (sin significación de permutación) para el bucle de remuestreo.
+# --------------------------------------------------------------------------- #
+def _uv_mode1(y: np.ndarray, z: np.ndarray, sidx: np.ndarray):
+    """U, V del modo 1 del MCA (y,z = time×space_valid), signo anclado a `sidx` (time,)."""
+    nt = y.shape[0]
+    c = (y.T @ z) / (nt - 1)
+    left, _, right_t = np.linalg.svd(c, full_matrices=False)
+    u = y @ left[:, 0]
+    v = z @ right_t[0, :]
+    u = u / u.std(ddof=1); v = v / v.std(ddof=1)
+    if np.corrcoef(u, sidx)[0, 1] < 0:
+        u, v = -u, -v
+    return u, v
+
+
+def _slopes_np(u: np.ndarray, field: np.ndarray) -> np.ndarray:
+    """Pendientes de regresión de cada columna de `field` (time×space) sobre `u` (time,)."""
+    uc = u - u.mean()
+    fc = field - field.mean(axis=0, keepdims=True)
+    return (uc @ fc) / (uc @ uc)
+
+
+def _cell_fields(sst_da, pcp_da, cfg, basin, *, detrend):
+    """Arrays prepped (numpy) para MCA+regresión de una fuente: SST caja, precip Sahel,
+    precip África Occ. (con lat/lon para pesos/recorte) e índice de SST de cuenca (signo)."""
+    sst_spec = SC.basin_spec(cfg, basin)
+    sahel_spec = SC.basin_spec(cfg, "SAHEL")
+    pcp_box = cfg["regression_domains"]["precip"]["box"]
+    y_box = _prep_field(sst_da, sst_spec, detrend=detrend, standardize=False)
+    z_box = _prep_field(pcp_da, sahel_spec, detrend=detrend, standardize=True)
+    zreg = _prep_field(pcp_da, {"box": pcp_box, "excludes": None},
+                       detrend=detrend, standardize=True)
+    sfor = SC.crop_basin(sst_da, sst_spec)
+    if detrend:
+        sfor = P.linear_detrend(sfor)
+    sidx = P.region_mean(sfor, sst_spec["box"], sst_spec.get("excludes"))
+    return dict(y_box=y_box, z_box=z_box, zreg=zreg, sidx=sidx,
+                years=y_box["year"].values)
+
+
+def bootstrap_fidelity(
+    system: str, basin: str, lead: int, *, cfg=None,
+    sst_obs=None, precip_obs=None, detrend: bool = False,
+    n_boot: int = 1000, seed: int | None = 0,
+) -> dict:
+    """Bootstrap de AÑOS (emparejado obs↔sistema) de las métricas de la celda (modo 1).
+
+    Devuelve {métrica: ndarray(n_boot)} para m1_response (congruencia@Sahel),
+    m1_structure (pattern-corr@ÁfrOcc), acc_index (corr de índices SST) y r_uv.
+    Uniforme: obs y sistema comparten los 24 años (mismo remuestreo).
+    """
+    from . import metrics as MM
+    cfg = cfg or C.load_config()
+    sst_obs = sst_obs if sst_obs is not None else SC.load_obs_sst(cfg)
+    precip_obs = precip_obs if precip_obs is not None else load_obs_precip(cfg)
+    sys = _cell_fields(SC.load_sst(system, lead, cfg), load_precip(system, lead, cfg),
+                       cfg, basin, detrend=detrend)
+    obs = _cell_fields(sst_obs, precip_obs, cfg, basin, detrend=detrend)
+
+    yrs = np.intersect1d(sys["years"], obs["years"])
+    def _sel(d, key):
+        return d[key].sel(year=yrs)
+
+    # MCA: columnas válidas fijas (no dependen del año)
+    ys = _sel(sys, "y_box").values; zs = _sel(sys, "z_box").values
+    yo = _sel(obs, "y_box").values; zo = _sel(obs, "z_box").values
+    ys, msy = MK.drop_nan_columns(ys); zs, msz = MK.drop_nan_columns(zs)
+    yo, moy = MK.drop_nan_columns(yo); zo, moz = MK.drop_nan_columns(zo)
+    sidx_s = _sel(sys, "sidx").values; sidx_o = _sel(obs, "sidx").values
+
+    # footprint (precip África Occ.): puntos comunes obs∩sistema (validez fija)
+    zr_s = _sel(sys, "zreg"); zr_o = _sel(obs, "zreg")
+    common = np.isfinite(zr_s.values).all(0) & np.isfinite(zr_o.values).all(0)
+    zr_s_v = zr_s.values[:, common]; zr_o_v = zr_o.values[:, common]
+    lat = zr_s["lat"].values[common]
+    lon = zr_s["lon"].values[common]
+    cos = np.cos(np.deg2rad(lat))
+    sah = cfg["regions"]["SAHEL"]["box"]
+    in_sahel = (lon >= sah[0]) & (lon <= sah[1]) & (lat >= sah[2]) & (lat <= sah[3])
+
+    rng = np.random.default_rng(seed)
+    nyr = len(yrs)
+    out = {k: np.full(n_boot, np.nan) for k in ("m1_response", "m1_structure",
+                                                "acc_index", "r_uv")}
+    for b in range(n_boot):
+        idx = rng.integers(0, nyr, nyr)
+        us, vs = _uv_mode1(ys[idx], zs[idx], sidx_s[idx])
+        uo, _ = _uv_mode1(yo[idx], zo[idx], sidx_o[idx])
+        fp_s = _slopes_np(us, zr_s_v[idx])
+        fp_o = _slopes_np(uo, zr_o_v[idx])
+        w = cos * np.abs(fp_o)
+        out["m1_response"][b] = MM.weighted_congruence(
+            fp_o[in_sahel], fp_s[in_sahel], w[in_sahel])
+        out["m1_structure"][b] = MM.weighted_pattern_corr(fp_o, fp_s, w)
+        out["acc_index"][b] = np.corrcoef(sidx_s[idx], sidx_o[idx])[0, 1]
+        out["r_uv"][b] = np.corrcoef(us, vs)[0, 1]
+    return out
