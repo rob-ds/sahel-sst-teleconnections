@@ -52,7 +52,7 @@ def main() -> int:
     ds = xr.open_dataset(mca / f"mca_footprints{suffix}.nc").sel(mode=args.mode)
     sca = _scalars(mca / f"mca_scalars{suffix}.csv")
 
-    sahel_box = cfg["regions"]["SAHEL"]["box"]                 # caja MCA precip (dotted)
+    sahel_box = cfg["regions"]["SAHEL"]["box"]                 # caja MCA precip (dashed)
     extent = cfg["regression_domains"]["precip"]["box"]        # dominio África Occidental
 
     rows = [("obs", lambda b: f"obs_{b}"),

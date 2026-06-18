@@ -77,10 +77,20 @@ def region_box(ax, box, *, ec="k", lw=1.3, ls="-"):
                                     linestyle=ls, transform=PROJ, zorder=6))
 
 
-def shared_colorbar(fig, mappable, axes, *, label="", **kw):
+def fmt_cbar(cb, *, decimals=1, nticks=5):
+    """Formatea los ticks de una colorbar a `decimals` cifras (3 decimales es ilegible)."""
+    from matplotlib.ticker import FormatStrFormatter, MaxNLocator
+    cb.locator = MaxNLocator(nbins=nticks, symmetric=True)
+    cb.formatter = FormatStrFormatter(f"%.{decimals}f")
+    cb.update_ticks()
+    return cb
+
+
+def shared_colorbar(fig, mappable, axes, *, label="", decimals=1, **kw):
     """Colorbar compartida para un conjunto de ejes."""
     cb = fig.colorbar(mappable, ax=axes, fraction=kw.pop("fraction", 0.025),
                       pad=kw.pop("pad", 0.02), **kw)
     cb.set_label(label, size=9)
     cb.ax.tick_params(labelsize=8)
+    fmt_cbar(cb, decimals=decimals)
     return cb

@@ -66,14 +66,14 @@ def main() -> int:
         for j, basin in enumerate(BASINS):
             ax = axes[i, j]
             cell = cells[(sysk, basin)]
-            box = cfg["regions"][basin]["box"]                 # caja MCA (dotted)
+            box = cfg["regions"][basin]["box"]                 # caja MCA (dashed)
             ext = cfg["regression_domains"]["sst"][basin]      # dominio de regresión
             field = cell.sst_homog.isel(mode=mi)
             sig = cell.sst_homog_sig.isel(mode=mi)
             m = MP.plot_field(ax, field, kind="sst", vmax=vmax[basin])
             col_mappable[j] = m
             MP.stipple(ax, sig, size=2, step=2)
-            MP.region_box(ax, box, lw=1.1, ls=":")
+            MP.region_box(ax, box, lw=1.1, ls="--")
             MP.make_map_ax(ax, ext, land=True,
                            labels_left=(j == 0), labels_bottom=(i == 1))
             tag = f"SCF={float(cell.scf[mi]):.2f} rUV={float(cell.r_uv[mi]):+.2f}"
@@ -87,6 +87,7 @@ def main() -> int:
         cb = fig.colorbar(col_mappable[j], ax=[axes[0, j], axes[1, j]],
                           orientation="horizontal", fraction=0.05, pad=0.08)
         cb.ax.tick_params(labelsize=7)
+        MP.fmt_cbar(cb, decimals=1)
     fig.text(0.5, 0.02, "regresión SST sobre U (°C / std U) — escala propia por cuenca",
              ha="center", fontsize=9)
     filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
