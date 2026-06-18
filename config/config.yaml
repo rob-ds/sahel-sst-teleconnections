@@ -64,15 +64,18 @@ teleconnection_metrics:
   area_weighting: cos_lat
   precip_footprint_domain: SAHEL      # faro M1: caja Sahel dura (solo tierra)
   mechanism_sectors:                  # [lon_min, lon_max, lat_min, lat_max], -180..180
-    ETPAC:                            # Walker/overturning planetario -> pan-tropical
-      box: [-180, 180, -20, 30]
-      fields: [vpot200, divwind200, mslp]
-    ETATL:                            # flujo monzónico de capas bajas + humedad
+    # MÉTRICA = una variable PRIMARIA por cuenca (decisión 2026-06-18, principista; ver doc):
+    # ETPAC=circulación divergente de altura (Walker); ETATL/MED=transporte de humedad de capas
+    # bajas. divwind=∇χ (redundante con vpot200), mslp/q850/ψ200 = secundarias (solo figura, D-14).
+    ETPAC:                            # Walker/overturning planetario -> pan-tropical, simétrico
+      box: [-180, 180, -30, 30]       # 30S-30N: incluye la rama de overturning del HS (display==métrica)
+      fields: [vpot200]               # χ₂₀₀ (potencial de velocidad) = célula de Walker
+    ETATL:                            # transporte de humedad monzónico de capas bajas
       box: [-60, 30, -10, 30]
-      fields: [uvq850, mslp]
+      fields: [uvq850]                # flujo de humedad 850 (u·q, v·q)
     MED:                              # transporte de humedad Med -> Sáhara -> Sahel
       box: [-20, 45, 5, 47]
-      fields: [vq850, q850, mslp]
+      fields: [uvq850]                # flujo de humedad 850 (mismo diagnóstico que ETATL)
 
 # --- Dominios de regresión (2026-06-17) -------------------------------------
 # U/V se calculan en la caja del MCA (regions.*), pero los MAPAS de regresión (SST homogénea,

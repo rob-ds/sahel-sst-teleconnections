@@ -121,18 +121,38 @@
 > (`config.teleconnection_metrics.mechanism_sectors`) sobre **U del modo 1** (opción A: cada fuente con su
 > propio U; obs de circulación = **ERA5**, sistemas = su campo al lead) y se compara obs↔sistema con
 > **congruencia ponderada** (signo+amplitud, primaria) y **corr de patrón** (estructura), con peso
-> w=cos(lat)·|patrón_obs|. Campos: ETPAC χ₂₀₀ (`vpot200`) + viento divergente 200 (`divwind200`, vector) +
-> `mslp`; ETATL flujo de humedad 850 (`uvq850`=u·q,v·q, vector) + `mslp`; MED v·q₈₅₀ (`vq850`) + `q850` +
-> `mslp`. χ₂₀₀ y viento divergente se derivan con **`windspharm`** (armónicos esféricos) sobre el campo
-> **global** y se recortan al sector (windspharm devuelve lat N→S → `sortby('lat')`). Vectores → congruencia
-> sobre las dos componentes concatenadas. **Robustez:** algunos sistemas enmascaran 850 hPa bajo superficie
-> (p.ej. BoM ~11% NaN sobre terreno alto) → se compara solo en puntos finitos comunes obs∩sistema; `ncep_s2`
-> carece de `q_850` → ETATL/MED no evaluables (ETPAC sí) → **156/162 celdas**. **Hallazgo (gradiente físico
-> robusto):** mech_congruence mediana **ETPAC +0.93** [+0.54,+0.97] (Walker reproducido por todos) >
-> **ETATL +0.51** [−0.09,+0.71] (flujo monzónico parcial; estructura débil, pcorr 0.16) > **MED +0.15**
-> [−0.20,+0.31] (transporte mediterráneo apenas reproducible) — cuanto más robusto el mecanismo (Walker >
-> monzón > transporte Med), mayor la fidelidad; complementa el eje de skill de SST. Faro diagnóstico:
-> `scripts/diag_mecanismo.py`. Salida: `data/interim/metrics/mechanism{,_detrend}.csv`.
+> w=cos(lat)·|patrón_obs|. Campos derivados con **`windspharm`** (χ/ψ/viento divergente, armónicos esféricos)
+> sobre el campo **global** y recortados al sector (windspharm devuelve lat N→S → `sortby('lat')`); flujo de
+> humedad = producto u·q, v·q. Vectores → congruencia sobre las dos componentes concatenadas. **Robustez:**
+> algunos sistemas enmascaran 850 hPa bajo superficie (p.ej. BoM ~11% NaN sobre terreno alto) → se compara
+> solo en puntos finitos comunes obs∩sistema; `ncep_s2` carece de `q_850` → ETATL/MED no evaluables (ETPAC
+> sí) → **156/162 celdas**. Faro diagnóstico: `scripts/diag_mecanismo.py` (`--layout {grid,stacked}`).
+> Salida: `data/interim/metrics/mechanism{,_detrend}.csv`.
+>
+> *(2026-06-18, refinamiento)* Sector ETPAC simetrizado a **30S–30N** (`[-180,180,-30,30]`, antes −20..30):
+> χ₂₀₀ es planetario y el overturning de Walker es simétrico respecto al ecuador → se incluye su rama del
+> HS. **Convención del faro de mecanismo: display == sector métrico** para las 3 cuencas (a diferencia de
+> SST/precip, donde display ⊇ caja MCA con caja dashed, porque allí la caja MCA es la región del
+> *predictor*; aquí el sector ES la región de diagnóstico, no hay nada que expandir → sin caja dashed).
+> Efecto numérico nulo: ETPAC +0.93 → +0.938 (los modelos también reproducen la rama del HS).
+>
+> *(2026-06-18, decisión PRINCIPISTA — variables del mecanismo)* Debilidad detectada: las variables del
+> mecanismo venían del draft sin criterio explícito (un revisor preguntaría "¿por qué estas y no otras?").
+> **Decisión:** la MÉTRICA usa **UNA variable primaria por cuenca**, anclada al mecanismo físico establecido:
+> **ETPAC = χ₂₀₀** (circulación divergente de altura = célula de **Walker**, teleconexión remota);
+> **ETATL = uvq₈₅₀** y **MED = uvq₈₅₀** (**transporte de humedad de capas bajas** hacia el Sahel — mismo
+> diagnóstico para las dos cuencas de humedad). Se **descartan del titular**: `divwind200` (=∇χ, redundante
+> con χ₂₀₀, no información nueva), `mslp` y `q850` (secundarias), `ψ₂₀₀` (parte rotacional, faceta distinta).
+> Las secundarias quedan disponibles para **figuras** (escalar de fondo + quiver del vector, D-14), no para
+> la métrica. Frase de defensa: *"ENSO actúa por la circulación divergente de altura (Walker); Atlántico y
+> Mediterráneo por el transporte de humedad de capas bajas a 850 hPa."*
+> **Números recomputados (más honestos y discriminantes):** mech_congruence mediana **ETPAC +0.97**
+> [+0.72,+0.99] (Walker casi perfecto) ≫ **ETATL +0.22** [−0.12,+0.56] (flujo monzónico apenas reproducido;
+> el +0.51 anterior estaba inflado por mslp) > **MED −0.06** [−0.56,+0.53] (transporte mediterráneo **ni se
+> reproduce**: mediana negativa). El gradiente Walker≫monzón>Med se agudiza. **Cadena causal pooled** (scatter
+> `scripts/09_scatter_mechanism.py`): r(mecanismo,footprint)=+0.48, r(skill,footprint)=+0.44, r(skill,
+> mecanismo)=+0.63; el argumento NO vive en el r pooled (mezcla cuencas) sino en el **contraste por cuenca**:
+> MED tiene skill SST decente pero mecanismo ~0 → es el contraejemplo nítido de "skill ≠ fidelidad".
 
 Leyenda de impacto:
 - 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
@@ -709,7 +729,7 @@ suplemento completo sin detrend.
 | D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ⏳ aprobada (se materializa en preprocesado) |
 | D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ **EJECUTADA** (2026-06-17) sobre datos reales (`analysis/screening.py` + `scripts/04_screen_sst.py`): cubo 18×3×3. **PRIMARIO = señal completa: 156/162** pasan (D-16 rev. 2026-06-17); detrend ON = suplemento de atribución (143/162). ⏳ ubic. sensibilidad |
 | D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟩 | Pool por **elegibilidad** ciega a resultados; **2 versiones/centro** (primaria+sensibilidad, conteo por centro; ECCC=2 componentes/versión); NCEP entra sin humedad, BOM nuevo entra; periodo = reforecast común **1993–2016** (no forecast); no esconder fallos; flujo PRISMA + snapshot fechado | ✅ **CERRADO** (snapshot 2026-06-04/05): pool + periodo + NCEP (1993–2016+caveat) + ECCC (CanSIPSv2 sensibilidad, elegible) |
-| D-12 | Comparación objetiva de teleconexiones + convención de proyección | 🟥 | **Opción A unificada** (`U_sist` propio en todo el bloque; se corrige el `U_obs` impuesto sobre modelos); 4 métricas: congruencia/pattern-corr de patrón (faro = precip), rUV+SCF, scatter fidelidad↔ACC (central), bootstrap años+miembros con centro/lead no-independientes. **REFINADA 2026-06-17:** M1 de **dos facetas** (`m1_response`=congruencia@Sahel primaria; `m1_structure`=pattern-corr@ÁfrOcc); regresión sobre dominio mayor (config `regression_domains`); huella system-specific. **M4 (2026-06-17):** bootstrap de años uniforme; `m1_structure`@ÁfrOcc = fidelidad primaria robusta (`m1_response`@Sahel complementaria, IC anchos a n=24); flag no-evaluable por SCF_obs<0.70 (ETATL); miembros = limitación documentada. **PASO B (2026-06-18):** faceta **mecanística** de M1 (circulación regresada sobre U, obs=ERA5, congruencia+pcorr en sectores pre-registrados, χ/viento divergente vía `windspharm`); gradiente físico robusto ETPAC +0.93 > ETATL +0.51 > MED +0.15 | ✅ **APROBADA** (2026-06-15) · **M1–M4 + M1-mecanismo IMPLEMENTADAS** (2026-06-17/18, `metrics.py`+`mca_teleconnection.py`+`mechanism.py`+`scripts/06_,07_,08_`) |
+| D-12 | Comparación objetiva de teleconexiones + convención de proyección | 🟥 | **Opción A unificada** (`U_sist` propio en todo el bloque; se corrige el `U_obs` impuesto sobre modelos); 4 métricas: congruencia/pattern-corr de patrón (faro = precip), rUV+SCF, scatter fidelidad↔ACC (central), bootstrap años+miembros con centro/lead no-independientes. **REFINADA 2026-06-17:** M1 de **dos facetas** (`m1_response`=congruencia@Sahel primaria; `m1_structure`=pattern-corr@ÁfrOcc); regresión sobre dominio mayor (config `regression_domains`); huella system-specific. **M4 (2026-06-17):** bootstrap de años uniforme; `m1_structure`@ÁfrOcc = fidelidad primaria robusta (`m1_response`@Sahel complementaria, IC anchos a n=24); flag no-evaluable por SCF_obs<0.70 (ETATL); miembros = limitación documentada. **PASO B (2026-06-18):** faceta **mecanística** de M1 (circulación regresada sobre U, obs=ERA5, congruencia+pcorr en sectores pre-registrados, χ/flujo de humedad vía `windspharm`). **Variable PRIMARIA única por cuenca** (principista 2026-06-18): ETPAC χ₂₀₀ (Walker), ETATL/MED uvq₈₅₀ (transporte humedad); gradiente ETPAC +0.97 ≫ ETATL +0.22 > MED −0.06 (skill≠fidelidad, MED el contraejemplo) | ✅ **APROBADA** (2026-06-15) · **M1–M4 + M1-mecanismo IMPLEMENTADAS** (2026-06-17/18, `metrics.py`+`mca_teleconnection.py`+`mechanism.py`+`scripts/06_,07_,08_`) |
 | D-13 | Diseño análisis teleconexión: per-cuenca + cubo de leads + figura | 🟥 | Cribado **per-cuenca** (no AND); **conjunto amplio** para el scatter; **cubo sistemas × cuencas × leads (1–3, JAS completo)** — C3S solo da leadtime 1–6 → lead-4/Marzo no alcanza Sep (verificado 2026-06-16); gate per `(cuenca,lead)`, lead no-independiente; NorCPM1 alineado a lag 0–5; figura "mapa de predecibilidad" **abierta** | ✅ **APROBADA** (2026-06-15; leads revisados 2026-06-16) · ⏳ implementar |
 | D-14 | Plan de figuras (manuscrito + suplementario) | 🟧 | Manuscrito **destilado** (7 figs: regiones, obs benchmark, mecanismo obs por cuenca a–c, cribado, footprint precip, **trayectorias faro F6**, **heatmap bivariado F7**) + suplementario = **cubo completo** + robustez. Mecanismo de sistemas = escalar en manuscrito, mapas en supp. Ver `docs/figure_plan.md` | ✅ **APROBADA** (2026-06-15) · F6/F7 abiertas |
 | D-15 | Datasets observacionales de referencia | 🟧 | Primarios: SST = **OISST v2.1** (mejor para el Med), precip = **GPCC** (gauge puro, árbitro independiente). Twins de robustez **opcionales y al mismo nivel**: ERSSTv5/HadISST (SST) y CHIRPS (precip). No convergencia con MATLAB | ✅ **APROBADA** (2026-06-15) · ✅ primarios descargados |
