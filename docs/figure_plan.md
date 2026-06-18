@@ -74,7 +74,12 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
   en pulido. Anotar ncep_s2 ETATL/MED (sin q850 → no evaluable) en pulido.
 
 ## Abierto / pendiente
-- **Incertidumbre**: el bootstrap de años (M4) solo cubre footprint/skill/rUV; **falta IC en la métrica de
-  MECANISMO** → extender el bootstrap a la congruencia de mecanismo y mostrarlo (IC en los rombos del
-  multi-modelo medio de F6; marcar en el fingerprint las celdas cuyo IC cruza 0). PRIORIDAD siguiente.
+- **Incertidumbre del mecanismo**: ✅ bootstrap implementado (`11_bootstrap_mechanism.py`, IC95 + crosses_zero
+  por celda). Resultado: mecanismo significativo **ETPAC 51/54**, **ETATL 0/51**, **MED 0/51** (señal completa).
+  FALTA solo **mostrarlo** en las figuras (marcar en el fingerprint de F6 las celdas con IC que cruza 0).
+- **Color de síntesis**: `Spectral_r` (divergente sin blanco), números del fingerprint en negro. F7 aislado =
+  `scatter_F7_causal.png` (panel b). Tamaño: + grande = menos lag.
+- **Blindaje (próxima sesión)**: repetir mecanismo + bootstrap con una **variable SECUNDARIA independiente**
+  por cuenca (candidatas: ETPAC ψ₂₀₀ rotacional; ETATL/MED MSLP — o MSLP uniforme) → robustez frente a la
+  elección de variable. Decidir variables el 2026-06-19.
 - Pulido D-14 (cocina de plotting, PyCharm): leyendas, fuentes, DPI, paletas finales.

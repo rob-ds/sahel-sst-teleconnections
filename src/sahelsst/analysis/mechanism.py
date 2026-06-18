@@ -219,3 +219,75 @@ def mechanism_cell(system, basin, lead, *, cfg=None, sst_obs=None, precip_obs=No
     out = {"system": system, "basin": basin, "lead": lead, "detrend": int(detrend)}
     out.update(compare_patterns(obs_pats, sys_pats, fields))
     return out
+
+
+# --------------------------------------------------------------------------- #
+# Bootstrap de años (uniforme obs↔sistema) de la métrica de MECANISMO.
+# windspharm/derivados se calculan UNA vez; el bucle solo re-regresa sobre U remuestreado.
+# --------------------------------------------------------------------------- #
+def _field_timeseries(name, src, years, box):
+    """Campo de circulación crudo (year, space) en el sector + lat por punto.
+
+    Vector (divwind200/uvq850) → las dos componentes concatenadas a lo largo de space.
+    """
+    fld = build_field(name, src)
+
+    def _cs(da):
+        sub = SC.crop_basin(da, {"box": box, "excludes": None}).sel(year=years)
+        st = SC.to_time_space(sub)
+        return st.values, st["lat"].values
+
+    if name in VECTOR_FIELDS:
+        fx, fy = fld
+        ax, latx = _cs(fx); ay, laty = _cs(fy)
+        return np.concatenate([ax, ay], axis=1), np.concatenate([latx, laty])
+    return _cs(fld)
+
+
+def bootstrap_mechanism(system, basin, lead, *, cfg=None, sst_obs=None, precip_obs=None,
+                        detrend=False, n_boot=1000, seed=0) -> dict:
+    """Bootstrap de AÑOS (uniforme obs↔sistema) de la congruencia/pcorr de mecanismo.
+
+    Análogo a `mca_teleconnection.bootstrap_fidelity` (M4) pero para el mecanismo: remuestrea los
+    años emparejado obs↔sistema, recomputa U(modo 1) de cada lado y re-regresa el campo de
+    circulación (derivado una sola vez) sobre el U remuestreado. Devuelve
+    {'mech_congruence': ndarray(n_boot), 'mech_pcorr': ndarray(n_boot)}.
+    """
+    cfg = cfg or C.load_config()
+    sst_obs = sst_obs if sst_obs is not None else SC.load_obs_sst(cfg)
+    precip_obs = precip_obs if precip_obs is not None else MT.load_obs_precip(cfg)
+    box, fields = _sector(cfg, basin)
+    name = fields[0]                                   # variable primaria única por cuenca
+
+    # entradas del MCA (para U) de cada fuente y años comunes
+    sys_cf = MT._cell_fields(SC.load_sst(system, lead, cfg), MT.load_precip(system, lead, cfg),
+                             cfg, basin, detrend=detrend)
+    obs_cf = MT._cell_fields(sst_obs, precip_obs, cfg, basin, detrend=detrend)
+    yrs = np.intersect1d(sys_cf["years"], obs_cf["years"])
+    ys, _ = MK.drop_nan_columns(sys_cf["y_box"].sel(year=yrs).values)
+    zs, _ = MK.drop_nan_columns(sys_cf["z_box"].sel(year=yrs).values)
+    yo, _ = MK.drop_nan_columns(obs_cf["y_box"].sel(year=yrs).values)
+    zo, _ = MK.drop_nan_columns(obs_cf["z_box"].sel(year=yrs).values)
+    sidx_s = sys_cf["sidx"].sel(year=yrs).values
+    sidx_o = obs_cf["sidx"].sel(year=yrs).values
+
+    # campos de circulación (year, space), derivados UNA vez; puntos finitos comunes obs∩sistema
+    field_o, lat = _field_timeseries(name, _source("obs", lead, cfg), yrs, box)
+    field_s, _ = _field_timeseries(name, _source(system, lead, cfg), yrs, box)
+    common = np.isfinite(field_o).all(0) & np.isfinite(field_s).all(0)
+    field_o = field_o[:, common]; field_s = field_s[:, common]
+    cos = np.cos(np.deg2rad(lat[common]))
+
+    rng = np.random.default_rng(seed)
+    nyr = len(yrs)
+    out = {"mech_congruence": np.full(n_boot, np.nan), "mech_pcorr": np.full(n_boot, np.nan)}
+    for b in range(n_boot):
+        idx = rng.integers(0, nyr, nyr)
+        uo, _ = MT._uv_mode1(yo[idx], zo[idx], sidx_o[idx])
+        us, _ = MT._uv_mode1(ys[idx], zs[idx], sidx_s[idx])
+        po = MT._slopes_np(uo, field_o[idx])
+        ps = MT._slopes_np(us, field_s[idx])
+        w = cos * np.abs(po)
+        out["mech_congruence"][b] = MM.weighted_congruence(po, ps, w)
+        out["mech_pcorr"][b] = MM.weighted_pattern_corr(po, ps, w)
+    return out

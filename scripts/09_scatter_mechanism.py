@@ -40,7 +40,8 @@ BASINS = ("ETPAC", "ETATL", "MED")
 COL = {"ETPAC": "#d1495b", "ETATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"ETPAC": "o", "ETATL": "s", "MED": "^"}        # marcador = cuenca
 LSZ = {1: 130, 2: 80, 3: 45}                          # tamaño = lead (convención: + grande = - lag)
-MECH_CMAP = "viridis"; MECH_VMIN, MECH_VMAX = -0.2, 1.0
+# Spectral_r: divergente SIN blanco (azul=−, verde-amarillo≈0, rojo=+) → todo coloreado
+MECH_CMAP = "Spectral_r"; MECH_VMIN, MECH_VMAX = -1.0, 1.0
 
 
 def _read(path):
@@ -81,11 +82,43 @@ def _faceted(rows, figd, suffix, filt):
     return 0
 
 
+def _causal(rows, figd, suffix, filt):
+    """F7 aislado: panel (b) — enlace causal mecanismo → footprint. Color=cuenca, tamaño∝1/lag."""
+    fig, ax = plt.subplots(figsize=(7.6, 6.6))
+    for r in rows:
+        ax.scatter(r["mech"], r["fp_structure"], c=COL[r["basin"]], marker=BMK[r["basin"]],
+                   s=LSZ[r["lead"]], alpha=0.9 if r["passes"] else 0.35,
+                   edgecolors="k" if r["passes"] else "none", linewidths=0.6, zorder=3)
+    xs = np.array([r["mech"] for r in rows if r["passes"]])
+    ys = np.array([r["fp_structure"] for r in rows if r["passes"]])
+    if len(xs) > 2:
+        b1, b0 = np.polyfit(xs, ys, 1)
+        rr = np.corrcoef(xs, ys)[0, 1]
+        xx = np.linspace(xs.min(), xs.max(), 50)
+        ax.plot(xx, b0 + b1 * xx, color="0.3", lw=1.4, ls="--",
+                label=f"ajuste (pasan gate): r={rr:+.2f}")
+    ax.axhline(0, color="grey", lw=.6); ax.axvline(0, color="grey", lw=.6)
+    ax.set_xlim(-0.3, 1); ax.set_ylim(-1, 1)
+    ax.set_xlabel("fidelidad de MECANISMO (congruencia de circulación)")
+    ax.set_ylabel("fidelidad de ESTRUCTURA del footprint (m1_structure @ÁfrOcc)")
+    ax.set_title(f"F7 — enlace causal: mecanismo → respuesta de lluvia — {filt}", fontsize=11)
+    leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
+           [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]),
+                   label=f"lead {l}") for l in (1, 2, 3)] +
+           [Line2D([], [], color="0.3", ls="--", label="ajuste (pasan gate)")])
+    ax.legend(handles=leg, fontsize=8, ncol=2, loc="lower right")
+    out = figd / f"scatter_F7_causal{suffix}.png"
+    fig.savefig(out, dpi=130, bbox_inches="tight")
+    print(f"OK -> {out}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
-    ap.add_argument("--layout", choices=["pooled", "faceted"], default="pooled",
-                    help="pooled=2 paneles (a)+(b); faceted=3 paneles por cuenca (L1)")
+    ap.add_argument("--layout", choices=["pooled", "faceted", "causal"], default="pooled",
+                    help="pooled=2 paneles (a)+(b) [exploración]; faceted=3 paneles por cuenca; "
+                         "causal=SOLO panel (b) aislado = F7 (mecanismo→footprint)")
     args = ap.parse_args()
 
     cfg = C.load_config()
@@ -116,6 +149,8 @@ def main() -> int:
 
     if args.layout == "faceted":
         return _faceted(rows, figd, suffix, filt)
+    if args.layout == "causal":
+        return _causal(rows, figd, suffix, filt)
 
     fig, (axA, axB) = plt.subplots(1, 2, figsize=(15, 6.5))
 

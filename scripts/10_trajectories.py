@@ -29,7 +29,8 @@ from sahelsst import config as C
 
 BASINS = ("ETPAC", "ETATL", "MED")
 COL = {"ETPAC": "#d1495b", "ETATL": "#3a7ca5", "MED": "#e3a008"}
-MECH_CMAP = "viridis"; MECH_VMIN, MECH_VMAX = -0.2, 1.0
+# Spectral_r: divergente SIN blanco (azul=−, verde-amarillo≈0, rojo=+) → todo coloreado
+MECH_CMAP = "Spectral_r"; MECH_VMIN, MECH_VMAX = -1.0, 1.0
 # convención GLOBAL de tamaño: más grande = menos lag (lead 1 mayor, encoge con el lag)
 SZ = {1: 130, 2: 80, 3: 40}          # nube (puntos individuales, opacos)
 MSZ = {1: 340, 2: 240, 3: 150}       # rombo del multi-modelo medio (con transparencia)
@@ -85,7 +86,7 @@ def _fingerprint(ax, basin, cell, systems, cmap, norm, *, ylabels=False):
         for j, ld in enumerate((1, 2, 3)):
             if (s, basin, ld) in cell:
                 Z[i, j] = cell[(s, basin, ld)][0]
-    cmap = cmap.copy(); cmap.set_bad("white")
+    cmap = cmap.copy(); cmap.set_bad("0.9")     # gris claro = celda ausente (≠ blanco de valor 0)
     ax.imshow(Z, cmap=cmap, norm=norm, aspect="auto")
     for i, s in enumerate(systems):
         for j, ld in enumerate((1, 2, 3)):
@@ -96,7 +97,7 @@ def _fingerprint(ax, basin, cell, systems, cmap, norm, *, ylabels=False):
                 ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, facecolor="0.65",
                                            alpha=0.75, ec="none", zorder=2))
             ax.text(j, i, f"{val:+.2f}", ha="center", va="center", fontsize=6,
-                    color="k" if abs(val) < 0.55 else "w", zorder=3)
+                    color="k", zorder=3)
     ax.set_xticks([0, 1, 2]); ax.set_xticklabels(["L1", "L2", "L3"], fontsize=8)
     ax.set_yticks(range(len(systems)))
     ax.set_yticklabels([s if ylabels else "" for s in systems], fontsize=7)
@@ -106,8 +107,9 @@ def _fingerprint(ax, basin, cell, systems, cmap, norm, *, ylabels=False):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
-    ap.add_argument("--fingerprint", action="store_true",
-                    help="compuesto: trayectorias (arriba) + matriz sistemas×lead por cuenca (abajo)")
+    ap.add_argument("--no-fingerprint", action="store_true",
+                    help="solo trayectorias (sin la matriz sistemas×lead); por defecto = compuesto")
+    ap.add_argument("--cmap", default=MECH_CMAP, help="colormap del mecanismo (prueba de estilo)")
     args = ap.parse_args()
 
     cfg = C.load_config()
@@ -133,9 +135,10 @@ def main() -> int:
 
     figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
     filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
-    cmap = plt.get_cmap(MECH_CMAP); norm = plt.Normalize(MECH_VMIN, MECH_VMAX)
+    cmap = plt.get_cmap(args.cmap); norm = plt.Normalize(MECH_VMIN, MECH_VMAX)
+    ctag = "" if args.cmap == MECH_CMAP else f"_{args.cmap}"   # tag de prueba de estilo
 
-    if args.fingerprint:
+    if not args.no_fingerprint:
         fig = plt.figure(figsize=(16, 11))
         gs = fig.add_gridspec(2, 3, height_ratios=[1, 1.55], hspace=0.16, wspace=0.1)
         for j, basin in enumerate(BASINS):
@@ -149,7 +152,7 @@ def main() -> int:
         cb.set_label("fidelidad de MECANISMO (congruencia de circulación)", size=9)
         fig.suptitle(f"F6: trayectorias (arriba) + valores por sistema (abajo) — {filt}",
                      fontsize=13)
-        out = figd / f"trajectories_fingerprint{suffix}.png"
+        out = figd / f"trajectories_fingerprint{suffix}{ctag}.png"
     else:
         fig, axes = plt.subplots(1, 3, figsize=(16, 5.6), sharex=True, sharey=True)
         for ax, basin in zip(axes, BASINS):

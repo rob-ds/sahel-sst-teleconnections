@@ -175,16 +175,11 @@ def main() -> int:
     figd = C.repo_root() / "figures" / "diagnostic"
     figd.mkdir(parents=True, exist_ok=True)
 
-    # scatter central M3: X=ACC (skill), Y=m1_response (fidelidad de respuesta)
-    fig, ax = plt.subplots(figsize=(8, 6))
-    _scatter(ax, "acc_index", "m1_response", (0, 1), (-1, 1))
-    ax.set_xlabel("ACC del índice de SST de cuenca (skill, D-10)")
-    ax.set_ylabel("fidelidad de RESPUESTA — congruencia @ Sahel (M1)")
-    ax.set_title(f"Scatter central: fidelidad↔skill (modo {args.mode}) — {filt}")
-    _legend(ax)
-    fig.savefig(figd / f"scatter_fidelity_acc{suffix}{tag}.png", dpi=130, bbox_inches="tight")
+    # NOTA (2026-06-18): el scatter central viejo (Y=m1_response) y el fingerprint de m1_response
+    # se RETIRARON — superados por los scatters M4 (estructura) y el bloque de mecanismo (F6/F7,
+    # scripts 09/10). 06 conserva el CSV de métricas + el bivariado de facetas como diagnóstico.
 
-    # scatter bivariado de fidelidad (hacia F7): respuesta vs estructura (ejes simétricos)
+    # scatter bivariado de fidelidad: respuesta vs estructura (ejes simétricos)
     fig2, ax2 = plt.subplots(figsize=(7, 6.5))
     _scatter(ax2, "m1_response", "m1_structure", (-1, 1), (-1, 1))
     ax2.set_aspect("equal")
@@ -194,13 +189,8 @@ def main() -> int:
     _legend(ax2)
     fig2.savefig(figd / f"scatter_fidelity_bivar{suffix}{tag}.png", dpi=130, bbox_inches="tight")
 
-    # matriz HUELLA system-specific (embrión F7): filas=sistemas, cols=cuenca×lead
-    _fingerprint(rows, figd / f"fingerprint_fidelity{suffix}{tag}.png", filt)
-
     print(f"OK: {len(rows)} celdas → {csv_path}")
-    print(f"  scatter central -> {figd / f'scatter_fidelity_acc{suffix}{tag}.png'}")
     print(f"  scatter bivar   -> {figd / f'scatter_fidelity_bivar{suffix}{tag}.png'}")
-    print(f"  fingerprint     -> {figd / f'fingerprint_fidelity{suffix}{tag}.png'}")
     return 0
 
 

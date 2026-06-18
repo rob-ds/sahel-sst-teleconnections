@@ -57,8 +57,8 @@ def main() -> int:
     ap.add_argument("--lead", type=int, default=1)
     ap.add_argument("--detrend", action="store_true")
     ap.add_argument("--n-permutations", type=int, default=300)
-    ap.add_argument("--layout", choices=["grid", "stacked"], default="grid",
-                    help="grid=2×3; stacked=ETPAC ancho completo + ETATL/MED regionales (2×2)")
+    ap.add_argument("--layout", choices=["grid", "stacked"], default="stacked",
+                    help="stacked (def)=ETPAC ancho completo + ETATL/MED regionales (2×2); grid=2×3")
     args = ap.parse_args()
 
     cfg = C.load_config()

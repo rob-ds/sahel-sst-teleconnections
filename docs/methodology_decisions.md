@@ -153,6 +153,25 @@
 > `scripts/09_scatter_mechanism.py`): r(mecanismo,footprint)=+0.48, r(skill,footprint)=+0.44, r(skill,
 > mecanismo)=+0.63; el argumento NO vive en el r pooled (mezcla cuencas) sino en el **contraste por cuenca**:
 > MED tiene skill SST decente pero mecanismo ~0 → es el contraejemplo nítido de "skill ≠ fidelidad".
+>
+> *(2026-06-18, INCERTIDUMBRE del mecanismo)* M4 (`07_bootstrap.py`) cubría footprint/skill/rUV pero NO el
+> mecanismo. Se añade `mechanism.bootstrap_mechanism` + `scripts/11_bootstrap_mechanism.py`: bootstrap de
+> años uniforme obs↔sistema (300 réplicas; windspharm/derivados se calculan UNA vez, el bucle solo
+> re-regresa sobre el U remuestreado) → IC95 de mech_congruence por celda + flag `crosses_zero`. **Resultado
+> que blinda la tesis:** fracción de celdas con mecanismo **significativo** (IC95 no cruza 0) —
+> **ETPAC 51/54** (señal completa) / 52/54 (detrend); **ETATL 0/51 y MED 0/51** (señal completa), MED 2/51
+> (detrend). Es decir: la teleconexión de humedad (Atlántico, Mediterráneo) **no la reproduce
+> significativamente NINGÚN sistema** a n=24, mientras el Walker (ETPAC) es robusto en casi todos.
+> Salida: `data/interim/metrics/mechanism_boot{,_detrend}.csv`. **Nota de rendimiento:** el bucle de SVD/
+> regresión va con **BLAS de un solo hilo** (`OMP_NUM_THREADS=1`); en multihilo (y peor, dos procesos en
+> paralelo) se sobre-suscriben los núcleos y se arrastra (de minutos a horas). PENDIENTE: mostrar el IC en
+> las figuras (marcar en el fingerprint de F6 las celdas con IC que cruza 0).
+>
+> *(2026-06-18, estilo de figuras de síntesis)* Color del mecanismo en F6/F7 = **`Spectral_r`** (divergente
+> SIN blanco: azul=−, verde-amarillo≈0, rojo=+ → todo coloreado, evita que ETATL/MED ≈0 se "descoloren" como
+> con RdBu_r); números del fingerprint en negro. **F7 aislado** = panel (b) (enlace causal mecanismo→footprint),
+> `scripts/09_scatter_mechanism.py --layout causal` → `scatter_F7_causal.png`. Convención de tamaño global:
+> marcador más grande = menos lag.
 
 Leyenda de impacto:
 - 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
