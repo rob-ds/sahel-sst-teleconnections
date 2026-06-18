@@ -50,6 +50,8 @@ def main() -> int:
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--systems", nargs="*", default=None)
+    ap.add_argument("--plot-only", action="store_true",
+                    help="redibuja los scatters desde bootstrap{,_detrend}.csv (sin re-bootstrap)")
     args = ap.parse_args()
 
     cfg = C.load_config()
@@ -67,33 +69,48 @@ def main() -> int:
            for r in csv.DictReader(open(C.data_dir("interim", cfg) / "screening"
                                         / f"sst_screening{suffix}.csv"))}
 
-    systems = args.systems or SC.list_systems(cfg)
-    leads = tuple(cfg["forecast"]["analysis_leads"])
-    sst_obs = SC.load_obs_sst(cfg); pcp_obs = MT.load_obs_precip(cfg)
-    print(f"M4 bootstrap | detrend={args.detrend} | nboot={nboot} | "
-          f"{len(systems)}×{len(BASINS)}×{len(leads)} celdas")
-
-    rows = []
-    for system in systems:
-        for lead in leads:
-            for basin in BASINS:
-                bs = MT.bootstrap_fidelity(system, basin, lead, cfg=cfg,
-                                           sst_obs=sst_obs, precip_obs=pcp_obs,
-                                           detrend=args.detrend, n_boot=nboot, seed=args.seed)
-                row = dict(system=system, basin=basin, lead=lead,
-                           evaluable=int(obs_scf.get(basin, 1.0) >= SCF_MIN),
-                           obs_scf=obs_scf.get(basin, np.nan),
-                           acc_passes=acc.get((system, basin, str(lead)), {}).get("passes", ""))
-                for k in ("m1_structure", "m1_response", "acc_index", "r_uv"):
-                    lo, md, hi = _pct(bs[k])
-                    row[f"{k}_lo"] = lo; row[f"{k}_med"] = md; row[f"{k}_hi"] = hi
-                rows.append(row)
-        print(f"  {system:<16} hecho")
-
     csv_path = out_dir / f"bootstrap{suffix}.csv"
-    with open(csv_path, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
-        w.writeheader(); w.writerows(rows)
+
+    if args.plot_only:
+        # redibujar desde el CSV ya guardado (sin re-bootstrap); convertir tipos
+        num = {"lead", "evaluable"}
+        rows = []
+        for r in csv.DictReader(open(csv_path)):
+            row = {}
+            for k, v in r.items():
+                if k in ("system", "basin", "acc_passes"):
+                    row[k] = v
+                elif k in num:
+                    row[k] = int(float(v))
+                else:
+                    row[k] = float(v)
+            rows.append(row)
+        print(f"M4 plot-only | detrend={args.detrend} | {len(rows)} celdas desde {csv_path.name}")
+    else:
+        systems = args.systems or SC.list_systems(cfg)
+        leads = tuple(cfg["forecast"]["analysis_leads"])
+        sst_obs = SC.load_obs_sst(cfg); pcp_obs = MT.load_obs_precip(cfg)
+        print(f"M4 bootstrap | detrend={args.detrend} | nboot={nboot} | "
+              f"{len(systems)}×{len(BASINS)}×{len(leads)} celdas")
+        rows = []
+        for system in systems:
+            for lead in leads:
+                for basin in BASINS:
+                    bs = MT.bootstrap_fidelity(system, basin, lead, cfg=cfg,
+                                               sst_obs=sst_obs, precip_obs=pcp_obs,
+                                               detrend=args.detrend, n_boot=nboot, seed=args.seed)
+                    row = dict(system=system, basin=basin, lead=lead,
+                               evaluable=int(obs_scf.get(basin, 1.0) >= SCF_MIN),
+                               obs_scf=obs_scf.get(basin, np.nan),
+                               acc_passes=acc.get((system, basin, str(lead)), {}).get("passes", ""))
+                    for k in ("m1_structure", "m1_response", "acc_index", "r_uv"):
+                        lo, md, hi = _pct(bs[k])
+                        row[f"{k}_lo"] = lo; row[f"{k}_med"] = md; row[f"{k}_hi"] = hi
+                    rows.append(row)
+            print(f"  {system:<16} hecho")
+        with open(csv_path, "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+            w.writeheader(); w.writerows(rows)
 
     # --- scatters con IC ---
     figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
@@ -126,8 +143,9 @@ def main() -> int:
         ax.legend(handles=leg, fontsize=8, ncol=2, loc="lower right")
         fig.savefig(figd / fname, dpi=130, bbox_inches="tight")
 
+    # rango Y común [-1,1] en las 4 figuras (estructura y respuesta) para comparación visual
     _draw("m1_structure", "fidelidad de ESTRUCTURA @ÁfrOcc (M1, primaria) — IC95",
-          f"scatter_M4_structure{suffix}.png", (-0.6, 0.9))
+          f"scatter_M4_structure{suffix}.png", (-1, 1))
     _draw("m1_response", "fidelidad de RESPUESTA @Sahel (M1, complementaria) — IC95",
           f"scatter_M4_response{suffix}.png", (-1, 1))
 
