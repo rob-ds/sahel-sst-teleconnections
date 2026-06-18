@@ -39,8 +39,8 @@ se explican igual): PAC = χ200/viento divergente; ATL = uvq850; MED = vq850/q85
 | **F3** | **Mecanismo observado (ERA5)**, **tres bloques a–c, uno por cuenca, cada uno con SUS variables** (PAC χ200; ATL uvq850; MED vq850+mslp). NO homogénea. | vía física | original (re-enfocado) |
 | **F4** | Cribado SST (D-10) destilado: matriz `sistema × lead` (3 paneles cuenca) del índice de skill SST (área campo-significativa + MSSS) con el gate marcado + Taylor SST. | D-10/D-13 | mejorado |
 | **F5** | Fidelidad destilada: **solo footprint de precip** (variable común) — obs vs composite multi-modelo vs diferencia, con congruencia anotada. | M1 (faro) | re-enfocado |
-| **F6** | **FARO — trayectorias fidelidad–skill**: cada sistema una polilínea sobre leads 1→3, panel por cuenca, color por centro. | M3 | **nuevo · ABIERTA** |
-| **F7** | **Síntesis — heatmap bivariado** `sistema × lead` (3 paneles), color 2D = skill × fidelidad; columna extra = fidelidad de mecanismo (escalar). | M3/síntesis | **nuevo · ABIERTA** |
+| **F6** | **COMPUESTO (2026-06-18)**: panel por cuenca; ARRIBA = trayectorias en skill×footprint (nube de todos los modelos×leads, tamaño∝1/lag, color=mecanismo; + flecha del **multi-modelo medio** L1→L3, translúcida) ; ABAJO = **fingerprint** sistemas×lead de esa cuenca (color=mecanismo, nº=valor; gris=no pasa gate). Una sola barra de color. Da agregado **e** individual. `scripts/10_trajectories.py --fingerprint` | M3 | **nuevo · resuelto** |
+| **F7** | **Enlace causal (2026-06-18)**: scatter X=fidelidad de **mecanismo** → Y=fidelidad de **footprint** (estructura), color=cuenca, tamaño∝1/lag, ajuste sobre las que pasan gate. = panel (b) de `scripts/09_scatter_mechanism.py`. Demuestra que el mecanismo media SST→lluvia. | M3/síntesis | **nuevo · resuelto** |
 
 **El mecanismo de los sistemas** no va como mapas al manuscrito: entra como **escalar** (congruencia
 de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4).
@@ -65,5 +65,16 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
 - F3 mecanismo en **manuscrito** (bloques a–c por cuenca, variables propias).
 - F4 (cribado) y F7 (predecibilidad) **separadas** (input vs resultado).
 
-## Abierto
-- Diseño final de **F6 (trayectorias)** y **F7 (heatmap bivariado)** — refinar con resultados.
+## Decisiones resueltas (2026-06-18)
+- **F6/F7 cerrados** (ver tabla): F6 = compuesto trayectorias+fingerprint por cuenca; F7 = enlace causal
+  mecanismo→footprint (panel b). El **fingerprint queda integrado en F6** (no figura aparte).
+- **Convención GLOBAL de tamaño**: marcador más grande = **menos lag** (lead 1 mayor). Celdas/puntos
+  individuales **opacos** (concuerdan con la barra de color); el **multi-modelo medio** lleva transparencia.
+- Gate ACC en el fingerprint: celdas que no pasan en **gris** (conservando el nº) — revisable a contorno
+  en pulido. Anotar ncep_s2 ETATL/MED (sin q850 → no evaluable) en pulido.
+
+## Abierto / pendiente
+- **Incertidumbre**: el bootstrap de años (M4) solo cubre footprint/skill/rUV; **falta IC en la métrica de
+  MECANISMO** → extender el bootstrap a la congruencia de mecanismo y mostrarlo (IC en los rombos del
+  multi-modelo medio de F6; marcar en el fingerprint las celdas cuyo IC cruza 0). PRIORIDAD siguiente.
+- Pulido D-14 (cocina de plotting, PyCharm): leyendas, fuentes, DPI, paletas finales.

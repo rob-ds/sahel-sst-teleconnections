@@ -39,7 +39,7 @@ from sahelsst import config as C
 BASINS = ("ETPAC", "ETATL", "MED")
 COL = {"ETPAC": "#d1495b", "ETATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"ETPAC": "o", "ETATL": "s", "MED": "^"}        # marcador = cuenca
-LSZ = {1: 45, 2: 80, 3: 130}                          # tamaño = lead
+LSZ = {1: 130, 2: 80, 3: 45}                          # tamaño = lead (convención: + grande = - lag)
 MECH_CMAP = "viridis"; MECH_VMIN, MECH_VMAX = -0.2, 1.0
 
 
@@ -47,9 +47,45 @@ def _read(path):
     return list(csv.DictReader(open(path)))
 
 
+def _faceted(rows, figd, suffix, filt):
+    """3 paneles por cuenca, TODOS los leads (tamaño=lead): X=skill, Y=footprint, color=mecanismo."""
+    fig, axes = plt.subplots(1, 3, figsize=(16, 5.6), sharex=True, sharey=True)
+    sm = plt.cm.ScalarMappable(cmap=MECH_CMAP, norm=plt.Normalize(MECH_VMIN, MECH_VMAX))
+    for ax, basin in zip(axes, BASINS):
+        sub = [r for r in rows if r["basin"] == basin]
+        for r in sub:
+            ax.scatter(r["skill"], r["fp_structure"], c=[r["mech"]], cmap=MECH_CMAP,
+                       vmin=MECH_VMIN, vmax=MECH_VMAX, s=LSZ[r["lead"]],
+                       alpha=0.95 if r["passes"] else 0.4,
+                       edgecolors="k" if r["passes"] else "0.6", linewidths=0.7, zorder=3)
+        ax.axhline(0, color="grey", lw=.6)
+        ax.set_xlim(0, 1); ax.set_ylim(-1, 1)
+        ax.set_xlabel("skill — ACC índice SST")
+        ax.set_title(basin, fontsize=12, color=COL[basin], fontweight="bold")
+    axes[0].set_ylabel("fidelidad de ESTRUCTURA del footprint\n(m1_structure @ÁfrOcc)")
+    # leyenda de tamaño=lead (en el primer panel)
+    leg = [Line2D([], [], marker="o", color="0.4", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
+           for l in (1, 2, 3)]
+    axes[0].legend(handles=leg, fontsize=8, loc="lower right", title="tamaño")
+    # anotar MED como contraejemplo
+    axes[2].annotate("skill sin mecanismo\n(contraejemplo)", xy=(0.62, -0.05),
+                     xytext=(0.30, -0.78), fontsize=8.5, color="#7a3b00",
+                     arrowprops=dict(arrowstyle="->", color="#7a3b00", lw=1.0))
+    cb = fig.colorbar(sm, ax=axes, fraction=0.022, pad=0.015)
+    cb.set_label("fidelidad de MECANISMO (congruencia de circulación)", size=9)
+    fig.suptitle(f"F7 (facetado por cuenca, tamaño=lead): skill → mecanismo (color) → footprint "
+                 f"— {filt}", fontsize=13)
+    out = figd / f"scatter_mechanism_faceted{suffix}.png"
+    fig.savefig(out, dpi=130, bbox_inches="tight")
+    print(f"OK -> {out}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
+    ap.add_argument("--layout", choices=["pooled", "faceted"], default="pooled",
+                    help="pooled=2 paneles (a)+(b); faceted=3 paneles por cuenca (L1)")
     args = ap.parse_args()
 
     cfg = C.load_config()
@@ -77,6 +113,9 @@ def main() -> int:
 
     figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
     filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
+
+    if args.layout == "faceted":
+        return _faceted(rows, figd, suffix, filt)
 
     fig, (axA, axB) = plt.subplots(1, 2, figsize=(15, 6.5))
 
