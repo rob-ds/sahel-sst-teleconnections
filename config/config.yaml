@@ -63,19 +63,35 @@ teleconnection_metrics:
   pattern_weighting: obs_magnitude    # |Rg_obs|; alternativa 'obs_significance' (sensibilidad)
   area_weighting: cos_lat
   precip_footprint_domain: SAHEL      # faro M1: caja Sahel dura (solo tierra)
-  mechanism_sectors:                  # [lon_min, lon_max, lat_min, lat_max], -180..180
-    # MÉTRICA = una variable PRIMARIA por cuenca (decisión 2026-06-18, principista; ver doc):
-    # PAC=circulación divergente de altura (Walker); ATL/MED=transporte de humedad de capas
-    # bajas. divwind=∇χ (redundante con vpot200), mslp/q850/ψ200 = secundarias (solo figura, D-14).
-    PAC:                            # Walker/overturning planetario -> pan-tropical, simétrico
+  # Cada teleconexión se diagnostica con DOS firmas de circulación que la bibliografía SST-Sahel
+  # estacional respalda (decisión 2026-06-19; ver doc): el MECANISMO DE GRAN ESCALA (el conducto
+  # que comunica la SST hacia el Sahel) y el MECANISMO LOCAL (la respuesta sobre el Sahel). Sin
+  # jerarquía: la síntesis usa la MEDIA de las dos congruencias. Refs: Suárez-Moreno et al. 2018
+  # (paraguas + no-estacionariedad); Rowell 2003 / Gaetani et al. 2011 (MED); Mohino et al. 2011
+  # (PAC); Losada et al. 2010 / Rodríguez-Fonseca et al. 2011 (ATL).
+  mechanism_sectors:                  # GRAN ESCALA. [lon_min, lon_max, lat_min, lat_max], -180..180
+    PAC:                              # Walker/overturning planetario -> pan-tropical, simétrico
       box: [-180, 180, -30, 30]       # 30S-30N: incluye la rama de overturning del HS (display==métrica)
       fields: [vpot200]               # χ₂₀₀ (potencial de velocidad) = célula de Walker
-    ATL:                            # transporte de humedad monzónico de capas bajas
-      box: [-60, 30, -10, 30]
+    ATL:                              # transporte de humedad monzónico de capas bajas (Atl oriental)
+      box: [-40, 30, -10, 30]         # oeste a -40W: AEM es del Atl ORIENTAL; -60W metía Caribe (ruido)
       fields: [uvq850]                # flujo de humedad 850 (u·q, v·q)
-    MED:                              # transporte de humedad Med -> Sáhara -> Sahel
-      box: [-20, 45, 5, 47]
+    MED:                              # corredor trans-sahariano de humedad Med -> Sáhara -> Sahel
+      box: [-10, 35, 12, 40]          # corredor de Rowell 2003 / Gaetani 2011; sin Golfo de Guinea (ATL)
       fields: [uvq850]                # flujo de humedad 850 (mismo diagnóstico que ATL)
+      # EN RECÁMARA (caja vieja, contamina con Golfo de Guinea): [-20, 45, 5, 47]. Reportar como
+      # sensibilidad si un revisor pregunta: el nulo de MED es robusto al dominio.
+  mechanism_sectors_local:            # MECANISMO LOCAL (respuesta sobre el Sahel/África Occidental)
+    PAC:                              # subsidencia local de Walker -> convergencia de masa de bajo nivel
+      box: [-20, 30, 0, 30]           # dominio monzónico WAM (ascenso Guinea ~0-10N / subsidencia Sáhara)
+      fields: [conv850]               # -∇·v₈₅₀ (convergencia de masa; diferencias finitas, robusto a NaN)
+    ATL:                              # convergencia local de humedad (vía húmeda, como MED): la firma
+      box: [-20, 30, 0, 30]           # local matcha el TIPO de mecanismo (ATL/MED húmedos → q; PAC
+      fields: [mfc850]                # dinámico → sin q). MSLP saturaba; la atribución dinámica vs
+                                      # humedad va aparte (toggle uvq850↔uv850, suplementario).
+    MED:                              # convergencia local de la humedad exportada del Med (Rowell 2003)
+      box: [-10, 25, 12, 25]          # Sahel norte-central + margen sahariano; sin Golfo de Guinea
+      fields: [mfc850]                # -∇·(q·v)₈₅₀ (convergencia de flujo de humedad de bajo nivel)
 
 # --- Dominios de regresión (2026-06-17) -------------------------------------
 # U/V se calculan en la caja del MCA (regions.*), pero los MAPAS de regresión (SST homogénea,

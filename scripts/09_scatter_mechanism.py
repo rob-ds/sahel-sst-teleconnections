@@ -35,6 +35,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 from sahelsst import config as C
+from sahelsst.analysis import mechanism as ME
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
@@ -42,13 +43,19 @@ BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca
 LSZ = {1: 130, 2: 80, 3: 45}                          # tamaño = lead (convención: + grande = - lag)
 # Spectral_r: divergente SIN blanco (azul=−, verde-amarillo≈0, rojo=+) → todo coloreado
 MECH_CMAP = "Spectral_r"; MECH_VMIN, MECH_VMAX = -1.0, 1.0
+# métrica de mecanismo a mostrar: combinada (titular) o cada firma por separado (suplementario)
+MKEY = {"combined": "mean", "min": "min", "large": "large", "local": "local"}
+MLABEL = {"combined": "fidelidad de MECANISMO (media gran escala + local)",
+          "min": "fidelidad de MECANISMO (mínimo gran escala/local)",
+          "large": "fidelidad de mecanismo de GRAN ESCALA (congruencia)",
+          "local": "fidelidad de mecanismo LOCAL (congruencia)"}
 
 
 def _read(path):
     return list(csv.DictReader(open(path)))
 
 
-def _faceted(rows, figd, suffix, filt):
+def _faceted(rows, figd, suffix, filt, mlabel, mtag):
     """3 paneles por cuenca, TODOS los leads (tamaño=lead): X=skill, Y=footprint, color=mecanismo."""
     fig, axes = plt.subplots(1, 3, figsize=(16, 5.6), sharex=True, sharey=True)
     sm = plt.cm.ScalarMappable(cmap=MECH_CMAP, norm=plt.Normalize(MECH_VMIN, MECH_VMAX))
@@ -73,16 +80,16 @@ def _faceted(rows, figd, suffix, filt):
                      xytext=(0.30, -0.78), fontsize=8.5, color="#7a3b00",
                      arrowprops=dict(arrowstyle="->", color="#7a3b00", lw=1.0))
     cb = fig.colorbar(sm, ax=axes, fraction=0.022, pad=0.015)
-    cb.set_label("fidelidad de MECANISMO (congruencia de circulación)", size=9)
+    cb.set_label(mlabel, size=9)
     fig.suptitle(f"F7 (facetado por cuenca, tamaño=lead): skill → mecanismo (color) → footprint "
                  f"— {filt}", fontsize=13)
-    out = figd / f"scatter_mechanism_faceted{suffix}.png"
+    out = figd / f"scatter_mechanism_faceted{mtag}{suffix}.png"
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 
 
-def _causal(rows, figd, suffix, filt):
+def _causal(rows, figd, suffix, filt, mlabel, mtag):
     """F7 aislado: panel (b) — enlace causal mecanismo → footprint. Color=cuenca, tamaño∝1/lag."""
     fig, ax = plt.subplots(figsize=(7.6, 6.6))
     for r in rows:
@@ -99,7 +106,7 @@ def _causal(rows, figd, suffix, filt):
                 label=f"ajuste (pasan gate): r={rr:+.2f}")
     ax.axhline(0, color="grey", lw=.6); ax.axvline(0, color="grey", lw=.6)
     ax.set_xlim(-0.3, 1); ax.set_ylim(-1, 1)
-    ax.set_xlabel("fidelidad de MECANISMO (congruencia de circulación)")
+    ax.set_xlabel(mlabel)
     ax.set_ylabel("fidelidad de ESTRUCTURA del footprint (m1_structure @ÁfrOcc)")
     ax.set_title(f"F7 — enlace causal: mecanismo → respuesta de lluvia — {filt}", fontsize=11)
     leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
@@ -107,7 +114,7 @@ def _causal(rows, figd, suffix, filt):
                    label=f"lead {l}") for l in (1, 2, 3)] +
            [Line2D([], [], color="0.3", ls="--", label="ajuste (pasan gate)")])
     ax.legend(handles=leg, fontsize=8, ncol=2, loc="lower right")
-    out = figd / f"scatter_F7_causal{suffix}.png"
+    out = figd / f"scatter_F7_causal{mtag}{suffix}.png"
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
@@ -119,38 +126,41 @@ def main() -> int:
     ap.add_argument("--layout", choices=["pooled", "faceted", "causal"], default="pooled",
                     help="pooled=2 paneles (a)+(b) [exploración]; faceted=3 paneles por cuenca; "
                          "causal=SOLO panel (b) aislado = F7 (mecanismo→footprint)")
+    ap.add_argument("--metric", choices=["combined", "min", "large", "local"], default="combined",
+                    help="combined=media; min=mínimo (titular candidato); large/local=cada firma")
     args = ap.parse_args()
 
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
+    mtag = "" if args.metric == "combined" else f"_{args.metric}"
+    mlabel = MLABEL[args.metric]
     mdir = C.data_dir("interim", cfg) / "metrics"
 
     met = {(r["system"], r["basin"], r["lead"]): r
            for r in _read(mdir / f"metrics{suffix}.csv")}
-    mech = {(r["system"], r["basin"], r["lead"]): r
-            for r in _read(mdir / f"mechanism{suffix}.csv")}
+    comb = ME.combined_mechanism(cfg, detrend=args.detrend)   # media gran escala + local
 
-    # join interno (mecanismo tiene 156: ncep_s2 ATL/MED no evaluables)
+    # join interno (mecanismo combinado: ncep_s2 ATL/MED no evaluables por falta de q850)
     rows = []
     for k, m in met.items():
-        if k not in mech:
+        if k not in comb:
             continue
         rows.append(dict(
             system=k[0], basin=k[1], lead=int(k[2]),
             skill=float(m["acc_index"]),
             fp_structure=float(m["m1_structure"]),
-            mech=float(mech[k]["mech_congruence"]),
+            mech=comb[k][MKEY[args.metric]],
             passes=m["acc_passes"] == "True",
         ))
-    print(f"join: {len(rows)} celdas (metrics {len(met)} ∩ mechanism {len(mech)})")
+    print(f"join: {len(rows)} celdas (metrics {len(met)} ∩ mecanismo combinado {len(comb)})")
 
     figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
     filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
 
     if args.layout == "faceted":
-        return _faceted(rows, figd, suffix, filt)
+        return _faceted(rows, figd, suffix, filt, mlabel, mtag)
     if args.layout == "causal":
-        return _causal(rows, figd, suffix, filt)
+        return _causal(rows, figd, suffix, filt, mlabel, mtag)
 
     fig, (axA, axB) = plt.subplots(1, 2, figsize=(15, 6.5))
 
@@ -168,7 +178,7 @@ def main() -> int:
     sm = plt.cm.ScalarMappable(cmap=MECH_CMAP,
                                norm=plt.Normalize(MECH_VMIN, MECH_VMAX))
     cb = fig.colorbar(sm, ax=axA, fraction=0.046, pad=0.02)
-    cb.set_label("fidelidad de MECANISMO (congruencia de circulación)", size=9)
+    cb.set_label(mlabel, size=9)
     legA = ([Line2D([], [], marker=BMK[b], color="0.3", ls="", label=b) for b in BASINS] +
             [Line2D([], [], marker="o", color="0.3", ls="", ms=np.sqrt(LSZ[l]),
                     label=f"lead {l}") for l in (1, 2, 3)] +
@@ -192,7 +202,7 @@ def main() -> int:
                  label=f"ajuste (pasan gate): r={rr:+.2f}")
     axB.axhline(0, color="grey", lw=.6); axB.axvline(0, color="grey", lw=.6)
     axB.set_xlim(-0.3, 1); axB.set_ylim(-1, 1)
-    axB.set_xlabel("fidelidad de MECANISMO (congruencia de circulación)")
+    axB.set_xlabel(mlabel)
     axB.set_ylabel("fidelidad de ESTRUCTURA del footprint (m1_structure @ÁfrOcc)")
     axB.set_title("(b) enlace causal: mecanismo → respuesta de lluvia")
     legB = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
@@ -201,7 +211,7 @@ def main() -> int:
 
     fig.suptitle(f"Cadena de fidelidad skill → mecanismo → footprint (modo 1) — {filt}",
                  fontsize=13)
-    out = figd / f"scatter_mechanism{suffix}.png"
+    out = figd / f"scatter_mechanism{mtag}{suffix}.png"
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0

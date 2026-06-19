@@ -6,18 +6,23 @@ de gran escala a su propio modo de SST? Por cuenca, en los sectores pre-registra
 U del modo 1 (opción A: cada fuente con su propio U) y se compara obs (ERA5) vs sistema con
 congruencia ponderada (signo+amplitud) y correlación de patrón (estructura).
 
-Campos por cuenca:
-- PAC: χ200 (vpot200, Walker/overturning) + viento divergente 200 (divwind200, vector) + mslp.
-- ATL: flujo de humedad 850 (uvq850 = u·q, v·q, vector) + mslp.
-- MED  : transporte meridional de humedad (vq850 = v·q) + q850 + mslp.
+Dos firmas por cuenca (sin jerarquía; la síntesis usa la media de ambas congruencias):
+- GRAN ESCALA (`mechanism_sectors`): PAC χ200 (vpot200, Walker); ATL/MED flujo de humedad 850
+  (uvq850 = u·q, v·q, vector).
+- LOCAL (`mechanism_sectors_local`, respuesta sobre el Sahel): PAC convergencia de masa de bajo
+  nivel (conv850 = -∇·v₈₅₀); ATL presión (mslp); MED convergencia de flujo de humedad (mfc850 =
+  -∇·(q·v)₈₅₀).
 
-χ200 y el viento divergente se derivan con armónicos esféricos (`windspharm`) sobre el campo
-GLOBAL y se recortan al sector después. El resto son productos/lecturas directas.
+χ200 se deriva con armónicos esféricos (`windspharm`) sobre el campo GLOBAL y se recorta después.
+conv850/mfc850 usan DIVERGENCIA por diferencias finitas (operador local) — windspharm no sirve
+en 850 porque el nivel cae bajo tierra sobre los macizos saharianos. El resto son productos directos.
 
 Obs de circulación = ERA5 (sin lead; 1993-2016). Sistemas = su propio campo al lead dado.
 Pesos de congruencia: w = cos(lat)·|patrón_obs| (vectores: amplitud = |(px,py)_obs|).
 """
 from __future__ import annotations
+
+import csv as _csv
 
 import numpy as np
 import xarray as xr
@@ -29,23 +34,26 @@ from . import screening as SC
 from . import mca_teleconnection as MT
 from . import metrics as MM
 
-VECTOR_FIELDS = {"divwind200", "uvq850"}      # los demás campos son escalares
+VECTOR_FIELDS = {"divwind200", "uvq850", "uv850"}   # los demás campos son escalares
 _CIRC_VARS = {"u_200": "u", "v_200": "v", "u_850": "u", "v_850": "v",
               "q_850": "q", "msl": "msl"}
 # variables crudas (ficheros processed) que requiere cada campo derivado
 FIELD_VARS = {"vpot200": ("u_200", "v_200"), "divwind200": ("u_200", "v_200"),
               "mslp": ("msl",), "uvq850": ("u_850", "v_850", "q_850"),
-              "vq850": ("v_850", "q_850"), "q850": ("q_850",)}
+              "vq850": ("v_850", "q_850"), "q850": ("q_850",),
+              "conv850": ("u_850", "v_850"), "mfc850": ("u_850", "v_850", "q_850"),
+              "uv850": ("u_850", "v_850")}   # viento de bajo nivel sin q (toggle de atribución)
 
 
-def missing_vars(system: str, lead: int, basin: str, cfg: dict) -> list[str]:
+def missing_vars(system: str, lead: int, basin: str, cfg: dict, local: bool = False) -> list[str]:
     """Variables crudas que faltan para evaluar el mecanismo de `basin` en este sistema.
 
-    p.ej. ncep_s2 no tiene q_850 → ATL/MED no evaluables (PAC sí). Obs (ERA5) completo.
+    p.ej. ncep_s2 no tiene q_850 → ATL/MED gran escala y MED local (mfc850) no evaluables. Obs
+    (ERA5) completo. `local=True` consulta el sector de respuesta local.
     """
     proc = C.data_dir("processed", cfg)
     sub = "norcpm1" if system == "norcpm1" else "c3s"
-    _, fields = _sector(cfg, basin)
+    _, fields = _sector(cfg, basin, local)
     need = {v for f in fields for v in FIELD_VARS[f]}
     return sorted(v for v in need
                   if not (proc / sub / f"{system}_{v}_lead{lead}.nc").exists())
@@ -84,6 +92,24 @@ def _vw(u: xr.DataArray, v: xr.DataArray):
     return VectorWind(u, v)
 
 
+_EARTH_R = 6.371e6      # radio terrestre (m)
+
+
+def _divergence(fx: xr.DataArray, fy: xr.DataArray) -> xr.DataArray:
+    """Divergencia horizontal esférica ∇·(fx,fy) por diferencias finitas (sin armónicos globales).
+
+    Operador LOCAL → robusto a NaN (solo propaga a vecinos enmascarados, que el enmascarado
+    finito-común aguas abajo descarta). Para conv850/mfc850, donde `windspharm` NO sirve porque
+    850 hPa cae bajo tierra sobre los macizos saharianos (Aïr, Tibesti, Ahaggar) dentro del sector.
+    El factor 1/a se cancela en congruencia/correlación (obs y sistema llevan el mismo operador).
+    """
+    cos = np.cos(np.deg2rad(fx["lat"]))
+    deg2rad = np.pi / 180.0
+    dfx_dlon = fx.differentiate("lon") / deg2rad             # ∂/∂λ (por radián)
+    dfycos_dlat = (fy * cos).differentiate("lat") / deg2rad  # ∂(fy·cosφ)/∂φ (por radián)
+    return (dfx_dlon + dfycos_dlat) / (_EARTH_R * cos)
+
+
 def build_field(name: str, src):
     """Campo escalar (year,lat,lon) o tupla (fx,fy) si es vector, desde la fuente `src`."""
     if name == "vpot200":
@@ -96,10 +122,16 @@ def build_field(name: str, src):
         return src("msl")
     if name == "uvq850":
         return src("u_850") * src("q_850"), src("v_850") * src("q_850")
+    if name == "uv850":                                # viento de bajo nivel SIN q (toggle)
+        return src("u_850"), src("v_850")
     if name == "vq850":
         return src("v_850") * src("q_850")
     if name == "q850":
         return src("q_850")
+    if name == "conv850":                              # convergencia de masa de bajo nivel
+        return -_divergence(src("u_850"), src("v_850"))
+    if name == "mfc850":                               # convergencia de flujo de humedad de bajo nivel
+        return -_divergence(src("u_850") * src("q_850"), src("v_850") * src("q_850"))
     raise ValueError(f"campo de mecanismo desconocido: {name!r}")
 
 
@@ -160,18 +192,24 @@ def _field_vectors(name, src, u, years, box):
     return stp.values, stp["lat"].values
 
 
-def _sector(cfg, basin):
-    s = cfg["teleconnection_metrics"]["mechanism_sectors"][basin]
+def _sector(cfg, basin, local=False):
+    key = "mechanism_sectors_local" if local else "mechanism_sectors"
+    s = cfg["teleconnection_metrics"][key][basin]
     return s["box"], s["fields"]
 
 
-def source_patterns(system, basin, lead, *, cfg, sst_da, precip_da, detrend=False) -> dict:
+def source_patterns(system, basin, lead, *, cfg, sst_da, precip_da, detrend=False,
+                    local=False, fields=None, box=None) -> dict:
     """Patrones de regresión (campo→U_modo1) de UNA fuente en el sector de la cuenca.
 
     Devuelve {field: (p, lat)} con p apilado a (space,) y lat por punto. Para obs (ERA5)
     pasar system='obs'; el resultado NO depende del sistema/lead → cachear por cuenca.
+    `local=True` usa el sector de respuesta local en vez del de gran escala. `fields`/`box`
+    permiten sobreescribir el sector (p.ej. toggle uvq850↔uv850 en la caja de gran escala).
     """
-    box, fields = _sector(cfg, basin)
+    b, f = _sector(cfg, basin, local)
+    box = b if box is None else box
+    fields = f if fields is None else fields
     yrs, u = mode1_u(sst_da, precip_da, cfg, basin, detrend=detrend)
     src = _source(system, lead, cfg)
     return {f: _field_vectors(f, src, u, yrs, box) for f in fields}
@@ -201,21 +239,23 @@ def compare_patterns(obs_pats: dict, sys_pats: dict, fields) -> dict:
 
 
 def mechanism_cell(system, basin, lead, *, cfg=None, sst_obs=None, precip_obs=None,
-                   detrend=False, obs_pats: dict | None = None) -> dict:
+                   detrend=False, obs_pats: dict | None = None, local=False) -> dict:
     """Congruencia/corr mecanística obs(ERA5)↔sistema por campo + agregado, para una celda.
 
     Si `obs_pats` se pasa precomputado (por cuenca) se reutiliza (acelera el barrido).
+    `local=True` evalúa el mecanismo de respuesta local en vez del de gran escala.
     """
     cfg = cfg or C.load_config()
     sst_obs = sst_obs if sst_obs is not None else SC.load_obs_sst(cfg)
     precip_obs = precip_obs if precip_obs is not None else MT.load_obs_precip(cfg)
-    _, fields = _sector(cfg, basin)
+    _, fields = _sector(cfg, basin, local)
     if obs_pats is None:
         obs_pats = source_patterns("obs", basin, lead, cfg=cfg, sst_da=sst_obs,
-                                   precip_da=precip_obs, detrend=detrend)
+                                   precip_da=precip_obs, detrend=detrend, local=local)
     sys_pats = source_patterns(system, basin, lead, cfg=cfg,
                                sst_da=SC.load_sst(system, lead, cfg),
-                               precip_da=MT.load_precip(system, lead, cfg), detrend=detrend)
+                               precip_da=MT.load_precip(system, lead, cfg), detrend=detrend,
+                               local=local)
     out = {"system": system, "basin": basin, "lead": lead, "detrend": int(detrend)}
     out.update(compare_patterns(obs_pats, sys_pats, fields))
     return out
@@ -245,7 +285,7 @@ def _field_timeseries(name, src, years, box):
 
 
 def bootstrap_mechanism(system, basin, lead, *, cfg=None, sst_obs=None, precip_obs=None,
-                        detrend=False, n_boot=1000, seed=0) -> dict:
+                        detrend=False, n_boot=1000, seed=0, local=False) -> dict:
     """Bootstrap de AÑOS (uniforme obs↔sistema) de la congruencia/pcorr de mecanismo.
 
     Análogo a `mca_teleconnection.bootstrap_fidelity` (M4) pero para el mecanismo: remuestrea los
@@ -256,8 +296,8 @@ def bootstrap_mechanism(system, basin, lead, *, cfg=None, sst_obs=None, precip_o
     cfg = cfg or C.load_config()
     sst_obs = sst_obs if sst_obs is not None else SC.load_obs_sst(cfg)
     precip_obs = precip_obs if precip_obs is not None else MT.load_obs_precip(cfg)
-    box, fields = _sector(cfg, basin)
-    name = fields[0]                                   # variable primaria única por cuenca
+    box, fields = _sector(cfg, basin, local)
+    name = fields[0]                                   # variable única por cuenca (gran escala o local)
 
     # entradas del MCA (para U) de cada fuente y años comunes
     sys_cf = MT._cell_fields(SC.load_sst(system, lead, cfg), MT.load_precip(system, lead, cfg),
@@ -290,4 +330,87 @@ def bootstrap_mechanism(system, basin, lead, *, cfg=None, sst_obs=None, precip_o
         w = cos * np.abs(po)
         out["mech_congruence"][b] = MM.weighted_congruence(po, ps, w)
         out["mech_pcorr"][b] = MM.weighted_pattern_corr(po, ps, w)
+    return out
+
+
+def bootstrap_mechanism_combined(system, basin, lead, *, cfg=None, sst_obs=None, precip_obs=None,
+                                 detrend=False, n_boot=1000, seed=0) -> dict:
+    """Bootstrap de años de la métrica COMBINADA (gran escala + local) con remuestreo COMPARTIDO.
+
+    Por réplica remuestrea los años UNA vez y calcula AMBAS firmas (gran escala y local) sobre el
+    MISMO U remuestreado → de ahí media y mínimo por réplica (la robustez de min/media se juzga sobre
+    su propia distribución, no por un proxy "alguna firma cruza 0"). Devuelve arrays(n_boot) en
+    {'large','local','mean','min'}. windspharm/diferencias finitas se calculan UNA vez por firma.
+    """
+    cfg = cfg or C.load_config()
+    sst_obs = sst_obs if sst_obs is not None else SC.load_obs_sst(cfg)
+    precip_obs = precip_obs if precip_obs is not None else MT.load_obs_precip(cfg)
+    box_g, fields_g = _sector(cfg, basin, local=False)
+    box_l, fields_l = _sector(cfg, basin, local=True)
+    name_g, name_l = fields_g[0], fields_l[0]
+
+    sys_cf = MT._cell_fields(SC.load_sst(system, lead, cfg), MT.load_precip(system, lead, cfg),
+                             cfg, basin, detrend=detrend)
+    obs_cf = MT._cell_fields(sst_obs, precip_obs, cfg, basin, detrend=detrend)
+    yrs = np.intersect1d(sys_cf["years"], obs_cf["years"])
+    ys, _ = MK.drop_nan_columns(sys_cf["y_box"].sel(year=yrs).values)
+    zs, _ = MK.drop_nan_columns(sys_cf["z_box"].sel(year=yrs).values)
+    yo, _ = MK.drop_nan_columns(obs_cf["y_box"].sel(year=yrs).values)
+    zo, _ = MK.drop_nan_columns(obs_cf["z_box"].sel(year=yrs).values)
+    sidx_s = sys_cf["sidx"].sel(year=yrs).values
+    sidx_o = obs_cf["sidx"].sel(year=yrs).values
+
+    src_o, src_s = _source("obs", lead, cfg), _source(system, lead, cfg)
+
+    def _prep(name, box):
+        fo, lat = _field_timeseries(name, src_o, yrs, box)
+        fs, _ = _field_timeseries(name, src_s, yrs, box)
+        common = np.isfinite(fo).all(0) & np.isfinite(fs).all(0)
+        return fo[:, common], fs[:, common], np.cos(np.deg2rad(lat[common]))
+
+    fo_g, fs_g, cos_g = _prep(name_g, box_g)
+    fo_l, fs_l, cos_l = _prep(name_l, box_l)
+
+    def _cong(uo, us, idx, fo, fs, cos):
+        po = MT._slopes_np(uo, fo[idx]); ps = MT._slopes_np(us, fs[idx])
+        return MM.weighted_congruence(po, ps, cos * np.abs(po))
+
+    rng = np.random.default_rng(seed); nyr = len(yrs)
+    out = {k: np.full(n_boot, np.nan) for k in ("large", "local", "mean", "min")}
+    for b in range(n_boot):
+        idx = rng.integers(0, nyr, nyr)
+        uo, _ = MT._uv_mode1(yo[idx], zo[idx], sidx_o[idx])
+        us, _ = MT._uv_mode1(ys[idx], zs[idx], sidx_s[idx])
+        cg = _cong(uo, us, idx, fo_g, fs_g, cos_g)
+        cl = _cong(uo, us, idx, fo_l, fs_l, cos_l)
+        out["large"][b] = cg; out["local"][b] = cl
+        out["mean"][b] = 0.5 * (cg + cl); out["min"][b] = min(cg, cl)
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# Lectura de los CSV de mecanismo + MÉTRICA COMBINADA (media gran escala + local)
+# --------------------------------------------------------------------------- #
+def read_mech_csv(cfg, *, detrend=False, local=False) -> dict:
+    """CSV de mecanismo (gran escala o local) → {(system, basin, lead_str): fila dict}."""
+    scale = "_local" if local else ""
+    suffix = "_detrend" if detrend else ""
+    path = C.data_dir("interim", cfg) / "metrics" / f"mechanism{scale}{suffix}.csv"
+    with open(path) as fh:
+        return {(r["system"], r["basin"], r["lead"]): r for r in _csv.DictReader(fh)}
+
+
+def combined_mechanism(cfg, *, detrend=False) -> dict:
+    """Métrica de mecanismo CONJUNTA = media de las congruencias gran escala + local por celda.
+
+    Sin jerarquía entre escalas. Devuelve {(system, basin, lead_str): {'large','local','mean'}}.
+    Solo celdas evaluables en AMBAS escalas (las que no, p.ej. ncep_s2 ATL/MED por falta de q850,
+    quedan fuera de la síntesis combinada, igual que ya ocurría con la gran escala).
+    """
+    big = read_mech_csv(cfg, detrend=detrend, local=False)
+    loc = read_mech_csv(cfg, detrend=detrend, local=True)
+    out = {}
+    for k in set(big) & set(loc):
+        lg = float(big[k]["mech_congruence"]); lc = float(loc[k]["mech_congruence"])
+        out[k] = {"large": lg, "local": lc, "mean": 0.5 * (lg + lc), "min": min(lg, lc)}
     return out

@@ -26,11 +26,18 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from sahelsst import config as C
+from sahelsst.analysis import mechanism as ME
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 # Spectral_r: divergente SIN blanco (azul=−, verde-amarillo≈0, rojo=+) → todo coloreado
 MECH_CMAP = "Spectral_r"; MECH_VMIN, MECH_VMAX = -1.0, 1.0
+# métrica de mecanismo a mostrar: combinada (titular) o cada firma por separado (suplementario)
+MKEY = {"combined": "mean", "min": "min", "large": "large", "local": "local"}
+MLABEL = {"combined": "fidelidad de MECANISMO (media gran escala + local)",
+          "min": "fidelidad de MECANISMO (mínimo gran escala/local)",
+          "large": "fidelidad de mecanismo de GRAN ESCALA (congruencia)",
+          "local": "fidelidad de mecanismo LOCAL (congruencia)"}
 # convención GLOBAL de tamaño: más grande = menos lag (lead 1 mayor, encoge con el lag)
 SZ = {1: 130, 2: 80, 3: 40}          # nube (puntos individuales, opacos)
 MSZ = {1: 340, 2: 240, 3: 150}       # rombo del multi-modelo medio (con transparencia)
@@ -38,6 +45,26 @@ MSZ = {1: 340, 2: 240, 3: 150}       # rombo del multi-modelo medio (con transpa
 
 def _read(path):
     return list(csv.DictReader(open(path)))
+
+
+def _robust_set(mdir, suffix, metric):
+    """Celdas ROBUSTAS (IC del mecanismo NO cruza 0) según la métrica mostrada.
+
+    combined(media)/min → bootstrap COMBINADO (remuestreo compartido, IC propio de la métrica);
+    large/local → bootstrap por firma. Si falta el CSV necesario, devuelve None (sin marca).
+    """
+    if metric in ("combined", "min"):
+        p = mdir / f"mechanism_boot_combined{suffix}.csv"
+        if not p.exists():
+            print("  [aviso] falta mechanism_boot_combined → sin marca de robustez")
+            return None
+        col = "mean_crosses_zero" if metric == "combined" else "min_crosses_zero"
+        return {(r["system"], r["basin"], int(r["lead"])) for r in _read(p) if int(r[col]) == 0}
+    p = mdir / f"mechanism_boot{'' if metric == 'large' else '_local'}{suffix}.csv"
+    if not p.exists():
+        print("  [aviso] falta el bootstrap por firma → sin marca de robustez")
+        return None
+    return {(r["system"], r["basin"], int(r["lead"])) for r in _read(p) if int(r["crosses_zero"]) == 0}
 
 
 def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False):
@@ -79,8 +106,22 @@ def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False):
         ax.legend(handles=leg, fontsize=7, loc="lower right", framealpha=0.9)
 
 
-def _fingerprint(ax, basin, cell, systems, cmap, norm, *, ylabels=False):
-    """Matriz sistemas×lead de la cuenca: color=mecanismo, nº=valor; gris = no pasa gate ACC."""
+def _mark_cell(ax, j, i, style):
+    """Resalta una celda ROBUSTA (IC del mecanismo NO cruza 0) con el estilo elegido."""
+    if style == "border":
+        ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fill=False, edgecolor="k",
+                                   linewidth=2.0, zorder=4))
+    elif style == "hatch":
+        ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fill=False, hatch="////",
+                                   edgecolor="k", linewidth=0, zorder=2.5))
+    elif style == "asterisk":
+        ax.text(j + 0.34, i - 0.30, "*", ha="center", va="center", fontsize=10,
+                color="k", zorder=4)
+
+
+def _fingerprint(ax, basin, cell, systems, cmap, norm, *, ylabels=False,
+                 robust=None, mark="border"):
+    """Matriz sistemas×lead: color=mecanismo, nº=valor; gris = no pasa gate ACC; borde = ROBUSTA."""
     Z = np.full((len(systems), 3), np.nan)
     for i, s in enumerate(systems):
         for j, ld in enumerate((1, 2, 3)):
@@ -96,8 +137,15 @@ def _fingerprint(ax, basin, cell, systems, cmap, norm, *, ylabels=False):
             if not passes:                       # no pasa gate ACC → tapa gris (conserva nº)
                 ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, facecolor="0.65",
                                            alpha=0.75, ec="none", zorder=2))
+            is_rob = robust is not None and (s, basin, ld) in robust
+            if robust is not None and mark == "greynum":
+                txtcol = "k" if is_rob else "0.5"        # robustas en negro, resto gris
+            else:
+                txtcol = "k"
+                if is_rob:                                # robusta → resaltar (borde por defecto)
+                    _mark_cell(ax, j, i, mark)
             ax.text(j, i, f"{val:+.2f}", ha="center", va="center", fontsize=6,
-                    color="k", zorder=3)
+                    color=txtcol, zorder=3)
     ax.set_xticks([0, 1, 2]); ax.set_xticklabels(["L1", "L2", "L3"], fontsize=8)
     ax.set_yticks(range(len(systems)))
     ax.set_yticklabels([s if ylabels else "" for s in systems], fontsize=7)
@@ -110,22 +158,29 @@ def main() -> int:
     ap.add_argument("--no-fingerprint", action="store_true",
                     help="solo trayectorias (sin la matriz sistemas×lead); por defecto = compuesto")
     ap.add_argument("--cmap", default=MECH_CMAP, help="colormap del mecanismo (prueba de estilo)")
+    ap.add_argument("--metric", choices=["combined", "min", "large", "local"], default="combined",
+                    help="combined=media; min=mínimo (titular candidato); large/local=cada firma")
+    ap.add_argument("--ic-mark", choices=["border", "hatch", "asterisk", "greynum", "none"],
+                    default="border", help="resalte de celdas ROBUSTAS (IC del mecanismo no cruza 0)")
     args = ap.parse_args()
 
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
+    mtag = "" if args.metric == "combined" else f"_{args.metric}"
+    imtag = "" if args.ic_mark == "border" else f"_{args.ic_mark}"   # border = canónico
     mdir = C.data_dir("interim", cfg) / "metrics"
     met = {(r["system"], r["basin"], r["lead"]): r for r in _read(mdir / f"metrics{suffix}.csv")}
-    mech = {(r["system"], r["basin"], r["lead"]): r for r in _read(mdir / f"mechanism{suffix}.csv")}
+    comb = ME.combined_mechanism(cfg, detrend=args.detrend)   # gran escala + local + media
+    robust = _robust_set(mdir, suffix, args.metric) if args.ic_mark != "none" else None
 
     # agrupar por (cuenca, sistema) → trayectoria; y lookup plano por celda (mech + gate)
     traj = {}
     cell = {}
     for k, m in met.items():
-        if k not in mech:
+        if k not in comb:
             continue
         sys_, basin, lead = k[0], k[1], int(k[2])
-        mc = float(mech[k]["mech_congruence"])
+        mc = comb[k][MKEY[args.metric]]
         traj.setdefault((basin, sys_), []).append(
             (lead, float(m["acc_index"]), float(m["m1_structure"]), mc))
         cell[(sys_, basin, lead)] = (mc, m["acc_passes"] == "True")
@@ -146,13 +201,14 @@ def main() -> int:
             _scatter(axs, basin, traj, cmap, norm, ylabel=(j == 0), legend=(j == 0))
             axs.set_title(basin, fontsize=12, color=COL[basin], fontweight="bold")
             axf = fig.add_subplot(gs[1, j])
-            _fingerprint(axf, basin, cell, systems, cmap, norm, ylabels=(j == 0))
+            _fingerprint(axf, basin, cell, systems, cmap, norm, ylabels=(j == 0),
+                         robust=robust, mark=args.ic_mark)
         sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
         cb = fig.colorbar(sm, ax=fig.axes, fraction=0.016, pad=0.02)
-        cb.set_label("fidelidad de MECANISMO (congruencia de circulación)", size=9)
-        fig.suptitle(f"F6: trayectorias (arriba) + valores por sistema (abajo) — {filt}",
-                     fontsize=13)
-        out = figd / f"trajectories_fingerprint{suffix}{ctag}.png"
+        cb.set_label(MLABEL[args.metric], size=9)
+        fig.suptitle(f"F6: trayectorias (arriba) + valores por sistema (abajo) — "
+                     f"mecanismo {args.metric} — {filt}", fontsize=13)
+        out = figd / f"trajectories_fingerprint{mtag}{imtag}{suffix}{ctag}.png"
     else:
         fig, axes = plt.subplots(1, 3, figsize=(16, 5.6), sharex=True, sharey=True)
         for ax, basin in zip(axes, BASINS):
@@ -161,10 +217,10 @@ def main() -> int:
             ax.set_title(basin, fontsize=12, color=COL[basin], fontweight="bold")
         sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
         cb = fig.colorbar(sm, ax=axes, fraction=0.022, pad=0.015)
-        cb.set_label("fidelidad de MECANISMO media (congruencia)", size=9)
+        cb.set_label(MLABEL[args.metric], size=9)
         fig.suptitle(f"F6 (trayectorias faro): deriva con el lead en skill×footprint — {filt}",
                      fontsize=13)
-        out = figd / f"trajectories{suffix}.png"
+        out = figd / f"trajectories{mtag}{suffix}.png"
 
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")

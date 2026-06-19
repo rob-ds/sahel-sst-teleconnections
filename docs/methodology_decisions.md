@@ -733,6 +733,94 @@ suplemento completo sin detrend.
 
 ---
 
+## D-17 — Mecanismo de DOS FIRMAS (gran escala + local) y atribución a la humedad (2026-06-19)
+
+Extiende el Paso B de D-12. Cada teleconexión se diagnostica con **dos firmas de circulación que
+la bibliografía SST-Sahel estacional respalda** — **sin jerarquía** entre ellas. NO se usa el
+lenguaje de "variable secundaria independiente": las firmas son las que son **por fidelidad a la
+física documentada de cada teleconexión**, no por un argumento estadístico de ortogonalidad.
+
+1. **Las dos firmas.** *Gran escala* (`mechanism_sectors`) = el **conducto** que comunica la SST
+   hacia el Sahel. *Local* (`mechanism_sectors_local`) = la **respuesta sobre el Sahel/África
+   Occidental**. Nombres: **"gran escala" / "local"** (en MED ambas son casi locales — su corredor
+   trans-sahariano llega al Sahel —; se hace la nota en el texto, pero la distinción conducto↔respuesta
+   se mantiene).
+
+2. **Variables = el TIPO de mecanismo** (principio que resuelve la simetría ATL↔MED):
+   - **PAC = dinámico** (Walker → subsidencia): χ₂₀₀ (gran escala) / **conv850 = −∇·v₈₅₀** (local,
+     convergencia de masa). **Sin q**, y con razón (la vía ENSO→Sahel es subsidencia, no humedad).
+   - **ATL = húmedo** (transporte): uvq₈₅₀ / **mfc850 = −∇·(q·v)₈₅₀** (convergencia de humedad).
+   - **MED = húmedo** (Rowell 2003): uvq₈₅₀ / **mfc850**. Misma pareja que ATL → **q en las dos
+     cuencas húmedas, nunca en PAC**.
+   - conv850/mfc850 se calculan por **diferencias finitas** (divergencia esférica), NO con
+     `windspharm`: a 850 hPa el nivel cae **bajo tierra** sobre los macizos saharianos (Aïr, Tibesti,
+     Ahaggar) dentro del sector → la inversión global por armónicos no es viable; el operador local
+     es además robusto a NaN. (χ₂₀₀ sí usa windspharm: 200 hPa nunca está bajo tierra.)
+   - **Descartada MSLP para ATL local**: saturaba (~0.9 en todos los sistemas, campo suave de gran
+     amplitud = baja sahariana) → fidelidad "fácil", no informativa.
+
+3. **Dominios (caja `[lon_min,lon_max,lat_min,lat_max]`).**
+   - Gran escala: PAC `[-180,180,-30,30]`; **ATL `[-40,30,-10,30]`** (oeste 60W→40W: el modo
+     ecuatorial atlántico es del Atl ORIENTAL; 60W metía Caribe = ruido); **MED `[-10,35,12,40]`**
+     (corredor de Rowell 2003 / Gaetani et al. 2011; **sin Golfo de Guinea**, que es territorio ATL).
+   - **EN RECÁMARA**: caja MED vieja `[-20,45,5,47]` (contaminaba con Golfo de Guinea). Se reporta
+     como **sensibilidad** si un revisor pregunta — el nulo de MED es **robusto al dominio**.
+   - Local: PAC/ATL `[-20,30,0,30]` (dominio monzónico WAM); MED `[-10,25,12,25]` (Sahel
+     norte-central + margen sahariano, donde converge la humedad exportada del Med). El ponderado
+     por |Rg_obs| autolocaliza cada cuenca donde tiene señal.
+
+4. **Métrica combinada = MEDIA** (titular), mínimo/large/local al suplementario. *El debate
+   media-vs-mínimo se decidió con el bootstrap, no a priori.* El mínimo (conjunción "ambas firmas")
+   parecía más honesto sobre el papel, pero el **bootstrap combinado** (punto 5) lo descarta: el
+   mínimo lo tumba la firma que baje en cada réplica, y la **firma local (convergencia) es un residuo
+   de pequeña escala intrínsecamente ruidoso a n=24** → el mínimo penaliza por **ruido de estimación**,
+   no por fallo del modelo (PAC solo **5/54** robustas bajo mínimo). La **media** está anclada por la
+   gran escala robusta y da el resultado defendible (PAC **51/54**). Matiz para el texto: la robustez
+   de la media en PAC la sostiene la gran escala; la convergencia local es débil/ruidosa (panel propio
+   + toggle). Punto estimado (mediana): media PAC +0.68 ≫ ATL +0.18 > MED −0.06.
+
+5. **Bootstrap de años con remuestreo COMPARTIDO** (`bootstrap_mechanism_combined` + `scripts/14_`,
+   n=300): por réplica remuestrea los años UNA vez y calcula ambas firmas sobre el mismo U → media y
+   mínimo con su IC **propio** (no un proxy "alguna firma cruza 0"). Celdas robustas (IC no cruza 0):
+
+   | | gran escala | local | **media** | mínimo |
+   |---|---|---|---|---|
+   | PAC | 51/54 | 9/54 | **51/54** | 5/54 |
+   | ATL | 0/51 | 0/51 | **0/51** | 0/51 |
+   | MED | 0/51 | 0/51 | **0/51** | 0/51 |
+
+   Los cambios de dominio de ATL/MED **no rescatan** el nulo (robusto). En F6, las celdas robustas de
+   la métrica titular se **resaltan con borde** (`--ic-mark border`).
+
+6. **Toggle de atribución dinámica vs humedad** (`scripts/13_toggle_moisture.py`, suplementario):
+   para ATL y MED, sobre la caja de gran escala, congruencia de **uvq₈₅₀ (flujo, con q)** vs
+   **uv₈₅₀ (viento, sin q)**. Resultado contundente — **el viento se reproduce y la humedad rompe la
+   teleconexión**: ATL viento +0.66 → flujo+q +0.28 (Δq +0.38); MED viento +0.48 → flujo+q −0.20
+   (Δq +0.68, la q invierte el signo). Confirma el skill de MSLP/balance: la **dinámica tiene skill;
+   la termodinámica (humedad) es el eslabón que falla** en las dos cuencas húmedas.
+
+7. **Figuras.** Nueva **scatter de coherencia** (gran escala vs local, `scripts/12_`): PAC cierra
+   ambas firmas; ATL/MED débiles/fallan con el mismo par de diagnósticos. F6/F7 (`scripts/10_,09_`)
+   pasan a la **métrica combinada** (flag `--metric {combined,min,large,local}`; titular = `min`).
+   Toggle (`scripts/13_`) = suplementario de atribución.
+
+**Tabla de regiones (para el manuscrito):**
+
+| Cuenca | MCA (SST) | Gran escala (var · dominio) | Local (var · dominio) | Tipo |
+|---|---|---|---|---|
+| **PAC** | `[-170,-80,-10,5]` | χ₂₀₀ · `[-180,180,-30,30]` | −∇·v₈₅₀ · `[-20,30,0,30]` | dinámico |
+| **ATL** | `[-30,10,-20,5]` | uvq₈₅₀ · `[-40,30,-10,30]` | −∇·(qv)₈₅₀ · `[-20,30,0,30]` | húmedo |
+| **MED** | `[-5,37,30,46]` | uvq₈₅₀ · `[-10,35,12,40]` | −∇·(qv)₈₅₀ · `[-10,25,12,25]` | húmedo |
+
+(+ faro de precip SAHEL `[-15,15,10,18]`, común.) Refs de defensa: **Suárez-Moreno et al. 2018**
+(paraguas, tres teleconexiones + no-estacionariedad); **Rowell 2003 / Gaetani et al. 2011** (MED);
+**Mohino et al. 2011** (PAC); **Losada et al. 2010 / Rodríguez-Fonseca et al. 2011** (ATL).
+
+**Impacto.** 🟥 Cierra el lado dinámico de M1 con un esquema principista y una atribución física
+directa del fallo de predecibilidad a la humedad.
+
+---
+
 ## Resumen para aprobar
 
 | ID  | Tema | Impacto | Recomendación | Estado |
@@ -753,6 +841,7 @@ suplemento completo sin detrend.
 | D-14 | Plan de figuras (manuscrito + suplementario) | 🟧 | Manuscrito **destilado** (7 figs: regiones, obs benchmark, mecanismo obs por cuenca a–c, cribado, footprint precip, **trayectorias faro F6**, **heatmap bivariado F7**) + suplementario = **cubo completo** + robustez. Mecanismo de sistemas = escalar en manuscrito, mapas en supp. Ver `docs/figure_plan.md` | ✅ **APROBADA** (2026-06-15) · F6/F7 abiertas |
 | D-15 | Datasets observacionales de referencia | 🟧 | Primarios: SST = **OISST v2.1** (mejor para el Med), precip = **GPCC** (gauge puro, árbitro independiente). Twins de robustez **opcionales y al mismo nivel**: ERSSTv5/HadISST (SST) y CHIRPS (precip). No convergencia con MATLAB | ✅ **APROBADA** (2026-06-15) · ✅ primarios descargados |
 | D-16 | Preprocesado (D-9) y convenciones de análisis | 🟥 | Adaptadores→pipeline uniforme→`processed` **neutro** (anomalías físicas con deriva corregida `(start,lead)`+spread, 1°). **REVISADO 2026-06-17 (predecibilidad operativa):** high-pass Butterworth **DESCARTADO** (`filtfilt` acausal → irrealizable operativamente; borra predecibilidad por tendencia; agresivo en 24 yr). **PRIMARIO = señal completa (sin filtrar, sin detrend)** en ACC y MCA; **detrend lineal ON = suplemento de atribución**; salvaguarda de contaminación por tendencia en el MCA. Precip estandarizada (z-score/punto); EC unit-variance; regresión sobre campo-como-entra. Baseline 1993–2016. Regrid conservativo precip/bilineal resto | ✅ **APROBADA** (2026-06-16) · **REVISADA** (2026-06-17) · ⏳ implementar |
+| D-17 | Mecanismo de DOS firmas (gran escala + local) y atribución a la humedad | 🟥 | Dos firmas por cuenca respaldadas por bibliografía, **sin jerarquía**; la variable matcha el TIPO: **PAC dinámico** (χ₂₀₀ / −∇·v₈₅₀, sin q); **ATL/MED húmedos** (uvq₈₅₀ / −∇·(qv)₈₅₀, q en ambas). conv850/mfc850 por diferencias finitas (850 cae bajo tierra → no windspharm). Dominios: ATL gran escala −40W (AEM oriental), MED `[-10,35,12,40]` (Rowell/Gaetani; vieja `[-20,45,5,47]` en recámara=sensibilidad). **Métrica combinada = MEDIA titular** (decidido por bootstrap combinado: el mínimo lo tumba la firma local ruidosa, PAC 5/54 vs media 51/54 robustas); mín/large/local al suplementario, borde=robusta. **Toggle uvq850↔uv850**: viento reproducido, q rompe → la culpa es la HUMEDAD (ATL Δq +0.38; MED Δq +0.68). Scatter de coherencia (gran escala vs local) | ✅ **APROBADA** (2026-06-19) · **IMPLEMENTADA** (`config`, `mechanism.py`, `scripts/08_–14_`) |
 
 **Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
 empezar: el core (`src/sahelsst/core/`) con tests contra referencias MATLAB —documentando las

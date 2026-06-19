@@ -27,8 +27,8 @@
 ### Dominios de las métricas
 SST → caja de cuenca (+ global diagnóstico). Precip (faro) → caja SAHEL (tierra). **Mecanismo →
 sectores por cuenca pre-registrados, métrica ponderada por `|Rg_obs|` + cos(lat) + máscara**
-(`config.yaml: teleconnection_metrics`). Cada cuenca con SUS variables (no todas las teleconexiones
-se explican igual): PAC = χ200/viento divergente; ATL = uvq850; MED = vq850/q850; todas + mslp.
+(`config.yaml: teleconnection_metrics`). **Dos firmas por cuenca, según el TIPO de mecanismo** (D-17):
+GRAN ESCALA — PAC χ₂₀₀, ATL/MED uvq₈₅₀; LOCAL — PAC −∇·v₈₅₀ (dinámico), ATL/MED −∇·(qv)₈₅₀ (húmedo).
 
 ## Manuscrito (7 figuras)
 
@@ -36,7 +36,7 @@ se explican igual): PAC = χ200/viento divergente; ATL = uvq850; MED = vq850/q85
 |----|-----------|---------|-------|
 | **F1** | Regiones y diseño: 3 cuencas SST + caja Sahel + dominios de métrica; mini-esquema del cubo y de los dos ejes (proceso vs timing). | orientación | nuevo |
 | **F2** | Teleconexiones **observadas** (benchmark), filas PAC/ATL/MED: patrón SST homogéneo \| footprint precip Sahel \| series `U`,`V` con `rUV`/SCF. | M2 | original (condensado) |
-| **F3** | **Mecanismo observado (ERA5)**, **tres bloques a–c, uno por cuenca, cada uno con SUS variables** (PAC χ200; ATL uvq850; MED vq850+mslp). NO homogénea. | vía física | original (re-enfocado) |
+| **F3** | **Mecanismo observado (ERA5)**, **tres bloques a–c, uno por cuenca, con sus dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local −∇·v₈₅₀/−∇·(qv)₈₅₀). NO homogénea. | vía física | original (re-enfocado) |
 | **F4** | Cribado SST (D-10) destilado: matriz `sistema × lead` (3 paneles cuenca) del índice de skill SST (área campo-significativa + MSSS) con el gate marcado + Taylor SST. | D-10/D-13 | mejorado |
 | **F5** | Fidelidad destilada: **solo footprint de precip** (variable común) — obs vs composite multi-modelo vs diferencia, con congruencia anotada. | M1 (faro) | re-enfocado |
 | **F6** | **COMPUESTO (2026-06-18)**: panel por cuenca; ARRIBA = trayectorias en skill×footprint (nube de todos los modelos×leads, tamaño∝1/lag, color=mecanismo; + flecha del **multi-modelo medio** L1→L3, translúcida) ; ABAJO = **fingerprint** sistemas×lead de esa cuenca (color=mecanismo, nº=valor; gris=no pasa gate). Una sola barra de color. Da agregado **e** individual. `scripts/10_trajectories.py --fingerprint` | M3 | **nuevo · resuelto** |
@@ -50,8 +50,8 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
 - **S1** — Flujo PRISMA de inclusión (D-11) + Tablas 1–2 (atributos de sistemas).
 - **S2** — ACC SST completo: todo sistema × cuenca × lead.
 - **S3** — Footprints + diferencias (SST y precip) completos: todo sistema × cuenca × lead.
-- **S4** — **Mecanismo completo por cuenca con SUS variables** (PAC χ200; ATL uvq850; MED vq850/mslp),
-  todos los sistemas (lead representativo).
+- **S4** — **Mecanismo completo por cuenca, dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local
+  −∇·v₈₅₀/−∇·(qv)₈₅₀), todos los sistemas (lead representativo) + **toggle de atribución uvq850↔uv850**.
 - **S5** — Acoplamiento `rUV` y SCF (tablas/barras) vs obs, todo el cubo (M2).
 - **S6** — Sensibilidad por versión (D-11): primaria vs sensibilidad por centro.
 - **S7** — Robustez D-10: nivel de significancia (0.01/0.05/0.10), umbral de área, crudo vs filtrado,
@@ -79,7 +79,19 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
   FALTA solo **mostrarlo** en las figuras (marcar en el fingerprint de F6 las celdas con IC que cruza 0).
 - **Color de síntesis**: `Spectral_r` (divergente sin blanco), números del fingerprint en negro. F7 aislado =
   `scatter_F7_causal.png` (panel b). Tamaño: + grande = menos lag.
-- **Blindaje (próxima sesión)**: repetir mecanismo + bootstrap con una **variable SECUNDARIA independiente**
-  por cuenca (candidatas: PAC ψ₂₀₀ rotacional; ATL/MED MSLP — o MSLP uniforme) → robustez frente a la
-  elección de variable. Decidir variables el 2026-06-19.
 - Pulido D-14 (cocina de plotting, PyCharm): leyendas, fuentes, DPI, paletas finales.
+
+## Decisiones resueltas (2026-06-19) — mecanismo de dos firmas (ver D-17)
+- **Dos firmas por cuenca, sin jerarquía**: GRAN ESCALA (conducto) + LOCAL (respuesta sobre el Sahel).
+  La variable matcha el TIPO de mecanismo: **PAC dinámico** (χ₂₀₀ / −∇·v₈₅₀); **ATL/MED húmedos**
+  (uvq₈₅₀ / −∇·(qv)₈₅₀, q en ambas). No "variable independiente": fidelidad a la física documentada.
+- **Métrica combinada = MEDIA** (titular, F6/F7; decidido por bootstrap combinado — el mínimo lo
+  tumba la firma local ruidosa: PAC 5/54 vs media 51/54 robustas); mín/large/local al suplementario
+  (flag `--metric`). En F6 las celdas robustas (IC no cruza 0) se resaltan con **borde** (`--ic-mark`).
+- **Nueva figura de síntesis — scatter de COHERENCIA** (`12_scatter_coherence.py`): gran escala vs
+  local, color=cuenca, 1:1. PAC cierra ambas; ATL/MED débiles/fallan. Candidata a panel del manuscrito.
+- **Suplementario de atribución — toggle uvq850↔uv850** (`13_toggle_moisture.py`, ATL/MED): el viento
+  se reproduce y la **humedad** rompe la teleconexión (ATL Δq +0.38; MED Δq +0.68).
+- **Incertidumbre del mecanismo**: bootstrap gran escala cerrado (PAC 51/54 · ATL 0/51 · MED 0/51,
+  dominios nuevos); local en curso. FALTA marcar en F6 las celdas con IC combinado que cruza 0.
+- Renombrado de cuencas **ETPAC→PAC, ETATL→ATL** (fuera el prefijo Eastern Tropical).

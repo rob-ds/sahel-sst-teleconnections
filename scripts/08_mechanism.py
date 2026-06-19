@@ -32,10 +32,13 @@ BASINS = ("PAC", "ATL", "MED")
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
+    ap.add_argument("--local", action="store_true",
+                    help="mecanismo de respuesta LOCAL (mechanism_sectors_local) en vez de gran escala")
     ap.add_argument("--systems", nargs="*", default=None)
     args = ap.parse_args()
 
     cfg = C.load_config()
+    scale = "_local" if args.local else ""
     suffix = "_detrend" if args.detrend else ""
     out_dir = C.data_dir("interim", cfg) / "metrics"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -43,12 +46,12 @@ def main() -> int:
     systems = args.systems or SC.list_systems(cfg)
     leads = tuple(cfg["forecast"]["analysis_leads"])
     sst_obs = SC.load_obs_sst(cfg); pcp_obs = MT.load_obs_precip(cfg)
-    print(f"M1-mecanismo | detrend={args.detrend} | "
-          f"{len(systems)}×{len(BASINS)}×{len(leads)} celdas")
+    print(f"M1-mecanismo | escala={'local' if args.local else 'gran escala'} | "
+          f"detrend={args.detrend} | {len(systems)}×{len(BASINS)}×{len(leads)} celdas")
 
     # patrones de obs por cuenca (no dependen de sistema/lead) — precomputar una vez
     obs_pats = {b: ME.source_patterns("obs", b, leads[0], cfg=cfg, sst_da=sst_obs,
-                                      precip_da=pcp_obs, detrend=args.detrend)
+                                      precip_da=pcp_obs, detrend=args.detrend, local=args.local)
                 for b in BASINS}
     print("  obs (ERA5) precomputado por cuenca")
 
@@ -57,13 +60,14 @@ def main() -> int:
     for system in systems:
         for lead in leads:
             for basin in BASINS:
-                miss = ME.missing_vars(system, lead, basin, cfg)
+                miss = ME.missing_vars(system, lead, basin, cfg, local=args.local)
                 if miss:
                     skipped.append((system, basin, lead, ",".join(miss)))
                     continue
                 rows.append(ME.mechanism_cell(system, basin, lead, cfg=cfg,
                                               sst_obs=sst_obs, precip_obs=pcp_obs,
-                                              detrend=args.detrend, obs_pats=obs_pats[basin]))
+                                              detrend=args.detrend, obs_pats=obs_pats[basin],
+                                              local=args.local))
         print(f"  {system:<16} hecho")
     for s, b, l, m in skipped:
         print(f"  [no evaluable] {s} {b} L{l}: falta {m}")
@@ -74,7 +78,7 @@ def main() -> int:
         for k in r:
             if k not in cols:
                 cols.append(k)
-    csv_path = out_dir / f"mechanism{suffix}.csv"
+    csv_path = out_dir / f"mechanism{scale}{suffix}.csv"
     with open(csv_path, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols)
         w.writeheader(); w.writerows(rows)

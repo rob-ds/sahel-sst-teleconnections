@@ -31,6 +31,8 @@ BASINS = ("PAC", "ATL", "MED")
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
+    ap.add_argument("--local", action="store_true",
+                    help="mecanismo de respuesta LOCAL (mechanism_sectors_local) en vez de gran escala")
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
@@ -39,6 +41,7 @@ def main() -> int:
 
     cfg = C.load_config()
     nboot = 200 if args.quick else args.n_boot
+    scale = "_local" if args.local else ""
     suffix = "_detrend" if args.detrend else ""
     out_dir = C.data_dir("interim", cfg) / "metrics"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -46,18 +49,18 @@ def main() -> int:
     systems = args.systems or SC.list_systems(cfg)
     leads = tuple(cfg["forecast"]["analysis_leads"])
     sst_obs = SC.load_obs_sst(cfg); pcp_obs = MT.load_obs_precip(cfg)
-    print(f"Bootstrap mecanismo | detrend={args.detrend} | nboot={nboot} | "
-          f"{len(systems)}×{len(BASINS)}×{len(leads)} celdas")
+    print(f"Bootstrap mecanismo | escala={'local' if args.local else 'gran escala'} | "
+          f"detrend={args.detrend} | nboot={nboot} | {len(systems)}×{len(BASINS)}×{len(leads)} celdas")
 
     rows = []
     for system in systems:
         for lead in leads:
             for basin in BASINS:
-                if ME.missing_vars(system, lead, basin, cfg):
+                if ME.missing_vars(system, lead, basin, cfg, local=args.local):
                     continue
                 b = ME.bootstrap_mechanism(system, basin, lead, cfg=cfg, sst_obs=sst_obs,
                                            precip_obs=pcp_obs, detrend=args.detrend,
-                                           n_boot=nboot, seed=args.seed)
+                                           n_boot=nboot, seed=args.seed, local=args.local)
                 row = dict(system=system, basin=basin, lead=lead)
                 for k in ("mech_congruence", "mech_pcorr"):
                     lo, md, hi = np.nanpercentile(b[k], [2.5, 50, 97.5])
@@ -66,7 +69,7 @@ def main() -> int:
                 rows.append(row)
         print(f"  {system:<16} hecho")
 
-    csv_path = out_dir / f"mechanism_boot{suffix}.csv"
+    csv_path = out_dir / f"mechanism_boot{scale}{suffix}.csv"
     with open(csv_path, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader(); w.writerows(rows)
