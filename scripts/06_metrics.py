@@ -37,8 +37,8 @@ import xarray as xr
 from sahelsst import config as C
 from sahelsst.analysis import metrics as M
 
-BASINS = ("ETPAC", "ETATL", "MED")
-COL = {"ETPAC": "#d1495b", "ETATL": "#3a7ca5", "MED": "#e3a008"}
+BASINS = ("PAC", "ATL", "MED")
+COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 MK = {1: "o", 2: "s", 3: "^"}
 
 

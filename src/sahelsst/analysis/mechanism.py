@@ -7,8 +7,8 @@ U del modo 1 (opción A: cada fuente con su propio U) y se compara obs (ERA5) vs
 congruencia ponderada (signo+amplitud) y correlación de patrón (estructura).
 
 Campos por cuenca:
-- ETPAC: χ200 (vpot200, Walker/overturning) + viento divergente 200 (divwind200, vector) + mslp.
-- ETATL: flujo de humedad 850 (uvq850 = u·q, v·q, vector) + mslp.
+- PAC: χ200 (vpot200, Walker/overturning) + viento divergente 200 (divwind200, vector) + mslp.
+- ATL: flujo de humedad 850 (uvq850 = u·q, v·q, vector) + mslp.
 - MED  : transporte meridional de humedad (vq850 = v·q) + q850 + mslp.
 
 χ200 y el viento divergente se derivan con armónicos esféricos (`windspharm`) sobre el campo
@@ -41,7 +41,7 @@ FIELD_VARS = {"vpot200": ("u_200", "v_200"), "divwind200": ("u_200", "v_200"),
 def missing_vars(system: str, lead: int, basin: str, cfg: dict) -> list[str]:
     """Variables crudas que faltan para evaluar el mecanismo de `basin` en este sistema.
 
-    p.ej. ncep_s2 no tiene q_850 → ETATL/MED no evaluables (ETPAC sí). Obs (ERA5) completo.
+    p.ej. ncep_s2 no tiene q_850 → ATL/MED no evaluables (PAC sí). Obs (ERA5) completo.
     """
     proc = C.data_dir("processed", cfg)
     sub = "norcpm1" if system == "norcpm1" else "c3s"

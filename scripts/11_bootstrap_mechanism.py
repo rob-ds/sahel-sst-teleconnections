@@ -25,7 +25,7 @@ from sahelsst.analysis import screening as SC
 from sahelsst.analysis import mca_teleconnection as MT
 from sahelsst.analysis import mechanism as ME
 
-BASINS = ("ETPAC", "ETATL", "MED")
+BASINS = ("PAC", "ATL", "MED")
 
 
 def main() -> int:

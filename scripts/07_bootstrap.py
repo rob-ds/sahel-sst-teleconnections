@@ -33,10 +33,10 @@ from sahelsst import config as C
 from sahelsst.analysis import screening as SC
 from sahelsst.analysis import mca_teleconnection as MT
 
-BASINS = ("ETPAC", "ETATL", "MED")
-COL = {"ETPAC": "#d1495b", "ETATL": "#3a7ca5", "MED": "#e3a008"}
+BASINS = ("PAC", "ATL", "MED")
+COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 MK = {1: "o", 2: "s", 3: "^"}
-SCF_MIN = 0.70   # umbral de SCF de obs para considerar la cuenca evaluable (ETATL 0.56 cae)
+SCF_MIN = 0.70   # umbral de SCF de obs para considerar la cuenca evaluable (ATL 0.56 cae)
 
 
 def _pct(a):

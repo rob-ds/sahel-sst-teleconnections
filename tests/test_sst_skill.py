@@ -142,10 +142,10 @@ def _region_data(rng, mode="skill", noise=0.3, amp=1.0):
 def test_select_systems_acc_gate_only():
     rng = np.random.default_rng(20)
     data = {
-        "GOOD": {1: {r: _region_data(rng, "skill") for r in ("ETPAC", "ETATL", "MED")}},
+        "GOOD": {1: {r: _region_data(rng, "skill") for r in ("PAC", "ATL", "MED")}},
         "PARTIAL": {1: {
-            "ETPAC": _region_data(rng, "skill"),
-            "ETATL": _region_data(rng, "skill"),
+            "PAC": _region_data(rng, "skill"),
+            "ATL": _region_data(rng, "skill"),
             "MED": _region_data(rng, "anti"),  # fails one region (no positive ACC)
         }},
     }
@@ -161,8 +161,8 @@ def test_msss_gate_can_reject_acc_passing_system():
     rng = np.random.default_rng(40)
     data = {
         "OVERAMP": {1: {
-            "ETPAC": _region_data(rng, "skill"),
-            "ETATL": _region_data(rng, "skill"),
+            "PAC": _region_data(rng, "skill"),
+            "ATL": _region_data(rng, "skill"),
             "MED": _region_data(rng, "skill", amp=3.0),  # r high, MSSS < 0
         }},
     }
@@ -177,6 +177,6 @@ def test_msss_gate_can_reject_acc_passing_system():
 
 def test_select_systems_requires_known_regions():
     rng = np.random.default_rng(60)
-    data = {"S": {1: {"ETPAC": _region_data(rng, "skill")}}}
+    data = {"S": {1: {"PAC": _region_data(rng, "skill")}}}
     with pytest.raises(KeyError):
-        select_systems(data, regions=("ETPAC", "MED"), n_surrogates=50, seed=1)
+        select_systems(data, regions=("PAC", "MED"), n_surrogates=50, seed=1)

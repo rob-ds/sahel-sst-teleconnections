@@ -30,7 +30,7 @@ from sahelsst.preprocess import adapters as A       # noqa: E402
 from sahelsst.preprocess import pipeline as P       # noqa: E402
 
 # Regiones con índice por miembro (M4): SST→cuencas, precip→Sahel.
-_INDEX_REGIONS = {"sst": ("ETPAC", "ETATL", "MED"), "tp": ("SAHEL",)}
+_INDEX_REGIONS = {"sst": ("PAC", "ATL", "MED"), "tp": ("SAHEL",)}
 
 
 @dataclass

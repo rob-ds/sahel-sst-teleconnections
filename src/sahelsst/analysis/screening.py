@@ -28,7 +28,7 @@ from .. import config as C
 from ..preprocess import pipeline as P
 from . import sst_skill as S
 
-BASINS = ("ETPAC", "ETATL", "MED")
+BASINS = ("PAC", "ATL", "MED")
 
 
 # --------------------------------------------------------------------------- #

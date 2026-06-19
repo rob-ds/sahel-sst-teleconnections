@@ -4,8 +4,8 @@
 Por cuenca (columna) dibuja el escalar mecanístico representativo regresado sobre U en su sector
 pre-registrado, para OBS (fila 1) y un sistema/lead (fila 2), con stippling de significación y la
 caja del sector (dashed). Eyeball de la faceta M1-mecanismo (cierra el dictamen físico):
-- ETPAC: χ₂₀₀ (potencial de velocidad 200 hPa) — célula de Walker/overturning.
-- ETATL: MSLP — vaguada monzónica de capas bajas (el flujo de humedad va aparte, vector).
+- PAC: χ₂₀₀ (potencial de velocidad 200 hPa) — célula de Walker/overturning.
+- ATL: MSLP — vaguada monzónica de capas bajas (el flujo de humedad va aparte, vector).
 - MED  : v·q₈₅₀ — transporte meridional de humedad Med→Sáhara→Sahel.
 
 Uso:
@@ -30,12 +30,12 @@ from sahelsst.analysis import mca_teleconnection as MT
 from sahelsst.analysis import mechanism as ME
 from sahelsst.plotting import maps as MP
 
-BASINS = ("ETPAC", "ETATL", "MED")
+BASINS = ("PAC", "ATL", "MED")
 # escalar representativo por cuenca: (campo, etiqueta, factor de escala display). La MÉTRICA va
-# sobre el vector completo uvq850 en ETATL/MED; el faro muestra el componente meridional v·q (clave
+# sobre el vector completo uvq850 en ATL/MED; el faro muestra el componente meridional v·q (clave
 # del transporte) como escalar — el quiver del vector completo se añade en D-14.
-REP = {"ETPAC": ("vpot200", "χ₂₀₀ (×10⁶ m² s⁻¹ / σU)", 1e-6),
-       "ETATL": ("vq850",   "v·q₈₅₀ (transporte / σU)", 1.0),
+REP = {"PAC": ("vpot200", "χ₂₀₀ (×10⁶ m² s⁻¹ / σU)", 1e-6),
+       "ATL": ("vq850",   "v·q₈₅₀ (transporte / σU)", 1.0),
        "MED":   ("vq850",   "v·q₈₅₀ (transporte / σU)", 1.0)}
 
 
@@ -58,7 +58,7 @@ def main() -> int:
     ap.add_argument("--detrend", action="store_true")
     ap.add_argument("--n-permutations", type=int, default=300)
     ap.add_argument("--layout", choices=["grid", "stacked"], default="stacked",
-                    help="stacked (def)=ETPAC ancho completo + ETATL/MED regionales (2×2); grid=2×3")
+                    help="stacked (def)=PAC ancho completo + ATL/MED regionales (2×2); grid=2×3")
     args = ap.parse_args()
 
     cfg = C.load_config()
@@ -87,7 +87,7 @@ def main() -> int:
         if title:
             ax.set_title(title, fontsize=11)
         if rlabel:
-            ax.text(-0.05 if basin == "ETPAC" else -0.14, 0.5, rlabel, transform=ax.transAxes,
+            ax.text(-0.05 if basin == "PAC" else -0.14, 0.5, rlabel, transform=ax.transAxes,
                     rotation=90, va="center", ha="center", fontweight="bold", fontsize=10)
         return m
 
@@ -108,19 +108,19 @@ def main() -> int:
                               orientation="horizontal", fraction=0.05, pad=0.08)
             cb.ax.tick_params(labelsize=7); cb.set_label(REP[basin][1], size=8)
             MP.fmt_cbar(cb, decimals=1)
-    else:  # stacked: ETPAC a ancho completo (2 filas), ETATL+MED regionales debajo (2×2)
+    else:  # stacked: PAC a ancho completo (2 filas), ATL+MED regionales debajo (2×2)
         fig = plt.figure(figsize=(13, 9))
         gs = fig.add_gridspec(4, 2, height_ratios=[1.05, 1.05, 1.9, 1.9],
                               hspace=0.32, wspace=0.12)
         axP = [fig.add_subplot(gs[k, :], projection=MP.PROJ) for k in (0, 1)]
         mP = None
         for k, sysk in enumerate(("obs", args.system)):
-            mP = _panel(axP[k], sysk, "ETPAC", title="ETPAC — χ₂₀₀" if k == 0 else None,
+            mP = _panel(axP[k], sysk, "PAC", title="PAC — χ₂₀₀" if k == 0 else None,
                         rlabel=rlab[sysk], labels_bottom=(k == 1))
         cbP = fig.colorbar(mP, ax=axP, orientation="vertical", fraction=0.012, pad=0.01)
-        cbP.ax.tick_params(labelsize=7); cbP.set_label(REP["ETPAC"][1], size=8)
+        cbP.ax.tick_params(labelsize=7); cbP.set_label(REP["PAC"][1], size=8)
         MP.fmt_cbar(cbP, decimals=1)
-        for col, basin in enumerate(("ETATL", "MED")):
+        for col, basin in enumerate(("ATL", "MED")):
             axr = [fig.add_subplot(gs[2 + k, col], projection=MP.PROJ) for k in (0, 1)]
             mb = None
             for k, sysk in enumerate(("obs", args.system)):

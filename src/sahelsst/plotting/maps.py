@@ -4,7 +4,7 @@ Cocina común: ejes con costas/gridlines, campo divergente centrado en cero, sti
 significación (no se esconde el patrón — D-12: M1 mide la forma), cajas de región y colorbar
 compartida. Convenios de estilo (acordados 2026-06-17): precip → BrBG (verde húmedo / marrón
 seco), SST → RdBu_r; significación = stippling; proyección PlateCarree (regional; el mecanismo
-pan-tropical de ETPAC usará extent ancho).
+pan-tropical de PAC usará extent ancho).
 """
 from __future__ import annotations
 

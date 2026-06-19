@@ -27,7 +27,7 @@ from sahelsst.analysis import screening as SC
 from sahelsst.analysis import mca_teleconnection as MT
 from sahelsst.plotting import maps as MP
 
-BASINS = ("ETPAC", "ETATL", "MED")
+BASINS = ("PAC", "ATL", "MED")
 
 
 def main() -> int:
@@ -54,7 +54,7 @@ def main() -> int:
             args.system, basin, args.lead, cfg=cfg,
             detrend=args.detrend, n_permutations=args.n_permutations)
 
-    # escala simétrica POR CUENCA (columna): ENSO no aplasta a ETATL/MED
+    # escala simétrica POR CUENCA (columna): ENSO no aplasta a ATL/MED
     vmax = {b: max(float(abs(cells[(s, b)].sst_homog.isel(mode=mi)).max())
                    for s in ("obs", args.system)) for b in BASINS}
 

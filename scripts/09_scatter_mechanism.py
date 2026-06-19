@@ -36,9 +36,9 @@ from matplotlib.lines import Line2D
 
 from sahelsst import config as C
 
-BASINS = ("ETPAC", "ETATL", "MED")
-COL = {"ETPAC": "#d1495b", "ETATL": "#3a7ca5", "MED": "#e3a008"}
-BMK = {"ETPAC": "o", "ETATL": "s", "MED": "^"}        # marcador = cuenca
+BASINS = ("PAC", "ATL", "MED")
+COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
+BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca
 LSZ = {1: 130, 2: 80, 3: 45}                          # tamaño = lead (convención: + grande = - lag)
 # Spectral_r: divergente SIN blanco (azul=−, verde-amarillo≈0, rojo=+) → todo coloreado
 MECH_CMAP = "Spectral_r"; MECH_VMIN, MECH_VMAX = -1.0, 1.0
@@ -130,7 +130,7 @@ def main() -> int:
     mech = {(r["system"], r["basin"], r["lead"]): r
             for r in _read(mdir / f"mechanism{suffix}.csv")}
 
-    # join interno (mecanismo tiene 156: ncep_s2 ETATL/MED no evaluables)
+    # join interno (mecanismo tiene 156: ncep_s2 ATL/MED no evaluables)
     rows = []
     for k, m in met.items():
         if k not in mech:

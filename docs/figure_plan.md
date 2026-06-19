@@ -11,7 +11,7 @@
 
 ## Cubo de análisis
 
-`sistemas (9 centros × 2 versiones) × cuencas (ETPAC, ETATL, MED) × leads (1–3, JAS completo)`. Cada celda:
+`sistemas (9 centros × 2 versiones) × cuencas (PAC, ATL, MED) × leads (1–3, JAS completo)`. Cada celda:
 **MCA propio** (opción A, `U_sist`) → fidelidad (M1 congruencia/pattern-corr; M2 rUV+SCF) y
 **ACC** de lluvia JAS (D-10) → skill. Gate del cribado **per `(cuenca, lead)`** (D-13).
 
@@ -71,15 +71,15 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
 - **Convención GLOBAL de tamaño**: marcador más grande = **menos lag** (lead 1 mayor). Celdas/puntos
   individuales **opacos** (concuerdan con la barra de color); el **multi-modelo medio** lleva transparencia.
 - Gate ACC en el fingerprint: celdas que no pasan en **gris** (conservando el nº) — revisable a contorno
-  en pulido. Anotar ncep_s2 ETATL/MED (sin q850 → no evaluable) en pulido.
+  en pulido. Anotar ncep_s2 ATL/MED (sin q850 → no evaluable) en pulido.
 
 ## Abierto / pendiente
 - **Incertidumbre del mecanismo**: ✅ bootstrap implementado (`11_bootstrap_mechanism.py`, IC95 + crosses_zero
-  por celda). Resultado: mecanismo significativo **ETPAC 51/54**, **ETATL 0/51**, **MED 0/51** (señal completa).
+  por celda). Resultado: mecanismo significativo **PAC 51/54**, **ATL 0/51**, **MED 0/51** (señal completa).
   FALTA solo **mostrarlo** en las figuras (marcar en el fingerprint de F6 las celdas con IC que cruza 0).
 - **Color de síntesis**: `Spectral_r` (divergente sin blanco), números del fingerprint en negro. F7 aislado =
   `scatter_F7_causal.png` (panel b). Tamaño: + grande = menos lag.
 - **Blindaje (próxima sesión)**: repetir mecanismo + bootstrap con una **variable SECUNDARIA independiente**
-  por cuenca (candidatas: ETPAC ψ₂₀₀ rotacional; ETATL/MED MSLP — o MSLP uniforme) → robustez frente a la
+  por cuenca (candidatas: PAC ψ₂₀₀ rotacional; ATL/MED MSLP — o MSLP uniforme) → robustez frente a la
   elección de variable. Decidir variables el 2026-06-19.
 - Pulido D-14 (cocina de plotting, PyCharm): leyendas, fuentes, DPI, paletas finales.

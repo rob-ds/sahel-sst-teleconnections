@@ -28,7 +28,7 @@ import xarray as xr
 from sahelsst import config as C
 from sahelsst.plotting import maps as MP
 
-BASINS = ("ETPAC", "ETATL", "MED")
+BASINS = ("PAC", "ATL", "MED")
 
 
 def _scalars(path):

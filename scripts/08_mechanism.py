@@ -5,7 +5,7 @@ Por celda (sistema, cuenca, lead) regresa los campos derivados del sector pre-re
 (config.teleconnection_metrics.mechanism_sectors) sobre U del modo 1 (opción A) y compara con
 obs (ERA5) por congruencia ponderada (signo+amplitud) y corr de patrón (estructura).
 
-Campos: ETPAC χ200+viento divergente+mslp; ETATL flujo humedad 850+mslp; MED vq850+q850+mslp.
+Campos: PAC χ200+viento divergente+mslp; ATL flujo humedad 850+mslp; MED vq850+q850+mslp.
 χ200/viento divergente se derivan con `windspharm` sobre el campo global y se recortan al sector.
 
 Salida: data/interim/metrics/mechanism{,_detrend}.csv (una fila por celda; columnas por campo
@@ -26,7 +26,7 @@ from sahelsst.analysis import screening as SC
 from sahelsst.analysis import mca_teleconnection as MT
 from sahelsst.analysis import mechanism as ME
 
-BASINS = ("ETPAC", "ETATL", "MED")
+BASINS = ("PAC", "ATL", "MED")
 
 
 def main() -> int:

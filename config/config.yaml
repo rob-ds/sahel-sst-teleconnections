@@ -41,9 +41,9 @@ significance:
 regions:
   SAHEL:                        # predictando: precipitación (GPCC)
     box: [-15, 15, 10, 18]      # 15W-15E, 10-18N    (proc_gpcc_pcp.m:258-259)
-  ETPAC:                        # SST Pacífico tropical (engloba índices Niño 1.2/3/3.4)
+  PAC:                        # SST Pacífico tropical (engloba índices Niño 1.2/3/3.4)
     box: [-170, -80, -10, 5]    # 170W-80W, 10S-5N   (proc_oisst_inputs_MCA.m:196-198)
-  ETATL:                        # SST Atlántico tropical este (modo ecuatorial atlántico, AEM)
+  ATL:                        # SST Atlántico tropical este (modo ecuatorial atlántico, AEM)
     box: [-30, 10, -20, 5]      # 30W-10E, 20S-5N    (proc_oisst_inputs_MCA.m:223-225)
   MED:                          # SST Mediterráneo, excluyendo Mar Negro y Golfo de Vizcaya
     box: [-5, 37, 30, 46]       # 5W-37E, 30-46N     (proc_oisst_inputs_MCA.m:277-288)
@@ -65,28 +65,28 @@ teleconnection_metrics:
   precip_footprint_domain: SAHEL      # faro M1: caja Sahel dura (solo tierra)
   mechanism_sectors:                  # [lon_min, lon_max, lat_min, lat_max], -180..180
     # MÉTRICA = una variable PRIMARIA por cuenca (decisión 2026-06-18, principista; ver doc):
-    # ETPAC=circulación divergente de altura (Walker); ETATL/MED=transporte de humedad de capas
+    # PAC=circulación divergente de altura (Walker); ATL/MED=transporte de humedad de capas
     # bajas. divwind=∇χ (redundante con vpot200), mslp/q850/ψ200 = secundarias (solo figura, D-14).
-    ETPAC:                            # Walker/overturning planetario -> pan-tropical, simétrico
+    PAC:                            # Walker/overturning planetario -> pan-tropical, simétrico
       box: [-180, 180, -30, 30]       # 30S-30N: incluye la rama de overturning del HS (display==métrica)
       fields: [vpot200]               # χ₂₀₀ (potencial de velocidad) = célula de Walker
-    ETATL:                            # transporte de humedad monzónico de capas bajas
+    ATL:                            # transporte de humedad monzónico de capas bajas
       box: [-60, 30, -10, 30]
       fields: [uvq850]                # flujo de humedad 850 (u·q, v·q)
     MED:                              # transporte de humedad Med -> Sáhara -> Sahel
       box: [-20, 45, 5, 47]
-      fields: [uvq850]                # flujo de humedad 850 (mismo diagnóstico que ETATL)
+      fields: [uvq850]                # flujo de humedad 850 (mismo diagnóstico que ATL)
 
 # --- Dominios de regresión (2026-06-17) -------------------------------------
 # U/V se calculan en la caja del MCA (regions.*), pero los MAPAS de regresión (SST homogénea,
 # faro de precip) se hacen sobre un dominio MAYOR para mostrar la expresión espacial completa
 # del modo (lengua ENSO global, dipolo Guinea-Sahel); la caja del MCA se dibuja DOTTED.
-# Escala de color POR CUENCA en SST (ENSO no aplasta a ETATL/MED). Dominios por cuenca para
+# Escala de color POR CUENCA en SST (ENSO no aplasta a ATL/MED). Dominios por cuenca para
 # que MED no quede como una mota (vs un global único).
 regression_domains:
   sst:                                # [lon_min, lon_max, lat_min, lat_max], -180..180
-    ETPAC: [-180, -70, -30, 30]       # lengua ENSO + subtrópico
-    ETATL: [-70,  20, -30, 30]        # Atlántico tropical, ambos hemisferios
+    PAC: [-180, -70, -30, 30]       # lengua ENSO + subtrópico
+    ATL: [-70,  20, -30, 30]        # Atlántico tropical, ambos hemisferios
     MED:   [-15,  42,  25, 50]        # Med con halo modesto, llena el panel
   precip:
     box: [-25, 35, 0, 30]             # África Occidental (faro); M1 sigue sobre SAHEL (sensib. = este)
@@ -96,8 +96,8 @@ regression_domains:
 # D-10 (que las reemplaza por significancia de campo Monte Carlo). Verificar si los 5 sistemas
 # (CMCC, DWD, ECMWF, UKMO, NorCPM @ lead 1) se mantienen con el nuevo criterio.
 sst_skill_baseline_cochran:
-  ETPAC: 304   # proc_oisst_inputs_MCA.m:341
-  ETATL: 281   # proc_oisst_inputs_MCA.m:345
+  PAC: 304   # proc_oisst_inputs_MCA.m:341
+  ATL: 281   # proc_oisst_inputs_MCA.m:345
   MED:   145   # proc_oisst_inputs_MCA.m:349
   SAHEL: 162   # proc_gpcc_pcp.m:298 (predictando)
 

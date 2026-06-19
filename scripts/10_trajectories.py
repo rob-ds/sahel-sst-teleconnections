@@ -27,8 +27,8 @@ import matplotlib.pyplot as plt
 
 from sahelsst import config as C
 
-BASINS = ("ETPAC", "ETATL", "MED")
-COL = {"ETPAC": "#d1495b", "ETATL": "#3a7ca5", "MED": "#e3a008"}
+BASINS = ("PAC", "ATL", "MED")
+COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 # Spectral_r: divergente SIN blanco (azul=−, verde-amarillo≈0, rojo=+) → todo coloreado
 MECH_CMAP = "Spectral_r"; MECH_VMIN, MECH_VMAX = -1.0, 1.0
 # convención GLOBAL de tamaño: más grande = menos lag (lead 1 mayor, encoge con el lag)

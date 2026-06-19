@@ -46,10 +46,10 @@
 > **2026-06-17 — D-10 EJECUTADA sobre datos reales.** Cableado en `src/sahelsst/analysis/screening.py`
 > (puente `processed`→ciencia) + `scripts/04_screen_sst.py`. Cubo **18 sistemas × 3 cuencas × 3 leads
 > = 162** combinaciones; gate **por cuenca** (no AND, D-13), 1000 surrogates. **Primario (detrend ON):
-> 143/162 pasan** — ETPAC 18/18/18 (ACC del índice .90→.76), ETATL 18/18/12 (.51→.24, barrera de
+> 143/162 pasan** — PAC 18/18/18 (ACC del índice .90→.76), ATL 18/18/12 (.51→.24, barrera de
 > primavera), MED 17/13/11 (.33→.05, marginal/persistencia); único fallo en lead 1 = `cmcc_s4` MED.
-> **Suplemento (detrend OFF): 156/162** — los pases extra se concentran en ETATL-L3 y MED-L2/3 (skill
-> aliaseado por la tendencia compartida modelo↔obs; ETPAC inmune) → **valida detrend ON como primario**
+> **Suplemento (detrend OFF): 156/162** — los pases extra se concentran en ATL-L3 y MED-L2/3 (skill
+> aliaseado por la tendencia compartida modelo↔obs; PAC inmune) → **valida detrend ON como primario**
 > (aísla el skill interanual de teleconexión, foco del paper). Skill escalar continuo `acc_index`/`msss_index`
 > (índice de área cos-lat) emitido para el scatter de D-13. Salidas: `data/interim/screening/sst_screening{,_nodetrend}.csv`
 > + `sst_masks{,_nodetrend}.nc` (FDR→F4). Diagnósticas en `figures/diagnostic/`. **Fleco abierto:** ubicación
@@ -91,7 +91,7 @@
 > sea una mota), precip África Occidental. **Interpretación del scatter central (M3):** X = ACC (skill de
 > SST), Y = `m1_response` (fidelidad). Si skill≡fidelidad caerían en una diagonal; **NO lo hacen** → skill de
 > SST es **necesario pero no suficiente** (cuadrante "SST correcta, teleconexión equivocada": p.ej. eccc_s3/s5,
-> meteo_france_s9, ncep_s2 en ETPAC). **Caveat:** donde el footprint obs no es significativo (tATL/NSC) la
+> meteo_france_s9, ncep_s2 en PAC). **Caveat:** donde el footprint obs no es significativo (tATL/NSC) la
 > congruencia está **mal condicionada** → la dispersión ahí es ruido; lo cuantificará M4. Vista
 > **system-specific** = matriz huella (sistemas × cuenca·lead, color=fidelidad, rayado=no pasa gate; embrión F7).
 > Implementado en `analysis/metrics.py` + `scripts/06_metrics.py`. **Pendiente: M4** (bootstrap → barras de
@@ -101,15 +101,15 @@
 > **uniforme obs↔sistema** (remuestreo emparejado de los 24 años, 1000 réplicas; `bootstrap_fidelity` en
 > `analysis/mca_teleconnection.py`, `scripts/07_bootstrap.py`). Es la incertidumbre **consistente** (todas
 > las celdas y ambos lados comparten 1993–2016). **Hallazgo que reordena D-12:** (1) el footprint OBSERVADO
-> @Sahel apenas es significativo (FDR: ETPAC 0/240, ETATL 0/240, MED 4/240) → el TARGET es ruidoso a n=24;
+> @Sahel apenas es significativo (FDR: PAC 0/240, ATL 0/240, MED 4/240) → el TARGET es ruidoso a n=24;
 > (2) por eso `m1_response` (congruencia @Sahel) tiene **IC enormes** (ancho ~1.4 incluso en ENSO), mientras
 > que `m1_structure` (pattern-corr @ÁfrOcc, ~1400 puntos) es **robusta** (IC ~0.5–0.7, acotada lejos de 0).
 > **Decisión (A, validada):** el **scatter central usa `m1_structure` como Y primario** (robusto, con IC) y
 > `m1_response` como **complemento honesto** (con su IC ancho a la vista); se mantiene "skill ≠ fidelidad"
 > pero la fidelidad robusta es la **estructural**. **Flag de no-evaluable** anclado a la **robustez del modo
-> observado** = SCF de obs < 0.70 (marca ETATL: SCF_obs 0.56; ETPAC/MED ~0.88) — más defendible que la FDR
+> observado** = SCF de obs < 0.70 (marca ATL: SCF_obs 0.56; PAC/MED ~0.88) — más defendible que la FDR
 > del footprint (que, sobre el dominio grande, era demasiado estricta y marcaba todo). En el scatter de
-> estructura emerge una **relación positiva** skill↔fidelidad (ETPAC arriba-dcha), con dispersión real.
+> estructura emerge una **relación positiva** skill↔fidelidad (PAC arriba-dcha), con dispersión real.
 > **MIEMBROS = limitación documentada:** D-16 solo persistió per-miembro los ÍNDICES clave (no los mapas),
 > así que el bootstrap de miembros del *footprint* exigiría re-leer crudo y N varía (10–60) y obs no tiene
 > miembros → el bootstrap de años (dominante, uniforme) es el primario; el complemento de spread de miembros
@@ -125,29 +125,29 @@
 > sobre el campo **global** y recortados al sector (windspharm devuelve lat N→S → `sortby('lat')`); flujo de
 > humedad = producto u·q, v·q. Vectores → congruencia sobre las dos componentes concatenadas. **Robustez:**
 > algunos sistemas enmascaran 850 hPa bajo superficie (p.ej. BoM ~11% NaN sobre terreno alto) → se compara
-> solo en puntos finitos comunes obs∩sistema; `ncep_s2` carece de `q_850` → ETATL/MED no evaluables (ETPAC
+> solo en puntos finitos comunes obs∩sistema; `ncep_s2` carece de `q_850` → ATL/MED no evaluables (PAC
 > sí) → **156/162 celdas**. Faro diagnóstico: `scripts/diag_mecanismo.py` (`--layout {grid,stacked}`).
 > Salida: `data/interim/metrics/mechanism{,_detrend}.csv`.
 >
-> *(2026-06-18, refinamiento)* Sector ETPAC simetrizado a **30S–30N** (`[-180,180,-30,30]`, antes −20..30):
+> *(2026-06-18, refinamiento)* Sector PAC simetrizado a **30S–30N** (`[-180,180,-30,30]`, antes −20..30):
 > χ₂₀₀ es planetario y el overturning de Walker es simétrico respecto al ecuador → se incluye su rama del
 > HS. **Convención del faro de mecanismo: display == sector métrico** para las 3 cuencas (a diferencia de
 > SST/precip, donde display ⊇ caja MCA con caja dashed, porque allí la caja MCA es la región del
 > *predictor*; aquí el sector ES la región de diagnóstico, no hay nada que expandir → sin caja dashed).
-> Efecto numérico nulo: ETPAC +0.93 → +0.938 (los modelos también reproducen la rama del HS).
+> Efecto numérico nulo: PAC +0.93 → +0.938 (los modelos también reproducen la rama del HS).
 >
 > *(2026-06-18, decisión PRINCIPISTA — variables del mecanismo)* Debilidad detectada: las variables del
 > mecanismo venían del draft sin criterio explícito (un revisor preguntaría "¿por qué estas y no otras?").
 > **Decisión:** la MÉTRICA usa **UNA variable primaria por cuenca**, anclada al mecanismo físico establecido:
-> **ETPAC = χ₂₀₀** (circulación divergente de altura = célula de **Walker**, teleconexión remota);
-> **ETATL = uvq₈₅₀** y **MED = uvq₈₅₀** (**transporte de humedad de capas bajas** hacia el Sahel — mismo
+> **PAC = χ₂₀₀** (circulación divergente de altura = célula de **Walker**, teleconexión remota);
+> **ATL = uvq₈₅₀** y **MED = uvq₈₅₀** (**transporte de humedad de capas bajas** hacia el Sahel — mismo
 > diagnóstico para las dos cuencas de humedad). Se **descartan del titular**: `divwind200` (=∇χ, redundante
 > con χ₂₀₀, no información nueva), `mslp` y `q850` (secundarias), `ψ₂₀₀` (parte rotacional, faceta distinta).
 > Las secundarias quedan disponibles para **figuras** (escalar de fondo + quiver del vector, D-14), no para
 > la métrica. Frase de defensa: *"ENSO actúa por la circulación divergente de altura (Walker); Atlántico y
 > Mediterráneo por el transporte de humedad de capas bajas a 850 hPa."*
-> **Números recomputados (más honestos y discriminantes):** mech_congruence mediana **ETPAC +0.97**
-> [+0.72,+0.99] (Walker casi perfecto) ≫ **ETATL +0.22** [−0.12,+0.56] (flujo monzónico apenas reproducido;
+> **Números recomputados (más honestos y discriminantes):** mech_congruence mediana **PAC +0.97**
+> [+0.72,+0.99] (Walker casi perfecto) ≫ **ATL +0.22** [−0.12,+0.56] (flujo monzónico apenas reproducido;
 > el +0.51 anterior estaba inflado por mslp) > **MED −0.06** [−0.56,+0.53] (transporte mediterráneo **ni se
 > reproduce**: mediana negativa). El gradiente Walker≫monzón>Med se agudiza. **Cadena causal pooled** (scatter
 > `scripts/09_scatter_mechanism.py`): r(mecanismo,footprint)=+0.48, r(skill,footprint)=+0.44, r(skill,
@@ -159,16 +159,16 @@
 > años uniforme obs↔sistema (300 réplicas; windspharm/derivados se calculan UNA vez, el bucle solo
 > re-regresa sobre el U remuestreado) → IC95 de mech_congruence por celda + flag `crosses_zero`. **Resultado
 > que blinda la tesis:** fracción de celdas con mecanismo **significativo** (IC95 no cruza 0) —
-> **ETPAC 51/54** (señal completa) / 52/54 (detrend); **ETATL 0/51 y MED 0/51** (señal completa), MED 2/51
+> **PAC 51/54** (señal completa) / 52/54 (detrend); **ATL 0/51 y MED 0/51** (señal completa), MED 2/51
 > (detrend). Es decir: la teleconexión de humedad (Atlántico, Mediterráneo) **no la reproduce
-> significativamente NINGÚN sistema** a n=24, mientras el Walker (ETPAC) es robusto en casi todos.
+> significativamente NINGÚN sistema** a n=24, mientras el Walker (PAC) es robusto en casi todos.
 > Salida: `data/interim/metrics/mechanism_boot{,_detrend}.csv`. **Nota de rendimiento:** el bucle de SVD/
 > regresión va con **BLAS de un solo hilo** (`OMP_NUM_THREADS=1`); en multihilo (y peor, dos procesos en
 > paralelo) se sobre-suscriben los núcleos y se arrastra (de minutos a horas). PENDIENTE: mostrar el IC en
 > las figuras (marcar en el fingerprint de F6 las celdas con IC que cruza 0).
 >
 > *(2026-06-18, estilo de figuras de síntesis)* Color del mecanismo en F6/F7 = **`Spectral_r`** (divergente
-> SIN blanco: azul=−, verde-amarillo≈0, rojo=+ → todo coloreado, evita que ETATL/MED ≈0 se "descoloren" como
+> SIN blanco: azul=−, verde-amarillo≈0, rojo=+ → todo coloreado, evita que ATL/MED ≈0 se "descoloren" como
 > con RdBu_r); números del fingerprint en negro. **F7 aislado** = panel (b) (enlace causal mecanismo→footprint),
 > `scripts/09_scatter_mechanism.py --layout causal` → `scatter_F7_causal.png`. Convención de tamaño global:
 > marcador más grande = menos lag.
@@ -434,7 +434,7 @@ hallazgo en sí.
    conteo + Cochran (probable: `processing_regression_data_MCA/proc_sst_data/` o un script de
    skill) para reproducir el punto de partida exacto. **Verificar** si los 5 sistemas a lead 1
    se mantienen con el nuevo criterio; si cambian, es un hallazgo. (Baselines Cochran ya en
-   `config.yaml`: ETPAC=304, ETATL=281, MED=145, SAHEL=162.)
+   `config.yaml`: PAC=304, ATL=281, MED=145, SAHEL=162.)
 
 ---
 
@@ -584,7 +584,7 @@ y **sin CIs** sobre SCF/rUV/patrón.
      (D-11) y **lead** (D-13) son **no-independientes** (no pooling ingenuo).
 
 **Dominios y ponderación de las métricas (2026-06-15).** Sobre qué región se calcula cada métrica:
-- **Footprint SST** → caja de la **cuenca predictora** (ETPAC/ETATL/MED, las del MCA) + SST global
+- **Footprint SST** → caja de la **cuenca predictora** (PAC/ATL/MED, las del MCA) + SST global
   como diagnóstico de cargas remotas espurias.
 - **Footprint precip (faro M1)** → caja **SAHEL** (solo tierra, GPCC), caja dura.
 - **Mecanismo / circulación** → el "puente" dinámico **no vive en una caja obvia y es distinto por
@@ -748,7 +748,7 @@ suplemento completo sin detrend.
 | D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ⏳ aprobada (se materializa en preprocesado) |
 | D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ **EJECUTADA** (2026-06-17) sobre datos reales (`analysis/screening.py` + `scripts/04_screen_sst.py`): cubo 18×3×3. **PRIMARIO = señal completa: 156/162** pasan (D-16 rev. 2026-06-17); detrend ON = suplemento de atribución (143/162). ⏳ ubic. sensibilidad |
 | D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟩 | Pool por **elegibilidad** ciega a resultados; **2 versiones/centro** (primaria+sensibilidad, conteo por centro; ECCC=2 componentes/versión); NCEP entra sin humedad, BOM nuevo entra; periodo = reforecast común **1993–2016** (no forecast); no esconder fallos; flujo PRISMA + snapshot fechado | ✅ **CERRADO** (snapshot 2026-06-04/05): pool + periodo + NCEP (1993–2016+caveat) + ECCC (CanSIPSv2 sensibilidad, elegible) |
-| D-12 | Comparación objetiva de teleconexiones + convención de proyección | 🟥 | **Opción A unificada** (`U_sist` propio en todo el bloque; se corrige el `U_obs` impuesto sobre modelos); 4 métricas: congruencia/pattern-corr de patrón (faro = precip), rUV+SCF, scatter fidelidad↔ACC (central), bootstrap años+miembros con centro/lead no-independientes. **REFINADA 2026-06-17:** M1 de **dos facetas** (`m1_response`=congruencia@Sahel primaria; `m1_structure`=pattern-corr@ÁfrOcc); regresión sobre dominio mayor (config `regression_domains`); huella system-specific. **M4 (2026-06-17):** bootstrap de años uniforme; `m1_structure`@ÁfrOcc = fidelidad primaria robusta (`m1_response`@Sahel complementaria, IC anchos a n=24); flag no-evaluable por SCF_obs<0.70 (ETATL); miembros = limitación documentada. **PASO B (2026-06-18):** faceta **mecanística** de M1 (circulación regresada sobre U, obs=ERA5, congruencia+pcorr en sectores pre-registrados, χ/flujo de humedad vía `windspharm`). **Variable PRIMARIA única por cuenca** (principista 2026-06-18): ETPAC χ₂₀₀ (Walker), ETATL/MED uvq₈₅₀ (transporte humedad); gradiente ETPAC +0.97 ≫ ETATL +0.22 > MED −0.06 (skill≠fidelidad, MED el contraejemplo) | ✅ **APROBADA** (2026-06-15) · **M1–M4 + M1-mecanismo IMPLEMENTADAS** (2026-06-17/18, `metrics.py`+`mca_teleconnection.py`+`mechanism.py`+`scripts/06_,07_,08_`) |
+| D-12 | Comparación objetiva de teleconexiones + convención de proyección | 🟥 | **Opción A unificada** (`U_sist` propio en todo el bloque; se corrige el `U_obs` impuesto sobre modelos); 4 métricas: congruencia/pattern-corr de patrón (faro = precip), rUV+SCF, scatter fidelidad↔ACC (central), bootstrap años+miembros con centro/lead no-independientes. **REFINADA 2026-06-17:** M1 de **dos facetas** (`m1_response`=congruencia@Sahel primaria; `m1_structure`=pattern-corr@ÁfrOcc); regresión sobre dominio mayor (config `regression_domains`); huella system-specific. **M4 (2026-06-17):** bootstrap de años uniforme; `m1_structure`@ÁfrOcc = fidelidad primaria robusta (`m1_response`@Sahel complementaria, IC anchos a n=24); flag no-evaluable por SCF_obs<0.70 (ATL); miembros = limitación documentada. **PASO B (2026-06-18):** faceta **mecanística** de M1 (circulación regresada sobre U, obs=ERA5, congruencia+pcorr en sectores pre-registrados, χ/flujo de humedad vía `windspharm`). **Variable PRIMARIA única por cuenca** (principista 2026-06-18): PAC χ₂₀₀ (Walker), ATL/MED uvq₈₅₀ (transporte humedad); gradiente PAC +0.97 ≫ ATL +0.22 > MED −0.06 (skill≠fidelidad, MED el contraejemplo) | ✅ **APROBADA** (2026-06-15) · **M1–M4 + M1-mecanismo IMPLEMENTADAS** (2026-06-17/18, `metrics.py`+`mca_teleconnection.py`+`mechanism.py`+`scripts/06_,07_,08_`) |
 | D-13 | Diseño análisis teleconexión: per-cuenca + cubo de leads + figura | 🟥 | Cribado **per-cuenca** (no AND); **conjunto amplio** para el scatter; **cubo sistemas × cuencas × leads (1–3, JAS completo)** — C3S solo da leadtime 1–6 → lead-4/Marzo no alcanza Sep (verificado 2026-06-16); gate per `(cuenca,lead)`, lead no-independiente; NorCPM1 alineado a lag 0–5; figura "mapa de predecibilidad" **abierta** | ✅ **APROBADA** (2026-06-15; leads revisados 2026-06-16) · ⏳ implementar |
 | D-14 | Plan de figuras (manuscrito + suplementario) | 🟧 | Manuscrito **destilado** (7 figs: regiones, obs benchmark, mecanismo obs por cuenca a–c, cribado, footprint precip, **trayectorias faro F6**, **heatmap bivariado F7**) + suplementario = **cubo completo** + robustez. Mecanismo de sistemas = escalar en manuscrito, mapas en supp. Ver `docs/figure_plan.md` | ✅ **APROBADA** (2026-06-15) · F6/F7 abiertas |
 | D-15 | Datasets observacionales de referencia | 🟧 | Primarios: SST = **OISST v2.1** (mejor para el Med), precip = **GPCC** (gauge puro, árbitro independiente). Twins de robustez **opcionales y al mismo nivel**: ERSSTv5/HadISST (SST) y CHIRPS (precip). No convergencia con MATLAB | ✅ **APROBADA** (2026-06-15) · ✅ primarios descargados |
