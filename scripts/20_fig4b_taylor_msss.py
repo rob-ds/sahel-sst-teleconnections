@@ -1,19 +1,19 @@
 #!/usr/bin/env python
-"""F4 (complemento) — Taylor SST y descomposición MSSS-Murphy del índice de cuenca.
+"""F4 — Taylor SST con MSSS integrado (iso-contornos) por cuenca.
 
-Recomputa el índice de SST (área-media de la caja) por (sistema, cuenca, lead) y obs, y de una sola
-llamada `sst_skill.msss` obtiene: correlación R, σ-ratio (amplitud) → coords del **Taylor**; y la
-descomposición de **Murphy** MSSS = R² − sesgo_condicional − sesgo_no_condicional. Produce DOS
-figuras para comparar cuál usar en el manuscrito:
-  - fig4b_taylor_L{lead}.png      : diagrama de Taylor (3 paneles cuenca; punto = sistema).
-  - fig4b_msss_L{lead}.png        : barras de MSSS con techo R² y penalizaciones (Murphy).
+Recomputa el índice de SST (área-media de la caja) por (sistema, cuenca, lead) y obs; de una llamada
+`sst_skill.msss` saca correlación R y σ-ratio a (coords del Taylor) y el MSSS-Murphy. El **MSSS se
+integra como iso-contornos** en el Taylor, porque MSSS_centrado = 2·a·R − a² es función de (R, a)
+(techo MSSS = R² en a = R). Cada punto = sistema×lead (tamaño = lead; relleno = pasa gate, hueco =
+no). ★ = obs (R=1, a=1). Una sola figura reúne correlación, amplitud, RMSE (distancia), MSSS y gate.
 
 Uso:
-    python scripts/20_fig4b_taylor_msss.py --lead 1
+    python scripts/20_fig4b_taylor_msss.py
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import sys
 from pathlib import Path
 
@@ -24,6 +24,7 @@ import xarray as xr
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 
 from sahelsst import config as C
 from sahelsst.analysis import screening as SC
@@ -32,6 +33,8 @@ from sahelsst.preprocess import pipeline as P
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
+LEADS = (1, 2, 3)
+SZ = {1: 85, 2: 45, 3: 22}      # tamaño = lead (convención: + grande = - lag)
 
 
 def _decomp(cfg, basin, system, lead, o_idx):
@@ -44,74 +47,77 @@ def _decomp(cfg, basin, system, lead, o_idx):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--lead", type=int, default=1)
+    ap.add_argument("--detrend", action="store_true")
     args = ap.parse_args()
     cfg = C.load_config()
+    suffix = "_detrend" if args.detrend else ""
     systems = SC.list_systems(cfg)
+    gate = {(r["system"], r["basin"], int(r["lead"])): (r["passes"] == "True")
+            for r in csv.DictReader(open(
+                C.data_dir("interim", cfg) / "screening" / f"sst_screening{suffix}.csv"))}
 
-    # decomposición por cuenca×sistema (lead fijo)
     D = {b: {} for b in BASINS}
     for b in BASINS:
         spec = SC.basin_spec(cfg, b)
         o = SC.crop_basin(SC.load_obs_sst(cfg), spec)
         o_idx = P.region_mean(o, spec["box"], spec.get("excludes"))
         for s in systems:
-            try:
-                D[b][s] = _decomp(cfg, b, s, args.lead, o_idx)
-            except Exception as e:
-                print(f"  [skip] {s} {b}: {e}")
+            for ld in LEADS:
+                try:
+                    D[b][(s, ld)] = _decomp(cfg, b, s, ld, o_idx)
+                except Exception as e:
+                    print(f"  [skip] {s} {b} L{ld}: {e}")
 
-    figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
+    rmax = 1.65
+    TH = np.linspace(0, np.pi / 2, 120); RR = np.linspace(0.001, rmax, 120)
+    TG, RG = np.meshgrid(TH, RR)
+    MS = 2 * RG * np.cos(TG) - RG ** 2          # MSSS centrado = 2aR - a^2
 
-    # ---------- (1) TAYLOR ----------
-    fig = plt.figure(figsize=(15, 5.4))
+    fig = plt.figure(figsize=(15.5, 5.8))
     for j, b in enumerate(BASINS):
         ax = fig.add_subplot(1, 3, j + 1, projection="polar")
         ax.set_thetamin(0); ax.set_thetamax(90)
         ax.set_theta_zero_location("E"); ax.set_theta_direction(1)
-        rmax = 1.6
         ax.set_rlim(0, rmax)
+        # iso-contornos de MSSS (fondo)
+        cs = ax.contourf(TG, RG, MS, levels=np.linspace(-0.4, 1.0, 15), cmap="BrBG", alpha=0.45,
+                         zorder=0, extend="min")
+        cl = ax.contour(TG, RG, MS, levels=[0, 0.2, 0.4, 0.6, 0.8], colors="0.35",
+                        linewidths=0.6, zorder=1)
+        ax.clabel(cl, fontsize=6, fmt="MSSS=%.1f")
         # rejilla de correlación (radios a R constante)
         for R in (0.2, 0.4, 0.6, 0.8, 0.9, 0.95):
             th = np.arccos(R)
-            ax.plot([th, th], [0, rmax], color="0.85", lw=0.6, zorder=0)
-            ax.text(th, rmax * 1.02, f"{R}", fontsize=6, color="0.5",
-                    ha="center", va="bottom")
-        ax.plot(0, 1.0, marker="*", color="k", ms=14, zorder=5)        # referencia (obs)
-        for s, d in D[b].items():
-            R = float(np.clip(d.correlation, -1, 1)); a = float(d.sigma_ratio)
-            ax.plot(np.arccos(R), a, "o", color=COL[b], ms=5, alpha=0.85,
-                    mec="0.3", mew=0.4)
-        ax.set_title(f"{b}", fontsize=12, color=COL[b], fontweight="bold", pad=14)
-        ax.text(np.deg2rad(45), rmax * 1.25, "correlación", fontsize=7, color="0.4",
-                ha="center", rotation=-45)
-        ax.set_xlabel("σ modelo / σ obs", fontsize=8)
-    fig.suptitle(f"F4 (Taylor) — índice de SST por cuenca (★ = obs) — lead {args.lead}", fontsize=12)
-    out1 = figd / f"fig4b_taylor_L{args.lead}.png"
-    fig.savefig(out1, dpi=130, bbox_inches="tight"); print(f"OK -> {out1}")
+            ax.plot([th, th], [0, rmax], color="0.8", lw=0.5, zorder=0.5)
+            ax.text(th, rmax * 1.03, f"{R}", fontsize=6, color="0.45", ha="center", va="bottom")
+        ax.plot(0, 1.0, marker="*", color="k", ms=15, zorder=6)        # referencia (obs)
+        for (s, ld), d in D[b].items():
+            R = float(np.clip(d.correlation, 0, 1)); a = float(d.sigma_ratio)
+            passes = gate.get((s, b, ld), False)
+            ax.scatter(np.arccos(R), a, s=SZ[ld], facecolor=COL[b] if passes else "none",
+                       edgecolor=COL[b], linewidths=0.9, alpha=0.9, zorder=4)
+        ax.set_title(b, fontsize=12, color=COL[b], fontweight="bold", pad=16)
+        ax.text(np.deg2rad(48), rmax * 1.32, "correlación", fontsize=7.5, color="0.4",
+                ha="center", rotation=-48)
+        ax.set_xlabel("σ modelo / σ obs", fontsize=8, labelpad=2)
 
-    # ---------- (2) MSSS-Murphy ----------
-    fig, axes = plt.subplots(1, 3, figsize=(14, 7), sharex=True)
-    for j, b in enumerate(BASINS):
-        ax = axes[j]
-        items = sorted(D[b].items(), key=lambda kv: float(kv[1].msss))
-        names = [s for s, _ in items]
-        msss = np.array([float(d.msss) for _, d in items])
-        r2 = np.array([float(d.correlation) ** 2 for _, d in items])
-        y = np.arange(len(names))
-        ax.barh(y, msss, color=COL[b], alpha=0.85, height=0.6, label="MSSS")
-        ax.plot(r2, y, "k|", ms=10, mew=1.5, label="techo R²")
-        ax.axvline(0, color="0.6", lw=0.8)
-        ax.set_yticks(y); ax.set_yticklabels(names if j == 0 else [""] * len(names), fontsize=7)
-        ax.set_xlim(min(-0.2, msss.min() - 0.05), 1)
-        ax.set_title(b, fontsize=12, color=COL[b], fontweight="bold")
-        ax.set_xlabel("MSSS (índice SST)")
-        if j == 0:
-            ax.legend(fontsize=8, loc="lower right")
-    fig.suptitle(f"F4 (MSSS-Murphy) — MSSS del índice SST y techo R² (gap = sesgo amplitud+media) — "
-                 f"lead {args.lead}", fontsize=12)
-    out2 = figd / f"fig4b_msss_L{args.lead}.png"
-    fig.savefig(out2, dpi=130, bbox_inches="tight"); print(f"OK -> {out2}")
+    leg = ([Line2D([], [], marker="o", color="0.4", ls="", ms=np.sqrt(SZ[l]) * 0.7,
+                   label=f"lead {l}") for l in LEADS] +
+           [Line2D([], [], marker="o", mfc="0.4", mec="0.4", ls="", label="pasa gate"),
+            Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", label="no pasa gate"),
+            Line2D([], [], marker="*", color="k", ls="", ms=11, label="obs")])
+    fig.legend(handles=leg, fontsize=8, loc="lower center", ncol=6, frameon=False,
+               bbox_to_anchor=(0.5, -0.02))
+    filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
+    fig.suptitle(f"F4 — Taylor del índice SST: ángulo=correlación, radio=σ-ratio, "
+                 f"contornos=MSSS — {filt}", fontsize=12)
+    fig.text(0.5, 0.92, "los contornos de MSSS son las arcos de RMSE: "
+             "MSSS = 1 − (RMSE/σ_obs)²  (distancia a ★ = RMSE)", ha="center", fontsize=8,
+             style="italic", color="0.35")
+    out = C.repo_root() / "figures" / "diagnostic" / f"fig4_taylor_msss{suffix}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=130, bbox_inches="tight")
+    print(f"OK -> {out}")
     return 0
 
 
