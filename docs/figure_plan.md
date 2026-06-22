@@ -40,7 +40,7 @@ GRAN ESCALA — PAC χ₂₀₀, ATL/MED uvq₈₅₀; LOCAL — PAC −∇·v�
 | **F4** | Cribado SST (D-10) (`scripts/20_fig4b_taylor_msss.py`, draft 2026-06-19): **Taylor del índice SST con MSSS integrado** — ángulo=correlación, radio=σ-ratio, **contornos=MSSS** (= 1−(RMSE/σ)², iso-MSSS=iso-RMSE; distancia a ★=RMSE), punto=sistema×lead (tamaño=lead), relleno=pasa gate. Una figura reúne R+amplitud+RMSE+MSSS+lead+gate. **Suplementario** (`scripts/19_fig4_screening.py`): matrices sistema×lead de ACC y MSSS con valores exactos + gate gris. | D-10/D-13 | implementada |
 | **F5** | Footprint de precip destilado (`scripts/17_fig5_footprint.py`, draft 2026-06-19): **obs \| composite multi-modelo** (gate-passers) por cuenca, congruencia anotada (PAC +0.67, ATL +0.57, MED ~+0.6 → **se reproduce ~igual en las tres = NO discrimina**; el discriminador es el mecanismo). Diferencia → suplementario (`--with-diff`). Sin stippling: la significación de M1 es a nivel de **modo** (SCF/rUV MC) y **patrón** (congruencia/bootstrap), no punto a punto (footprint ~0-1% campo-sig, derivada ruidosa a n=24; test de campo si lo pide un revisor). | M1 (faro) | re-enfocado |
 | **F6** | **COMPUESTO (2026-06-18)**: panel por cuenca; ARRIBA = trayectorias en skill×footprint (nube de todos los modelos×leads, tamaño∝1/lag, color=mecanismo; + flecha del **multi-modelo medio** L1→L3, translúcida) ; ABAJO = **fingerprint** sistemas×lead de esa cuenca (color=mecanismo, nº=valor; gris=no pasa gate). Una sola barra de color. Da agregado **e** individual. `scripts/10_trajectories.py --fingerprint` | M3 | **nuevo · resuelto** |
-| **F7** | **Enlace causal (2026-06-18)**: scatter X=fidelidad de **mecanismo** → Y=fidelidad de **footprint** (estructura), color=cuenca, tamaño∝1/lag, ajuste sobre las que pasan gate. = panel (b) de `scripts/09_scatter_mechanism.py`. Demuestra que el mecanismo media SST→lluvia. | M3/síntesis | **nuevo · resuelto** |
+| **F7** | **Síntesis del mecanismo, DOS paneles** (`scripts/09_scatter_mechanism.py --layout f7`, 2026-06-22): **(a)** enlace causal mecanismo(media)→footprint; **(b)** coherencia gran escala vs local. Color=cuenca, tamaño=lead, **relleno=media robusta (IC95∌0)**, **barras=IC95** (en (a) media+footprint; en (b) por firma). La coherencia (validación de la media + descomposición) entra aquí como panel (b), NO como figura aparte/suplementario. | M3/síntesis | **nuevo · resuelto** |
 
 **El mecanismo de los sistemas** no va como mapas al manuscrito: entra como **escalar** (congruencia
 de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4).
@@ -88,8 +88,9 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
 - **Métrica combinada = MEDIA** (titular, F6/F7; decidido por bootstrap combinado — el mínimo lo
   tumba la firma local ruidosa: PAC 5/54 vs media 51/54 robustas); mín/large/local al suplementario
   (flag `--metric`). En F6 las celdas robustas (IC no cruza 0) se resaltan con **borde** (`--ic-mark`).
-- **Nueva figura de síntesis — scatter de COHERENCIA** (`12_scatter_coherence.py`): gran escala vs
-  local, color=cuenca, 1:1. PAC cierra ambas; ATL/MED débiles/fallan. Candidata a panel del manuscrito.
+- **Scatter de COHERENCIA** (gran escala vs local): PAC cierra ambas; ATL/MED débiles/fallan.
+  **RESUELTO (2026-06-22): entra como panel (b) de F7** (`09_ --layout f7`); el standalone
+  `12_scatter_coherence.py` queda como utilidad (suplementario/detrend).
 - **Suplementario de atribución — toggle uvq850↔uv850** (`13_toggle_moisture.py`, ATL/MED): el viento
   se reproduce y la **humedad** rompe la teleconexión (ATL Δq +0.38; MED Δq +0.68).
 - **Incertidumbre del mecanismo**: bootstrap gran escala cerrado (PAC 51/54 · ATL 0/51 · MED 0/51,
