@@ -44,3 +44,11 @@ dist/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# --- Logs de ejecución (descarga/preprocesado/entorno) ---
+*.log
+*.log.prev
+*.log.prev2
+
+# --- Nota personal de trabajo (no versionar) ---
+retomar.md

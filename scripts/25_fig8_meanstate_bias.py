@@ -1,0 +1,123 @@
+#!/usr/bin/env python
+"""F8 (apoyo) — el sesgo de estado medio degrada la teleconexión MÁS ALLÁ del skill SST.
+
+Added-variable plot (partial-regression) por cuenca: x = residuo del SESGO de estado medio tras
+regresar el skill SST (ACC); y = residuo de la fidelidad tras regresar ACC. La pendiente/correlación
+de los residuos = aporte del sesgo CONTROLANDO por el skill SST. La variable estrella es el sesgo de
+la convergencia climatológica del flujo de humedad (`mfc`); q̄ y |V̄| → suplementario (--bias).
+
+Habla el mismo lenguaje visual que la Fig 7: tamaño de marcador = lead (1>2>3), marcador = cuenca
+(o/s/^), relleno = mecanismo robusto (IC95 ∌ 0) vs hueco, reborde gris en robustos, barras 95% CI
+de la fidelidad propagadas al espacio de residuos, recta de ajuste parcial.
+
+Lee interim/metrics/meanstate_bias.csv (scripts/24_meanstate_bias.py).
+
+Uso:
+    python scripts/25_fig8_meanstate_bias.py                      # mfc, mecanismo (F8 principal)
+    python scripts/25_fig8_meanstate_bias.py --bias q --fidelity fp     # suplementario
+
+NOTA: en figures/diagnostic/ solo se mantiene la F8 del manuscrito principal (mfc · mecanismo).
+Las variantes SUPLEMENTARIAS están borradas a propósito; regenerarlas más adelante (al montar el
+material suplementario) con:
+    for B in q wind; do for F in mech fp; do python scripts/25_fig8_meanstate_bias.py --bias $B --fidelity $F; done; done
+    python scripts/25_fig8_meanstate_bias.py --bias mfc --fidelity fp   # endpoint lluvia (matiz PAC)
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+
+from sahelsst import config as C
+
+BASINS = ("PAC", "ATL", "MED")
+COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
+BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca (concordancia F6/F7)
+LSZ = {1: 130, 2: 80, 3: 45}                       # tamaño = lead (+ grande = - lag)
+BIAS = {"mfc": ("b_mfc", "climatological moisture-flux convergence bias  −∇·(q̄V̄)"),
+        "q": ("b_q", "mean low-level humidity bias  q̄₈₅₀"),
+        "wind": ("b_wind", "mean low-level wind bias  |V̄₈₅₀|")}
+FID = {"mech": ("mech", "MECHANISM fidelity", ("mech_lo", "mech_hi")),
+       "fp": ("fp", "footprint STRUCTURE fidelity", ("fp_lo", "fp_hi"))}
+
+
+def _resid(y, x):
+    """Residuos de y tras regresar sobre x (con intercepto)."""
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    A = np.vstack([x, np.ones_like(x)]).T
+    coef, *_ = np.linalg.lstsq(A, y, rcond=None)
+    return y - A @ coef
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--bias", choices=list(BIAS), default="mfc")
+    ap.add_argument("--fidelity", choices=list(FID), default="mech")
+    args = ap.parse_args()
+    cfg = C.load_config()
+    bcol, blab = BIAS[args.bias]
+    fcol, flab, (lo_k, hi_k) = FID[args.fidelity]
+
+    rec = list(csv.DictReader(open(C.data_dir("interim", cfg) / "metrics" / "meanstate_bias.csv")))
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.6), sharey=True)
+    for ax, b in zip(axes, BASINS):
+        sub = [r for r in rec if r["basin"] == b]
+        acc = [float(r["acc"]) for r in sub]
+        x = [float(r[bcol]) for r in sub]
+        y = [float(r[fcol]) for r in sub]
+        ex = _resid(x, acc)            # sesgo | ACC
+        ey = _resid(y, acc)            # fidelidad | ACC
+        pred = np.asarray(y, float) - ey   # parte de la fidelidad explicada por ACC
+        c = COL[b]
+        ax.axhline(0, color="0.8", lw=.6); ax.axvline(0, color="0.8", lw=.6)
+        for i, r in enumerate(sub):
+            lead = int(r["lead"])
+            # barra 95% CI de la fidelidad, propagada al espacio de residuos (resta de `pred`)
+            if r.get(lo_k) not in (None, ""):
+                ax.plot([ex[i]] * 2, [float(r[lo_k]) - pred[i], float(r[hi_k]) - pred[i]],
+                        color=c, lw=0.5, alpha=0.22, zorder=2)
+            robust = (r.get("mech_robust") == "1") if args.fidelity == "mech" \
+                else (r.get("fp_lo") not in (None, "") and float(r["fp_lo"]) > 0)
+            ax.scatter(ex[i], ey[i], marker=BMK[b], s=LSZ[lead],
+                       facecolor=c if robust else "none",
+                       edgecolors="0.25" if robust else c,
+                       linewidths=0.8 if robust else 2.0, alpha=0.9, zorder=3)
+        # recta de ajuste parcial (todos los puntos) + r parcial | ACC
+        sl, ic = np.polyfit(ex, ey, 1)
+        xx = np.linspace(ex.min(), ex.max(), 50)
+        ax.plot(xx, sl * xx + ic, color="0.3", lw=1.5, ls="--", zorder=2)
+        pr = np.corrcoef(ex, ey)[0, 1]
+        ax.text(0.04, 0.96, f"partial r | ACC = {pr:+.2f}\n(n={len(sub)}, leads 1–3)",
+                transform=ax.transAxes, va="top", ha="left", fontsize=9.5,
+                bbox=dict(boxstyle="round", fc="white", ec=c, alpha=0.9))
+        ax.set_title(b, fontsize=12, color=c, fontweight="bold")
+        ax.set_xlabel(f"{args.bias} bias  (residual | ACC)")
+    axes[0].set_ylabel(f"{flab}\n(residual | ACC)")
+    # leyenda (lead = tamaño, relleno/hueco = robustez) en el primer panel
+    leg = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
+            for l in (1, 2, 3)] +
+           [Line2D([], [], marker="o", mfc="0.4", mec="0.25", ls="", label="filled: robust mech (95% CI ∌ 0)"),
+            Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", label="open: CI crosses 0"),
+            Line2D([], [], color="0.3", ls="--", label="partial fit | ACC")])
+    axes[0].legend(handles=leg, fontsize=7, loc="lower left", ncol=1, framealpha=0.9)
+    fig.suptitle(f"Figure 8 — mean-state bias degrades the teleconnection beyond SST skill: "
+                 f"{flab} vs {blab}\n(added-variable plot per basin; bars = 95% CI of fidelity)",
+                 fontsize=11.5)
+    out = C.repo_root() / "figures" / "diagnostic" / f"fig8_meanstate_bias_{args.bias}_{args.fidelity}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=130, bbox_inches="tight")
+    print(f"OK -> {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

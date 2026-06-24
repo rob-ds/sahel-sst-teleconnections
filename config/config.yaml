@@ -81,17 +81,20 @@ teleconnection_metrics:
       fields: [uvq850]                # flujo de humedad 850 (mismo diagnóstico que ATL)
       # EN RECÁMARA (caja vieja, contamina con Golfo de Guinea): [-20, 45, 5, 47]. Reportar como
       # sensibilidad si un revisor pregunta: el nulo de MED es robusto al dominio.
-  mechanism_sectors_local:            # MECANISMO LOCAL (respuesta sobre el Sahel/África Occidental)
-    PAC:                              # subsidencia local de Walker -> convergencia de masa de bajo nivel
+  mechanism_sectors_local:            # MECANISMO LOCAL = convergencia de flujo de humedad (UNIFORME)
+    # mfc850 = −∇·(q·v)₈₅₀ con el FLUJO PROPIO (qu/qv, `03b_moisture_flux.py`), el endpoint relevante
+    # para lluvia (P−E ~ convergencia de humedad). UNIFORME en las tres (decisión 2026-06-22):
+    # comparable + rain-relevant; PAC lo PASA (+0.33, el sesgo de estado medio no lo tumba) y ATL/MED
+    # fallan más fuerte → discrimina mejor. conv850 (masa, sin q) queda como robustez suplementaria.
+    PAC:
       box: [-20, 30, 0, 30]           # dominio monzónico WAM (ascenso Guinea ~0-10N / subsidencia Sáhara)
-      fields: [conv850]               # -∇·v₈₅₀ (convergencia de masa; diferencias finitas, robusto a NaN)
-    ATL:                              # convergencia local de humedad (vía húmeda, como MED): la firma
-      box: [-20, 30, 0, 30]           # local matcha el TIPO de mecanismo (ATL/MED húmedos → q; PAC
-      fields: [mfc850]                # dinámico → sin q). MSLP saturaba; la atribución dinámica vs
-                                      # humedad va aparte (toggle uvq850↔uv850, suplementario).
-    MED:                              # convergencia local de la humedad exportada del Med (Rowell 2003)
-      box: [-10, 25, 12, 25]          # Sahel norte-central + margen sahariano; sin Golfo de Guinea
-      fields: [mfc850]                # -∇·(q·v)₈₅₀ (convergencia de flujo de humedad de bajo nivel)
+      fields: [mfc850]
+    ATL:
+      box: [-20, 30, 0, 30]
+      fields: [mfc850]
+    MED:                              # Sahel norte-central + margen sahariano (corredor Med, Rowell 2003)
+      box: [-10, 25, 12, 25]
+      fields: [mfc850]
 
 # --- Dominios de regresión (2026-06-17) -------------------------------------
 # U/V se calculan en la caja del MCA (regions.*), pero los MAPAS de regresión (SST homogénea,
@@ -202,7 +205,10 @@ forecast:
   # ser operativo en el snapshot) solo tiene starts de MARZO en CDS → no forma JAS a leads 1-3;
   # UKMO queda representado por su versión 604 (starts completos). 605 documentado, no re-descarga
   # (es limitación del hindcast en CDS). Verificado 2026-06-16.
-  analysis_exclude: ["ukmo_s605"]
+  # ukmo_s605: solo starts de marzo (no JAS a leads 1-3). eccc_s2/s3/s4/s5: componentes de CanSIPS
+  # combinados en eccc_cansipsv2/v3 (D-11, 2026-06-22) → excluidos del cubo principal (quedan para
+  # suplementario). El cubo principal = 16 sistemas.
+  analysis_exclude: ["ukmo_s605", "eccc_s2", "eccc_s3", "eccc_s4", "eccc_s5"]
   start_months: [3, 4, 5, 6]     # descargados; el primario usa Abr-Jun (lead 3-1); Mar = extra
   lead_times: [1, 2, 3]          # (compat.) leads de análisis = analysis_leads
   # product_type monthly_mean = TODOS los miembros (dim `number`). Verificado 2026-06-05:

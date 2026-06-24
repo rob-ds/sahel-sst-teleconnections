@@ -36,13 +36,19 @@ from . import metrics as MM
 
 VECTOR_FIELDS = {"divwind200", "uvq850", "uv850"}   # los demás campos son escalares
 _CIRC_VARS = {"u_200": "u", "v_200": "v", "u_850": "u", "v_850": "v",
-              "q_850": "q", "msl": "msl"}
+              "q_850": "q", "msl": "msl", "qu_850": "qu", "qv_850": "qv",
+              "ubar_850": "ubar", "vbar_850": "vbar", "qbar_850": "qbar"}  # estado medio (03d)
 # variables crudas (ficheros processed) que requiere cada campo derivado
 FIELD_VARS = {"vpot200": ("u_200", "v_200"), "divwind200": ("u_200", "v_200"),
-              "mslp": ("msl",), "uvq850": ("u_850", "v_850", "q_850"),
+              "mslp": ("msl",), "uvq850": ("qu_850", "qv_850"),
               "vq850": ("v_850", "q_850"), "q850": ("q_850",),
-              "conv850": ("u_850", "v_850"), "mfc850": ("u_850", "v_850", "q_850"),
-              "uv850": ("u_850", "v_850")}   # viento de bajo nivel sin q (toggle de atribución)
+              "conv850": ("u_850", "v_850"), "mfc850": ("qu_850", "qv_850"),
+              "uv850": ("u_850", "v_850"),   # viento de bajo nivel sin q (toggle de atribución)
+              # descomposición del moisture budget (Held&Soden06/Seager10) de la convergencia local:
+              "mfc_thermo": ("ubar_850", "vbar_850", "q_850"),    # −∇·(V̄·δq)  termodinámico
+              "mfc_dynamic": ("qbar_850", "u_850", "v_850"),      # −∇·(q̄·δV)  dinámico
+              "mfc_transient": ("u_850", "v_850", "q_850")}       # −∇·(δV·δq) transitorio/eddy
+# uvq850/mfc850 usan el flujo PROPIO qu/qv (campo pleno→anomalía, `03b_moisture_flux.py`), NO u'·q'
 
 
 def missing_vars(system: str, lead: int, basin: str, cfg: dict, local: bool = False) -> list[str]:
@@ -120,8 +126,8 @@ def build_field(name: str, src):
         return uchi.sortby("lat"), vchi.sortby("lat")
     if name == "mslp":
         return src("msl")
-    if name == "uvq850":
-        return src("u_850") * src("q_850"), src("v_850") * src("q_850")
+    if name == "uvq850":                               # flujo de humedad PROPIO (qu, qv): (uq)'
+        return src("qu_850"), src("qv_850")
     if name == "uv850":                                # viento de bajo nivel SIN q (toggle)
         return src("u_850"), src("v_850")
     if name == "vq850":
@@ -130,8 +136,17 @@ def build_field(name: str, src):
         return src("q_850")
     if name == "conv850":                              # convergencia de masa de bajo nivel
         return -_divergence(src("u_850"), src("v_850"))
-    if name == "mfc850":                               # convergencia de flujo de humedad de bajo nivel
-        return -_divergence(src("u_850") * src("q_850"), src("v_850") * src("q_850"))
+    if name == "mfc850":                               # convergencia del flujo de humedad PROPIO
+        return -_divergence(src("qu_850"), src("qv_850"))
+    if name == "mfc_thermo":                            # termodinámico: −∇·(V̄·δq)
+        qb = src("q_850")
+        return -_divergence(src("ubar_850") * qb, src("vbar_850") * qb)
+    if name == "mfc_dynamic":                           # dinámico: −∇·(q̄·δV)
+        qbar = src("qbar_850")
+        return -_divergence(qbar * src("u_850"), qbar * src("v_850"))
+    if name == "mfc_transient":                         # transitorio/eddy: −∇·(δV·δq)
+        qa = src("q_850")
+        return -_divergence(src("u_850") * qa, src("v_850") * qa)
     raise ValueError(f"campo de mecanismo desconocido: {name!r}")
 
 

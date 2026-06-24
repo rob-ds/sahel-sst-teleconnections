@@ -1,0 +1,128 @@
+#!/usr/bin/env python
+"""F8-SUP — descomposición del moisture budget del SESGO de estado medio (matriz cuenca × término).
+
+Suplementario de la F8 (scripts/25_). El sesgo de la convergencia climatológica del flujo de humedad
+`mfc_clim = −∇·(q̄V̄)` se parte EXACTAMENTE (Held&Soden06/Seager10) en:
+    total  −∇·(q̄V̄)   =   termo −∇·(V̄_obs·δq̄)  +  dinámico −∇·(q̄_obs·δV̄)  +  transitorio −∇·(δV̄·δq̄)
+Cada panel es un added-variable plot (regresión parcial): x = residuo del sesgo del término tras
+regresar ACC; y = residuo de la fidelidad (mecanismo) tras regresar ACC → la pendiente/r parcial = el
+aporte de ESE término del sesgo CONTROLANDO por el skill SST. Columnas = cuencas, filas = términos.
+
+Mismo lenguaje visual que la Fig 7/8: tamaño = lead, marcador = cuenca, relleno+reborde gris =
+mecanismo robusto (IC95 ∌ 0), barras 95% CI de la fidelidad propagadas al espacio de residuos.
+
+Lee interim/metrics/meanstate_bias.csv (scripts/24_meanstate_bias.py, con b_mfc_thermo/dyn/trans).
+
+Uso:
+    python scripts/26_fig8supp_budget.py                  # fidelidad = mecanismo (titular del supp)
+    python scripts/26_fig8supp_budget.py --fidelity fp    # footprint m1_structure
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+
+from sahelsst import config as C
+
+BASINS = ("PAC", "ATL", "MED")
+COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
+BMK = {"PAC": "o", "ATL": "s", "MED": "^"}
+LSZ = {1: 130, 2: 80, 3: 45}
+# filas = términos del budget del sesgo (total = termo + dinámico + transitorio)
+ROWS = [("b_mfc", "total\n−∇·(q̄V̄)"),
+        ("b_mfc_thermo", "thermodynamic\n−∇·(V̄·δq̄)"),
+        ("b_mfc_dyn", "dynamic\n−∇·(q̄·δV̄)"),
+        ("b_mfc_trans", "transient\n−∇·(δV̄·δq̄)")]
+FID = {"mech": ("mech", "MECHANISM fidelity", ("mech_lo", "mech_hi")),
+       "fp": ("fp", "footprint STRUCTURE fidelity", ("fp_lo", "fp_hi"))}
+
+
+def _resid(y, x):
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    A = np.vstack([x, np.ones_like(x)]).T
+    coef, *_ = np.linalg.lstsq(A, y, rcond=None)
+    return y - A @ coef
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--fidelity", choices=list(FID), default="mech")
+    args = ap.parse_args()
+    cfg = C.load_config()
+    fcol, flab, (lo_k, hi_k) = FID[args.fidelity]
+
+    rec = list(csv.DictReader(open(C.data_dir("interim", cfg) / "metrics" / "meanstate_bias.csv")))
+    nrow = len(ROWS)
+    fig, axes = plt.subplots(nrow, 3, figsize=(14.5, 4.2 * nrow), sharey=True)
+
+    for j, b in enumerate(BASINS):
+        sub = [r for r in rec if r["basin"] == b]
+        acc = [float(r["acc"]) for r in sub]
+        y = [float(r[fcol]) for r in sub]
+        ey = _resid(y, acc)
+        pred = np.asarray(y, float) - ey
+        c = COL[b]
+        for i, (tk, tlab) in enumerate(ROWS):
+            ax = axes[i, j]
+            x = [float(r[tk]) for r in sub]
+            ex = _resid(x, acc)
+            ax.axhline(0, color="0.8", lw=.6); ax.axvline(0, color="0.8", lw=.6)
+            for n, r in enumerate(sub):
+                lead = int(r["lead"])
+                if r.get(lo_k) not in (None, ""):
+                    ax.plot([ex[n]] * 2, [float(r[lo_k]) - pred[n], float(r[hi_k]) - pred[n]],
+                            color=c, lw=0.5, alpha=0.22, zorder=2)
+                robust = (r.get("mech_robust") == "1") if args.fidelity == "mech" \
+                    else (r.get("fp_lo") not in (None, "") and float(r["fp_lo"]) > 0)
+                ax.scatter(ex[n], ey[n], marker=BMK[b], s=LSZ[lead],
+                           facecolor=c if robust else "none",
+                           edgecolors="0.25" if robust else c,
+                           linewidths=0.8 if robust else 2.0, alpha=0.9, zorder=3)
+            sl, ic = np.polyfit(ex, ey, 1)
+            xx = np.linspace(ex.min(), ex.max(), 50)
+            ax.plot(xx, sl * xx + ic, color="0.3", lw=1.5, ls="--", zorder=2)
+            pr = np.corrcoef(ex, ey)[0, 1]
+            ax.text(0.04, 0.96, f"partial r | ACC = {pr:+.2f}", transform=ax.transAxes,
+                    va="top", ha="left", fontsize=9, bbox=dict(boxstyle="round", fc="white",
+                    ec=c, alpha=0.9))
+            if i == 0:
+                ax.set_title(b, fontsize=13, color=c, fontweight="bold", pad=8)
+            if j == 0:
+                ax.annotate(tlab, xy=(-0.30, 0.5), xycoords="axes fraction", rotation=90,
+                            ha="center", va="center", fontsize=10, fontweight="bold", color="0.2")
+            if i == nrow - 1:
+                ax.set_xlabel("mean-state bias amplitude  (residual | ACC)", fontsize=9)
+
+    fig.text(0.045, 0.5, f"{flab}  (residual | ACC)", rotation=90, va="center", ha="center",
+             fontsize=11)
+    leg = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
+            for l in (1, 2, 3)] +
+           [Line2D([], [], marker="o", mfc="0.4", mec="0.25", ls="", label="filled: robust mech (95% CI ∌ 0)"),
+            Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", label="open: CI crosses 0"),
+            Line2D([], [], color="0.3", ls="--", label="partial fit | ACC")])
+    fig.legend(handles=leg, fontsize=8, loc="lower center", ncol=6, frameon=False,
+               bbox_to_anchor=(0.5, -0.012))
+    fig.suptitle("Figure S — moisture-budget decomposition of the mean-state convergence bias: "
+                 "which term degrades the teleconnection beyond SST skill\n"
+                 "(added-variable plots; total = thermodynamic + dynamic + transient; "
+                 "bars = 95% CI of fidelity)", fontsize=11.5)
+    fig.tight_layout(rect=(0.06, 0.02, 1, 0.97))
+    out = C.repo_root() / "figures" / "diagnostic" / f"fig8supp_budget_{args.fidelity}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=130)
+    print(f"OK -> {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
