@@ -33,6 +33,7 @@ from sahelsst.preprocess import pipeline as P
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
+BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca (concordancia F6/F7/F8)
 LEADS = (1, 2, 3)
 SZ = {1: 85, 2: 45, 3: 22}      # tamaño = lead (convención: + grande = - lag)
 
@@ -71,49 +72,60 @@ def main() -> int:
     rmax = 1.65
     TH = np.linspace(0, np.pi / 2, 120); RR = np.linspace(0.001, rmax, 120)
     TG, RG = np.meshgrid(TH, RR)
-    MS = 2 * RG * np.cos(TG) - RG ** 2          # MSSS centrado = 2aR - a^2
+    MS = 2 * RG * np.cos(TG) - RG ** 2          # MSSS centrado = 2aR - a^2 (sombreado de color)
+    RMSE = np.sqrt(RG ** 2 + 1 - 2 * RG * np.cos(TG))   # RMSE normalizada (arcos centrados en obs)
 
     fig = plt.figure(figsize=(15.5, 5.8))
+    cs = None
     for j, b in enumerate(BASINS):
         ax = fig.add_subplot(1, 3, j + 1, projection="polar")
         ax.set_thetamin(0); ax.set_thetamax(90)
         ax.set_theta_zero_location("E"); ax.set_theta_direction(1)
         ax.set_rlim(0, rmax)
-        # iso-contornos de MSSS (fondo)
+        ax.set_xticks([])                        # fuera las marcas/líneas de grados (0–90°)
+        ax.tick_params(labelsize=9)              # σ-ratio (radial) al tamaño de referencia
+        # MSSS como sombreado de color (fondo)
         cs = ax.contourf(TG, RG, MS, levels=np.linspace(-0.4, 1.0, 15), cmap="BrBG", alpha=0.45,
                          zorder=0, extend="min")
-        cl = ax.contour(TG, RG, MS, levels=[0, 0.2, 0.4, 0.6, 0.8], colors="0.35",
+        # contornos = RMSE (arcos centrados en ★ obs)
+        cl = ax.contour(TG, RG, RMSE, levels=[0.25, 0.5, 0.75, 1.0, 1.25, 1.5], colors="0.35",
                         linewidths=0.6, zorder=1)
-        ax.clabel(cl, fontsize=6, fmt="MSSS=%.1f")
-        # rejilla de correlación (radios a R constante)
+        ax.clabel(cl, fontsize=7, fmt="RMSE=%.2f")
+        # rejilla de correlación (radios a R constante): líneas tenues, valores en NEGRO
         for R in (0.2, 0.4, 0.6, 0.8, 0.9, 0.95):
             th = np.arccos(R)
-            ax.plot([th, th], [0, rmax], color="0.8", lw=0.5, zorder=0.5)
-            ax.text(th, rmax * 1.03, f"{R}", fontsize=6, color="0.45", ha="center", va="bottom")
-        ax.plot(0, 1.0, marker="*", color="k", ms=15, zorder=6)        # referencia (obs)
+            ax.plot([th, th], [0, rmax], color="0.85", lw=0.5, zorder=0.5)
+            ax.text(th, rmax * 1.03, f"{R}", fontsize=9, color="k", ha="center", va="bottom")
+        ax.plot(0, 1.0, marker="*", color="k", ms=16, zorder=6, clip_on=False)   # ★ obs (completa)
         for (s, ld), d in D[b].items():
             R = float(np.clip(d.correlation, 0, 1)); a = float(d.sigma_ratio)
             passes = gate.get((s, b, ld), False)
-            ax.scatter(np.arccos(R), a, s=SZ[ld], facecolor=COL[b] if passes else "none",
-                       edgecolor=COL[b], linewidths=0.9, alpha=0.9, zorder=4)
+            ax.scatter(np.arccos(R), a, s=SZ[ld], marker=BMK[b],
+                       facecolor=COL[b] if passes else "none",
+                       edgecolor="0.25" if passes else COL[b],
+                       linewidths=0.8 if passes else 2.0, alpha=0.9, zorder=4)
         ax.set_title(b, fontsize=12, color=COL[b], fontweight="bold", pad=16)
-        ax.text(np.deg2rad(48), rmax * 1.32, "correlación", fontsize=7.5, color="0.4",
+        ax.text(np.deg2rad(48), rmax * 1.32, "correlation", fontsize=7.5, color="0.4",
                 ha="center", rotation=-48)
-        ax.set_xlabel("σ modelo / σ obs", fontsize=8, labelpad=2)
+        ax.set_xlabel("σ model / σ obs", fontsize=8, labelpad=2)
 
-    leg = ([Line2D([], [], marker="o", color="0.4", ls="", ms=np.sqrt(SZ[l]) * 0.7,
+    cbar = fig.colorbar(cs, ax=fig.get_axes(), location="right", fraction=0.018, pad=0.02,
+                        extend="min")
+    cbar.set_label("MSSS (centred)", fontsize=9); cbar.ax.tick_params(labelsize=8)
+    leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
+           [Line2D([], [], marker="o", color="0.4", ls="", ms=np.sqrt(SZ[l]) * 0.7,
                    label=f"lead {l}") for l in LEADS] +
-           [Line2D([], [], marker="o", mfc="0.4", mec="0.4", ls="", label="pasa gate"),
-            Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", label="no pasa gate"),
+           [Line2D([], [], marker="o", mfc="0.4", mec="0.4", ls="", label="passes gate"),
+            Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", label="fails gate"),
             Line2D([], [], marker="*", color="k", ls="", ms=11, label="obs")])
-    fig.legend(handles=leg, fontsize=8, loc="lower center", ncol=6, frameon=False,
+    fig.legend(handles=leg, fontsize=8, loc="lower center", ncol=9, frameon=False,
                bbox_to_anchor=(0.5, -0.02))
-    filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
-    fig.suptitle(f"F4 — Taylor del índice SST: ángulo=correlación, radio=σ-ratio, "
-                 f"contornos=MSSS — {filt}", fontsize=12)
-    fig.text(0.5, 0.92, "los contornos de MSSS son las arcos de RMSE: "
-             "MSSS = 1 − (RMSE/σ_obs)²  (distancia a ★ = RMSE)", ha="center", fontsize=8,
-             style="italic", color="0.35")
+    filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
+    fig.suptitle(f"Figure 4 — Taylor diagram of the SST index: angle=correlation, radius=σ-ratio, "
+                 f"shading=MSSS, contours=RMSE — {filt}", fontsize=12)
+    fig.text(0.5, 0.92, "Shading = MSSS (colorbar); contour arcs = RMSE "
+             "(distance to ★ obs = RMSE);  angle = correlation, radius = σ model / σ obs",
+             ha="center", fontsize=8, style="italic", color="0.35")
     out = C.repo_root() / "figures" / "diagnostic" / f"fig4_taylor_msss{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130, bbox_inches="tight")

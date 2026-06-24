@@ -1,12 +1,18 @@
 #!/usr/bin/env python
-"""F1 (manuscrito) — regiones y diseño del análisis.
+"""F1 (manuscrito) — regiones y diseño del análisis (figura de 3 paneles).
 
-(A) Mundo: las 3 cuencas SST (PAC/ATL/MED) + el predictando de precip (Sahel) = el diseño MCA.
-(B) África Occidental: los dominios del MECANISMO por cuenca — gran escala (dashed) y local (dotted).
-(C) Esquema del cubo de análisis (sistemas × cuencas × leads) y los dos ejes: proceso (SST →
-    mecanismo → lluvia) y timing (lead 1→3).
+(a) Diseño MCA: las 3 cuencas SST (PAC/ATL/MED) y el predictando de precipitación (Sahel), con las
+    vías de teleconexión documentadas como flechas que convergen en el Sahel (indicativas, NO skill).
+(b) Dominios del MECANISMO por cuenca: de GRAN ESCALA (– –, el conducto SST→Sahel) y LOCAL (· ·,
+    convergencia de flujo de humedad sobre el Sahel/corredor).
+(c) Cubo de análisis (cuencas × leads × sistemas) y los dos ejes: proceso (SST → mecanismo → lluvia)
+    y timing (lead 1→3).
 
-Solo dibuja cajas de `config.yaml` (sin cómputo). Uso:
+Proyección Mercator acotada a la banda tropical (±40°) con land Natural Earth; a y b comparten el
+MISMO dominio extendido [-180,180,-38,40]. Las CITAS de los mecanismos van al texto del manuscrito,
+no a la figura. Solo dibuja cajas de `config.yaml`.
+
+Uso:
     python scripts/16_fig1_regions.py
 """
 from __future__ import annotations
@@ -16,28 +22,148 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
+import matplotlib.patheffects as pe
+from matplotlib.lines import Line2D
+from matplotlib.patches import FancyArrowPatch
 
 from sahelsst import config as C
-from sahelsst.plotting import maps as MP
 
-BASINS = ("PAC", "ATL", "MED")
+PROJ = ccrs.PlateCarree()
+# Mercator acotada a la banda tropical (±40°): conforme, distorsión modesta a 40°, sin el
+# aplastamiento de Equal Earth ni la rigidez de PlateCarree. Centro 0° -> Pacífico no se corta.
+EXTENT = [-180, 180, -38, 40]
+MAP = ccrs.Mercator(central_longitude=0, min_latitude=-42, max_latitude=44)
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
-SAHEL_C = "#2a7a2a"
+SAHEL_C = "#2e7d32"
+LAND = "#aeb9c0"; INK = "#1f2d3d"; GREY = "0.42"
+HALO = [pe.withStroke(linewidth=3, foreground="white")]
+
+ORDER = ("PAC", "ATL", "MED")
+# nombre + palabra-clave del mecanismo (descriptivo; las citas van al texto)
+INFO = {
+    "PAC": ("Tropical Pacific", "Walker circulation (ENSO)"),
+    "ATL": ("Tropical Atlantic", "Atlantic equatorial mode"),
+    "MED": ("Mediterranean", "eastern Mediterranean SST"),
+}
+RAD = {"PAC": 0.38, "ATL": 0.32, "MED": 0.26}   # curvatura de cada vía (+ = arquea al norte)
 
 
-def _box(ax, b, ec, lw, ls, *, label=None, lcol=None):
-    lon0, lon1, lat0, lat1 = b
+def _centroid(box):
+    lon0, lon1, lat0, lat1 = box
+    return (lon0 + lon1) / 2, (lat0 + lat1) / 2
+
+
+def _basemap(ax, extent):
+    ax.set_extent(extent, crs=PROJ)
+    ax.add_feature(cfeature.LAND, facecolor=LAND, zorder=0)
+    ax.add_feature(cfeature.BORDERS, edgecolor="white", linewidth=0.4, zorder=1)
+    ax.add_feature(cfeature.COASTLINE, edgecolor="white", linewidth=0.5, zorder=1)
+    ax.spines["geo"].set_visible(False)
+
+
+def _box(ax, box, ec, lw, ls):
+    lon0, lon1, lat0, lat1 = box
     ax.add_patch(mpatches.Rectangle((lon0, lat0), lon1 - lon0, lat1 - lat0, fill=False,
-                                    edgecolor=ec, linewidth=lw, linestyle=ls,
-                                    transform=MP.PROJ, zorder=6))
-    if label:
-        ax.text((lon0 + lon1) / 2, (lat0 + lat1) / 2, label, color=lcol or ec,
-                ha="center", va="center", fontsize=8, fontweight="bold",
-                transform=MP.PROJ, zorder=7)
+                 edgecolor=ec, linewidth=lw, linestyle=ls, transform=PROJ, zorder=6))
+
+
+def _badge(ax, lon, lat, n, color, s=360):
+    """Marcador editorial: halo radial + círculo relleno con anillo blanco y número."""
+    for ss, a in ((s * 5.0, 0.06), (s * 3.0, 0.10), (s * 1.6, 0.18)):
+        ax.scatter(lon, lat, s=ss, c=color, alpha=a, edgecolors="none", transform=PROJ, zorder=4)
+    ax.scatter(lon, lat, s=s, c=color, edgecolors="white", linewidths=1.6, transform=PROJ, zorder=5)
+    ax.text(lon, lat, n, color="white", ha="center", va="center",
+            fontsize=10, fontweight="bold", transform=PROJ, zorder=6)
+
+
+def panel_a(ax, reg):
+    """(a) cuencas SST + Sahel + vías de teleconexión."""
+    sahel = reg["SAHEL"]["box"]; sx, sy = _centroid(sahel)
+    _basemap(ax, EXTENT)
+    for i, b in enumerate(ORDER, start=1):
+        box = reg[b]["box"]
+        ax.add_patch(mpatches.Rectangle((box[0], box[2]), box[1] - box[0], box[3] - box[2],
+                     facecolor=COL[b], alpha=0.12, edgecolor=COL[b], linewidth=1.3,
+                     transform=PROJ, zorder=2))
+        cx, cy = _centroid(box)
+        ax.add_patch(FancyArrowPatch((cx, cy), (sx, sy), transform=PROJ,
+                     connectionstyle=f"arc3,rad={RAD[b]}", arrowstyle="-|>",
+                     mutation_scale=14, lw=1.6, color=COL[b], alpha=0.55, zorder=3))
+        _badge(ax, cx, cy, f"{i:02d}", COL[b])
+    # Sahel: predictando (diana verde)
+    for ss, a in ((1200, 0.10), (650, 0.20)):
+        ax.scatter(sx, sy, s=ss, c=SAHEL_C, alpha=a, edgecolors="none", transform=PROJ, zorder=4)
+    _box(ax, sahel, SAHEL_C, 1.8, "-")
+    ax.scatter(sx, sy, s=110, marker="*", c="white", edgecolors=SAHEL_C, linewidths=1.0,
+               transform=PROJ, zorder=6)
+    ax.text(sx, sy - 8, "SAHEL", color=SAHEL_C, ha="center", va="top", fontsize=9.5,
+            fontweight="bold", transform=PROJ, zorder=7, path_effects=HALO)
+    ax.text(sx, sy - 12.5, "JAS rainfall · predictand", color=GREY, ha="center", va="top",
+            fontsize=7.5, style="italic", transform=PROJ, zorder=7, path_effects=HALO)
+    # leyenda numerada compacta (nombre + mecanismo; sin citas)
+    handles = [Line2D([], [], marker="o", ls="", mfc=COL[b], mec="white", ms=9,
+                      label=f"  {i:02d}  {INFO[b][0]} — {INFO[b][1]}")
+               for i, b in enumerate(ORDER, start=1)]
+    ax.legend(handles=handles, loc="lower left", fontsize=7.5, frameon=True, framealpha=0.92,
+              handletextpad=0.2, borderpad=0.6, labelspacing=0.5)
+    ax.set_title("(a)  MCA design — SST basins and the Sahel rainfall predictand; "
+                 "arrows = teleconnection pathways (indicative)", fontsize=10, loc="left")
+
+
+def panel_b(ax, reg, gs_sec, lo_sec):
+    """(b) dominios del mecanismo: gran escala (– –) y local (· ·)."""
+    sahel = reg["SAHEL"]["box"]
+    _basemap(ax, EXTENT)
+    for b in ORDER:
+        _box(ax, gs_sec[b]["box"], COL[b], 1.7, "--")   # gran escala (incl. pan-tropical PAC)
+        _box(ax, lo_sec[b]["box"], COL[b], 1.5, ":")     # local (mfc850)
+    _box(ax, sahel, SAHEL_C, 1.8, "-")
+    leg = [mpatches.Patch(ec=COL[b], fc="none", label=INFO[b][0]) for b in ORDER] + \
+          [Line2D([], [], color="0.3", ls="--", label="large-scale conduit"),
+           Line2D([], [], color="0.3", ls=":", label="local moisture convergence"),
+           Line2D([], [], color=SAHEL_C, ls="-", label="Sahel (target)")]
+    ax.legend(handles=leg, fontsize=7, loc="lower left", ncol=2, framealpha=0.92,
+              handlelength=1.7, columnspacing=1.0)
+    ax.set_title("(b)  Mechanism domains (tropical band) — large-scale conduit (– –) and "
+                 "local convergence (· ·)", fontsize=10, loc="left")
+
+
+def panel_c(ax):
+    """(c) esquema del cubo de análisis."""
+    ax.axis("off"); ax.set_xlim(0, 10); ax.set_ylim(0, 10)
+    leads = (1, 2, 3)
+    x0, y0, dx, dy = 1.9, 7.4, 1.7, 1.15
+    for i, b in enumerate(ORDER):
+        for j, ld in enumerate(leads):
+            for d in (0.18, 0.09, 0.0):    # apilado -> "× N sistemas"
+                ax.add_patch(mpatches.Rectangle((x0 + j * dx + d, y0 - i * dy + d), dx * 0.8,
+                             dy * 0.7, fc="none" if d else COL[b], ec="0.3",
+                             alpha=1.0 if d == 0 else 0.5, lw=0.8))
+        ax.text(x0 - 0.25, y0 - i * dy + dy * 0.35, b, color=COL[b], ha="right", va="center",
+                fontsize=9, fontweight="bold")
+    for j, ld in enumerate(leads):
+        ax.text(x0 + j * dx + dx * 0.4, y0 + 0.75, f"L{ld}", ha="center", fontsize=8.5)
+    ax.text(x0 + 3 * dx + 0.2, y0 - dy, "× 16\nsystems", fontsize=7.5, color="0.3", va="center")
+    ax.text(x0 + 1.5 * dx, y0 + 1.7, "analysis cube  (basins × leads × systems)", ha="center",
+            fontsize=9, fontweight="bold")
+    # eje de proceso (SST -> mecanismo -> lluvia)
+    ax.annotate("", xy=(8.9, 3.4), xytext=(1.0, 3.4),
+                arrowprops=dict(arrowstyle="-|>", color="0.2", lw=1.8))
+    for x, t in ((1.4, "basin\nSST"), (5.0, "mechanism\n(2 signatures)"), (8.4, "Sahel\nrainfall")):
+        ax.text(x, 2.7, t, ha="center", va="top", fontsize=8)
+    ax.text(5.0, 3.7, "process", ha="center", fontsize=8.5, style="italic", color="0.2")
+    # eje de timing (lead)
+    ax.annotate("", xy=(8.9, 1.0), xytext=(1.0, 1.0),
+                arrowprops=dict(arrowstyle="-|>", color="0.45", lw=1.5))
+    ax.text(5.0, 1.25, "timing: lead 1 → 2 → 3 (skill degradation)", ha="center", fontsize=8,
+            style="italic", color="0.45")
+    ax.set_title("(c)  Analysis cube and axes", fontsize=10, loc="left")
 
 
 def main() -> int:
@@ -45,73 +171,17 @@ def main() -> int:
     reg = cfg["regions"]
     gs_sec = cfg["teleconnection_metrics"]["mechanism_sectors"]
     lo_sec = cfg["teleconnection_metrics"]["mechanism_sectors_local"]
-    sahel = reg["SAHEL"]["box"]
 
-    fig = plt.figure(figsize=(13.5, 9))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 0.95], width_ratios=[1.25, 1.0],
-                          hspace=0.18, wspace=0.16)
+    fig = plt.figure(figsize=(13, 13))
+    gs = fig.add_gridspec(3, 1, height_ratios=[1.0, 1.0, 0.5], hspace=0.14)
+    panel_a(fig.add_subplot(gs[0], projection=MAP), reg)
+    panel_b(fig.add_subplot(gs[1], projection=MAP), reg, gs_sec, lo_sec)
+    panel_c(fig.add_subplot(gs[2]))
 
-    # (A) mundo: cuencas SST + Sahel
-    axA = fig.add_subplot(gs[0, :], projection=MP.PROJ)
-    MP.make_map_ax(axA, extent=[-180, 55, -38, 52], land=True)
-    for b in BASINS:
-        _box(axA, reg[b]["box"], COL[b], 2.0, "-", label=b)
-    _box(axA, sahel, SAHEL_C, 2.2, "-", label="SAHEL")
-    axA.set_title("(A) Diseño MCA — cuencas SST (PAC/ATL/MED) y predictando de precip (Sahel)",
-                  fontsize=10.5)
-
-    # (B) África Occidental: dominios de mecanismo (gran escala dashed, local dotted)
-    axB = fig.add_subplot(gs[1, 0], projection=MP.PROJ)
-    MP.make_map_ax(axB, extent=[-45, 45, -15, 48], land=True)
-    for b in BASINS:
-        if b != "PAC":                      # PAC gran escala es pan-tropical (no cabe aquí)
-            _box(axB, gs_sec[b]["box"], COL[b], 1.8, "--")
-        _box(axB, lo_sec[b]["box"], COL[b], 1.6, ":")
-    _box(axB, sahel, SAHEL_C, 2.0, "-", label="Sahel")
-    axB.set_title("(B) Dominios de mecanismo — gran escala (– –) y local (· ·); "
-                  "PAC gran escala = pan-tropical", fontsize=9)
-    leg = [mpatches.Patch(ec=COL[b], fc="none", label=b) for b in BASINS] + \
-          [plt.Line2D([], [], color="0.3", ls="--", label="gran escala"),
-           plt.Line2D([], [], color="0.3", ls=":", label="local"),
-           plt.Line2D([], [], color=SAHEL_C, ls="-", label="Sahel (faro)")]
-    axB.legend(handles=leg, fontsize=7, loc="upper left", ncol=2, framealpha=0.9)
-
-    # (C) esquema del cubo
-    axC = fig.add_subplot(gs[1, 1]); axC.axis("off")
-    axC.set_xlim(0, 10); axC.set_ylim(0, 10)
-    leads = (1, 2, 3)
-    # matriz cuencas (filas) × leads (columnas), con "profundidad" = sistemas
-    x0, y0, dx, dy = 1.6, 6.6, 1.7, 1.1
-    for i, b in enumerate(BASINS):
-        for j, ld in enumerate(leads):
-            for d in (0.18, 0.09, 0.0):    # apilado → "× N sistemas"
-                axC.add_patch(mpatches.Rectangle((x0 + j * dx + d, y0 - i * dy + d), dx * 0.8,
-                              dy * 0.7, fc="none" if d else COL[b], ec="0.3",
-                              alpha=1.0 if d == 0 else 0.5, lw=0.8))
-        axC.text(x0 - 0.25, y0 - i * dy + dy * 0.35, b, color=COL[b], ha="right", va="center",
-                 fontsize=9, fontweight="bold")
-    for j, ld in enumerate(leads):
-        axC.text(x0 + j * dx + dx * 0.4, y0 + 0.7, f"L{ld}", ha="center", fontsize=8)
-    axC.text(x0 + 3 * dx + 0.2, y0 - dy, "× ~18\nsistemas", fontsize=7.5, color="0.3", va="center")
-    axC.text(x0 + 1.5 * dx, y0 + 1.5, "cubo de análisis", ha="center", fontsize=9.5,
-             fontweight="bold")
-    # eje proceso (SST → mecanismo → lluvia)
-    axC.annotate("", xy=(8.8, 3.2), xytext=(1.0, 3.2),
-                 arrowprops=dict(arrowstyle="-|>", color="0.2", lw=1.8))
-    for x, t in ((1.4, "SST\ncuenca"), (5.0, "mecanismo\n(2 firmas)"), (8.3, "lluvia\nSahel")):
-        axC.text(x, 2.4, t, ha="center", va="top", fontsize=8)
-    axC.text(5.0, 3.5, "proceso", ha="center", fontsize=8.5, style="italic", color="0.2")
-    # eje timing (lead)
-    axC.annotate("", xy=(8.8, 0.8), xytext=(1.0, 0.8),
-                 arrowprops=dict(arrowstyle="-|>", color="0.45", lw=1.5))
-    axC.text(5.0, 1.05, "timing: lead 1 → 2 → 3 (degradación)", ha="center", fontsize=8,
-             style="italic", color="0.45")
-    axC.set_title("(C) Cubo y ejes del análisis", fontsize=10)
-
-    fig.suptitle("F1 — Regiones y diseño del análisis", fontsize=12)
+    fig.suptitle("Figure 1 — Study regions and analysis design", fontsize=13, y=0.995)
     out = C.repo_root() / "figures" / "diagnostic" / "fig1_regions.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=130, bbox_inches="tight")
+    fig.savefig(out, dpi=150, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

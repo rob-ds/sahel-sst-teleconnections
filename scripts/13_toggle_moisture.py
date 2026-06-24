@@ -1,15 +1,17 @@
 #!/usr/bin/env python
-"""Toggle de atribución: ¿el fallo de la teleconexión húmeda (ATL/MED) es la DINÁMICA o la HUMEDAD?
+"""F8 (manuscrito) — atribución del fallo en las cuencas húmedas (ATL/MED): ¿dinámica o humedad?
 
-Para las dos cuencas de transporte de humedad (ATL, MED), sobre su caja de GRAN ESCALA, compara la
-congruencia de circulación obs(ERA5)↔sistema de dos campos que solo difieren en `q`:
-  - uvq850 = q·(u,v)  → flujo de humedad (con q) = el diagnóstico primario de gran escala.
-  - uv850  =   (u,v)  → viento de bajo nivel (sin q) = la dinámica pura.
-Si el viento se reproduce (congruencia alta) pero el flujo no (baja) → la culpa es la HUMEDAD.
-Si ambos caen juntos → la dinámica también falla. PAC no entra (su vía es dinámica, no de humedad).
+Para las cuencas de transporte de humedad (ATL, MED), sobre su caja de gran escala, descompone la
+fidelidad del flujo de humedad en sus dos factores regresando sobre U (obs↔sistema):
+  - uv₈₅₀   = viento de bajo nivel (dinámica, sin q)
+  - q₈₅₀    = humedad específica (termodinámica)
+  - uvq₈₅₀  = flujo de humedad (con q) = el diagnóstico de gran escala
+Dos paneles:
+  (a) scatter por celda: congruencia del VIENTO vs del FLUJO (debajo de 1:1 = añadir q DEGRADA).
+  (b) barras por cuenca: congruencia mediana de viento | humedad | flujo → el flujo HEREDA el fallo
+      de la humedad mientras el viento se reproduce. = atribución a la termodinámica.
 
-Salida: data/interim/metrics/toggle_moisture{,_detrend}.csv + figura scatter (X=viento, Y=flujo+q,
-línea 1:1; debajo de la diagonal = añadir q degrada → humedad). Suplementario de atribución.
+Salida: data/interim/metrics/toggle_moisture{,_detrend}.csv + fig8_moisture_attribution{,_detrend}.png.
 
 Uso:
     python scripts/13_toggle_moisture.py
@@ -34,11 +36,15 @@ from sahelsst.analysis import screening as SC
 from sahelsst.analysis import mca_teleconnection as MT
 from sahelsst.analysis import mechanism as ME
 
-BASINS = ("ATL", "MED")                      # solo cuencas de humedad
+BASINS = ("ATL", "MED")
 COL = {"ATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"ATL": "s", "MED": "^"}
-LSZ = {1: 130, 2: 80, 3: 45}
-FIELDS = ["uvq850", "uv850"]                  # con q (flujo) / sin q (viento)
+LSZ = {1: 110, 2: 60, 3: 30}
+FIELDS = ["uvq850", "uv850", "q850"]          # flujo / viento / humedad
+# factores para el panel (b): (clave, etiqueta, color)
+FACTORS = [("uv850", "viento uv₈₅₀ (dinámica)", "#3a8a5a"),
+           ("q850", "humedad q₈₅₀", "#a6611a"),
+           ("uvq850", "flujo uvq₈₅₀ (con q)", "0.45")]
 
 
 def main() -> int:
@@ -54,17 +60,16 @@ def main() -> int:
     leads = tuple(cfg["forecast"]["analysis_leads"])
     sst_obs = SC.load_obs_sst(cfg); pcp_obs = MT.load_obs_precip(cfg)
 
-    # obs por cuenca y campo (gran escala), una vez
     obs = {b: {f: ME.source_patterns("obs", b, leads[0], cfg=cfg, sst_da=sst_obs,
                                      precip_da=pcp_obs, detrend=args.detrend, fields=[f])
                for f in FIELDS} for b in BASINS}
-    print(f"toggle humedad | detrend={args.detrend} | {len(systems)}×{len(BASINS)}×{len(leads)}")
+    print(f"atribución humedad | detrend={args.detrend} | {len(systems)}×{len(BASINS)}×{len(leads)}")
 
     rows = []
     for system in systems:
         for lead in leads:
             for basin in BASINS:
-                if ME.missing_vars(system, lead, basin, cfg):   # uvq850 necesita q850 (ncep fuera)
+                if ME.missing_vars(system, lead, basin, cfg):   # uvq850/q850 necesitan q850
                     continue
                 sst_s = SC.load_sst(system, lead, cfg); pcp_s = MT.load_precip(system, lead, cfg)
                 row = dict(system=system, basin=basin, lead=lead)
@@ -75,36 +80,58 @@ def main() -> int:
                 rows.append(row)
         print(f"  {system:<16} hecho")
 
-    csv_path = out_dir / f"toggle_moisture{suffix}.csv"
-    with open(csv_path, "w", newline="") as fh:
+    with open(out_dir / f"toggle_moisture{suffix}.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
-    print(f"OK: {len(rows)} celdas -> {csv_path}")
     for b in BASINS:
         sub = [r for r in rows if r["basin"] == b]
-        dq = np.median([r["uv850"] for r in sub]); dwq = np.median([r["uvq850"] for r in sub])
-        print(f"  {b}: viento(uv850) med={dq:+.2f} | flujo+q(uvq850) med={dwq:+.2f} | "
-              f"degradación por q = {dq - dwq:+.2f}")
+        md = {f: np.median([r[f] for r in sub]) for f in FIELDS}
+        print(f"  {b}: viento={md['uv850']:+.2f} humedad={md['q850']:+.2f} flujo={md['uvq850']:+.2f}")
 
-    # figura: X = viento (dinámica), Y = flujo+q; debajo de 1:1 = la humedad degrada
+    # --------- figura de 2 paneles ---------
     filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
-    fig, ax = plt.subplots(figsize=(7.2, 6.8))
-    ax.plot([-1, 1], [-1, 1], ls=":", color="0.6", lw=1.0)
+    fig, (axa, axb) = plt.subplots(1, 2, figsize=(13.5, 6.0))
+
+    # (a) scatter viento vs flujo (debajo de 1:1 = la q degrada)
+    axa.plot([-1, 1], [-1, 1], ls=":", color="0.6", lw=1.0)
     for r in rows:
-        ax.scatter(r["uv850"], r["uvq850"], c=COL[r["basin"]], marker=BMK[r["basin"]],
-                   s=LSZ[r["lead"]], alpha=0.85, edgecolors="0.3", linewidths=0.5, zorder=3)
-    ax.axhline(0, color="grey", lw=.6); ax.axvline(0, color="grey", lw=.6)
-    ax.set_xlim(-1, 1); ax.set_ylim(-1, 1); ax.set_aspect("equal")
-    ax.set_xlabel("congruencia del VIENTO uv₈₅₀ (dinámica, sin q)")
-    ax.set_ylabel("congruencia del FLUJO uvq₈₅₀ (con q)")
-    ax.set_title(f"Atribución dinámica vs humedad (ATL/MED) — {filt}", fontsize=11)
-    ax.annotate("debajo de 1:1:\nañadir q DEGRADA\n→ la culpa es la humedad", xy=(0.45, -0.55),
-                fontsize=8.5, color="0.3", ha="center")
-    leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
-           [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]),
-                   label=f"lead {l}") for l in (1, 2, 3)])
-    ax.legend(handles=leg, fontsize=8, loc="upper left")
-    figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
-    out = figd / f"toggle_moisture{suffix}.png"
+        axa.scatter(r["uv850"], r["uvq850"], c=COL[r["basin"]], marker=BMK[r["basin"]],
+                    s=LSZ[r["lead"]], alpha=0.8, edgecolors="0.3", linewidths=0.4, zorder=3)
+    axa.axhline(0, color="grey", lw=.6); axa.axvline(0, color="grey", lw=.6)
+    axa.set_xlim(-1, 1); axa.set_ylim(-1, 1); axa.set_aspect("equal")
+    axa.set_xlabel("congruencia del VIENTO uv₈₅₀ (dinámica, sin q)")
+    axa.set_ylabel("congruencia del FLUJO uvq₈₅₀ (con q)")
+    axa.set_title("(a) por celda: viento vs flujo", fontsize=11)
+    axa.annotate("debajo de 1:1:\nañadir q DEGRADA\n→ falla la humedad", xy=(0.5, -0.6),
+                 fontsize=8.5, color="0.3", ha="center")
+    lega = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
+            [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]) * 0.7,
+                    label=f"lead {l}") for l in (1, 2, 3)])
+    axa.legend(handles=lega, fontsize=7.5, loc="upper left")
+
+    # (b) barras de descomposición viento|humedad|flujo por cuenca
+    x = np.arange(len(BASINS)); width = 0.26
+    rng = np.random.default_rng(0)
+    for fi, (fk, flab, fc) in enumerate(FACTORS):
+        med = [np.median([r[fk] for r in rows if r["basin"] == b]) for b in BASINS]
+        axb.bar(x + (fi - 1) * width, med, width, color=fc, label=flab, zorder=2,
+                edgecolor="0.3", linewidth=0.5)
+        for bi, b in enumerate(BASINS):                       # celdas individuales (dispersión)
+            pts = [r[fk] for r in rows if r["basin"] == b]
+            xj = x[bi] + (fi - 1) * width + rng.uniform(-0.06, 0.06, len(pts))
+            axb.scatter(xj, pts, s=5, color="0.25", alpha=0.30, zorder=3, linewidths=0)
+    axb.axhline(0, color="grey", lw=.7)
+    axb.set_xticks(x); axb.set_xticklabels(BASINS, fontsize=11, fontweight="bold")
+    for bi, b in enumerate(BASINS):
+        axb.get_xticklabels()[bi].set_color(COL[b])
+    axb.set_ylim(-0.6, 1.0)
+    axb.set_ylabel("congruencia (mediana + celdas)")
+    axb.set_title("(b) descomposición del flujo: viento vs humedad", fontsize=11)
+    axb.legend(fontsize=8, loc="upper right")
+
+    fig.suptitle(f"F8 — atribución del fallo en ATL/MED: el viento se reproduce, la HUMEDAD no — "
+                 f"{filt}", fontsize=12)
+    out = C.repo_root() / "figures" / "diagnostic" / f"fig8_moisture_attribution{suffix}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0

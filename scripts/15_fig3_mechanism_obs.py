@@ -90,7 +90,7 @@ def main() -> int:
     # --- patrones ---
     yP, uP = U["PAC"]
     chi, chi_s = _scalar("vpot200", box("PAC", False), uP, yP, src, sig, nperm)
-    convP, convP_s = _scalar("conv850", box("PAC", True), uP, yP, src, sig, nperm)
+    mfcP, mfcP_s = _scalar("mfc850", box("PAC", True), uP, yP, src, sig, nperm)   # local uniforme
     wet = {}
     for b in ("ATL", "MED"):
         yb, ub = U[b]
@@ -110,20 +110,20 @@ def main() -> int:
     if sig:
         MP.stipple(axP, chi_s, size=1.4, step=3)
     MP.make_map_ax(axP, extent=box("PAC", False))
-    axP.set_title("PAC · gran escala — χ₂₀₀ (célula de Walker)", fontsize=10.5)
+    axP.set_title("PAC · large-scale — χ₂₀₀ (Walker cell)", fontsize=10.5)
     _hcbar(fig, mP, axP, "χ₂₀₀ (×10⁶ m² s⁻¹ / σU)", fraction=0.05, pad=0.16)
 
-    # fila 1 der: PAC local −∇·v₈₅₀ (gama PuOr, distinta)
+    # row 1 right: PAC local moisture-flux convergence (mfc850, uniform with ATL/MED)
     axPL = fig.add_subplot(top[1], projection=MP.PROJ)
-    aPL = convP * 1e6
-    mPL = MP.plot_field(axPL, aPL, kind="msl", cmap=MASS_CMAP, vmax=_pvmax(aPL))
+    aPL = mfcP * 1e8
+    mPL = MP.plot_field(axPL, aPL, kind="precip", cmap=MOIST_CMAP, vmax=_pvmax(aPL))
     if sig:
-        MP.stipple(axPL, convP_s, size=2, step=2)
+        MP.stipple(axPL, mfcP_s, size=2, step=2)
     MP.make_map_ax(axPL, extent=box("PAC", True), labels_left=False)
-    axPL.set_title("PAC · local — −∇·v₈₅₀", fontsize=9.5)
-    _hcbar(fig, mPL, axPL, "−∇·v₈₅₀ (×10⁻⁶ s⁻¹ / σU)", fraction=0.06, pad=0.16)
+    axPL.set_title("PAC · local — −∇·(qv)₈₅₀", fontsize=9.5)
+    _hcbar(fig, mPL, axPL, "−∇·(qv)₈₅₀ (×10⁻⁸ kg kg⁻¹ s⁻¹ / σU)", fraction=0.06, pad=0.16)
 
-    # fila 2: ATL | MED (grandes) — quiver flujo + shading convergencia de humedad
+    # row 2: ATL | MED — quiver of the moisture flux + shading of its convergence
     axW = []
     for col, b in enumerate(("ATL", "MED")):
         ax = fig.add_subplot(bot[col], projection=MP.PROJ); axW.append(ax)
@@ -133,11 +133,11 @@ def main() -> int:
         _quiver(ax, wet[b]["px"], wet[b]["py"], step=2)
         MP.region_box(ax, box(b, True), ec="k", lw=1.3, ls="--")
         MP.make_map_ax(ax, extent=box(b, False), labels_left=(col == 0))
-        ax.set_title(f"{b} · gran escala flujo uvq₈₅₀ + local −∇·(qv)₈₅₀", fontsize=10)
+        ax.set_title(f"{b} · large-scale flux uvq₈₅₀ + local −∇·(qv)₈₅₀", fontsize=10)
     _hcbar(fig, mW, axW, "−∇·(qv)₈₅₀ (×10⁻⁸ kg kg⁻¹ s⁻¹ / σU)", fraction=0.045, pad=0.12)
 
-    filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
-    fig.suptitle(f"F3 — mecanismo observado (ERA5), dos firmas por cuenca — {filt}", fontsize=12)
+    filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
+    fig.suptitle(f"Figure 3 — Observed mechanism (ERA5), two signatures per basin — {filt}", fontsize=12)
     suffix = "_detrend" if args.detrend else ""
     out = C.repo_root() / "figures" / "diagnostic" / f"fig3_mechanism_obs{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)

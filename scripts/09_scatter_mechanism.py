@@ -45,10 +45,10 @@ LSZ = {1: 130, 2: 80, 3: 45}                          # tamaño = lead (convenci
 MECH_CMAP = "Spectral_r"; MECH_VMIN, MECH_VMAX = -1.0, 1.0
 # métrica de mecanismo a mostrar: combinada (titular) o cada firma por separado (suplementario)
 MKEY = {"combined": "mean", "min": "min", "large": "large", "local": "local"}
-MLABEL = {"combined": "fidelidad de MECANISMO (media gran escala + local)",
-          "min": "fidelidad de MECANISMO (mínimo gran escala/local)",
-          "large": "fidelidad de mecanismo de GRAN ESCALA (congruencia)",
-          "local": "fidelidad de mecanismo LOCAL (congruencia)"}
+MLABEL = {"combined": "MECHANISM fidelity (mean large-scale + local)",
+          "min": "MECHANISM fidelity (min large-scale/local)",
+          "large": "large-scale mechanism fidelity (congruence)",
+          "local": "local mechanism fidelity (congruence)"}
 
 
 def _read(path):
@@ -93,15 +93,15 @@ def _draw_causal(ax, rows, mlabel):
     """Dibuja el enlace causal mecanismo→footprint en `ax` (IC 2D + relleno=robusto)."""
     for r in rows:
         c = COL[r["basin"]]
-        if r["mech_lo"] is not None:                          # barras de error 2D (IC95)
-            xerr = [[r["mech"] - r["mech_lo"]], [r["mech_hi"] - r["mech"]]]
-            yerr = ([[r["fp_structure"] - r["fp_lo"]], [r["fp_hi"] - r["fp_structure"]]]
-                    if r["fp_lo"] is not None else None)
-            ax.errorbar(r["mech"], r["fp_structure"], xerr=xerr, yerr=yerr, fmt="none",
-                        ecolor=c, elinewidth=0.5, alpha=0.22, zorder=2)
+        if r["mech_lo"] is not None:                          # IC95 como segmentos (lo–hi)
+            ax.plot([r["mech_lo"], r["mech_hi"]], [r["fp_structure"]] * 2, color=c,
+                    lw=0.5, alpha=0.22, zorder=2)
+        if r["fp_lo"] is not None:
+            ax.plot([r["mech"]] * 2, [r["fp_lo"], r["fp_hi"]], color=c, lw=0.5, alpha=0.22, zorder=2)
         ax.scatter(r["mech"], r["fp_structure"], marker=BMK[r["basin"]], s=LSZ[r["lead"]],
-                   facecolor=c if r["robust"] else "none", edgecolors=c, linewidths=1.0,
-                   alpha=0.9, zorder=3)
+                   facecolor=c if r["robust"] else "none",
+                   edgecolors="0.25" if r["robust"] else c,
+                   linewidths=0.8 if r["robust"] else 2.2, alpha=0.9, zorder=3)
     xs = np.array([r["mech"] for r in rows if r["passes"]])
     ys = np.array([r["fp_structure"] for r in rows if r["passes"]])
     if len(xs) > 2:
@@ -109,17 +109,17 @@ def _draw_causal(ax, rows, mlabel):
         rr = np.corrcoef(xs, ys)[0, 1]
         xx = np.linspace(xs.min(), xs.max(), 50)
         ax.plot(xx, b0 + b1 * xx, color="0.3", lw=1.4, ls="--",
-                label=f"ajuste (pasan gate): r={rr:+.2f}")
+                label=f"fit (gate-passing): r={rr:+.2f}")
     ax.axhline(0, color="grey", lw=.6); ax.axvline(0, color="grey", lw=.6)
     ax.set_xlim(-0.6, 1); ax.set_ylim(-1, 1)
     ax.set_xlabel(mlabel)
-    ax.set_ylabel("fidelidad de ESTRUCTURA del footprint (m1_structure @ÁfrOcc)")
+    ax.set_ylabel("footprint STRUCTURE fidelity (m1_structure @WAfr)")
     leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
            [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]),
                    label=f"lead {l}") for l in (1, 2, 3)] +
-           [Line2D([], [], marker="o", mfc="0.4", mec="0.4", ls="", label="relleno: media robusta"),
-            Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", label="hueco: IC media cruza 0"),
-            Line2D([], [], color="0.3", ls="--", label="ajuste (pasan gate)")])
+           [Line2D([], [], marker="o", mfc="0.4", mec="0.4", ls="", label="filled: robust mean"),
+            Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", label="open: mean CI crosses 0"),
+            Line2D([], [], color="0.3", ls="--", label="fit (gate-passing)")])
     ax.legend(handles=leg, fontsize=7, ncol=2, loc="lower right")
 
 
@@ -128,22 +128,23 @@ def _draw_coherence(ax, rows):
     ax.plot([-1, 1], [-1, 1], ls=":", color="0.6", lw=1.0, zorder=1)        # 1:1
     for r in rows:
         c = COL[r["basin"]]
-        if r["large_lo"] is not None:                          # barras de error 2D (IC95 por firma)
-            ax.errorbar(r["large"], r["local"],
-                        xerr=[[r["large"] - r["large_lo"]], [r["large_hi"] - r["large"]]],
-                        yerr=[[r["local"] - r["local_lo"]], [r["local_hi"] - r["local"]]],
-                        fmt="none", ecolor=c, elinewidth=0.5, alpha=0.22, zorder=2)
+        if r["large_lo"] is not None:                          # IC95 por firma como segmentos (lo–hi)
+            ax.plot([r["large_lo"], r["large_hi"]], [r["local"]] * 2, color=c,
+                    lw=0.5, alpha=0.22, zorder=2)
+            ax.plot([r["large"]] * 2, [r["local_lo"], r["local_hi"]], color=c,
+                    lw=0.5, alpha=0.22, zorder=2)
         ax.scatter(r["large"], r["local"], marker=BMK[r["basin"]], s=LSZ[r["lead"]],
-                   facecolor=c if r["robust"] else "none", edgecolors=c, linewidths=1.0,
-                   alpha=0.9, zorder=3)
+                   facecolor=c if r["robust"] else "none",
+                   edgecolors="0.25" if r["robust"] else c,
+                   linewidths=0.8 if r["robust"] else 2.2, alpha=0.9, zorder=3)
     ax.axhline(0, color="grey", lw=.6); ax.axvline(0, color="grey", lw=.6)
     ax.set_xlim(-1, 1); ax.set_ylim(-1, 1); ax.set_aspect("equal")
-    ax.set_xlabel("fidelidad de mecanismo de GRAN ESCALA")
-    ax.set_ylabel("fidelidad de mecanismo LOCAL")
-    ax.annotate("ambas firmas\n(mecanismo cerrado)", xy=(0.6, 0.6), fontsize=8, color="0.3",
+    ax.set_xlabel("large-scale mechanism fidelity")
+    ax.set_ylabel("local mechanism fidelity")
+    ax.annotate("both signatures\n(closed mechanism)", xy=(0.6, 0.6), fontsize=8, color="0.3",
                 ha="center")
-    ax.text(0.02, 0.02, "relleno = media robusta (IC95 ∌ 0)\nbarras = IC95 por firma "
-            "(X = gran escala, Y = local)", transform=ax.transAxes, fontsize=6.5,
+    ax.text(0.02, 0.02, "filled = robust mean (95% CI ∌ 0)\nbars = 95% CI per signature "
+            "(X = large-scale, Y = local)", transform=ax.transAxes, fontsize=6.5,
             color="0.4", va="bottom", ha="left")
 
 
@@ -151,7 +152,7 @@ def _causal(rows, figd, suffix, filt, mlabel, mtag):
     """F7 aislado (un panel): enlace causal mecanismo→footprint con IC."""
     fig, ax = plt.subplots(figsize=(7.8, 6.8))
     _draw_causal(ax, rows, mlabel)
-    ax.set_title(f"F7 — enlace causal: mecanismo → respuesta de lluvia (IC95) — {filt}", fontsize=11)
+    ax.set_title(f"Figure 7 — causal link: mechanism → rainfall response (95% CI) — {filt}", fontsize=11)
     out = figd / f"scatter_F7_causal{mtag}{suffix}.png"
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")
@@ -162,10 +163,10 @@ def _f7(rows, figd, suffix, filt, mlabel, mtag):
     """F7 de DOS paneles: (a) enlace causal mecanismo→footprint; (b) coherencia de firmas."""
     fig, (axA, axB) = plt.subplots(1, 2, figsize=(14.5, 6.6))
     _draw_causal(axA, rows, mlabel)
-    axA.set_title("(a) enlace causal: mecanismo → footprint (IC95)", fontsize=11)
+    axA.set_title("(a) causal link: mechanism → footprint (95% CI)", fontsize=11)
     _draw_coherence(axB, rows)
-    axB.set_title("(b) coherencia: gran escala vs local", fontsize=11)
-    fig.suptitle(f"F7 — síntesis del mecanismo — {filt}", fontsize=12)
+    axB.set_title("(b) coherence: large-scale vs local", fontsize=11)
+    fig.suptitle(f"Figure 7 — mechanism synthesis — {filt}", fontsize=12)
     out = figd / f"fig7_mechanism_synthesis{mtag}{suffix}.png"
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")
@@ -225,7 +226,7 @@ def main() -> int:
     print(f"join: {len(rows)} celdas (metrics {len(met)} ∩ mecanismo combinado {len(comb)})")
 
     figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
-    filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
+    filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
 
     if args.layout == "faceted":
         return _faceted(rows, figd, suffix, filt, mlabel, mtag)
@@ -245,7 +246,7 @@ def main() -> int:
     axA.axhline(0, color="grey", lw=.6)
     axA.set_xlim(0, 1); axA.set_ylim(-1, 1)
     axA.set_xlabel("skill — ACC del índice de SST de cuenca (D-10)")
-    axA.set_ylabel("fidelidad de ESTRUCTURA del footprint (m1_structure @ÁfrOcc)")
+    axA.set_ylabel("footprint STRUCTURE fidelity (m1_structure @WAfr)")
     axA.set_title("(a) M3 central + mecanismo en color")
     sm = plt.cm.ScalarMappable(cmap=MECH_CMAP,
                                norm=plt.Normalize(MECH_VMIN, MECH_VMAX))
@@ -271,14 +272,14 @@ def main() -> int:
         rr = np.corrcoef(xs, ys)[0, 1]
         xx = np.linspace(xs.min(), xs.max(), 50)
         axB.plot(xx, b0 + b1 * xx, color="0.3", lw=1.2, ls="--",
-                 label=f"ajuste (pasan gate): r={rr:+.2f}")
+                 label=f"fit (gate-passing): r={rr:+.2f}")
     axB.axhline(0, color="grey", lw=.6); axB.axvline(0, color="grey", lw=.6)
     axB.set_xlim(-0.3, 1); axB.set_ylim(-1, 1)
     axB.set_xlabel(mlabel)
-    axB.set_ylabel("fidelidad de ESTRUCTURA del footprint (m1_structure @ÁfrOcc)")
+    axB.set_ylabel("footprint STRUCTURE fidelity (m1_structure @WAfr)")
     axB.set_title("(b) enlace causal: mecanismo → respuesta de lluvia")
     legB = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
-            [Line2D([], [], color="0.3", ls="--", label="ajuste (pasan gate)")])
+            [Line2D([], [], color="0.3", ls="--", label="fit (gate-passing)")])
     axB.legend(handles=legB, fontsize=8, loc="lower right")
 
     fig.suptitle(f"Cadena de fidelidad skill → mecanismo → footprint (modo 1) — {filt}",

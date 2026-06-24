@@ -76,7 +76,7 @@ def main() -> int:
         MP.region_box(ax1, cfg["regions"][b]["box"], ec=COL[b], lw=1.6, ls="--")
         MP.make_map_ax(ax1, extent=sst_dom[b], labels_bottom=(i == 2))
         if i == 0:
-            ax1.set_title("SST homogénea (sobre U)", fontsize=10)
+            ax1.set_title("homogeneous SST (on U)", fontsize=10)
         ax1.text(-0.16, 0.5, b, transform=ax1.transAxes, rotation=90, va="center", ha="center",
                  color=COL[b], fontweight="bold", fontsize=12)
         cb1 = fig.colorbar(m1, ax=ax1, orientation="vertical", fraction=0.03, pad=0.02)
@@ -88,7 +88,7 @@ def main() -> int:
         MP.region_box(ax2, sahel, ec="k", lw=1.4, ls="-")
         MP.make_map_ax(ax2, extent=pcp_dom, labels_bottom=(i == 2), labels_left=False)
         if i == 0:
-            ax2.set_title("footprint precip (sobre U)", fontsize=10)
+            ax2.set_title("rainfall footprint (on U)", fontsize=10)
         cb2 = fig.colorbar(m2, ax=ax2, orientation="vertical", fraction=0.03, pad=0.02)
         cb2.ax.tick_params(labelsize=6); MP.fmt_cbar(cb2, decimals=1)
 
@@ -96,20 +96,20 @@ def main() -> int:
         ax3 = fig.add_subplot(gs[i, 2])
         ax3.axhline(0, color="0.7", lw=0.6)
         ax3.plot(yrs, u, color=COL[b], lw=1.6, label="U (SST)")
-        ax3.plot(yrs, v, color="0.35", lw=1.4, ls="--", label="V (precip)")
+        ax3.plot(yrs, v, color="0.35", lw=1.4, ls="--", label="V (rainfall)")
         ax3.set_xlim(yrs.min(), yrs.max())
         ax3.text(0.03, 0.95, f"rUV = {float(sc['r_uv']):+.2f}\nSCF = {100*float(sc['scf']):.0f}%",
                  transform=ax3.transAxes, va="top", ha="left", fontsize=8.5,
                  bbox=dict(boxstyle="round", fc="white", ec="0.7", alpha=0.85))
         if i == 0:
-            ax3.set_title("coeficientes U, V (modo 1)", fontsize=10)
+            ax3.set_title("expansion coefficients U, V (mode 1)", fontsize=10)
             ax3.legend(fontsize=7, loc="lower right", framealpha=0.9)
         if i == 2:
-            ax3.set_xlabel("año")
+            ax3.set_xlabel("year")
         ax3.tick_params(labelsize=7)
 
-    filt = "detrend" if args.detrend else "señal completa"
-    fig.suptitle(f"F2 — teleconexiones observadas (benchmark): SST homogénea · footprint · U/V — "
+    filt = "detrended" if args.detrend else "full signal"
+    fig.suptitle(f"Figure 2 — Observed teleconnections (benchmark): homogeneous SST | rainfall footprint | U,V — "
                  f"{filt}", fontsize=12)
     out = C.repo_root() / "figures" / "diagnostic" / f"fig2_obs_teleconnections{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)

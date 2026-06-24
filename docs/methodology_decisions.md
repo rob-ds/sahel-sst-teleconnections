@@ -172,6 +172,23 @@
 > con RdBu_r); números del fingerprint en negro. **F7 aislado** = panel (b) (enlace causal mecanismo→footprint),
 > `scripts/09_scatter_mechanism.py --layout causal` → `scatter_F7_causal.png`. Convención de tamaño global:
 > marcador más grande = menos lag.
+>
+> **2026-06-22/24 — D-18, D-20 … D-23 documentadas (lote de implementación + figura de apoyo).**
+> **D-18:** corregido el **bug del flujo de humedad no lineal** (`u'·q'`, solo el eddy de 2º orden,
+> subestimaba ATL/MED) → `q·u`/`q·v` sobre el campo pleno y luego anomalía (`scripts/03b_moisture_flux.py`);
+> la conclusión cualitativa (ATL/MED no reproducen la humedad) no cambia, pero los números honestos de
+> uvq₈₅₀/mfc₈₅₀ salen de aquí y alimentan D-17/D-21/D-23. **D-20:** **combinación de los componentes
+> ECCC/CanSIPS** (s4+s5=v3, s2+s3=v2) en un sistema operativo (lineales=media; flujo no lineal=campo pleno
+> combinado desde crudo; idx por miembro=concatenación; `scripts/03c_eccc_combine.py`) → **cubo principal =
+> 16 sistemas**, componentes sueltos al suplementario. **D-21:** **descomposición del moisture budget** de la
+> firma local `−∇·(qV)′` en termodinámico + dinámico + transitorio (Held&Soden06/Seager10), con el estado
+> medio en `scripts/03d_mean_state.py` y la figura `22_moisture_budget.py` (suplementario). **D-22:**
+> consolidado el **lenguaje visual común** de las figuras de síntesis (F4/F6/F7/F8): marcador=cuenca,
+> tamaño=lead, relleno+reborde gris=robusto/hueco=no, barras IC95, mecanismo `Spectral_r`. **D-23:** **F8 de
+> apoyo** — added-variable plot que muestra que el **sesgo de estado medio (mfc_clim=−∇·(q̄V̄)) degrada la
+> teleconexión MÁS ALLÁ del skill SST** (r parcial|ACC: PAC −0.60, ATL −0.69, MED −0.70; n=42/cuenca, leads
+> 1–3); explica el "skill ≠ fidelidad" (MED) y ancla D-19. **Pendiente** (no bloquea): test de sensibilidad
+> del gate σ-ratio/MSSS (D-19, suplementario).
 
 Leyenda de impacto:
 - 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
@@ -792,6 +809,17 @@ física documentada de cada teleconexión**, no por un argumento estadístico de
    Los cambios de dominio de ATL/MED **no rescatan** el nulo (robusto). En F6, las celdas robustas de
    la métrica titular se **resaltan con borde** (`--ic-mark border`).
 
+   > **⚠️ CORRECCIÓN (2026-06-24).** Esta tabla y la línea de medianas del punto 4 (PAC +0.68 ≫
+   > ATL +0.18 > MED −0.06) son **PRE-fix del flujo de humedad** (bug de D-18, corregido 06-22; este
+   > ADR es del 06-19). El razonamiento media-vs-mínimo **sigue válido**, pero los números de **ATL/MED
+   > cambian**: con el flujo corregido, **MED ya NO es nula** — mediana **+0.27** y **11/45 robustas**
+   > (señal completa), concentradas en 4 centros europeos (DWD/ECMWF/CMCC/UKMO); y **refuerza en
+   > detrend** (mediana **+0.43, 13/45**, n-boot=300, regenerado 06-24) → es **señal interanual**, no
+   > tendencia. ATL sube en mediana (+0.38 full / +0.49 detrend) pero **0/45 robusto** en ambas (el
+   > fallo genuino). PAC intacto (45/45). Tabla vigente y narrativa en **D-18** (corrección de impacto)
+   > y **D-23**; el contraste central pasa a **ATL (fallo real) vs PAC/MED (reproducidas, MED en los
+   > sistemas hábiles)**.
+
 6. **Toggle de atribución dinámica vs humedad** (`scripts/13_toggle_moisture.py`, suplementario):
    para ATL y MED, sobre la caja de gran escala, congruencia de **uvq₈₅₀ (flujo, con q)** vs
    **uv₈₅₀ (viento, sin q)**. Resultado contundente — **el viento se reproduce y la humedad rompe la
@@ -821,6 +849,206 @@ directa del fallo de predecibilidad a la humedad.
 
 ---
 
+## D-18 — Bug del flujo de humedad no lineal (corrección 2026-06-22)  🟥
+
+**Antes (bug).** El flujo de humedad lo construía `mechanism.build_field` como **producto de
+anomalías** `u'·q'`. Pero el flujo es **no lineal**: `(uq)' ≈ ū·q' + q̄·u' + u'q'`. El producto de
+anomalías retiene **solo el término eddy de 2º orden** `u'q'` y descarta los dos términos de
+estado medio (`ū·q'`, `q̄·u'`), que son los dominantes → **subestima sistemáticamente la
+teleconexión de humedad** de las cuencas húmedas (ATL/MED), justo donde se juega el argumento.
+
+**Después (corregido).** `scripts/03b_moisture_flux.py` calcula `q·u` y `q·v` sobre el **campo
+PLENO** (media JAS, media de ensemble en forecasts) y **luego** toma la anomalía con deriva
+corregida + regrid. Persiste `processed/<ds>/<tag>_{qu,qv}_850_lead{L}.nc` (y ERA5), que
+`mechanism` carga para `uvq850` y `mfc850`. Es el endpoint correcto para el balance de humedad
+(P−E ~ convergencia de humedad).
+
+**Impacto.** 🟥 Recalcula todas las firmas de humedad (uvq₈₅₀ gran escala y mfc₈₅₀ local) de ATL/MED
+y PAC-local, y por tanto el toggle de atribución (D-17 pt6) y el sesgo de estado medio (D-23).
+**El efecto fue MAYOR de lo estimado al corregirlo: cambia el veredicto de MED** (la nota previa "la
+conclusión cualitativa no cambia" era incorrecta). Con el flujo completo (señal completa, post-fix
+06-22) la congruencia combinada de MED pasa de mediana **−0.06 → +0.27** y de **0 → 11/45 celdas
+robustamente positivas**, concentradas en **4 centros europeos** (DWD, ECMWF, CMCC, UKMO) a leads 1–3;
+ATL sube en mediana (**+0.18 → +0.38**) pero **sigue 0/45 robusto** (CIs anchos, AEM observado no
+estacionario, D-16); PAC estable (+0.68→+0.60, 45/45). **Confirmado en la rama detrend** (regenerada
+2026-06-24, n-boot=300): MED **mejora** sin tendencia (mediana **+0.43, 13/45** robustas, núcleo
+CMCC/DWD/ECMWF) → reproducción **interanual genuina**, no aliaseada por tendencia; PAC idéntico; ATL
+nulo. **Veredicto corregido:** PAC robusto en todos; **MED reproducido por los sistemas hábiles
+(señal interanual)**; **ATL = el fallo genuino**. Detectado al hacer el test de gate D-19 (2026-06-24).
+
+---
+
+## D-20 — Combinación de los componentes ECCC/CanSIPS (D-11, 2026-06-22)  🟧
+
+**Contexto.** CanSIPS es por diseño la **combinación de 2 modelos**; el CDS los expone como sistemas
+separados (`eccc_s4`+`eccc_s5` = CanSIPSv3; `eccc_s2`+`eccc_s3` = CanSIPSv2). El **producto
+operativo es su mezcla**, no cada componente por separado → analizarlos sueltos sería irreal y
+además pseudo-replicaría ECCC (dos "sistemas" del mismo centro).
+
+**Decisión (implementada, `scripts/03c_eccc_combine.py`).** Construir el sistema combinado:
+- **Campos lineales** (anomalías processed: sst, tp, msl, u/v 200/850, q850) = **media de los 2
+  componentes** (la anomalía de la media = media de anomalías).
+- **Flujo de humedad qu/qv** (no lineal, D-18) = flujo del **campo pleno COMBINADO**
+  (`q̄_comb·ū_comb`), recomputado desde crudo (media de las medias de ensemble de los 2
+  componentes) y luego anomalía+regrid — **no** la media de los flujos por componente.
+- **Índices por miembro (M4)** = concatenación de los miembros de los 2 componentes.
+
+Los componentes sueltos quedan **excluidos del cubo principal** (`analysis_exclude`) → reservados al
+suplementario. **Cubo principal = 16 sistemas** con ECCC representado por CanSIPSv3 (primaria) /
+CanSIPSv2 (sensibilidad), coherente con la política de versiones de D-11.
+
+**Impacto.** 🟧 Hace entrar a ECCC en el cubo como producto operativo real; sin efecto sobre el resto
+de centros.
+
+---
+
+## D-21 — Descomposición del moisture budget de la fidelidad local (3 términos)  🟧
+
+**Motivación.** La firma **local** de las cuencas húmedas es `mfc850 = −∇·(qV)′`. Saber *qué término*
+sostiene o rompe esa fidelidad (¿la humedad, el viento, los transitorios?) refuerza la atribución del
+fallo. Descomposición de **Held & Soden 2006 / Seager 2010**:
+
+> `−∇·(qV)′ = −∇·(V̄·δq)` [**termodinámico**] `− ∇·(q̄·δV)` [**dinámico**] `− ∇·(δV·δq)` [**transitorio/eddy**]
+
+**Implementación.** Requiere el **estado medio climatológico** `V̄=(ū,v̄)` y `q̄`, que el preprocesado
+**no persistió** (solo anomalías) → `scripts/03d_mean_state.py` los calcula (campo pleno JAS → media
+de ensemble en forecasts → climatología baseline → regrid 1°; ECCC combinado = media de componentes;
+solo sistemas con q850, NCEP fuera del budget). La figura `scripts/22_moisture_budget.py` regresa cada
+término sobre `U(modo 1)` y mide congruencia obs↔sistema por cuenca/sistema → **4 paneles** (total + 3
+términos). PAC se incluye (su firma local también es mfc₈₅₀).
+
+**Impacto.** 🟧 Diagnóstico de atribución (complementa el toggle uvq↔uv de D-17 pt6); **suplementario**.
+
+---
+
+## D-22 — Lenguaje visual común de las figuras de síntesis (F4/F6/F7/F8)  🟩
+
+**Decisión (estilo, consolidado 2026-06-18 → 2026-06-24).** Una **gramática visual única** en todas
+las figuras escalares de síntesis, para que se lean entre sí sin releer la leyenda:
+
+- **Marcador = cuenca:** PAC `o`, ATL `s`, MED `^` (`BMK`).
+- **Tamaño = lead** (convención global **más grande = menos lag**): `LSZ = {1:130, 2:80, 3:45}` en
+  F7/F8; `{1:85, 2:45, 3:22}` en el Taylor F4.
+- **Relleno vs hueco = robustez:** **relleno con reborde gris** (`edgecolor "0.25"`, lw 0.8) = robusto
+  (IC95 del mecanismo ∌ 0 / pasa el gate ACC); **hueco** (`facecolor none`, borde = color de cuenca,
+  lw ~2) = no robusto / no pasa.
+- **Barras 95% CI** = segmentos finos (`alpha ~0.22`, color = cuenca); en F8 propagadas al espacio de
+  residuos.
+- **Color del mecanismo = `Spectral_r`** (divergente SIN blanco: ATL/MED ≈0 no se "descoloran");
+  números del fingerprint en negro. Gate por **borde/rayado** (`hatch.linewidth 0.35`).
+
+**Impacto.** 🟩 Coherencia/lectura; sin efecto científico.
+
+---
+
+## D-23 — F8 (apoyo): el sesgo de estado medio degrada la teleconexión más allá del skill SST  🟥
+
+**Tesis.** La cadena obvia es `ACC_SST → fidelidad`. La pregunta de apoyo: ¿el **sesgo de estado
+medio** aporta poder explicativo **adicional** tras controlar por el skill SST? Es la pieza que
+**explica el "skill ≠ fidelidad"** (en especial MED: pasa el gate ACC pero falla el mecanismo) y la
+contraparte de D-19 (por qué no se endurece el gate por amplitud).
+
+**Método (`scripts/24_meanstate_bias.py` → `25_fig8_meanstate_bias.py`).** Por sistema×cuenca×lead
+(1–3): sesgo área-pesado (RMSE vs ERA5) de `q̄₈₅₀`, `|V̄₈₅₀|` y **`mfc_clim = −∇·(q̄V̄)`** sobre la
+caja **local** de la cuenca; se cruza con ACC_SST, fidelidad de mecanismo (combinada) y de footprint
+(`m1_structure`), con sus IC bootstrap y el flag de robustez. **Added-variable plot** (regresión
+parcial) por cuenca: `x` = residuo del sesgo tras regresar ACC, `y` = residuo de la fidelidad tras
+regresar ACC → la pendiente/`r` parcial = aporte del sesgo **controlando** por el skill SST.
+
+**Resultado.** La **convergencia climatológica del flujo de humedad (mfc)** es la variable estrella;
+`q̄` y `|V̄|` son más débiles → suplementario. **r parcial | ACC (mfc · mecanismo):** PAC **−0.60**,
+ATL **−0.69**, MED **−0.70**; pooled −0.47 (n=42/cuenca, leads 1–3). Signo negativo consistente:
+**a más sesgo de estado medio en la convergencia de humedad, peor la fidelidad de la teleconexión,
+más allá del skill SST.**
+
+**Descomposición del sesgo (suplementario, `scripts/26_fig8supp_budget.py`).** El sesgo de mfc_clim se
+parte EXACTAMENTE (bilinealidad de q̄V̄; Held&Soden06/Seager10, **análogo de estado medio** del budget
+de anomalía de D-21) en `−∇·(V̄_obs·δq̄)` [termo] + `−∇·(q̄_obs·δV̄)` [dinámico] + `−∇·(δV̄·δq̄)`
+[transitorio] (`scripts/24_` emite `b_mfc_thermo/dyn/trans` + chequeo de cierre: residual 3·10⁻⁷;
+transitorio mediano 16% de δmfc). Matriz **cuenca × término** de added-variable plots. **Hallazgo: el
+término DINÁMICO (sesgo de viento medio δV̄) domina**, el termodinámico (δq̄) es plano — r parcial|ACC
+(mech): ATL **dinám −0.72** vs termo +0.05; MED **dinám −0.66** vs termo −0.26; PAC ambos fuertes
+(−0.59/−0.55). Lectura: **el sesgo de la circulación media estropea el entorno de convergencia** y
+rompe la teleconexión (ATL/MED). **No contradice el toggle de D-17** (allí la *humedad* rompe la
+*anomalía*/respuesta; aquí el *viento medio* sesga el *estado medio*): son dos objetos distintos
+(respuesta vs climatología) → nota explícita en el caption para evitar lectura de tensión.
+
+**Alcance.** F8 del **manuscrito principal = `mfc · mecanismo`** (una fila, titular nítido); la matriz
+de descomposición del budget y las variantes (`q`/`wind` × `mech`/`fp` + endpoint lluvia) son
+**suplementarias** (las segundas borradas a propósito de `figures/diagnostic/`, regenerables; nota en
+el docstring de `25_`).
+
+**Impacto.** 🟥 Aporta el mecanismo físico del "skill sin fidelidad" y ancla la defensa de D-19
+(la amplitud/estado medio es el eslabón, no el criterio del gate); la descomposición señala al
+**sesgo de viento medio** como término dominante.
+
+---
+
+## D-24 — Amplitud, calibración y paradoja señal-ruido (RPC): la amplitud no es criterio de gate  🟥
+
+**Contexto.** El debate del gate (D-19) y el σ-ratio bajo de MED en el Taylor (F4) dejaban abierta la
+pregunta: ¿debería la **amplitud** (σ-ratio / MSSS) entrar en el gate? Se contesta con dos análisis
+nuevos (2026-06-24): **(27)** sensibilidad del gate y **(28)** descomposición amplitud↔calibración.
+
+**Análisis.**
+- **`scripts/27_gate_sensitivity.py`** — re-aplica tres gates: `G_ACC` (actual), `G_σ` (ACC ∧ σ-ratio
+  ∈ [0.5,1.5]), `G_MSSS` (ACC ∧ MSSS>0). Endurecer por amplitud **encoge N** (ATL pierde la mitad con
+  MSSS; MED un 36% con σ) **pero el veredicto por cuenca es invariante** (mecanismo robusto: PAC ~100%,
+  ATL 0%, MED ~21–30% en los tres gates) → el resultado **no lo sostiene** el gate ACC-solo.
+- **`scripts/28_rpc_amplitude.py`** — Ratio of Predictable Components (Eade et al. 2014; Scaife &
+  Smith 2018) desde los índices POR MIEMBRO de SST de cuenca: `RPC = ACC / (σ_em/σ_mem)` (>1
+  underconfident, <1 overconfident), con IC bootstrap de años. Y la **penalización de amplitud en
+  MSSS** = `(R−a)²` (a=σ-ratio, R=ACC; MSSS=2aR−a², óptimo en a=R → R²).
+
+**Hallazgos (señal completa, IC95 de la mediana de cuenca con remuestreo de años compartido).**
+
+| cuenca | σ-ratio | RPC [IC95] | penaliz. MSSS (R−a)² | lectura |
+|---|---|---|---|---|
+| **PAC** | 1.17 | 0.93 [0.74,0.99] | 0.087 | calibrada, amplitud plena |
+| **ATL** | 0.95 | **0.60 [0.23,0.86]** | **0.268** | **overconfident robusto**: amplitud OK, señal que no verifica |
+| **MED** | **0.53** | 1.01 [0.55,1.34] | **0.011** | RPC≈1, **amplitud baja pero MSSS en el techo** |
+
+- **MED: el "problema de amplitud" es cosmético.** Su MSSS (0.352) ya está en el techo R² (0.353);
+  como a≈R, la penalización es **0.011** (≈0). El σ-ratio 0.53 asusta en el Taylor pero **no cuesta
+  skill**, y RPC≈1 dice que está calibrado → meter σ-ratio en el gate expulsaría MED **sin
+  fundamento**. La teleconexión es real (mecanismo reproducido post-fix, D-18) solo amortiguada.
+- **ATL: la mayor penalización (0.268) pero es OVERCONFIDENCE** (a≫R; RPC robusto <1) y aun calibrado
+  el techo es bajísimo (R²=0.20, apenas bate climatología) → su fallo es de **fidelidad**, no de
+  amplitud, y **no es recuperable por calibración** (por eso se descarta el ejercicio MOS).
+- **PAC: calibrada y con amplitud plena.**
+
+**Conclusión (cierra D-19).** Amplitud y skill son **ortogonales** donde importa: MED lo prueba
+(σ-ratio bajo, skill intacto, calibrable); donde la amplitud sí penaliza (ATL) es por sobreconfianza
+sin fidelidad, no recuperable. → **El gate = ACC-sola queda plenamente justificado y NO es circular.**
+El **MOS se descarta** (MED no tiene margen que recuperar; ATL no se rescata).
+
+**Figuras.** **Cuerpo: nueva F5** (tras el Taylor F4) = `fig_rpc_amplitude.png` (σ-ratio ↔ RPC, tres
+regímenes; script 28). Las F5–F8 actuales **pasan a F6–F9**. **Suplementario (S7) = TABLA** (no figura;
+decisión 2026-06-24): sensibilidad del gate (`scripts/27_` → `docs/table_S7_gate_sensitivity.md`). Caveats: n=24 → RPC ruidoso (IC anchos, MED no es
+"robustamente underconfident", solo calibrado); el sesgo de ensemble finito hace el RPC **conservador**.
+
+**Impacto.** 🟥 Reencuadra el contraste entre cuencas (**ATL = fallo de fidelidad; MED = amplitud
+calibrable; PAC = todo en su sitio**), cierra D-19 con evidencia y conecta el paper con la paradoja
+señal-ruido. Implementado 2026-06-24.
+
+**Nota — mecanismo robusto bajo gate marginal (gate ⊥ mecanismo).** En F6/F7 (señal completa) hay
+**2 celdas MED con esquina (mecanismo robusto) y hatching (no pasan gate): dwd_s21 L1 y L3**. No es
+contradicción: las dos marcas son **tests ortogonales**. El gate es **significancia de campo** del
+footprint SST→lluvia (`field_pvalue ≤ 0.05`, fracción de área significativa vía Monte Carlo) — **no**
+es el ACC del índice (por eso dwd_s21 L3, ACC 0.499, *falla* mientras dwd_s22 L3, ACC 0.486, *pasa*:
+decide el p-valor de campo, no la magnitud del ACC). La esquina es el bootstrap de **congruencia del
+puente** (gran escala + humedad). Una celda puede tener el puente reproducible y robusto mientras la
+significancia de campo del footprint completo se queda **marginalmente** corta. Los dos casos son
+**fallos por milésimas**: dwd_s21 **L1 field-p = 0.052** (+0.49 [+0.14,…]) y **L3 = 0.056** (+0.50
+[+0.06,…]); el **mismo sistema pasa holgado en L2** (field-p = 0.008). Lectura: **refuerza MED** —
+incluso en celdas que rozan el gate por abajo el mecanismo está robustamente presente; el límite es la
+significancia de campo, no el mecanismo. (El gate define la **población de los recuentos** "reproduce
+el mecanismo" y ancla el contraste de ATL "skill *con* footprint pero *sin* mecanismo", pero **no
+condiciona el cálculo del bootstrap de mecanismo**, que se computa para todas las celdas — por eso la
+esquina es visible sobre la celda rayada.)
+
+---
+
 ## Resumen para aprobar
 
 | ID  | Tema | Impacto | Recomendación | Estado |
@@ -841,7 +1069,14 @@ directa del fallo de predecibilidad a la humedad.
 | D-14 | Plan de figuras (manuscrito + suplementario) | 🟧 | Manuscrito **destilado** (7 figs: regiones, obs benchmark, mecanismo obs por cuenca a–c, cribado, footprint precip, **trayectorias faro F6**, **heatmap bivariado F7**) + suplementario = **cubo completo** + robustez. Mecanismo de sistemas = escalar en manuscrito, mapas en supp. Ver `docs/figure_plan.md` | ✅ **APROBADA** (2026-06-15) · F6/F7 abiertas |
 | D-15 | Datasets observacionales de referencia | 🟧 | Primarios: SST = **OISST v2.1** (mejor para el Med), precip = **GPCC** (gauge puro, árbitro independiente). Twins de robustez **opcionales y al mismo nivel**: ERSSTv5/HadISST (SST) y CHIRPS (precip). No convergencia con MATLAB | ✅ **APROBADA** (2026-06-15) · ✅ primarios descargados |
 | D-16 | Preprocesado (D-9) y convenciones de análisis | 🟥 | Adaptadores→pipeline uniforme→`processed` **neutro** (anomalías físicas con deriva corregida `(start,lead)`+spread, 1°). **REVISADO 2026-06-17 (predecibilidad operativa):** high-pass Butterworth **DESCARTADO** (`filtfilt` acausal → irrealizable operativamente; borra predecibilidad por tendencia; agresivo en 24 yr). **PRIMARIO = señal completa (sin filtrar, sin detrend)** en ACC y MCA; **detrend lineal ON = suplemento de atribución**; salvaguarda de contaminación por tendencia en el MCA. Precip estandarizada (z-score/punto); EC unit-variance; regresión sobre campo-como-entra. Baseline 1993–2016. Regrid conservativo precip/bilineal resto | ✅ **APROBADA** (2026-06-16) · **REVISADA** (2026-06-17) · ⏳ implementar |
+| D-19 | Criterio del gate de SST: ¿solo ACC, o también amplitud (σ-ratio/MSSS)? | 🟧 | **Gate = ACC (fase del forzamiento)**, se mantiene. Razones: (i) la ACC mide la **predictibilidad del forzamiento** (lo no-corregible); la **amplitud (σ-ratio) es calibrable** (MOS/escalado); (ii) la **fidelidad de la teleconexión se mide con coeficientes de expansión U,V normalizados → insensible a amplitud por construcción**, luego meter σ-ratio en el gate sería incoherente con la métrica aguas abajo; (iii) endurecer el gate por amplitud **expulsaría a MED y borraría el contraste central** (MED pasa ACC pero falla el mecanismo → "skill sin mecanismo", explicado por el sesgo de estado medio, F8): sería **circular**. El **σ-ratio bajo de MED es diagnóstico, no criterio** → se reporta en texto; la *predictive skill* de lluvia (amplitud real) penaliza y es **resultado a reportar**, no filtro. Sensibilidad: re-correr con gate alternativo (σ-ratio∈[0.5,1.5] o MSSS>umbral) y mostrar que la fidelidad **no cambia** → **suplementario** | ✅ **DECIDIDA** (2026-06-24) · ✅ **test de sensibilidad HECHO** (`scripts/27_`, S7): veredicto por cuenca **invariante al gate** (PAC ~100%/ATL 0%/MED ~21–30% robusto en ACC, ACC+σ, ACC+MSSS). Reforzada por D-24 (amplitud ortogonal al skill) |
+| D-20 | Combinación de los componentes ECCC/CanSIPS | 🟧 | CanSIPS = mezcla de 2 modelos que el CDS expone sueltos (s4+s5=v3, s2+s3=v2); el producto operativo es la combinación. **Lineales** = media de componentes; **flujo de humedad** (no lineal) = campo pleno **combinado** recomputado desde crudo; **idx por miembro** = concatenación. Componentes sueltos → `analysis_exclude` (suplementario). Cubo principal = **16 sistemas** (`scripts/03c_eccc_combine.py`) | ✅ **IMPLEMENTADO** (2026-06-22) |
+| D-21 | Descomposición del moisture budget de la fidelidad local (3 términos) | 🟧 | `−∇·(qV)′ = −∇·(V̄·δq)` [termo] `− ∇·(q̄·δV)` [dinámico] `− ∇·(δV·δq)` [transitorio] (Held&Soden06/Seager10). Necesita el estado medio `V̄,q̄` (no persistido) → `scripts/03d_mean_state.py`; figura `22_moisture_budget.py` (4 paneles, congruencia obs↔sistema por término). Atribución de qué término sostiene/rompe la convergencia local → **suplementario** | ✅ **IMPLEMENTADO** (2026-06-22) |
+| D-22 | Lenguaje visual común de las figuras de síntesis (F4/F6/F7/F8) | 🟩 | Gramática única: **marcador=cuenca** (o/s/^); **tamaño=lead** (+ grande = − lag, `LSZ`); **relleno+reborde gris=robusto / hueco=no** (IC95 ∌ 0 / pasa gate); **barras 95% CI** finas (color cuenca); **mecanismo=`Spectral_r`** (sin blanco), números en negro; gate por borde/rayado | ✅ **CONSOLIDADO** (2026-06-18 → 06-24) |
+| D-23 | F8 (apoyo): el sesgo de estado medio degrada la teleconexión más allá del skill SST | 🟥 | Added-variable plot por cuenca: sesgo de estado medio (`q̄`, `|V̄|`, **`mfc_clim=−∇·(q̄V̄)`**) residualizado vs ACC frente a la fidelidad residualizada vs ACC. **mfc** = variable estrella (q̄/wind → supp). **r parcial \| ACC (mfc·mecanismo): PAC −0.60, ATL −0.69, MED −0.70**, pooled −0.47 (n=42/cuenca, leads 1–3). Explica el "skill ≠ fidelidad" (MED) y ancla D-19. **Descomposición del sesgo** (Held&Soden06, análogo estado medio de D-21; matriz cuenca×término, `scripts/26_`): el término **DINÁMICO (δV̄) domina** (ATL −0.72 vs termo +0.05; MED −0.66 vs −0.26), cierre exacto, transitorio ~16%; no contradice el toggle de D-17 (anomalía vs estado medio). F8 principal = `mfc·mecanismo` (1 fila); descomposición+variantes = supp (`scripts/24_,25_,26_`) | ✅ **IMPLEMENTADO** (2026-06-24) |
+| D-24 | Amplitud, calibración y paradoja señal-ruido (RPC): la amplitud no es criterio de gate | 🟥 | Gate sensitivity (`scripts/27_`): veredicto por cuenca **invariante** a ACC/ACC+σ/ACC+MSSS. RPC (Eade14/Scaife&Smith18, `scripts/28_`, índices por miembro): **ATL overconfident robusto** (RPC 0.60 [0.23,0.86], σ-ratio OK → fallo de fidelidad, no de amplitud); **MED RPC≈1, σ-ratio 0.53 pero MSSS en el techo** (penaliz. (R−a)²=0.011 → amplitud cosmética/calibrable); **PAC calibrada**. Cierra D-19 (amplitud ortogonal al skill, gate ACC-solo justificado, NO circular). **MOS descartado** (MED sin margen, ATL no recuperable). **Cuerpo: nueva F5** (tras Taylor; F5–F8→F6–F9); gate-sensitivity → S7 | ✅ **IMPLEMENTADO** (2026-06-24) |
 | D-17 | Mecanismo de DOS firmas (gran escala + local) y atribución a la humedad | 🟥 | Dos firmas por cuenca respaldadas por bibliografía, **sin jerarquía**; la variable matcha el TIPO: **PAC dinámico** (χ₂₀₀ / −∇·v₈₅₀, sin q); **ATL/MED húmedos** (uvq₈₅₀ / −∇·(qv)₈₅₀, q en ambas). conv850/mfc850 por diferencias finitas (850 cae bajo tierra → no windspharm). Dominios: ATL gran escala −40W (AEM oriental), MED `[-10,35,12,40]` (Rowell/Gaetani; vieja `[-20,45,5,47]` en recámara=sensibilidad). **Métrica combinada = MEDIA titular** (decidido por bootstrap combinado: el mínimo lo tumba la firma local ruidosa, PAC 5/54 vs media 51/54 robustas); mín/large/local al suplementario, borde=robusta. **Toggle uvq850↔uv850**: viento reproducido, q rompe → la culpa es la HUMEDAD (ATL Δq +0.38; MED Δq +0.68). Scatter de coherencia (gran escala vs local) | ✅ **APROBADA** (2026-06-19) · **IMPLEMENTADA** (`config`, `mechanism.py`, `scripts/08_–14_`) |
+| D-18 | Bug del flujo de humedad no lineal | 🟥 | El flujo `(uq)'` se calculaba como producto de anomalías `u'·q'` (solo el eddy de 2º orden) → **subestimaba** la teleconexión de humedad ATL/MED. **Corregido:** `q·u`/`q·v` sobre el **campo pleno** y luego anomalía+deriva+regrid (`scripts/03b_moisture_flux.py`). Conclusión cualitativa intacta; números honestos de uvq₈₅₀/mfc₈₅₀ salen de aquí | ✅ **CORREGIDO** (2026-06-22) · alimenta D-17/D-21/D-23 |
 
 **Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
 empezar: el core (`src/sahelsst/core/`) con tests contra referencias MATLAB —documentando las

@@ -25,19 +25,23 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+plt.rcParams["hatch.linewidth"] = 0.35      # diagonales finas (gate ACC)
+plt.rcParams["axes.linewidth"] = 0.6        # recuadros de panel finos
+
 from sahelsst import config as C
 from sahelsst.analysis import mechanism as ME
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
+BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca (concordancia con F7)
 # Spectral_r: divergente SIN blanco (azul=−, verde-amarillo≈0, rojo=+) → todo coloreado
 MECH_CMAP = "Spectral_r"; MECH_VMIN, MECH_VMAX = -1.0, 1.0
 # métrica de mecanismo a mostrar: combinada (titular) o cada firma por separado (suplementario)
 MKEY = {"combined": "mean", "min": "min", "large": "large", "local": "local"}
-MLABEL = {"combined": "fidelidad de MECANISMO (media gran escala + local)",
-          "min": "fidelidad de MECANISMO (mínimo gran escala/local)",
-          "large": "fidelidad de mecanismo de GRAN ESCALA (congruencia)",
-          "local": "fidelidad de mecanismo LOCAL (congruencia)"}
+MLABEL = {"combined": "MECHANISM fidelity (mean large-scale + local)",
+          "min": "MECHANISM fidelity (min large-scale/local)",
+          "large": "large-scale mechanism fidelity (congruence)",
+          "local": "local mechanism fidelity (congruence)"}
 # convención GLOBAL de tamaño: más grande = menos lag (lead 1 mayor, encoge con el lag)
 SZ = {1: 130, 2: 80, 3: 40}          # nube (puntos individuales, opacos)
 MSZ = {1: 340, 2: 240, 3: 150}       # rombo del multi-modelo medio (con transparencia)
@@ -48,7 +52,11 @@ def _read(path):
 
 
 def _robust_set(mdir, suffix, metric):
-    """Celdas ROBUSTAS (IC del mecanismo NO cruza 0) según la métrica mostrada.
+    """Celdas ROBUSTAS = mecanismo robustamente POSITIVO (IC95 entero > 0) según la métrica mostrada.
+
+    Se exige `lo > 0` (no solo `crosses_zero == 0`): "no cruza 0" incluiría celdas robustamente
+    NEGATIVAS (reproducen el mecanismo AL REVÉS), que no deben marcarse como robustas. Hoy ambos
+    criterios coinciden (no hay celdas robustamente negativas), pero `lo > 0` lo blinda.
 
     combined(media)/min → bootstrap COMBINADO (remuestreo compartido, IC propio de la métrica);
     large/local → bootstrap por firma. Si falta el CSV necesario, devuelve None (sin marca).
@@ -58,51 +66,75 @@ def _robust_set(mdir, suffix, metric):
         if not p.exists():
             print("  [aviso] falta mechanism_boot_combined → sin marca de robustez")
             return None
-        col = "mean_crosses_zero" if metric == "combined" else "min_crosses_zero"
-        return {(r["system"], r["basin"], int(r["lead"])) for r in _read(p) if int(r[col]) == 0}
+        lo = "mean_lo" if metric == "combined" else "min_lo"
+        return {(r["system"], r["basin"], int(r["lead"])) for r in _read(p) if float(r[lo]) > 0}
     p = mdir / f"mechanism_boot{'' if metric == 'large' else '_local'}{suffix}.csv"
     if not p.exists():
         print("  [aviso] falta el bootstrap por firma → sin marca de robustez")
         return None
-    return {(r["system"], r["basin"], int(r["lead"])) for r in _read(p) if int(r["crosses_zero"]) == 0}
+    return {(r["system"], r["basin"], int(r["lead"]))
+            for r in _read(p) if float(r["mech_congruence_lo"]) > 0}
 
 
-def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False):
-    """Nube (todos los modelos×leads, tamaño=lead) + flecha del multi-modelo medio L1→L3."""
+def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False,
+             robust=None, mark="desat", bic=None):
+    """Nube (todos los modelos×leads, tamaño=lead) + flecha del multi-modelo medio L1→L3.
+
+    Con mark='desat' las celdas NO robustas (IC del mecanismo cruza 0) se agrisan; solo las
+    robustas conservan el color del mecanismo → la robustez domina visualmente."""
     from matplotlib.lines import Line2D
-    for (b, _), pts in traj.items():
+    desat = (robust is not None and mark == "desat")
+    for (b, sys_), pts in traj.items():
         if b != basin:
             continue
-        for (ld, x, y, mc) in pts:
-            ax.scatter(x, y, s=SZ[ld], c=[mc], cmap=cmap, norm=norm, alpha=0.9,
-                       edgecolors="0.35", linewidths=0.5, zorder=2)
+        for (ld, x, y, mc, _s) in pts:
+            is_rob = (not desat) or ((sys_, basin, ld) in robust)
+            if is_rob:
+                ax.scatter(x, y, s=SZ[ld], c=[mc], cmap=cmap, norm=norm, marker=BMK[basin],
+                           alpha=0.95, edgecolors="0.2", linewidths=0.7, zorder=3)
+            else:                                # no robusta → hueco, circunferencia coloreada
+                ax.scatter(x, y, s=SZ[ld], marker=BMK[basin], facecolors="none",
+                           edgecolors=[cmap(norm(mc))], linewidths=2.2, alpha=0.95, zorder=2)
     mean = []
     for ld in (1, 2, 3):
         cs = [p for (b, _), v in traj.items() if b == basin for p in v if p[0] == ld]
-        if cs:
-            mean.append((ld, np.mean([c[1] for c in cs]), np.mean([c[2] for c in cs]),
-                         np.mean([c[3] for c in cs])))
+        if not cs:
+            continue
+        ic = None
+        if bic is not None:
+            rows = [bic[(c[4], basin, ld)] for c in cs if (c[4], basin, ld) in bic]
+            if rows:
+                ic = tuple(np.mean([r[k] for r in rows]) for k in range(4))  # axlo,axhi,aylo,ayhi
+        mean.append((ld, np.mean([c[1] for c in cs]), np.mean([c[2] for c in cs]),
+                     np.mean([c[3] for c in cs]), ic))
     mx = [m[1] for m in mean]; my = [m[2] for m in mean]
     ax.plot(mx, my, "-", color="0.2", lw=2.4, alpha=0.6, zorder=4, solid_capstyle="round")
     if len(mean) >= 2:
         ax.annotate("", xy=(mx[-1], my[-1]), xytext=(mx[-2], my[-2]),
                     arrowprops=dict(arrowstyle="-|>", color="0.2", lw=2.4, alpha=0.6,
                                     mutation_scale=20), zorder=4)
-    for (ld, x, y, mc) in mean:
+    for (ld, x, y, mc, ic) in mean:
+        if ic is not None:        # IC año-bootstrap de la media (x=ACC, y=estructura)
+            ax.errorbar(x, y, xerr=[[max(0, x - ic[0])], [max(0, ic[1] - x)]],
+                        yerr=[[max(0, y - ic[2])], [max(0, ic[3] - y)]], fmt="none",
+                        ecolor="0.25", elinewidth=1.0, capsize=2.5, alpha=0.75, zorder=6)
         ax.scatter(x, y, s=MSZ[ld], c=[mc], cmap=cmap, norm=norm, marker="D", alpha=0.5,
                    edgecolors="k", linewidths=1.6, zorder=7)
         ax.annotate(f"L{ld}", (x, y), fontsize=8.5, fontweight="bold",
                     xytext=(7, 7), textcoords="offset points", zorder=8)
     ax.axhline(0, color="grey", lw=.6)
     ax.set_xlim(0, 1); ax.set_ylim(-1, 1)
-    ax.set_xlabel("skill — ACC índice SST")
+    ax.set_xlabel("skill — SST index ACC")
     if ylabel:
-        ax.set_ylabel("fidelidad de ESTRUCTURA\ndel footprint (m1_structure)")
+        ax.set_ylabel("footprint STRUCTURE fidelity\n(m1_structure)")
     if legend:
         leg = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(SZ[l]),
                        label=f"lead {l}") for l in (1, 2, 3)] +
                [Line2D([], [], marker="D", mfc="0.6", mec="k", ls="", ms=10, alpha=0.6,
-                       label="multi-modelo medio")])
+                       label="multi-model mean")])
+        if desat:
+            leg.append(Line2D([], [], marker="o", mfc="none", mec="0.3", mew=2.2, ls="", ms=9,
+                              label="not robust (hollow)"))
         ax.legend(handles=leg, fontsize=7, loc="lower right", framealpha=0.9)
 
 
@@ -129,23 +161,39 @@ def _fingerprint(ax, basin, cell, systems, cmap, norm, *, ylabels=False,
                 Z[i, j] = cell[(s, basin, ld)][0]
     cmap = cmap.copy(); cmap.set_bad("0.9")     # gris claro = celda ausente (≠ blanco de valor 0)
     ax.imshow(Z, cmap=cmap, norm=norm, aspect="auto")
+    desat = (robust is not None and mark == "desat")
     for i, s in enumerate(systems):
         for j, ld in enumerate((1, 2, 3)):
             if (s, basin, ld) not in cell:
                 continue
             val, passes = cell[(s, basin, ld)]
-            if not passes:                       # no pasa gate ACC → tapa gris (conserva nº)
-                ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, facecolor="0.65",
-                                           alpha=0.75, ec="none", zorder=2))
             is_rob = robust is not None and (s, basin, ld) in robust
-            if robust is not None and mark == "greynum":
-                txtcol = "k" if is_rob else "0.5"        # robustas en negro, resto gris
-            else:
+            if desat:
+                # color pleno SIEMPRE (barra con sentido) + borde negro uniforme. ROBUSTA → sello
+                # triangular en la esquina superior derecha. Hatch diagonal = NO pasa gate ACC.
+                ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fill=False,
+                                           edgecolor="k", linewidth=0.6, zorder=4))
+                if not passes:
+                    ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fill=False, hatch="/////",
+                                               edgecolor="k", linewidth=0, zorder=3.5))
+                if is_rob:
+                    t = 0.34                      # sello = triángulo de la esquina sup. derecha
+                    ax.add_patch(plt.Polygon([(j + .5 - t, i - .5), (j + .5, i - .5),
+                                              (j + .5, i - .5 + t)], closed=True,
+                                             facecolor="k", edgecolor="none", zorder=5))
                 txtcol = "k"
-                if is_rob:                                # robusta → resaltar (borde por defecto)
-                    _mark_cell(ax, j, i, mark)
-            ax.text(j, i, f"{val:+.2f}", ha="center", va="center", fontsize=6,
-                    color=txtcol, zorder=3)
+            else:
+                if not passes:                   # no pasa gate ACC → tapa gris (conserva nº)
+                    ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, facecolor="0.65",
+                                               alpha=0.75, ec="none", zorder=2))
+                if robust is not None and mark == "greynum":
+                    txtcol = "k" if is_rob else "0.5"    # robustas en negro, resto gris
+                else:
+                    txtcol = "k"
+                    if is_rob:                            # robusta → resaltar (borde)
+                        _mark_cell(ax, j, i, mark)
+            ax.text(j, i, f"{val:+.2f}", ha="center", va="center", fontsize=8.5,
+                    color=txtcol, zorder=5)
     ax.set_xticks([0, 1, 2]); ax.set_xticklabels(["L1", "L2", "L3"], fontsize=8)
     ax.set_yticks(range(len(systems)))
     ax.set_yticklabels([s if ylabels else "" for s in systems], fontsize=7)
@@ -160,18 +208,34 @@ def main() -> int:
     ap.add_argument("--cmap", default=MECH_CMAP, help="colormap del mecanismo (prueba de estilo)")
     ap.add_argument("--metric", choices=["combined", "min", "large", "local"], default="combined",
                     help="combined=media; min=mínimo (titular candidato); large/local=cada firma")
-    ap.add_argument("--ic-mark", choices=["border", "hatch", "asterisk", "greynum", "none"],
-                    default="border", help="resalte de celdas ROBUSTAS (IC del mecanismo no cruza 0)")
+    ap.add_argument("--ic-mark", choices=["desat", "border", "hatch", "asterisk", "greynum", "none"],
+                    default="desat", help="encoding de ROBUSTEZ (IC del mecanismo no cruza 0); "
+                    "desat=agrisa las no robustas (canónico), border=borde en robustas")
     args = ap.parse_args()
 
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
     mtag = "" if args.metric == "combined" else f"_{args.metric}"
-    imtag = "" if args.ic_mark == "border" else f"_{args.ic_mark}"   # border = canónico
+    imtag = "" if args.ic_mark == "desat" else f"_{args.ic_mark}"   # desat = canónico
     mdir = C.data_dir("interim", cfg) / "metrics"
     met = {(r["system"], r["basin"], r["lead"]): r for r in _read(mdir / f"metrics{suffix}.csv")}
     comb = ME.combined_mechanism(cfg, detrend=args.detrend)   # gran escala + local + media
     robust = _robust_set(mdir, suffix, args.metric) if args.ic_mark != "none" else None
+
+    # IC año-bootstrap por sistema (x=acc_index, y=m1_structure) → para el IC de los rombos
+    bic = {}
+    bpath = mdir / f"bootstrap{suffix}.csv"
+    if bpath.exists():
+        for r in _read(bpath):
+            try:
+                bic[(r["system"], r["basin"], int(r["lead"]))] = (
+                    float(r["acc_index_lo"]), float(r["acc_index_hi"]),
+                    float(r["m1_structure_lo"]), float(r["m1_structure_hi"]))
+            except (ValueError, KeyError):
+                pass
+    else:
+        print("  [aviso] falta bootstrap.csv → rombos sin IC")
+        bic = None
 
     # agrupar por (cuenca, sistema) → trayectoria; y lookup plano por celda (mech + gate)
     traj = {}
@@ -182,14 +246,14 @@ def main() -> int:
         sys_, basin, lead = k[0], k[1], int(k[2])
         mc = comb[k][MKEY[args.metric]]
         traj.setdefault((basin, sys_), []).append(
-            (lead, float(m["acc_index"]), float(m["m1_structure"]), mc))
+            (lead, float(m["acc_index"]), float(m["m1_structure"]), mc, sys_))
         cell[(sys_, basin, lead)] = (mc, m["acc_passes"] == "True")
     for v in traj.values():
         v.sort()
     systems = sorted({s for (_, s) in traj})
 
     figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
-    filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
+    filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
     cmap = plt.get_cmap(args.cmap); norm = plt.Normalize(MECH_VMIN, MECH_VMAX)
     ctag = "" if args.cmap == MECH_CMAP else f"_{args.cmap}"   # tag de prueba de estilo
 
@@ -198,7 +262,8 @@ def main() -> int:
         gs = fig.add_gridspec(2, 3, height_ratios=[1, 1.55], hspace=0.16, wspace=0.1)
         for j, basin in enumerate(BASINS):
             axs = fig.add_subplot(gs[0, j])
-            _scatter(axs, basin, traj, cmap, norm, ylabel=(j == 0), legend=(j == 0))
+            _scatter(axs, basin, traj, cmap, norm, ylabel=(j == 0), legend=(j == 0),
+                     robust=robust, mark=args.ic_mark, bic=bic)
             axs.set_title(basin, fontsize=12, color=COL[basin], fontweight="bold")
             axf = fig.add_subplot(gs[1, j])
             _fingerprint(axf, basin, cell, systems, cmap, norm, ylabels=(j == 0),
@@ -206,21 +271,21 @@ def main() -> int:
         sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
         cb = fig.colorbar(sm, ax=fig.axes, fraction=0.016, pad=0.02)
         cb.set_label(MLABEL[args.metric], size=9)
-        fig.suptitle(f"F6: trayectorias (arriba) + valores por sistema (abajo) — "
-                     f"mecanismo {args.metric} — {filt}", fontsize=13)
-        out = figd / f"trajectories_fingerprint{mtag}{imtag}{suffix}{ctag}.png"
+        fig.suptitle(f"Figure 6: trajectories (top) + per-system values (bottom) — "
+                     f"{args.metric} mechanism — {filt}", fontsize=13)
+        out = figd / f"fig6_trajectories_fingerprint{mtag}{imtag}{suffix}{ctag}.png"
     else:
         fig, axes = plt.subplots(1, 3, figsize=(16, 5.6), sharex=True, sharey=True)
         for ax, basin in zip(axes, BASINS):
             _scatter(ax, basin, traj, cmap, norm, ylabel=(basin == BASINS[0]),
-                     legend=(basin == BASINS[0]))
+                     legend=(basin == BASINS[0]), robust=robust, mark=args.ic_mark, bic=bic)
             ax.set_title(basin, fontsize=12, color=COL[basin], fontweight="bold")
         sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
         cb = fig.colorbar(sm, ax=axes, fraction=0.022, pad=0.015)
         cb.set_label(MLABEL[args.metric], size=9)
-        fig.suptitle(f"F6 (trayectorias faro): deriva con el lead en skill×footprint — {filt}",
+        fig.suptitle(f"Figure 6 (lighthouse trajectories): drift with lead in skill×footprint — {filt}",
                      fontsize=13)
-        out = figd / f"trajectories{mtag}{suffix}.png"
+        out = figd / f"fig6_trajectories{mtag}{suffix}.png"
 
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")
