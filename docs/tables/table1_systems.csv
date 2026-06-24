@@ -1,0 +1,18 @@
+centre,model,role,ensemble,note,excluded
+BoM,ACCESS-S2,primary,27,,False
+CMCC,SPS4 (CMCC-CM3),primary,30,,False
+CMCC,SPS3.5 (CMCC-CM2),sensitivity,40,,False
+DWD,GCFS2.2,primary,30,,False
+DWD,GCFS2.1,sensitivity,30,,False
+ECCC,CanSIPSv3 (CanESM5.1 + GEM5.2-NEMO),primary,20 + 20 (combinados),2 componentes combinados (D-11),False
+ECCC,CanSIPSv2 (CanCM4i + GEM-NEMO),sensitivity,10 + 10 (combinados),2 componentes combinados (D-11),False
+ECMWF,SEAS5.1,primary,25,,False
+ECMWF,SEAS5,sensitivity,25,,False
+JMA,CPS4,primary,10,,False
+JMA,CPS3,sensitivity,10,,False
+Météo-France,System9 (ARPEGE6.5/NEMO4.2),primary,31,,False
+Météo-France,System8 (ARPEGE6.4/NEMO3.6),sensitivity,25,,False
+NCEP,CFSv2,primary,24,sin q850 (mecanismo de humedad no evaluable); reforecast dedicado 1993-2010; 2011-2016 = forecasts en tiempo real reutilizados,False
+NorCPM1,norcpm1,research,~30,reforecast ~1985-2016; ref. climatológica 1982-2016 -> tope en 2016 (coherente),False
+UKMO,GloSea6-GC5.1,primary,28,EXCLUIDO (no forma JAS a leads 1–3),True
+UKMO,GloSea6-GC3.2,sensitivity,28,,False

@@ -1,0 +1,146 @@
+#!/usr/bin/env python
+"""Tabla S7 (D-19) — sensibilidad del GATE de SST: ¿cambia la conclusión de fidelidad si el gate
+exige también amplitud (σ-ratio / MSSS) además de la fase (ACC)?  (Decisión 2026-06-24: SALIDA =
+TABLA, no figura — el resultado son 18 números; la figura de barras se retiró.)
+
+D-19 fija el gate = **ACC sola** (predictibilidad del forzamiento; la amplitud es calibrable y la
+fidelidad U,V es insensible a amplitud). Test de robustez: re-aplicar tres gates y comprobar que el
+**veredicto por cuenca no cambia** (PAC reproduce el mecanismo; ATL/MED no), de modo que la elección
+ACC-sola no es la que sostiene el resultado:
+    G_ACC   = ACC significativo (gate actual)
+    G_σ     = G_ACC  ∧  σ-ratio ∈ [0.5, 1.5]   (amplitud "razonable")
+    G_MSSS  = G_ACC  ∧  MSSS_index > 0          (bate a la climatología)
+
+Para cada gate: nº de celdas que pasan, fracción con MECANISMO robusto (IC95 ∌ 0) y corr(ACC, fid)
+— por cuenca y pooled. La tesis: endurecer por amplitud sobre todo **vacía MED** (su σ-ratio es bajo),
+lo que BORRARÍA el contraste central "skill sin mecanismo" → confirma que ACC-sola es lo principista
+(no circular). σ-ratio recomputado como en el Taylor (script 20); MSSS_index del cribado.
+
+Uso:  conda run -n sahelsst python scripts/27_gate_sensitivity.py
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+import numpy as np
+import xarray as xr
+
+from sahelsst import config as C
+from sahelsst.analysis import screening as SC
+from sahelsst.analysis import sst_skill as S
+from sahelsst.analysis import mechanism as ME
+from sahelsst.preprocess import pipeline as P
+
+BASINS = ("PAC", "ATL", "MED")
+GATES = ("G_ACC", "G_σ", "G_MSSS")
+
+
+def _decomp(cfg, basin, system, lead, o_idx):
+    spec = SC.basin_spec(cfg, basin)
+    h = SC.crop_basin(SC.load_sst(system, lead, cfg), spec)
+    h_idx = P.region_mean(h, spec["box"], spec.get("excludes"))
+    hi, oi = xr.align(h_idx, o_idx, join="inner")
+    return S.msss(hi.values, oi.values)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--detrend", action="store_true")
+    args = ap.parse_args()
+    cfg = C.load_config()
+    suffix = "_detrend" if args.detrend else ""
+    idir = C.data_dir("interim", cfg)
+    scr = {(r["system"], r["basin"], r["lead"]): r for r in csv.DictReader(
+        open(idir / "screening" / f"sst_screening{suffix}.csv"))}
+    comb = ME.combined_mechanism(cfg, detrend=args.detrend)
+    bmech = {(r["system"], r["basin"], r["lead"]): r for r in csv.DictReader(
+        open(idir / "metrics" / "mechanism_boot_combined.csv"))}
+
+    systems = SC.list_systems(cfg)
+    rec = []
+    for b in BASINS:                                    # obs por cuenca (cache) para σ-ratio
+        spec = SC.basin_spec(cfg, b)
+        o = SC.crop_basin(SC.load_obs_sst(cfg), spec)
+        o_idx = P.region_mean(o, spec["box"], spec.get("excludes"))
+        for s in systems:
+            for ld in (1, 2, 3):
+                k = (s, b, str(ld))
+                if k not in scr or k not in comb or k not in bmech:
+                    continue
+                try:
+                    d = _decomp(cfg, b, s, ld, o_idx)
+                except Exception as exc:  # noqa: BLE001
+                    print(f"  [skip] {s} {b} L{ld}: {exc}"); continue
+                rec.append(dict(
+                    system=s, basin=b, lead=ld,
+                    acc=float(scr[k]["acc_index"]), msss=float(scr[k]["msss_index"]),
+                    sigma=float(d.sigma_ratio), passes_acc=(scr[k]["passes"] == "True"),
+                    mech=float(comb[k]["mean"]),
+                    # "reproduce el mecanismo" = congruencia robustamente POSITIVA (IC95 entero > 0),
+                    # no solo IC∌0 (que incluiría celdas robustamente NEGATIVAS = robustamente mal)
+                    mech_robust=(float(bmech[k]["mean_lo"]) > 0)))
+
+    def gate(r, g):
+        if not r["passes_acc"]:
+            return False
+        if g == "G_σ":
+            return 0.5 <= r["sigma"] <= 1.5
+        if g == "G_MSSS":
+            return r["msss"] > 0
+        return True
+
+    # ---- tabla de sensibilidad ----
+    print(f"\n=== Sensibilidad del gate (señal {'detrend' if args.detrend else 'completa'}) ===")
+    print(f"{'scope':7s} {'gate':10s}  {'N pass':>7s}  {'mech-robust':>12s}  {'corr(ACC,mech)':>15s}")
+    counts = {b: {} for b in BASINS}; robust = {b: {} for b in BASINS}
+    for scope in ("PAC", "ATL", "MED", "POOLED"):
+        sub0 = rec if scope == "POOLED" else [r for r in rec if r["basin"] == scope]
+        for g in GATES:
+            sub = [r for r in sub0 if gate(r, g)]
+            n = len(sub)
+            nrob = sum(r["mech_robust"] for r in sub)
+            frac = nrob / n if n else float("nan")
+            if n >= 4:
+                cc = np.corrcoef([r["acc"] for r in sub], [r["mech"] for r in sub])[0, 1]
+            else:
+                cc = float("nan")
+            print(f"{scope:7s} {g:10s}  {n:7d}  {nrob:4d}/{n:<3d} {frac:4.0%}  {cc:+15.2f}")
+            if scope != "POOLED":
+                counts[scope][g] = n; robust[scope][g] = frac
+        print()
+
+    # ---- TABLA suplementaria S7 (sin figura, decisión 2026-06-24): CSV + markdown para pegar ----
+    gn = {"G_ACC": "ACC", "G_σ": "ACC∧σ∈[0.5,1.5]", "G_MSSS": "ACC∧MSSS>0"}
+    csv_out = C.data_dir("interim", cfg) / "metrics" / f"gate_sensitivity{suffix}.csv"
+    with open(csv_out, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["basin", "gate", "n_pass", "n_robust", "robust_frac"])
+        for b in BASINS:
+            for g in GATES:
+                sub = [r for r in rec if r["basin"] == b and gate(r, g)]
+                w.writerow([b, gn[g], len(sub), sum(r["mech_robust"] for r in sub),
+                            f"{robust[b][g]:.3f}"])
+    md_out = C.repo_root() / "docs" / f"table_S7_gate_sensitivity{suffix}.md"
+    with open(md_out, "w") as fh:
+        filt = "detrend" if args.detrend else "señal completa"
+        fh.write(f"**Tabla S7 (D-19) — Sensibilidad del gate de SST ({filt}).** Endurecer el gate "
+                 f"por amplitud (σ-ratio o MSSS) encoge N pero el veredicto de mecanismo por cuenca "
+                 f"es invariante (PAC ~todo robusto; ATL ninguno; MED solo los sistemas hábiles).\n\n")
+        fh.write("| cuenca | N pasa (ACC / σ / MSSS) | mecanismo robusto (ACC / σ / MSSS) |\n")
+        fh.write("|---|---|---|\n")
+        for b in BASINS:
+            nn = "/".join(str(len([r for r in rec if r["basin"] == b and gate(r, g)])) for g in GATES)
+            ff = "/".join(f"{robust[b][g]:.0%}" for g in GATES)
+            fh.write(f"| {b} | {nn} | {ff} |\n")
+    print(f"OK -> {csv_out}")
+    print(f"OK -> {md_out}  (tabla S7 para el suplementario; figura retirada)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

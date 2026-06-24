@@ -1,0 +1,71 @@
+# Metadatos curados de los sistemas para la Tabla 1 (manuscrito/suplementario).
+# FUENTES: primary ← C3S confluence (Description of the C3S seasonal multi-system);
+#          sensitivity ← draft original del estudio; referencias ← draft + búsqueda.
+# † = VERIFICAR (desajuste de fuentes o dato no confirmado). El generador es scripts/21_table1_systems.py.
+# Campos: centre, system, period, init, ensemble, atm (modelo — resolución, niveles),
+#         ocean (modelo — resolución, niveles), reference, note.
+
+primary:
+  - {centre: ECMWF, system: "SEAS5.1", period: "1981–2016", init: "1 de cada mes", ensemble: "25",
+     atm: "IFS Cy43r1 — TCO319 (~36 km), 91 niveles", ocean: "NEMO v3.4 — ORCA 0.25°, 75 niveles",
+     reference: "Johnson et al. (2019)", note: ""}
+  - {centre: UKMO, system: "GloSea6-GC5.1", period: "1993–2016", init: "1, 9, 17, 25 de cada mes",
+     ensemble: "28 (7/inicio)", atm: "UM GA7.2 — N216 (~60 km), 85 niveles",
+     ocean: "NEMO v3.6 GO6 — ORCA 0.25°, 75 niveles", reference: "Williams et al. (2017)",
+     note: "EXCLUIDO (no forma JAS a leads 1–3); UKMO se analiza con GC3.2 (S1b)"}
+  - {centre: "Météo-France", system: "System 9", period: "1993–2018",
+     init: "último y penúltimo jueves del mes previo", ensemble: "31† (config; confluence: 15 hindcast)",
+     atm: "ARPEGE 6.5 — TL359 (~0.5°), 137 niveles", ocean: "NEMO 4.2 — ORCA 0.25°, 75 niveles",
+     reference: "Batté et al. (2021)", note: ""}
+  - {centre: DWD, system: "GCFS2.2", period: "1993–2016† (C3S confluence: hasta 2023)",
+     init: "1 de cada mes", ensemble: "30", atm: "ECHAM6.3 — T127 (~100 km), 95 niveles",
+     ocean: "MPIOM — TP04 0.4°, 40 niveles", reference: "Fröhlich et al. (2021)", note: ""}
+  - {centre: CMCC, system: "SPS4 (CMCC-CM3)", period: "1993–2016† (confluence: hasta 2022)",
+     init: "1 de cada mes", ensemble: "30", atm: "CAM — ~0.5°, 83 niveles",
+     ocean: "NEMO v3.6 — ORCA 0.25°, 75 niveles", reference: "Gualdi et al. (2020)", note: ""}
+  - {centre: JMA, system: "CPS4", period: "1993–2016† (confluence: hasta 2020)",
+     init: "2 inicios desfasados 15 días", ensemble: "10 (5/inicio)",
+     atm: "JMA-GSM — TL319 (~55 km), 128 niveles", ocean: "MRI.COM — tripolar 0.25°, 60 niveles",
+     reference: "Yonehara et al. (2020)", note: ""}
+  - {centre: ECCC, system: "CanSIPSv3 (CanESM5.1 + GEM5.2-NEMO)", period: "1980–2023",
+     init: "último y 5º-último día del mes previo", ensemble: "20 + 20 (combinados)",
+     atm: "CanESM5.1: T63 (~2.8°), 49 niv / GEM5.2: ~1.1°, 85 niv",
+     ocean: "ORCA 1°, 45 / 50 niveles", reference: "Lin et al. (2020)",
+     note: "2 componentes combinados (D-11)"}
+  - {centre: NCEP, system: "CFSv2", period: "1993–2016", init: "cada 5 días, 4/día",
+     ensemble: "24 (4/inicio)", atm: "NCEP GFS — T126 (~1°), 64 niveles",
+     ocean: "GFDL MOM4 — 0.25–0.5°, 40 niveles", reference: "Saha et al. (2014)",
+     note: "sin q850 → mecanismo de humedad no evaluable; sin versión de sensibilidad"}
+  - {centre: BoM, system: "ACCESS-S2", period: "1993–2018", init: "1 + 10 últimos días del mes previo",
+     ensemble: "27", atm: "UM GA7.2 — N216 (~60 km), 85 niveles",
+     ocean: "NEMO v3.6 GO6 — ORCA 0.25°, 75 niveles", reference: "Wedd et al. (2022)",
+     note: "sin versión de sensibilidad"}
+  - {centre: "NorCPM1 (BCCR)", system: "NorCPM1 (i2)", period: "~1985–2016", init: "1 de cada mes",
+     ensemble: "~30", atm: "CAM4-Oslo — 1.9°×2.5°, 26 niveles", ocean: "BLOM — 1°, 53 niveles",
+     reference: "Bethke et al. (2021)", note: "sistema de investigación (no C3S)"}
+
+sensitivity:
+  - {centre: ECMWF, system: "SEAS5", period: "1981–2016", init: "1 de cada mes", ensemble: "25",
+     atm: "IFS Cy43r1 — TCO319 (~36 km), 91 niveles", ocean: "NEMO v3.4 — ORCA 0.25°, 75 niveles",
+     reference: "Johnson et al. (2019)", note: ""}
+  - {centre: UKMO, system: "GloSea6-GC3.2", period: "1993–2016", init: "1, 9, 17, 25 de cada mes",
+     ensemble: "28 (7/inicio)", atm: "UM GA7.2 — N216 (~60 km), 85 niveles",
+     ocean: "NEMO v3.6 GO6 — ORCA 0.25°, 75 niveles", reference: "Williams et al. (2017)",
+     note: "versión usada para UKMO (la primaria GC5.1 está excluida)"}
+  - {centre: "Météo-France", system: "System 8", period: "1993–2018",
+     init: "último y penúltimo jueves del mes previo", ensemble: "25† (12 c/u / 1)",
+     atm: "ARPEGE 6.4 — TL359 (~0.5°), 137 niveles", ocean: "NEMO 3.6 — ORCA 0.25°, 75 niveles",
+     reference: "Batté et al. (2021)", note: ""}
+  - {centre: DWD, system: "GCFS2.1", period: "1993–2016† (draft: hasta 2019)", init: "1 de cada mes",
+     ensemble: "30", atm: "ECHAM6.3.05 — T127 (~100 km), 95 niveles",
+     ocean: "MPIOM 1.6.3 — 0.4°, 40 niveles", reference: "Fröhlich et al. (2021)", note: ""}
+  - {centre: CMCC, system: "SPS3.5 (CMCC-CM2)", period: "1993–2016", init: "1 de cada mes",
+     ensemble: "40", atm: "CAM 5.3 — 0.5°, 46 niveles", ocean: "NEMO v3.4 — ORCA 0.25°, 75 niveles",
+     reference: "Gualdi et al. (2020)", note: ""}
+  - {centre: JMA, system: "CPS3", period: "1993–2016", init: "2 inicios desfasados 15 días",
+     ensemble: "10 (5/inicio)", atm: "JMA-GSM — TL319 (~55 km), 100 niveles",
+     ocean: "MRI.COM v4.6 — 0.25°, 60 niveles", reference: "Yonehara et al. (2020)", note: ""}
+  - {centre: ECCC, system: "CanSIPSv2 (CanCM4i + GEM-NEMO)", period: "1980–2020†",
+     init: "último día del mes previo", ensemble: "10 + 10 (combinados)",
+     atm: "CanCM4i: T63 / GEM-NEMO: ~1.4°†", ocean: "ORCA 1°†",
+     reference: "Lin et al. (2020)†", note: "2 componentes combinados (D-11)"}
