@@ -36,6 +36,10 @@ GRAN ESCALA — PAC χ₂₀₀, ATL/MED uvq₈₅₀; LOCAL — PAC −∇·v�
 > **F9 = sesgo de estado medio**. Las antiguas F5–F7 (footprint, trayectorias, síntesis) pasan a
 > **F6–F8**. Las entradas ADR D-17/D-23 se escribieron antes de insertar F5 y llaman "F8" al sesgo de
 > estado medio (ahora **F9**) — mapear por contenido al montar el manuscrito.
+> **(2026-06-25)** Alineados a F1–F9 los nombres de salida y títulos de los scripts emisores
+> (`09`→`fig8`, `10`→`fig7`, `17`→`fig6`, `25`→`fig9`) y renombrado el token CLI `09 --layout f7`→`f8`
+> (salida auxiliar `scatter_F7_causal`→`scatter_F8_causal`). **Las secciones de decisiones FECHADAS más
+> abajo conservan la numeración PRE-renumeración** (leer con el mapeo de arriba; el cuadro F1–F9 es la fuente).
 
 | Fig | Contenido | Encarna | Notas |
 |----|-----------|---------|-------|
@@ -46,11 +50,11 @@ GRAN ESCALA — PAC χ₂₀₀, ATL/MED uvq₈₅₀; LOCAL — PAC −∇·v�
 | **F5** | **Amplitud y calibración (RPC / señal-ruido)** (`scripts/28_rpc_amplitude.py`, 2026-06-24): scatter **σ-ratio ↔ RPC** por sistema×lead (tamaño=lead, marcador=cuenca) + mediana de cuenca con IC95. Tres regímenes: **MED** σ-ratio bajo pero **RPC≈1 y MSSS en el techo** ((R−a)²≈0.01 → amplitud cosmética/**calibrable**); **ATL overconfident robusto** (RPC 0.60 [0.23,0.86], σ-ratio OK → fallo de **fidelidad**, no de amplitud); **PAC** calibrada, amplitud plena. Cierra **D-19** (la amplitud no es criterio de gate; NO circular). MOS descartado. | D-19/D-24 | **nuevo (2026-06-24)** |
 | **F6** | Footprint de precip destilado (`scripts/17_fig5_footprint.py`, draft 2026-06-19): **obs \| composite multi-modelo** (gate-passers) por cuenca, congruencia anotada (PAC +0.67, ATL +0.57, MED ~+0.6 → **se reproduce ~igual en las tres = NO discrimina**; el discriminador es el mecanismo). Diferencia → suplementario (`--with-diff`). Sin stippling: la significación de M1 es a nivel de **modo** (SCF/rUV MC) y **patrón** (congruencia/bootstrap), no punto a punto (footprint ~0-1% campo-sig, derivada ruidosa a n=24; test de campo si lo pide un revisor). | M1 (faro) | re-enfocado |
 | **F7** | **COMPUESTO (2026-06-18)**: panel por cuenca; ARRIBA = trayectorias en skill×footprint (nube de todos los modelos×leads, tamaño∝1/lag, color=mecanismo; + flecha del **multi-modelo medio** L1→L3, translúcida) ; ABAJO = **fingerprint** sistemas×lead de esa cuenca (color=mecanismo, nº=valor; gris=no pasa gate). Una sola barra de color. Da agregado **e** individual. `scripts/10_trajectories.py --fingerprint` | M3 | **nuevo · resuelto** |
-| **F8** | **Síntesis del mecanismo, DOS paneles** (`scripts/09_scatter_mechanism.py --layout f7`, 2026-06-22): **(a)** enlace causal mecanismo(media)→footprint; **(b)** coherencia gran escala vs local. Color=cuenca, tamaño=lead, **relleno=media robusta (IC95∌0)**, **barras=IC95** (en (a) media+footprint; en (b) por firma). La coherencia (validación de la media + descomposición) entra aquí como panel (b), NO como figura aparte/suplementario. | M3/síntesis | **nuevo · resuelto** |
+| **F8** | **Síntesis del mecanismo, DOS paneles** (`scripts/09_scatter_mechanism.py --layout f8`, 2026-06-22): **(a)** enlace causal mecanismo(media)→footprint; **(b)** coherencia gran escala vs local. Color=cuenca, tamaño=lead, **relleno=media robusta (IC95∌0)**, **barras=IC95** (en (a) media+footprint; en (b) por firma). La coherencia (validación de la media + descomposición) entra aquí como panel (b), NO como figura aparte/suplementario. | M3/síntesis | **nuevo · resuelto** |
 | **F9** | **El sesgo de estado medio degrada la teleconexión más allá del skill SST** (`scripts/25_fig8_meanstate_bias.py`, 2026-06-24; D-23): added-variable plot por cuenca — x = sesgo de `mfc_clim=−∇·(q̄V̄)` (residual\|ACC), y = fidelidad de mecanismo (residual\|ACC); **r parcial\|ACC PAC −0.60 / ATL −0.69 / MED −0.70** (n=42/cuenca). Mismo lenguaje visual que F7/F8 (tamaño=lead, relleno=robusto, barras IC95). Explica el "skill≠fidelidad" y, con D-24, distingue MED (amplitud calibrable) de ATL (fallo de fidelidad). Descomposición del budget (termo/dinámico/transitorio, `scripts/26_`) y variantes q̄/wind → suplementario. | D-23 | **nuevo (2026-06-24)** |
 
 **El mecanismo de los sistemas** no va como mapas al manuscrito: entra como **escalar** (congruencia
-de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4).
+de circulación) en F8/Taylor; los **mapas** completos van al suplementario (S4).
 
 ## Suplementario
 
@@ -58,7 +62,11 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
 - **S2** — ACC SST completo: todo sistema × cuenca × lead.
 - **S3** — Footprints + diferencias (SST y precip) completos: todo sistema × cuenca × lead.
 - **S4** — **Mecanismo completo por cuenca, dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local
-  −∇·v₈₅₀/−∇·(qv)₈₅₀), todos los sistemas (lead representativo) + **toggle de atribución uvq850↔uv850**.
+  −∇·v₈₅₀/−∇·(qv)₈₅₀), todos los sistemas (lead representativo) + **toggle de atribución uvq850↔uv850**
+  (`scripts/13_toggle_moisture.py` → `figS4_moisture_attribution`). **Integrado a S4 (2026-06-25),
+  supeditado a revista**: si el límite de suplementario aprieta, el budget de estado medio
+  (S10/D-23, término dinámico) es la atribución primaria y el toggle (atribución de la *anomalía* de
+  humedad) se retira; no se contradicen (anomalía vs estado medio, ver D-23).
 - **S5** — Acoplamiento `rUV` y SCF (tablas/barras) vs obs, todo el cubo (M2).
 - **S6** — Sensibilidad por versión (D-11): primaria vs sensibilidad por centro.
 - **S7** — Robustez D-10/D-19: **sensibilidad del gate = TABLA** (no figura; `scripts/27_gate_sensitivity.py`
@@ -94,7 +102,7 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
   citados abajo y en ADR D-17 son **PRE-fix** (obsoletos, ver D-18). En el fingerprint de F6→F7 las
   celdas con IC∌0 se marcan con borde.
 - **Color de síntesis**: `Spectral_r` (divergente sin blanco), números del fingerprint en negro. F7 aislado =
-  `scatter_F7_causal.png` (panel b). Tamaño: + grande = menos lag.
+  `scatter_F8_causal.png` (panel b). Tamaño: + grande = menos lag.
 - Pulido D-14 (cocina de plotting, PyCharm): leyendas, fuentes, DPI, paletas finales.
 
 ## Decisiones resueltas (2026-06-19) — mecanismo de dos firmas (ver D-17)
@@ -105,9 +113,9 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
   tumba la firma local ruidosa: PAC 5/54 vs media 51/54 robustas); mín/large/local al suplementario
   (flag `--metric`). En F6 las celdas robustas (IC no cruza 0) se resaltan con **borde** (`--ic-mark`).
 - **Scatter de COHERENCIA** (gran escala vs local): PAC cierra ambas; ATL/MED débiles/fallan.
-  **RESUELTO (2026-06-22): entra como panel (b) de F7** (`09_ --layout f7`); el standalone
+  **RESUELTO (2026-06-22): entra como panel (b) de F8** (`09_ --layout f8`); el standalone
   `12_scatter_coherence.py` queda como utilidad (suplementario/detrend).
-- **Suplementario de atribución — toggle uvq850↔uv850** (`13_toggle_moisture.py`, ATL/MED): el viento
+- **Suplementario de atribución — toggle uvq850↔uv850** (`13_toggle_moisture.py`→`figS4`, **S4**, ATL/MED): el viento
   se reproduce y la **humedad** rompe la teleconexión (ATL Δq +0.38; MED Δq +0.68).
 - **Incertidumbre del mecanismo**: ~~(PRE-fix: PAC 51/54 · ATL 0/51 · MED 0/51)~~ **OBSOLETO** — ver
   arriba: post-fix (D-18) combinado **PAC 45/45 · ATL 0/45 · MED 11/45** (full) / **13/45** (detrend).

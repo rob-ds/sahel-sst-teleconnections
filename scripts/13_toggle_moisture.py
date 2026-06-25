@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F8 (manuscrito) — atribución del fallo en las cuencas húmedas (ATL/MED): ¿dinámica o humedad?
+"""S4 (suplementario) — atribución del fallo en las cuencas húmedas (ATL/MED): ¿dinámica o humedad?
 
 Para las cuencas de transporte de humedad (ATL, MED), sobre su caja de gran escala, descompone la
 fidelidad del flujo de humedad en sus dos factores regresando sobre U (obs↔sistema):
@@ -11,7 +11,7 @@ Dos paneles:
   (b) barras por cuenca: congruencia mediana de viento | humedad | flujo → el flujo HEREDA el fallo
       de la humedad mientras el viento se reproduce. = atribución a la termodinámica.
 
-Salida: data/interim/metrics/toggle_moisture{,_detrend}.csv + fig8_moisture_attribution{,_detrend}.png.
+Salida: data/interim/metrics/toggle_moisture{,_detrend}.csv + figS4_moisture_attribution{,_detrend}.png.
 
 Uso:
     python scripts/13_toggle_moisture.py
@@ -128,9 +128,9 @@ def main() -> int:
     axb.set_title("(b) descomposición del flujo: viento vs humedad", fontsize=11)
     axb.legend(fontsize=8, loc="upper right")
 
-    fig.suptitle(f"F8 — atribución del fallo en ATL/MED: el viento se reproduce, la HUMEDAD no — "
+    fig.suptitle(f"S4 — atribución del fallo en ATL/MED: el viento se reproduce, la HUMEDAD no — "
                  f"{filt}", fontsize=12)
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig8_moisture_attribution{suffix}.png"
+    out = C.repo_root() / "figures" / "diagnostic" / f"figS4_moisture_attribution{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")

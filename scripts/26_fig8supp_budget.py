@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-"""F8-SUP — descomposición del moisture budget del SESGO de estado medio (matriz cuenca × término).
+"""S10 (F9-SUP) — descomposición del moisture budget del SESGO de estado medio (matriz cuenca × término).
 
-Suplementario de la F8 (scripts/25_). El sesgo de la convergencia climatológica del flujo de humedad
+Suplementario de la F9 (scripts/25_). El sesgo de la convergencia climatológica del flujo de humedad
 `mfc_clim = −∇·(q̄V̄)` se parte EXACTAMENTE (Held&Soden06/Seager10) en:
     total  −∇·(q̄V̄)   =   termo −∇·(V̄_obs·δq̄)  +  dinámico −∇·(q̄_obs·δV̄)  +  transitorio −∇·(δV̄·δq̄)
 Cada panel es un added-variable plot (regresión parcial): x = residuo del sesgo del término tras
@@ -112,12 +112,12 @@ def main() -> int:
             Line2D([], [], color="0.3", ls="--", label="partial fit | ACC")])
     fig.legend(handles=leg, fontsize=8, loc="lower center", ncol=6, frameon=False,
                bbox_to_anchor=(0.5, -0.012))
-    fig.suptitle("Figure S — moisture-budget decomposition of the mean-state convergence bias: "
+    fig.suptitle("Figure S10 — moisture-budget decomposition of the mean-state convergence bias: "
                  "which term degrades the teleconnection beyond SST skill\n"
                  "(added-variable plots; total = thermodynamic + dynamic + transient; "
                  "bars = 95% CI of fidelity)", fontsize=11.5)
     fig.tight_layout(rect=(0.06, 0.02, 1, 0.97))
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig8supp_budget_{args.fidelity}.png"
+    out = C.repo_root() / "figures" / "diagnostic" / f"figS10_budget_{args.fidelity}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130)
     print(f"OK -> {out}")

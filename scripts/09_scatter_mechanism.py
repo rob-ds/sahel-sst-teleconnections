@@ -81,7 +81,7 @@ def _faceted(rows, figd, suffix, filt, mlabel, mtag):
                      arrowprops=dict(arrowstyle="->", color="#7a3b00", lw=1.0))
     cb = fig.colorbar(sm, ax=axes, fraction=0.022, pad=0.015)
     cb.set_label(mlabel, size=9)
-    fig.suptitle(f"F7 (facetado por cuenca, tamaño=lead): skill → mecanismo (color) → footprint "
+    fig.suptitle(f"F8 (facetado por cuenca, tamaño=lead): skill → mecanismo (color) → footprint "
                  f"— {filt}", fontsize=13)
     out = figd / f"scatter_mechanism_faceted{mtag}{suffix}.png"
     fig.savefig(out, dpi=130, bbox_inches="tight")
@@ -149,25 +149,25 @@ def _draw_coherence(ax, rows):
 
 
 def _causal(rows, figd, suffix, filt, mlabel, mtag):
-    """F7 aislado (un panel): enlace causal mecanismo→footprint con IC."""
+    """F8 aislado (un panel): enlace causal mecanismo→footprint con IC."""
     fig, ax = plt.subplots(figsize=(7.8, 6.8))
     _draw_causal(ax, rows, mlabel)
-    ax.set_title(f"Figure 7 — causal link: mechanism → rainfall response (95% CI) — {filt}", fontsize=11)
-    out = figd / f"scatter_F7_causal{mtag}{suffix}.png"
+    ax.set_title(f"Figure 8 — causal link: mechanism → rainfall response (95% CI) — {filt}", fontsize=11)
+    out = figd / f"scatter_F8_causal{mtag}{suffix}.png"
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 
 
-def _f7(rows, figd, suffix, filt, mlabel, mtag):
-    """F7 de DOS paneles: (a) enlace causal mecanismo→footprint; (b) coherencia de firmas."""
+def _f8(rows, figd, suffix, filt, mlabel, mtag):
+    """F8 de DOS paneles: (a) enlace causal mecanismo→footprint; (b) coherencia de firmas."""
     fig, (axA, axB) = plt.subplots(1, 2, figsize=(14.5, 6.6))
     _draw_causal(axA, rows, mlabel)
     axA.set_title("(a) causal link: mechanism → footprint (95% CI)", fontsize=11)
     _draw_coherence(axB, rows)
     axB.set_title("(b) coherence: large-scale vs local", fontsize=11)
-    fig.suptitle(f"Figure 7 — mechanism synthesis — {filt}", fontsize=12)
-    out = figd / f"fig7_mechanism_synthesis{mtag}{suffix}.png"
+    fig.suptitle(f"Figure 8 — mechanism synthesis — {filt}", fontsize=12)
+    out = figd / f"fig8_mechanism_synthesis{mtag}{suffix}.png"
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
@@ -176,9 +176,9 @@ def _f7(rows, figd, suffix, filt, mlabel, mtag):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
-    ap.add_argument("--layout", choices=["pooled", "faceted", "causal", "f7"], default="pooled",
-                    help="pooled=exploración; faceted=3 paneles/cuenca; causal=F7 1 panel; "
-                         "f7=F7 manuscrito 2 paneles (causal + coherencia)")
+    ap.add_argument("--layout", choices=["pooled", "faceted", "causal", "f8"], default="pooled",
+                    help="pooled=exploración; faceted=3 paneles/cuenca; causal=F8 1 panel; "
+                         "f8=F8 manuscrito 2 paneles (causal + coherencia)")
     ap.add_argument("--metric", choices=["combined", "min", "large", "local"], default="combined",
                     help="combined=media; min=mínimo (titular candidato); large/local=cada firma")
     args = ap.parse_args()
@@ -193,7 +193,7 @@ def main() -> int:
            for r in _read(mdir / f"metrics{suffix}.csv")}
     comb = ME.combined_mechanism(cfg, detrend=args.detrend)   # media gran escala + local
     pref = MKEY[args.metric]                                  # mean/min/large/local
-    # IC bootstrap: mecanismo (combinado) y footprint (M4) — para barras de error en F7
+    # IC bootstrap: mecanismo (combinado) y footprint (M4) — para barras de error en F8
     def _try(path):
         p = mdir / path
         return {(r["system"], r["basin"], r["lead"]): r for r in _read(p)} if p.exists() else {}
@@ -232,8 +232,8 @@ def main() -> int:
         return _faceted(rows, figd, suffix, filt, mlabel, mtag)
     if args.layout == "causal":
         return _causal(rows, figd, suffix, filt, mlabel, mtag)
-    if args.layout == "f7":
-        return _f7(rows, figd, suffix, filt, mlabel, mtag)
+    if args.layout == "f8":
+        return _f8(rows, figd, suffix, filt, mlabel, mtag)
 
     fig, (axA, axB) = plt.subplots(1, 2, figsize=(15, 6.5))
 

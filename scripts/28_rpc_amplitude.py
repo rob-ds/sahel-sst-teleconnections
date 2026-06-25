@@ -175,7 +175,7 @@ def main() -> int:
                  "MED: low amplitude but RPC≈1 → calibratable (supports D-19);  "
                  "ATL: amplitude OK but overconfident → genuine failure", fontsize=10)
     fig.tight_layout()
-    fout = C.repo_root() / "figures" / "diagnostic" / "fig_rpc_amplitude.png"
+    fout = C.repo_root() / "figures" / "diagnostic" / "fig5_rpc_amplitude.png"
     fout.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(fout, dpi=130)
     print(f"OK -> {fout}")
