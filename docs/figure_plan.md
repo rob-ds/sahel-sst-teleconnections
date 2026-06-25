@@ -30,7 +30,7 @@ sectores por cuenca pre-registrados, métrica ponderada por `|Rg_obs|` + cos(lat
 (`config.yaml: teleconnection_metrics`). **Dos firmas por cuenca, según el TIPO de mecanismo** (D-17):
 GRAN ESCALA — PAC χ₂₀₀, ATL/MED uvq₈₅₀; LOCAL — PAC −∇·v₈₅₀ (dinámico), ATL/MED −∇·(qv)₈₅₀ (húmedo).
 
-## Manuscrito (9 figuras)
+## Manuscrito (8 figuras + Tabla 1 = 9 display items; AAS ≤10)
 
 > **Renumeración (2026-06-24).** Se inserta **F5 = amplitud/RPC** tras el Taylor (F4) y se añade
 > **F9 = sesgo de estado medio**. Las antiguas F5–F7 (footprint, trayectorias, síntesis) pasan a
@@ -41,9 +41,19 @@ GRAN ESCALA — PAC χ₂₀₀, ATL/MED uvq₈₅₀; LOCAL — PAC −∇·v�
 > (salida auxiliar `scatter_F7_causal`→`scatter_F8_causal`). **Las secciones de decisiones FECHADAS más
 > abajo conservan la numeración PRE-renumeración** (leer con el mapeo de arriba; el cuadro F1–F9 es la fuente).
 
-| Fig | Contenido | Encarna | Notas |
+> **F1 → SUPLEMENTARIO (2026-06-25, por formato AAS).** El límite de AAS es **≤10 display items**
+> (figuras+tablas); F1–F9 + Tabla 1 = 10, al límite. **F1 (regiones y diseño) baja al suplementario**
+> (→ **S0**, orientación; se conserva sobre todo el panel **B** = dominios de mecanismo), dejando el cuerpo
+> en **8 figuras + Tabla 1 = 9 display items** (un slot de margen). Se distinguen **dos espacios de nombres**:
+> – **ID interno** (`fig1…fig9` = nombre de archivo en disco / salida de scripts) — **CONGELADO**; el cuadro
+>   de abajo y toda la prosa usan este ID.
+> – **Número de manuscrito** (lo que verá el lector; se asigna al maquetar el .docx). Mapeo tras F1→supp:
+>   `fig2→Fig 1 · fig3→Fig 2 · fig4→Fig 3 · fig5→Fig 4 · fig6→Fig 5 · fig7→Fig 6 · fig8→Fig 7 · fig9→Fig 8`.
+> Los **nombres de archivo NO se re-cascadan ahora** (evita un segundo barrido); el realineado físico a la
+> numeración de manuscrito se hará en la pasada obligatoria de **regeneración a ≥300 DPI** previa al envío.
+
+| Fig (ID interno) | Contenido | Encarna | Notas |
 |----|-----------|---------|-------|
-| **F1** | Regiones y diseño (`scripts/16_fig1_regions.py`, draft 2026-06-19): (A) mundo = 3 cuencas SST + Sahel (diseño MCA); (B) África O. = dominios de mecanismo gran escala (– –) y local (· ·) por cuenca; (C) esquema del cubo (sistemas×cuencas×leads) + ejes proceso/timing. | orientación | implementada |
 | **F2** | Teleconexiones **observadas** (benchmark) (`scripts/18_fig2_obs_teleconnections.py`, draft 2026-06-19), filas PAC/ATL/MED: SST homogénea (sobre U) \| footprint precip Sahel \| series `U`,`V` con `rUV`/SCF anotados. Solo obs (OISST/GPCC). | M2 | implementada |
 | **F3** | **Mecanismo observado (ERA5), dos firmas por cuenca** (`scripts/15_fig3_mechanism_obs.py`, draft 2026-06-19): fila1 = [PAC χ₂₀₀ pan-tropical (ancho) \| PAC −∇·v₈₅₀ en gama propia PuOr]; fila2 = [ATL \| MED] grandes, quiver flujo uvq₈₅₀ + shading −∇·(qv)₈₅₀ + caja local dashed. Stippling uniforme (perm+FDR). NO homogénea. | vía física | implementada · D-14 (anotar % sig por panel) |
 | **F4** | Cribado SST (D-10) (`scripts/20_fig4b_taylor_msss.py`, draft 2026-06-19): **Taylor del índice SST con MSSS integrado** — ángulo=correlación, radio=σ-ratio, **contornos=MSSS** (= 1−(RMSE/σ)², iso-MSSS=iso-RMSE; distancia a ★=RMSE), punto=sistema×lead (tamaño=lead), relleno=pasa gate. Una figura reúne R+amplitud+RMSE+MSSS+lead+gate. **Suplementario** (`scripts/19_fig4_screening.py`): matrices sistema×lead de ACC y MSSS con valores exactos + gate gris. | D-10/D-13 | implementada |
@@ -58,6 +68,10 @@ de circulación) en F8/Taylor; los **mapas** completos van al suplementario (S4)
 
 ## Suplementario
 
+- **S0** — **Regiones y diseño** (ex-F1, bajada por formato AAS; `scripts/16_fig1_regions.py`, ID interno
+  `fig1_regions`): (A) mundo = 3 cuencas SST + Sahel (diseño MCA); (B) África O. = dominios de mecanismo
+  gran escala (– –) y local (· ·) por cuenca [**panel clave a conservar**]; (C) esquema del cubo
+  (sistemas×cuencas×leads) + ejes proceso/timing. Orientación; no cuenta como display item del cuerpo.
 - **S1** — Flujo PRISMA de inclusión (D-11) + Tablas 1–2 (atributos de sistemas).
 - **S2** — ACC SST completo: todo sistema × cuenca × lead.
 - **S3** — Footprints + diferencias (SST y precip) completos: todo sistema × cuenca × lead.
