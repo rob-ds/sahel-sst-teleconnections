@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-"""F6 (manuscrito) — teleconexiones de los SISTEMAS (espejo de F2), una fila por cuenca.
+"""F5 (manuscrito) — teleconexiones de los SISTEMAS (espejo de F1), una fila por cuenca.
 
-Réplica de F2 para los modelos C3S (gate-passers de skill SST a lead `--lead`), promedio
+Réplica de F1 para los modelos C3S (gate-passers de skill SST a lead `--lead`), promedio
 one-model-one-vote (peso igual por sistema, no por miembro → evita que ensembles grandes dominen):
 - (1) SST homogénea: composite (media de sistemas) de los patrones por sistema.
 - (2) footprint de precip: composite multi-modelo (media de sistemas).
@@ -125,9 +125,9 @@ def main() -> int:
         ax3.tick_params(labelsize=7)
 
     filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
-    fig.suptitle(f"Figure 6 — System teleconnections (mirror of Fig. 2): homogeneous SST | rainfall "
+    fig.suptitle(f"Figure 5 — System teleconnections (mirror of Fig. 1): homogeneous SST | rainfall "
                  f"footprint | U,V — lead {args.lead}, {filt}", fontsize=12)
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig6_systems_teleconnections_L{args.lead}{suffix}.png"
+    out = C.repo_root() / "figures" / "diagnostic" / f"fig5_systems_teleconnections_L{args.lead}{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}  (gate-passers: " +

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F2 (manuscrito) — teleconexiones OBSERVADAS (benchmark), una fila por cuenca.
+"""F1 (manuscrito) — teleconexiones OBSERVADAS (benchmark), una fila por cuenca.
 
 Por cuenca (PAC/ATL/MED): (1) patrón SST homogéneo (SST regresada sobre su propio U); (2) footprint
 de precip (precip regresada sobre U = faro); (3) series de los coeficientes de expansión U (SST) y
@@ -109,9 +109,9 @@ def main() -> int:
         ax3.tick_params(labelsize=7)
 
     filt = "detrended" if args.detrend else "full signal"
-    fig.suptitle(f"Figure 2 — Observed teleconnections (benchmark): homogeneous SST | rainfall footprint | U,V — "
+    fig.suptitle(f"Figure 1 — Observed teleconnections (benchmark): homogeneous SST | rainfall footprint | U,V — "
                  f"{filt}", fontsize=12)
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig2_obs_teleconnections{suffix}.png"
+    out = C.repo_root() / "figures" / "diagnostic" / f"fig1_obs_teleconnections{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")

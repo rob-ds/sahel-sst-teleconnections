@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F3 (manuscrito) — mecanismo OBSERVADO (ERA5), dos firmas por cuenca, regresado sobre U(modo 1).
+"""F2 (manuscrito) — mecanismo OBSERVADO (ERA5), dos firmas por cuenca, regresado sobre U(modo 1).
 
 Las DOS firmas de cada teleconexión (D-17), con significación (permutación+FDR) en los escalares:
 - **PAC** (vía dinámica): χ₂₀₀ pan-tropical (Walker) + panel de −∇·v₈₅₀ (conv. de masa, WAM).
@@ -137,9 +137,9 @@ def main() -> int:
     _hcbar(fig, mW, axW, "−∇·(qv)₈₅₀ (×10⁻⁸ kg kg⁻¹ s⁻¹ / σU)", fraction=0.045, pad=0.12)
 
     filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
-    fig.suptitle(f"Figure 3 — Observed mechanism (ERA5), two signatures per basin — {filt}", fontsize=12)
+    fig.suptitle(f"Figure 2 — Observed mechanism (ERA5), two signatures per basin — {filt}", fontsize=12)
     suffix = "_detrend" if args.detrend else ""
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig3_mechanism_obs{suffix}.png"
+    out = C.repo_root() / "figures" / "diagnostic" / f"fig2_mechanism_obs{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")

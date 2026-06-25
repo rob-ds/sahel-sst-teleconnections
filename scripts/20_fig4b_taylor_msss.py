@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F4 — Taylor SST con MSSS integrado (iso-contornos) por cuenca.
+"""F3 — Taylor SST con MSSS integrado (iso-contornos) por cuenca.
 
 Recomputa el índice de SST (área-media de la caja) por (sistema, cuenca, lead) y obs; de una llamada
 `sst_skill.msss` saca correlación R y σ-ratio a (coords del Taylor) y el MSSS-Murphy. El **MSSS se
@@ -33,7 +33,7 @@ from sahelsst.preprocess import pipeline as P
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
-BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca (concordancia F6/F7/F8)
+BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca (concordancia F5/F6/F7)
 LEADS = (1, 2, 3)
 SZ = {1: 85, 2: 45, 3: 22}      # tamaño = lead (convención: + grande = - lag)
 
@@ -121,12 +121,12 @@ def main() -> int:
     fig.legend(handles=leg, fontsize=8, loc="lower center", ncol=9, frameon=False,
                bbox_to_anchor=(0.5, -0.02))
     filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
-    fig.suptitle(f"Figure 4 — Taylor diagram of the SST index: angle=correlation, radius=σ-ratio, "
+    fig.suptitle(f"Figure 3 — Taylor diagram of the SST index: angle=correlation, radius=σ-ratio, "
                  f"shading=MSSS, contours=RMSE — {filt}", fontsize=12)
     fig.text(0.5, 0.92, "Shading = MSSS (colorbar); contour arcs = RMSE "
              "(distance to ★ obs = RMSE);  angle = correlation, radius = σ model / σ obs",
              ha="center", fontsize=8, style="italic", color="0.35")
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig4_taylor_msss{suffix}.png"
+    out = C.repo_root() / "figures" / "diagnostic" / f"fig3_taylor_msss{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")

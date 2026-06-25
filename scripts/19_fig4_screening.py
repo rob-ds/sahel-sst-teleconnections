@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-"""F4 (manuscrito) — cribado de skill SST (D-10) destilado: matriz sistema × lead por cuenca.
+"""F3-supp — cribado de skill SST (D-10) destilado: matriz sistema × lead por cuenca.
 
 Por cuenca (panel), matriz sistemas × lead del **ACC del índice de SST** (área-media de la caja),
 con el **gate de campo** marcado: recuadro verde = NO pasa (field-significance < nivel). Es el INPUT
-del estudio (qué sistemas tienen skill de SST), separado del resultado de fidelidad (F6/F7).
+del estudio (qué sistemas tienen skill de SST), separado del resultado de fidelidad (F5/F6).
 
 Datos: data/interim/screening/sst_screening{,_detrend}.csv (`04_screen_sst.py`, D-10).
 
@@ -87,9 +87,9 @@ def main() -> int:
     cb = fig.colorbar(sm, ax=axes, fraction=0.022, pad=0.02)
     cb.set_label("skill del índice SST (ACC / MSSS; 1 = perfecto, 0 = climatología)", size=9)
     filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
-    fig.suptitle(f"F4 — cribado de skill SST (D-10): ACC (arriba) y MSSS (abajo), sistema × lead — "
+    fig.suptitle(f"F3 — cribado de skill SST (D-10): ACC (arriba) y MSSS (abajo), sistema × lead — "
                  f"celda gris = NO pasa el gate — {filt}", fontsize=12)
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig4_screening{suffix}.png"
+    out = C.repo_root() / "figures" / "diagnostic" / f"fig3_screening{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")

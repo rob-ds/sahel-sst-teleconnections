@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """S10 (F9-SUP) — descomposición del moisture budget del SESGO de estado medio (matriz cuenca × término).
 
-Suplementario de la F9 (scripts/25_). El sesgo de la convergencia climatológica del flujo de humedad
+Suplementario de la F8 (scripts/25_). El sesgo de la convergencia climatológica del flujo de humedad
 `mfc_clim = −∇·(q̄V̄)` se parte EXACTAMENTE (Held&Soden06/Seager10) en:
     total  −∇·(q̄V̄)   =   termo −∇·(V̄_obs·δq̄)  +  dinámico −∇·(q̄_obs·δV̄)  +  transitorio −∇·(δV̄·δq̄)
 Cada panel es un added-variable plot (regresión parcial): x = residuo del sesgo del término tras

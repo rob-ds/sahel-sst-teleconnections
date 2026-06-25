@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F1 (manuscrito) — regiones y diseño del análisis (figura de 3 paneles).
+"""S0 (suplementario) — regiones y diseño del análisis (figura de 3 paneles).
 
 (a) Diseño MCA: las 3 cuencas SST (PAC/ATL/MED) y el predictando de precipitación (Sahel), con las
     vías de teleconexión documentadas como flechas que convergen en el Sahel (indicativas, NO skill).
@@ -178,8 +178,8 @@ def main() -> int:
     panel_b(fig.add_subplot(gs[1], projection=MAP), reg, gs_sec, lo_sec)
     panel_c(fig.add_subplot(gs[2]))
 
-    fig.suptitle("Figure 1 — Study regions and analysis design", fontsize=13, y=0.995)
-    out = C.repo_root() / "figures" / "diagnostic" / "fig1_regions.png"
+    fig.suptitle("Figure S0 — Study regions and analysis design", fontsize=13, y=0.995)
+    out = C.repo_root() / "figures" / "diagnostic" / "figS0_regions.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=150, bbox_inches="tight")
     print(f"OK -> {out}")
