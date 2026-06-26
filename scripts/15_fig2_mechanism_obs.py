@@ -70,8 +70,15 @@ def _quiver(ax, px, py, *, step):
 def _hcbar(fig, m, ax, label, **kw):
     cb = fig.colorbar(m, ax=ax, orientation="horizontal",
                       fraction=kw.get("fraction", 0.05), pad=kw.get("pad", 0.1))
-    cb.set_label(label, size=7.5); cb.ax.tick_params(labelsize=7)
+    cb.set_label(label, size=11); cb.ax.tick_params(labelsize=10)
     MP.fmt_cbar(cb, decimals=1); return cb
+
+
+def _cbar_center(cax, frac=0.5):
+    """Estrecha la colorbar a `frac` de su ancho y la centra horizontalmente."""
+    p = cax.get_position()
+    w = p.width * frac
+    cax.set_position([p.x0 + (p.width - w) / 2, p.y0, w, p.height])
 
 
 def main() -> int:
@@ -98,51 +105,61 @@ def main() -> int:
         mfc, mfc_s = _scalar("mfc850", box(b, False), ub, yb, src, sig, nperm)
         px, py = _vector("uvq850", box(b, False), ub, yb, src)
         wet[b] = dict(mfc=mfc, mfc_s=mfc_s, px=px, py=py)
-    mfc_vmax = max(_pvmax(wet[b]["mfc"] * 1e8) for b in ("ATL", "MED"))   # cbar común ATL/MED
+    chi_vmax = float(np.ceil(_pvmax(chi * 1e-6)))
+    MFC_VMAX = 1.0                                  # rango COMÚN −∇·(qV)₈₅₀ = -1..1 (×10⁻⁸)
 
-    fig = plt.figure(figsize=(14, 9))
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.0, 1.15], hspace=0.28)
-    top = gs[0].subgridspec(1, 2, width_ratios=[2.9, 1.0], wspace=0.08)
-    bot = gs[1].subgridspec(1, 2, wspace=0.13)
+    CHI_LAB = r"$\chi_{200}$  ($\times10^{6}$ m$^2$ s$^{-1}$ per $\sigma$ of U)"
+    MFC_LAB = r"$-\nabla\!\cdot(q\mathbf{V})_{850}$  ($\times10^{-8}$ kg kg$^{-1}$ s$^{-1}$ per $\sigma$ of U)"
 
-    # fila 1 izq: PAC χ₂₀₀ pan-tropical
-    axP = fig.add_subplot(top[0], projection=MP.PROJ)
-    mP = MP.plot_field(axP, chi * 1e-6, kind="msl", cmap=CHI_CMAP, vmax=_pvmax(chi * 1e-6))
+    # fila inferior (b,c,d): ancho de columna ∝ aspect del dominio -> alturas iguales SIN
+    # distorsión NI huecos (geografía real, sin expandir el extent)
+    asp = lambda bx: (bx[1] - bx[0]) / (bx[3] - bx[2])
+    bxs = [box("PAC", True), box("ATL", False), box("MED", False)]
+
+    fig = plt.figure(figsize=(16, 9))
+    gs = fig.add_gridspec(2, 1, height_ratios=[0.85, 1.3], hspace=0.30)
+    gtop = gs[0].subgridspec(2, 1, height_ratios=[1, 0.08], hspace=0.32)
+    gbot = gs[1].subgridspec(2, 3, height_ratios=[1, 0.05],
+                             width_ratios=[asp(bx) for bx in bxs], hspace=0.30, wspace=0.14)
+
+    # (a) PAC large-scale χ₂₀₀ pan-tropical (Walker) — todo el ancho
+    axP = fig.add_subplot(gtop[0], projection=MP.PROJ)
+    mP = MP.plot_field(axP, chi * 1e-6, kind="msl", cmap=CHI_CMAP, vmax=chi_vmax)
     if sig:
-        MP.stipple(axP, chi_s, size=1.4, step=3)
-    MP.make_map_ax(axP, extent=box("PAC", False))
-    axP.set_title("PAC · large-scale — χ₂₀₀ (Walker cell)", fontsize=10.5)
-    _hcbar(fig, mP, axP, "χ₂₀₀ (×10⁶ m² s⁻¹ / σU)", fraction=0.05, pad=0.16)
+        MP.stipple(axP, chi_s, size=2.5, step=2)
+    MP.make_map_ax(axP, extent=box("PAC", False), label_size=11)
+    axP.set_title(r"PAC $\cdot$ large-scale: $\chi_{200}$ (Walker cell)", fontsize=13)
+    MP.panel_label(axP, "a")
+    caxP = fig.add_subplot(gtop[1]); _cbar_center(caxP, 0.45)
+    cbP = fig.colorbar(mP, cax=caxP, orientation="horizontal")
+    cbP.set_label(CHI_LAB, fontsize=11); cbP.ax.tick_params(labelsize=10); MP.fmt_cbar(cbP, decimals=1)
 
-    # row 1 right: PAC local moisture-flux convergence (mfc850, uniform with ATL/MED)
-    axPL = fig.add_subplot(top[1], projection=MP.PROJ)
-    aPL = mfcP * 1e8
-    mPL = MP.plot_field(axPL, aPL, kind="precip", cmap=MOIST_CMAP, vmax=_pvmax(aPL))
-    if sig:
-        MP.stipple(axPL, mfcP_s, size=2, step=2)
-    MP.make_map_ax(axPL, extent=box("PAC", True), labels_left=False)
-    axPL.set_title("PAC · local — −∇·(qv)₈₅₀", fontsize=9.5)
-    _hcbar(fig, mPL, axPL, "−∇·(qv)₈₅₀ (×10⁻⁸ kg kg⁻¹ s⁻¹ / σU)", fraction=0.06, pad=0.16)
-
-    # row 2: ATL | MED — quiver of the moisture flux + shading of its convergence
-    axW = []
-    for col, b in enumerate(("ATL", "MED")):
-        ax = fig.add_subplot(bot[col], projection=MP.PROJ); axW.append(ax)
-        mW = MP.plot_field(ax, wet[b]["mfc"] * 1e8, kind="precip", cmap=MOIST_CMAP, vmax=mfc_vmax)
+    # (b) PAC local | (c) ATL | (d) MED — shading −∇·(qV)₈₅₀ (rango común) + quiver en ATL/MED
+    titles = [r"PAC $\cdot$ local: $-\nabla\!\cdot(q\mathbf{V})_{850}$",
+              r"ATL $\cdot$ $q\mathbf{V}_{850}$ flux + convergence",
+              r"MED $\cdot$ $q\mathbf{V}_{850}$ flux + convergence"]
+    mM = None
+    for c, (b, bx, ttl) in enumerate(zip(("PAC", "ATL", "MED"), bxs, titles)):
+        ax = fig.add_subplot(gbot[0, c], projection=MP.PROJ)
+        field = (mfcP if b == "PAC" else wet[b]["mfc"]) * 1e8
+        sigf = mfcP_s if b == "PAC" else wet[b]["mfc_s"]
+        mM = MP.plot_field(ax, field, kind="precip", cmap=MOIST_CMAP, vmax=MFC_VMAX)
         if sig:
-            MP.stipple(ax, wet[b]["mfc_s"], size=2, step=2)
-        _quiver(ax, wet[b]["px"], wet[b]["py"], step=2)
-        MP.region_box(ax, box(b, True), ec="k", lw=1.3, ls="--")
-        MP.make_map_ax(ax, extent=box(b, False), labels_left=(col == 0))
-        ax.set_title(f"{b} · large-scale flux uvq₈₅₀ + local −∇·(qv)₈₅₀", fontsize=10)
-    _hcbar(fig, mW, axW, "−∇·(qv)₈₅₀ (×10⁻⁸ kg kg⁻¹ s⁻¹ / σU)", fraction=0.045, pad=0.12)
+            MP.stipple(ax, sigf, size=2, step=2)
+        if b != "PAC":
+            _quiver(ax, wet[b]["px"], wet[b]["py"], step=2)
+            MP.region_box(ax, box(b, True), ec="k", lw=1.4, ls="--")
+        MP.make_map_ax(ax, extent=bx, labels_left=(c == 0), label_size=11, coast_lw=1.1)
+        ax.set_title(ttl, fontsize=12)
+        MP.panel_label(ax, "bcd"[c])
+    caxM = fig.add_subplot(gbot[1, :]); _cbar_center(caxM, 0.45)
+    cbM = fig.colorbar(mM, cax=caxM, orientation="horizontal", ticks=[-1, -0.5, 0, 0.5, 1])
+    cbM.set_label(MFC_LAB, fontsize=11); cbM.ax.tick_params(labelsize=10)
 
-    filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
-    fig.suptitle(f"Figure 2 — Observed mechanism (ERA5), two signatures per basin — {filt}", fontsize=12)
     suffix = "_detrend" if args.detrend else ""
     out = C.repo_root() / "figures" / "diagnostic" / f"fig2_mechanism_obs{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=130, bbox_inches="tight")
+    fig.savefig(out, dpi=300, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

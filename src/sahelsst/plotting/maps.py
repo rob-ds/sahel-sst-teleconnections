@@ -19,7 +19,7 @@ PROJ = ccrs.PlateCarree()
 
 
 def make_map_ax(ax, extent=None, *, coast_lw=0.6, land=False, gridlines=True,
-                labels_left=True, labels_bottom=True):
+                labels_left=True, labels_bottom=True, label_size=7):
     """Configura un eje cartopy: costas, (tierra), extent y gridlines con etiquetas."""
     ax.add_feature(cfeature.COASTLINE, linewidth=coast_lw)
     if land:
@@ -32,8 +32,48 @@ def make_map_ax(ax, extent=None, *, coast_lw=0.6, land=False, gridlines=True,
         gl.right_labels = False
         gl.left_labels = labels_left
         gl.bottom_labels = labels_bottom
-        gl.xlabel_style = gl.ylabel_style = {"size": 7}
+        gl.xlabel_style = gl.ylabel_style = {"size": label_size}
     return ax
+
+
+def pad_aspect(box, target):
+    """Expande [lon0,lon1,lat0,lat1] hasta Δlon/Δlat=target (sin recortar la región): mapas con
+    dominios distintos comparten proporción → alturas iguales SIN distorsionar la geografía."""
+    lon0, lon1, lat0, lat1 = map(float, box)
+    dlon, dlat = lon1 - lon0, lat1 - lat0
+    if dlon / dlat < target:                       # demasiado alto -> ensanchar lon
+        need = target * dlat - dlon
+        lon0 -= need / 2; lon1 += need / 2
+        if lon0 < -180: lon1 += (-180 - lon0); lon0 = -180.0
+        if lon1 > 180: lon0 -= (lon1 - 180); lon1 = 180.0
+    else:                                          # demasiado ancho -> subir lat
+        need = dlon / target - dlat
+        lat0 -= need / 2; lat1 += need / 2
+        lat0 = max(lat0, -89.0); lat1 = min(lat1, 89.0)
+    return [lon0, lon1, lat0, lat1]
+
+
+def crop_aspect(box, target):
+    """Recorta [lon0,lon1,lat0,lat1] hasta Δlon/Δlat=target SIN salir de los datos: encoge la
+    dimensión sobrante y centra → aspect común (alturas iguales) sin huecos ni distorsión."""
+    lon0, lon1, lat0, lat1 = map(float, box)
+    dlon, dlat = lon1 - lon0, lat1 - lat0
+    if dlon / dlat > target:                       # demasiado ancho -> encoger lon
+        new = target * dlat; c = (lon0 + lon1) / 2
+        lon0, lon1 = c - new / 2, c + new / 2
+    else:                                          # demasiado alto -> encoger lat
+        new = dlon / target; c = (lat0 + lat1) / 2
+        lat0, lat1 = c - new / 2, c + new / 2
+    return [lon0, lon1, lat0, lat1]
+
+
+def panel_label(ax, lab, *, loc="upper left", size=13):
+    """Letra de panel '(x)' dentro de una esquina del eje, con fondo blanco."""
+    x, ha = (0.025, "left") if "left" in loc else (0.975, "right")
+    y, va = (0.95, "top") if "upper" in loc else (0.06, "bottom")
+    ax.text(x, y, f"({lab})", transform=ax.transAxes, va=va, ha=ha,
+            fontsize=size, fontweight="bold", zorder=10,
+            bbox=dict(boxstyle="square,pad=0.2", fc="white", ec="0.4", alpha=1.0))
 
 
 def plot_field(ax, da: xr.DataArray, *, kind="precip", vmax=None, levels=None,
