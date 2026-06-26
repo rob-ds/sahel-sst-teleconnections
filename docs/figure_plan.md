@@ -131,8 +131,10 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
 - **Scatter de COHERENCIA** (gran escala vs local): PAC cierra ambas; ATL/MED débiles/fallan.
   **RESUELTO (2026-06-22): entra como panel (b) de F7** (`09_ --layout synthesis`); el standalone
   `12_scatter_coherence.py` queda como utilidad (suplementario/detrend).
-- **Suplementario de atribución — toggle uvq850↔uv850** (`13_toggle_moisture.py`→`figS4`, **S4**, ATL/MED): el viento
-  se reproduce y la **humedad** rompe la teleconexión (ATL Δq +0.38; MED Δq +0.68).
+- **Suplementario de atribución — toggle uvq850↔uv850** (`13_toggle_moisture.py`→`figS4`, **S4**, ATL/MED):
+  ~~(PRE-fix: el viento se reproduce y la humedad rompe, ATL Δq +0.38 / MED Δq +0.68)~~ **OBSOLETO** —
+  post-fix D-18: meter q **NO rompe** (ATL Δq −0.01, MED +0.16, sin invertir signo); el fallo es
+  **dinámico** (sesgo de viento medio δV̄, D-23). **Regenerar figura S4 + `toggle_moisture_detrend.csv` (pre-fix).**
 - **Incertidumbre del mecanismo**: ~~(PRE-fix: PAC 51/54 · ATL 0/51 · MED 0/51)~~ **OBSOLETO** — ver
   arriba: post-fix (D-18) combinado **PAC 45/45 · ATL 0/45 · MED 11/45** (full) / **13/45** (detrend).
 - Renombrado de cuencas **ETPAC→PAC, ETATL→ATL** (fuera el prefijo Eastern Tropical).

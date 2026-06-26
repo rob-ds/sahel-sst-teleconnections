@@ -836,6 +836,16 @@ física documentada de cada teleconexión**, no por un argumento estadístico de
    (Δq +0.68, la q invierte el signo). Confirma el skill de MSLP/balance: la **dinámica tiene skill;
    la termodinámica (humedad) es el eslabón que falla** en las dos cuencas húmedas.
 
+   > **⚠️ CORRECCIÓN (2026-06-26).** Estos números del toggle son **PRE-fix del flujo (D-18)** y el
+   > veredicto **se INVIERTE** con el flujo de campo pleno. Toggle vigente (`toggle_moisture.csv`,
+   > post-fix 06-22): **ATL viento +0.58 → flujo+q +0.60 (Δq −0.01); MED viento +0.48 → flujo+q +0.32
+   > (Δq +0.16, NO invierte el signo).** Meter la humedad ya **NO rompe** la teleconexión — el "q
+   > invierte el signo" era **artefacto del bug `u'q'`** (subestimaba el flujo húmedo); con el campo
+   > pleno la congruencia del flujo húmedo se recupera a ≈ la del viento. El fallo es **DINÁMICO, no
+   > termodinámico**: la descomposición del sesgo de estado medio (D-23) muestra que el **término de
+   > viento medio δV̄ domina** (ATL −0.72 vs termo +0.05; MED −0.66 vs −0.26). **Pendiente: regenerar
+   > `toggle_moisture_detrend.csv` (06-19) y la figura S4 del toggle, ambos pre-fix.**
+
 7. **Figuras.** Nueva **scatter de coherencia** (gran escala vs local, `scripts/12_`): PAC cierra
    ambas firmas; ATL/MED débiles/fallan con el mismo par de diagnósticos. F6/F7 (`scripts/10_,09_`)
    pasan a la **métrica combinada** (flag `--metric {combined,min,large,local}`; titular = `min`).
@@ -979,9 +989,10 @@ transitorio mediano 16% de δmfc). Matriz **cuenca × término** de added-variab
 término DINÁMICO (sesgo de viento medio δV̄) domina**, el termodinámico (δq̄) es plano — r parcial|ACC
 (mech): ATL **dinám −0.72** vs termo +0.05; MED **dinám −0.66** vs termo −0.26; PAC ambos fuertes
 (−0.59/−0.55). Lectura: **el sesgo de la circulación media estropea el entorno de convergencia** y
-rompe la teleconexión (ATL/MED). **No contradice el toggle de D-17** (allí la *humedad* rompe la
-*anomalía*/respuesta; aquí el *viento medio* sesga el *estado medio*): son dos objetos distintos
-(respuesta vs climatología) → nota explícita en el caption para evitar lectura de tensión.
+rompe la teleconexión (ATL/MED). **Coherente con el toggle de D-17 corregido** (2026-06-26): post-fix
+D-18 la humedad **ya no rompe** la anomalía (ATL Δq −0.01, MED +0.16), de modo que **ambos análisis
+apuntan a la dinámica (viento)** — ya no hay tensión que reconciliar (el caption no necesita disclaimer
+de "respuesta vs climatología"; si acaso, se refuerzan).
 
 **Alcance.** F8 del **manuscrito principal = `mfc · mecanismo`** (una fila, titular nítido); la matriz
 de descomposición del budget y las variantes (`q`/`wind` × `mech`/`fp` + endpoint lluvia) son
@@ -1085,7 +1096,7 @@ esquina es visible sobre la celda rayada.)
 | D-22 | Lenguaje visual común de las figuras de síntesis (F4/F6/F7/F8) | 🟩 | Gramática única: **marcador=cuenca** (o/s/^); **tamaño=lead** (+ grande = − lag, `LSZ`); **relleno+reborde gris=robusto / hueco=no** (IC95 ∌ 0 / pasa gate); **barras 95% CI** finas (color cuenca); **mecanismo=`Spectral_r`** (sin blanco), números en negro; gate por borde/rayado | ✅ **CONSOLIDADO** (2026-06-18 → 06-24) |
 | D-23 | F8 (apoyo): el sesgo de estado medio degrada la teleconexión más allá del skill SST | 🟥 | Added-variable plot por cuenca: sesgo de estado medio (`q̄`, `|V̄|`, **`mfc_clim=−∇·(q̄V̄)`**) residualizado vs ACC frente a la fidelidad residualizada vs ACC. **mfc** = variable estrella (q̄/wind → supp). **r parcial \| ACC (mfc·mecanismo): PAC −0.60, ATL −0.69, MED −0.70**, pooled −0.47 (n=42/cuenca, leads 1–3). Explica el "skill ≠ fidelidad" (MED) y ancla D-19. **Descomposición del sesgo** (Held&Soden06, análogo estado medio de D-21; matriz cuenca×término, `scripts/26_`): el término **DINÁMICO (δV̄) domina** (ATL −0.72 vs termo +0.05; MED −0.66 vs −0.26), cierre exacto, transitorio ~16%; no contradice el toggle de D-17 (anomalía vs estado medio). F8 principal = `mfc·mecanismo` (1 fila); descomposición+variantes = supp (`scripts/24_,25_,26_`) | ✅ **IMPLEMENTADO** (2026-06-24) |
 | D-24 | Amplitud, calibración y paradoja señal-ruido (RPC): la amplitud no es criterio de gate | 🟥 | Gate sensitivity (`scripts/27_`): veredicto por cuenca **invariante** a ACC/ACC+σ/ACC+MSSS. RPC (Eade14/Scaife&Smith18, `scripts/28_`, índices por miembro): **ATL overconfident robusto** (RPC 0.60 [0.23,0.86], σ-ratio OK → fallo de fidelidad, no de amplitud); **MED RPC≈1, σ-ratio 0.53 pero MSSS en el techo** (penaliz. (R−a)²=0.011 → amplitud cosmética/calibrable); **PAC calibrada**. Cierra D-19 (amplitud ortogonal al skill, gate ACC-solo justificado, NO circular). **MOS descartado** (MED sin margen, ATL no recuperable). **Cuerpo: nueva F5** (tras Taylor; F5–F8→F6–F9); gate-sensitivity → S7 | ✅ **IMPLEMENTADO** (2026-06-24) |
-| D-17 | Mecanismo de DOS firmas (gran escala + local) y atribución a la humedad | 🟥 | Dos firmas por cuenca respaldadas por bibliografía, **sin jerarquía**; la variable matcha el TIPO: **PAC dinámico** (χ₂₀₀ gran escala sin q; local −∇·(qv)₈₅₀, unif. 2026-06-22); **ATL/MED húmedos** (uvq₈₅₀ / −∇·(qv)₈₅₀, q en ambas). conv850/mfc850 por diferencias finitas (850 cae bajo tierra → no windspharm). Dominios: ATL gran escala −40W (AEM oriental), MED `[-10,35,12,40]` (Rowell/Gaetani; vieja `[-20,45,5,47]` en recámara=sensibilidad). **Métrica combinada = MEDIA titular** (decidido por bootstrap combinado: el mínimo lo tumba la firma local ruidosa, PAC 5/54 vs media 51/54 robustas); mín/large/local al suplementario, borde=robusta. **Toggle uvq850↔uv850**: viento reproducido, q rompe → la culpa es la HUMEDAD (ATL Δq +0.38; MED Δq +0.68). Scatter de coherencia (gran escala vs local) | ✅ **APROBADA** (2026-06-19) · **IMPLEMENTADA** (`config`, `mechanism.py`, `scripts/08_–14_`) |
+| D-17 | Mecanismo de DOS firmas (gran escala + local) y atribución a la humedad | 🟥 | Dos firmas por cuenca respaldadas por bibliografía, **sin jerarquía**; la variable matcha el TIPO: **PAC dinámico** (χ₂₀₀ gran escala sin q; local −∇·(qv)₈₅₀, unif. 2026-06-22); **ATL/MED húmedos** (uvq₈₅₀ / −∇·(qv)₈₅₀, q en ambas). conv850/mfc850 por diferencias finitas (850 cae bajo tierra → no windspharm). Dominios: ATL gran escala −40W (AEM oriental), MED `[-10,35,12,40]` (Rowell/Gaetani; vieja `[-20,45,5,47]` en recámara=sensibilidad). **Métrica combinada = MEDIA titular** (decidido por bootstrap combinado: el mínimo lo tumba la firma local ruidosa, PAC 5/54 vs media 51/54 robustas); mín/large/local al suplementario, borde=robusta. **Toggle uvq850↔uv850** (corregido post-D-18, 2026-06-26): meter q **NO rompe** (ATL Δq −0.01, MED +0.16); el fallo es **DINÁMICO** (sesgo de viento medio δV̄, D-23), no termodinámico. Scatter de coherencia (gran escala vs local) | ✅ **APROBADA** (2026-06-19) · **IMPLEMENTADA** (`config`, `mechanism.py`, `scripts/08_–14_`) |
 | D-18 | Bug del flujo de humedad no lineal | 🟥 | El flujo `(uq)'` se calculaba como producto de anomalías `u'·q'` (solo el eddy de 2º orden) → **subestimaba** la teleconexión de humedad ATL/MED. **Corregido:** `q·u`/`q·v` sobre el **campo pleno** y luego anomalía+deriva+regrid (`scripts/03b_moisture_flux.py`). Conclusión cualitativa intacta; números honestos de uvq₈₅₀/mfc₈₅₀ salen de aquí | ✅ **CORREGIDO** (2026-06-22) · alimenta D-17/D-21/D-23 |
 
 **Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
