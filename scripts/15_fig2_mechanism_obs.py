@@ -2,16 +2,17 @@
 """F2 (manuscrito) — mecanismo OBSERVADO (ERA5), dos firmas por cuenca, regresado sobre U(modo 1).
 
 Las DOS firmas de cada teleconexión (D-17), con significación (permutación+FDR) en los escalares:
-- **PAC** (vía dinámica): χ₂₀₀ pan-tropical (Walker) + panel de −∇·v₈₅₀ (conv. de masa, WAM).
+- **PAC** (vía dinámica): χ₂₀₀ pan-tropical (Walker) + panel de −∇·(qv)₈₅₀ (mfc850, firma local
+  UNIFICADA a las tres cuencas el 2026-06-22; −∇·v₈₅₀ de masa = robustez suplementaria).
 - **ATL/MED** (vía húmeda): quiver del flujo uvq₈₅₀ + shading de −∇·(qv)₈₅₀ (convergencia);
   caja de métrica local dashed.
 
-Layout: fila 1 = [PAC χ₂₀₀ (ancho) | PAC −∇·v₈₅₀]; fila 2 = [ATL | MED] (grandes).
+Layout: fila 1 = [PAC χ₂₀₀ (ancho) | PAC −∇·(qv)₈₅₀]; fila 2 = [ATL | MED] (grandes).
 
 Uso:
-    python scripts/15_fig3_mechanism_obs.py            # señal completa, con significación
-    python scripts/15_fig3_mechanism_obs.py --detrend
-    python scripts/15_fig3_mechanism_obs.py --no-sig   # sin stippling (rápido)
+    python scripts/15_fig2_mechanism_obs.py            # señal completa, con significación
+    python scripts/15_fig2_mechanism_obs.py --detrend
+    python scripts/15_fig2_mechanism_obs.py --no-sig   # sin stippling (rápido)
 """
 from __future__ import annotations
 
@@ -33,7 +34,7 @@ from sahelsst.analysis import mechanism as ME
 from sahelsst.plotting import maps as MP
 
 CHI_CMAP = "RdBu_r"     # χ₂₀₀ (dinámica de altura)
-MASS_CMAP = "PuOr"      # PAC local: convergencia de MASA (variable distinta → gama propia)
+MASS_CMAP = "PuOr"      # PAC local: −∇·(qv)₈₅₀ (mfc850, unif. 2026-06-22) en gama propia (≠ ATL/MED)
 MOIST_CMAP = "BrBG"     # ATL/MED: convergencia de HUMEDAD (verde=converge)
 PCTL = 96               # percentil para vmax (contraste robusto a outliers)
 

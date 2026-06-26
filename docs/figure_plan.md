@@ -28,7 +28,8 @@
 SST → caja de cuenca (+ global diagnóstico). Precip (faro) → caja SAHEL (tierra). **Mecanismo →
 sectores por cuenca pre-registrados, métrica ponderada por `|Rg_obs|` + cos(lat) + máscara**
 (`config.yaml: teleconnection_metrics`). **Dos firmas por cuenca, según el TIPO de mecanismo** (D-17):
-GRAN ESCALA — PAC χ₂₀₀, ATL/MED uvq₈₅₀; LOCAL — PAC −∇·v₈₅₀ (dinámico), ATL/MED −∇·(qv)₈₅₀ (húmedo).
+GRAN ESCALA — PAC χ₂₀₀ (dinámico), ATL/MED uvq₈₅₀ (húmedo); LOCAL — −∇·(qv)₈₅₀ uniforme en las tres
+(2026-06-22; `−∇·v₈₅₀` de masa = robustez suplementaria).
 
 ## Manuscrito (8 figuras + Tabla 1 = 9 display items; AAS ≤10)
 
@@ -55,7 +56,7 @@ GRAN ESCALA — PAC χ₂₀₀, ATL/MED uvq₈₅₀; LOCAL — PAC −∇·v�
 | Fig (= archivo) | Contenido | Encarna | Notas |
 |----|-----------|---------|-------|
 | **F1** | Teleconexiones **observadas** (benchmark) (`scripts/18_fig2_obs_teleconnections.py`, draft 2026-06-19), filas PAC/ATL/MED: SST homogénea (sobre U) \| footprint precip Sahel \| series `U`,`V` con `rUV`/SCF anotados. Solo obs (OISST/GPCC). | M2 | implementada |
-| **F2** | **Mecanismo observado (ERA5), dos firmas por cuenca** (`scripts/15_fig3_mechanism_obs.py`, draft 2026-06-19): fila1 = [PAC χ₂₀₀ pan-tropical (ancho) \| PAC −∇·v₈₅₀ en gama propia PuOr]; fila2 = [ATL \| MED] grandes, quiver flujo uvq₈₅₀ + shading −∇·(qv)₈₅₀ + caja local dashed. Stippling uniforme (perm+FDR). NO homogénea. | vía física | implementada · D-14 (anotar % sig por panel) |
+| **F2** | **Mecanismo observado (ERA5), dos firmas por cuenca** (`scripts/15_fig2_mechanism_obs.py`, draft 2026-06-19): fila1 = [PAC χ₂₀₀ pan-tropical (ancho) \| PAC −∇·(qv)₈₅₀ en gama propia PuOr]; fila2 = [ATL \| MED] grandes, quiver flujo uvq₈₅₀ + shading −∇·(qv)₈₅₀ + caja local dashed. Stippling uniforme (perm+FDR). NO homogénea. | vía física | implementada · D-14 (anotar % sig por panel) |
 | **F3** | Cribado SST (D-10) (`scripts/20_fig4b_taylor_msss.py`, draft 2026-06-19): **Taylor del índice SST con MSSS integrado** — ángulo=correlación, radio=σ-ratio, **contornos=MSSS** (= 1−(RMSE/σ)², iso-MSSS=iso-RMSE; distancia a ★=RMSE), punto=sistema×lead (tamaño=lead), relleno=pasa gate. Una figura reúne R+amplitud+RMSE+MSSS+lead+gate. **Suplementario** (`scripts/19_fig4_screening.py`): matrices sistema×lead de ACC y MSSS con valores exactos + gate gris. | D-10/D-13 | implementada |
 | **F4** | **Amplitud y calibración (RPC / señal-ruido)** (`scripts/28_rpc_amplitude.py`, 2026-06-24): scatter **σ-ratio ↔ RPC** por sistema×lead (tamaño=lead, marcador=cuenca) + mediana de cuenca con IC95. Tres regímenes: **MED** σ-ratio bajo pero **RPC≈1 y MSSS en el techo** ((R−a)²≈0.01 → amplitud cosmética/**calibrable**); **ATL overconfident robusto** (RPC 0.60 [0.23,0.86], σ-ratio OK → fallo de **fidelidad**, no de amplitud); **PAC** calibrada, amplitud plena. Cierra **D-19** (la amplitud no es criterio de gate; NO circular). MOS descartado. | D-19/D-24 | **nuevo (2026-06-24)** |
 | **F5** | Footprint de precip destilado (`scripts/17_fig5_footprint.py`, draft 2026-06-19): **obs \| composite multi-modelo** (gate-passers) por cuenca, congruencia anotada (PAC +0.67, ATL +0.57, MED ~+0.6 → **se reproduce ~igual en las tres = NO discrimina**; el discriminador es el mecanismo). Diferencia → suplementario (`--with-diff`). Sin stippling: la significación de M1 es a nivel de **modo** (SCF/rUV MC) y **patrón** (congruencia/bootstrap), no punto a punto (footprint ~0-1% campo-sig, derivada ruidosa a n=24; test de campo si lo pide un revisor). | M1 (faro) | re-enfocado |
@@ -76,7 +77,7 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
 - **S2** — ACC SST completo: todo sistema × cuenca × lead.
 - **S3** — Footprints + diferencias (SST y precip) completos: todo sistema × cuenca × lead.
 - **S4** — **Mecanismo completo por cuenca, dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local
-  −∇·v₈₅₀/−∇·(qv)₈₅₀), todos los sistemas (lead representativo) + **toggle de atribución uvq850↔uv850**
+  −∇·(qv)₈₅₀ uniforme), todos los sistemas (lead representativo) + **toggle de atribución uvq850↔uv850**
   (`scripts/13_toggle_moisture.py` → `figS4_moisture_attribution`). **Integrado a S4 (2026-06-25),
   supeditado a revista**: si el límite de suplementario aprieta, el budget de estado medio
   (S10/D-23, término dinámico) es la atribución primaria y el toggle (atribución de la *anomalía* de
@@ -121,7 +122,8 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
 
 ## Decisiones resueltas (2026-06-19) — mecanismo de dos firmas (ver D-17)
 - **Dos firmas por cuenca, sin jerarquía**: GRAN ESCALA (conducto) + LOCAL (respuesta sobre el Sahel).
-  La variable matcha el TIPO de mecanismo: **PAC dinámico** (χ₂₀₀ / −∇·v₈₅₀); **ATL/MED húmedos**
+  La variable matcha el TIPO de mecanismo: **PAC dinámico** (χ₂₀₀ gran escala, sin q; local −∇·(qv)₈₅₀
+  unif. 2026-06-22); **ATL/MED húmedos**
   (uvq₈₅₀ / −∇·(qv)₈₅₀, q en ambas). No "variable independiente": fidelidad a la física documentada.
 - **Métrica combinada = MEDIA** (titular, F6/F7; decidido por bootstrap combinado — el mínimo lo
   tumba la firma local ruidosa: PAC 5/54 vs media 51/54 robustas); mín/large/local al suplementario
