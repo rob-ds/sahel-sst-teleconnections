@@ -1070,6 +1070,73 @@ esquina es visible sobre la celda rayada.)
 
 ---
 
+## D-25 — Cierre del lazo predictor–mecanismo–respuesta: la fidelidad gobierna la skill de lluvia  🟥
+
+**Contexto.** El paper medía skill del **predictor** (ACC del índice SST, D-10), fidelidad del
+**mecanismo** (D-12/D-17) y de la **respuesta espacial** (footprint), pero **nunca la skill temporal de
+la PRECIPITACIÓN del Sahel** como tal. El título promete "prediction skill of seasonal rainfall" y el
+vínculo fidelidad→skill de lluvia estaba **argumentado, no medido**. D-25 cierra el lazo con un cálculo
+que conecta la fidelidad ya existente (D-17) con la predicción intrínseca de lluvia — la **consecuencia**
+del fallo de fidelidad (D-23 da la **causa**: sesgo de viento medio).
+
+**Definición (PRIMARIA = a2, proyección estricta Opción-A).** Por celda `(sistema, cuenca, lead)`:
+se proyecta la precip estandarizada del sistema sobre el **footprint OBSERVADO** (`Rg_obs` = precip-obs
+regresada sobre `U_obs`), restringido a la caja Sahel `[-15,15,10,18]` y ponderado `cos(lat)`, → serie
+de respuesta `S`; `acc_a2 = corr_t(S, V_obs)` sobre los 24 años, con `V_obs` = coef. de expansión de
+precip del modo-1 (GPCC). Condiciona la skill al **patrón observado**, no al modo propio de cada
+sistema (pre-empta la objeción "cada sistema predice SU propia variabilidad"). La referencia es
+irrelevante: `corr(acc_a2[vs V_obs], acc_a2[vs O_obs]) = 1.000` (MAE 0.000), con `O_obs` = precip obs
+proyectada sobre su propio footprint. Misma maquinaria que el MCA/fidelidad (`_cell_fields`,
+`_uv_mode1`, *common mask* obs∩sistema, `in_sahel`). **ROBUSTEZ "(a) own-mode"** = `corr_t(V_sys,
+V_obs)` desde la MCA propia de cada sistema → misma dirección. **Ni el ACC-SST ni la fidelidad se
+redefinen.**
+
+**Puente (análogo a D-23).** Correlación **parcial fidelidad ↔ `acc_a2` controlando por ACC-SST**
+(fidelidad = media large+local, `acc_index` = control), por cuenca y pooled; **pooled-within**
+(demeaned por cuenca) descarta Simpson. **Incertidumbre — eje justificado:** el estimando es una
+correlación **entre celdas** y los 3 leads de un sistema no son independientes → IC95 por
+**cluster-bootstrap sobre SISTEMAS** (remuestreo los 15/14 sistemas, celdas juntas; n=1000, seed 0). El
+bootstrap de años (M4, D-12) da el IC de **una** celda — eje equivocado para una correlación cross-cell.
+
+**Hallazgos (señal completa = primario, D-16). r parcial fidelidad↔acc_a2 | ACC-SST:**
+
+| cuenca | n | r parcial | IC95 | p |
+|---|---|---|---|---|
+| **PAC** | 45 | **+0.78** | [+0.47, +0.92] | <1e-4 |
+| **ATL** | 45 | **+0.35** | [+0.07, +0.59] | 0.019 |
+| **MED** | 45 | **+0.42** | [+0.11, +0.60] | 0.005 |
+| **POOLED** | 135 | **+0.44** | [+0.27, +0.57] | <1e-4 |
+| pooled-within | 135 | +0.37 | [+0.14, +0.54] | <1e-4 |
+
+- **Resultado fuerte — el predictor solo no basta.** Contribuciones únicas (added-variable): bajo a2
+  la cuota única del predictor **colapsa** — pooled **`sst|fid` = +0.00 [−0.14, +0.18]** (IC cruza 0) —
+  mientras **`fid|sst` = +0.44 [+0.27, +0.57]** es robustamente positiva en las tres cuencas. *Un
+  predictor SST con skill no compra prácticamente nada de skill de lluvia si el mecanismo no se
+  reproduce.* (Bajo own-mode el predictor SÍ leakea — pooled `sst|fid` +0.49 [+0.35, +0.61] — justo el
+  leakage que a2 elimina al proyectar sobre el patrón observado; sin inversión de signo.)
+- **Denominadores (cuadran con D-11/D-20):** `acc_a2` existe para **48/cuenca** (los 16 sistemas; solo
+  precip → CFSv2 y NorCPM1 dentro); la correlación fidelidad↔skill sobre **45/cuenca** (CFSv2/`ncep_s2`
+  fuera — sin q → sin fidelidad; NorCPM1 dentro); **42/cuenca** quitando NorCPM1 (= sample de D-23). El
+  own-mode ATL de CFSv2 es **negativo** (−0.27/−0.35/−0.07).
+- **Detrend (dato, NO interpretado — la interpretación va a Discussion):** en señal completa (primario)
+  el lazo es fuerte en las tres cuencas (IC95 ∌ 0). Bajo **detrend** lo **sostiene PAC** (+0.72 [+0.42,
+  +0.88]); **MED colapsa** (+0.09, p=0.57, IC cruza 0) y **ATL es marginal** (+0.29, p=0.075); el
+  pooled cluster-CI cruza 0 — parte de la señal de las cuencas húmedas es de baja frecuencia.
+- **Ancla narrativa:** apoyar en **PAC (fiel→skill, +0.78)** y en el **colapso de `sst|fid`**, NO en el
+  ranking de medias ATL-vs-MED (la fidelidad media ATL +0.41 es el mismo conjunto **0/45 robusto** de
+  D-17 → ruido). Contraste limpio: el mecanismo fiel de PAC convierte el predictor en lluvia; el roto
+  de ATL no, ni con un predictor SST decente.
+
+**Implementación.** `scripts/29_rain_skill_a2.py` (determinista, seed 0) → `data/interim/metrics/
+{acc_a2,acc_a2_detrend,a2_skill_link}.csv`. Reusa la maquinaria de `mca_teleconnection`; no reinventa
+prep. **Resultado de CIERRE → Results 3.7.** **Figura candidata** (no creada): pareja natural de F8
+(D-23) — F8 = **causa** del fallo de fidelidad (δV̄), esta = **consecuencia** en skill de lluvia; 2
+paneles (scatter fidelidad–acc_a2 con r parciales+IC; barras `fid|sst` vs `sst|fid`). **Pendiente:
+presupuesto de display items** (8 + Table 1); si entra hay que decidir qué sale o queda como prosa en
+3.3/3.4.
+
+---
+
 ## Resumen para aprobar
 
 | ID  | Tema | Impacto | Recomendación | Estado |
@@ -1096,6 +1163,7 @@ esquina es visible sobre la celda rayada.)
 | D-22 | Lenguaje visual común de las figuras de síntesis (F4/F6/F7/F8) | 🟩 | Gramática única: **marcador=cuenca** (o/s/^); **tamaño=lead** (+ grande = − lag, `LSZ`); **relleno+reborde gris=robusto / hueco=no** (IC95 ∌ 0 / pasa gate); **barras 95% CI** finas (color cuenca); **mecanismo=`Spectral_r`** (sin blanco), números en negro; gate por borde/rayado | ✅ **CONSOLIDADO** (2026-06-18 → 06-24) |
 | D-23 | F8 (apoyo): el sesgo de estado medio degrada la teleconexión más allá del skill SST | 🟥 | Added-variable plot por cuenca: sesgo de estado medio (`q̄`, `|V̄|`, **`mfc_clim=−∇·(q̄V̄)`**) residualizado vs ACC frente a la fidelidad residualizada vs ACC. **mfc** = variable estrella (q̄/wind → supp). **r parcial \| ACC (mfc·mecanismo): PAC −0.60, ATL −0.69, MED −0.70**, pooled −0.47 (n=42/cuenca, leads 1–3). Explica el "skill ≠ fidelidad" (MED) y ancla D-19. **Descomposición del sesgo** (Held&Soden06, análogo estado medio de D-21; matriz cuenca×término, `scripts/26_`): el término **DINÁMICO (δV̄) domina** (ATL −0.72 vs termo +0.05; MED −0.66 vs −0.26), cierre exacto, transitorio ~16%; no contradice el toggle de D-17 (anomalía vs estado medio). F8 principal = `mfc·mecanismo` (1 fila); descomposición+variantes = supp (`scripts/24_,25_,26_`) | ✅ **IMPLEMENTADO** (2026-06-24) |
 | D-24 | Amplitud, calibración y paradoja señal-ruido (RPC): la amplitud no es criterio de gate | 🟥 | Gate sensitivity (`scripts/27_`): veredicto por cuenca **invariante** a ACC/ACC+σ/ACC+MSSS. RPC (Eade14/Scaife&Smith18, `scripts/28_`, índices por miembro): **ATL overconfident robusto** (RPC 0.60 [0.23,0.86], σ-ratio OK → fallo de fidelidad, no de amplitud); **MED RPC≈1, σ-ratio 0.53 pero MSSS en el techo** (penaliz. (R−a)²=0.011 → amplitud cosmética/calibrable); **PAC calibrada**. Cierra D-19 (amplitud ortogonal al skill, gate ACC-solo justificado, NO circular). **MOS descartado** (MED sin margen, ATL no recuperable). **Cuerpo: nueva F5** (tras Taylor; F5–F8→F6–F9); gate-sensitivity → S7 | ✅ **IMPLEMENTADO** (2026-06-24) |
+| D-25 | Cierre predictor–mecanismo–respuesta: la fidelidad gobierna la skill de lluvia | 🟥 | Se medía skill del predictor (ACC SST), fidelidad del mecanismo y de la respuesta espacial, pero **nunca la skill temporal de la lluvia** del Sahel. **Definición primaria a2** (proyección estricta Opción-A): precip del sistema proyectada sobre el **footprint OBSERVADO** (Sahel `[-15,15,10,18]`, cos-lat), `acc_a2=corr_t(S,V_obs)`; referencia irrelevante (`corr(vs V_obs, vs O_obs)=1.000`). Robustez (a) own-mode `corr_t(V_sys,V_obs)`, misma dirección. **Puente** = r parcial fidelidad↔acc_a2 \| ACC-SST (análogo a D-23); IC95 por **cluster-bootstrap sobre sistemas** (n=1000, seed 0). **r parcial (señal completa): PAC +0.78 [0.47,0.92], ATL +0.35 [0.07,0.59], MED +0.42 [0.11,0.60], pooled +0.44 [0.27,0.57]** (IC95 ∌ 0 las tres). **Resultado fuerte:** la cuota única del predictor colapsa (`sst\|fid` pooled +0.00 [−0.14,0.18]) vs `fid\|sst` +0.44 [0.27,0.57] → *predictor con skill no compra lluvia sin mecanismo fiel*. Denominadores 48/45/42 (CFSv2 fuera sin q; NorCPM1 dentro). Detrend: lo sostiene PAC; MED colapsa, ATL marginal, pooled CI cruza 0 (dato, no interpretado). **Results 3.7**; figura candidata (pareja de F8: causa↔consecuencia), pendiente presupuesto de display items | ✅ **IMPLEMENTADO** (2026-06-29, `scripts/29_rain_skill_a2.py`) · figura candidata no creada |
 | D-17 | Mecanismo de DOS firmas (gran escala + local) y atribución a la humedad | 🟥 | Dos firmas por cuenca respaldadas por bibliografía, **sin jerarquía**; la variable matcha el TIPO: **PAC dinámico** (χ₂₀₀ gran escala sin q; local −∇·(qv)₈₅₀, unif. 2026-06-22); **ATL/MED húmedos** (uvq₈₅₀ / −∇·(qv)₈₅₀, q en ambas). conv850/mfc850 por diferencias finitas (850 cae bajo tierra → no windspharm). Dominios: ATL gran escala −40W (AEM oriental), MED `[-10,35,12,40]` (Rowell/Gaetani; vieja `[-20,45,5,47]` en recámara=sensibilidad). **Métrica combinada = MEDIA titular** (decidido por bootstrap combinado: el mínimo lo tumba la firma local ruidosa, PAC 5/54 vs media 51/54 robustas); mín/large/local al suplementario, borde=robusta. **Toggle uvq850↔uv850** (corregido post-D-18, 2026-06-26): meter q **NO rompe** (ATL Δq −0.01, MED +0.16); el fallo es **DINÁMICO** (sesgo de viento medio δV̄, D-23), no termodinámico. Scatter de coherencia (gran escala vs local) | ✅ **APROBADA** (2026-06-19) · **IMPLEMENTADA** (`config`, `mechanism.py`, `scripts/08_–14_`) |
 | D-18 | Bug del flujo de humedad no lineal | 🟥 | El flujo `(uq)'` se calculaba como producto de anomalías `u'·q'` (solo el eddy de 2º orden) → **subestimaba** la teleconexión de humedad ATL/MED. **Corregido:** `q·u`/`q·v` sobre el **campo pleno** y luego anomalía+deriva+regrid (`scripts/03b_moisture_flux.py`). Conclusión cualitativa intacta; números honestos de uvq₈₅₀/mfc₈₅₀ salen de aquí | ✅ **CORREGIDO** (2026-06-22) · alimenta D-17/D-21/D-23 |
 
