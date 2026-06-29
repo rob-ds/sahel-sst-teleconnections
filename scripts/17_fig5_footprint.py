@@ -2,13 +2,16 @@
 """F4 (manuscrito) — teleconexiones de los SISTEMAS (espejo de F1), una fila por cuenca.
 
 Réplica de F1 para los modelos C3S (gate-passers de skill SST a lead `--lead`), promedio
-one-model-one-vote (peso igual por sistema, no por miembro → evita que ensembles grandes dominen):
-- (1) SST homogénea: composite (media de sistemas) de los patrones por sistema.
+one-model-one-vote (peso igual por sistema):
+- (1) SST homogénea: composite (media de sistemas); stippling = ≥12/16 sistemas con la regresión
+  localmente significativa (permutación+FDR) → ACUERDO inter-sistema (no es el test de obs de F1).
 - (2) footprint de precip: composite multi-modelo (media de sistemas).
-- (3) coeficientes de expansión U (SST), V (precip) del modo 1: envolvente = spread INTER-SISTEMA
-  (p10–p90), línea = media one-model-one-vote, obs superpuesto (negro). rUV de la media anotado.
+- (3) coef. de expansión U (SST), V (precip) del modo 1: media one-model-one-vote + envolvente
+  INTER-SISTEMA (p10–p90). **Sin la curva observada** (el benchmark obs está en F1); rUV mediano
+  y nº de sistemas anotados.
 
-obs (benchmark) está en F2; aquí los sistemas. Requiere scripts/23_mca_expansion.py persistido.
+Mismo lenguaje visual que F1 (`scripts/18_…`): rangos de color comunes, colorbars horizontales
+compartidas, letras de panel, sin título embebido. Requiere `scripts/23_mca_expansion.py`.
 
 Uso:
     python scripts/17_fig5_footprint.py            # lead 1 (representativo)
@@ -28,6 +31,8 @@ import xarray as xr
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
 from sahelsst import config as C
 from sahelsst.plotting import maps as MP
@@ -49,6 +54,8 @@ def main() -> int:
     exp = xr.open_dataset(mdir / f"mca_expansion{suffix}.nc")
     cells = set(str(c) for c in exp["cell"].values)
     met = list(csv.DictReader(open(C.data_dir("interim", cfg) / "metrics" / f"metrics{suffix}.csv")))
+    scal = {r["cell"]: r for r in csv.DictReader(open(mdir / f"mca_scalars{suffix}.csv"))
+            if r["mode"] == "1"}                       # scf/rUV por celda (modo 1)
     sahel = cfg["regions"]["SAHEL"]["box"]
     sst_dom = cfg["regression_domains"]["sst"]
     pcp_dom = cfg["regression_domains"]["precip"]["box"]
@@ -58,73 +65,84 @@ def main() -> int:
                 if r["basin"] == b and int(r["lead"]) == args.lead and r["acc_passes"] == "True"]
             for b in BASINS}
 
-    fig = plt.figure(figsize=(15, 9.5))
-    gs = fig.add_gridspec(3, 3, width_ratios=[1.25, 1.0, 0.9], hspace=0.28, wspace=0.22)
-    yrs = exp["year"].values
+    # extents SST recortados al aspect COMÚN de precip (igual que F1): alturas iguales, sin huecos
+    aspect = (pcp_dom[1] - pcp_dom[0]) / (pcp_dom[3] - pcp_dom[2])
+    sst_ext = {b: MP.crop_aspect(sst_dom[b], aspect) for b in BASINS}
+    VMAX_S, VMAX_P = 1.0, 0.8                       # rangos COMUNES a las tres cuencas (= F1)
 
+    fig = plt.figure(figsize=(18, 9))
+    gs = fig.add_gridspec(4, 3, width_ratios=[1, 1, 0.8],
+                          height_ratios=[1, 1, 1, 0.06], hspace=0.16, wspace=0.14)
+    yrs = exp["year"].values
+    m1 = m2 = None
+    letters = "abcdefghi"
     for i, b in enumerate(BASINS):
         sysL = [s for s in gate[b] if f"{s}_{b}_lead{args.lead}" in cells]
         n = len(sysL)
-        homog = xr.open_dataset(mdir / f"mca_sst_homog_{b}{suffix}.nc").sel(mode=1)["sst_homog"]
         h_cells = [f"{s}_{b}_lead{args.lead}" for s in sysL]
-        f_cells = [f"{s}_{b}_lead{args.lead}" for s in sysL]
-        sst_c = homog.sel(cell=h_cells).mean("cell")               # one-model-one-vote
-        pcp_c = foot.sel(cell=f_cells).mean("cell")
+        hds = xr.open_dataset(mdir / f"mca_sst_homog_{b}{suffix}.nc").sel(mode=1)
+        sst_c = hds["sst_homog"].sel(cell=h_cells).mean("cell")     # one-model-one-vote
+        sig_n = np.isfinite(hds["sst_homog_sig"].sel(cell=h_cells)).sum("cell")   # nº sist. signif.
+        pcp_c = foot.sel(cell=h_cells).mean("cell")
 
-        # (1) SST homogénea — composite de sistemas
+        # (1) SST homogénea — composite, rango común −1..1
         ax1 = fig.add_subplot(gs[i, 0], projection=MP.PROJ)
-        m1 = MP.plot_field(ax1, sst_c, kind="sst")
-        MP.region_box(ax1, cfg["regions"][b]["box"], ec=COL[b], lw=1.6, ls="--")
-        MP.make_map_ax(ax1, extent=sst_dom[b], labels_bottom=(i == 2))
-        if i == 0:
-            ax1.set_title("homogeneous SST — system composite", fontsize=10)
-        ax1.text(-0.16, 0.5, b, transform=ax1.transAxes, rotation=90, va="center", ha="center",
-                 color=COL[b], fontweight="bold", fontsize=12)
-        cb1 = fig.colorbar(m1, ax=ax1, orientation="vertical", fraction=0.03, pad=0.02)
-        cb1.ax.tick_params(labelsize=6); MP.fmt_cbar(cb1, decimals=1)
+        m1 = MP.plot_field(ax1, sst_c, kind="sst", vmax=VMAX_S)
+        MP.stipple(ax1, sst_c.where(sig_n >= 12), size=6, step=2)   # ≥12 sistemas signif. (acuerdo)
+        MP.region_box(ax1, cfg["regions"][b]["box"], ec=COL[b], lw=1.8, ls="--")
+        MP.make_map_ax(ax1, extent=sst_ext[b], labels_bottom=(i == 2), label_size=11)
+        MP.panel_label(ax1, letters[i * 3])
+        ax1.text(-0.20, 0.5, b, transform=ax1.transAxes, rotation=90, va="center", ha="center",
+                 color=COL[b], fontweight="bold", fontsize=16)
 
-        # (2) footprint de precip — composite multi-modelo
+        # (2) footprint de precip — composite multi-modelo, rango común −0.8..0.8
         ax2 = fig.add_subplot(gs[i, 1], projection=MP.PROJ)
-        m2 = MP.plot_field(ax2, pcp_c, kind="precip")
-        MP.region_box(ax2, sahel, ec="k", lw=1.4, ls="-")
-        MP.make_map_ax(ax2, extent=pcp_dom, labels_bottom=(i == 2), labels_left=False)
-        if i == 0:
-            ax2.set_title("rainfall footprint — multi-model composite", fontsize=10)
-        ax2.text(0.5, -0.09, f"n = {n} systems", transform=ax2.transAxes, ha="center",
-                 va="top", fontsize=8.5)
-        cb2 = fig.colorbar(m2, ax=ax2, orientation="vertical", fraction=0.03, pad=0.02)
-        cb2.ax.tick_params(labelsize=6); MP.fmt_cbar(cb2, decimals=1)
+        m2 = MP.plot_field(ax2, pcp_c, kind="precip", vmax=VMAX_P)
+        MP.region_box(ax2, sahel, ec="k", lw=1.6, ls="-")
+        MP.make_map_ax(ax2, extent=pcp_dom, labels_bottom=(i == 2), labels_left=False, label_size=11)
+        MP.panel_label(ax2, letters[i * 3 + 1])
 
-        # (3) U (SST), V (precip): spread inter-sistema + media one-model-one-vote + obs
+        # (3) series U, V: media one-model-one-vote + envolvente p10–p90 (SIN obs)
         ax3 = fig.add_subplot(gs[i, 2])
         ax3.axhline(0, color="0.7", lw=0.6)
-        U = exp["u"].sel(cell=h_cells).values     # (system, year)
-        V = exp["v"].sel(cell=f_cells).values
-        uo = exp["u"].sel(cell=f"obs_{b}").values
-        vo = exp["v"].sel(cell=f"obs_{b}").values
-        uM, vM = U.mean(0), V.mean(0)
+        ax3.grid(axis="x", color="0.85", lw=0.6, zorder=0)
+        U = exp["u"].sel(cell=h_cells).values          # (system, year)
+        V = exp["v"].sel(cell=h_cells).values
         ax3.fill_between(yrs, np.percentile(U, 10, 0), np.percentile(U, 90, 0),
                          color=COL[b], alpha=0.18, lw=0)
         ax3.fill_between(yrs, np.percentile(V, 10, 0), np.percentile(V, 90, 0),
                          color="0.5", alpha=0.16, lw=0)
-        ax3.plot(yrs, uM, color=COL[b], lw=1.8, label="U (SST), system mean")
-        ax3.plot(yrs, vM, color="0.35", lw=1.5, ls="--", label="V (rainfall), system mean")
-        ax3.plot(yrs, uo, color="k", lw=1.3, label="U, V obs")
-        ax3.plot(yrs, vo, color="k", lw=1.1, ls="--")
+        ax3.plot(yrs, U.mean(0), color=COL[b], lw=1.8, label="U (SST)")
+        ax3.plot(yrs, V.mean(0), color="0.35", lw=1.6, ls="--", label="V (rainfall)")
         ax3.set_xlim(yrs.min(), yrs.max())
-        ruv_sys = np.array([np.corrcoef(U[k], V[k])[0, 1] for k in range(n)])
-        ruv = float(np.median(ruv_sys))      # rUV por sistema → mediana (comparable con obs)
-        ax3.text(0.03, 0.95, f"rUV (median) = {ruv:+.2f}", transform=ax3.transAxes, va="top",
-                 ha="left", fontsize=8.5,
+        MP.panel_label(ax3, letters[i * 3 + 2])
+        ruv = float(np.median([np.corrcoef(U[k], V[k])[0, 1] for k in range(n)]))
+        scf = float(np.median([float(scal[c]["scf"]) for c in h_cells if c in scal]))
+        ax3.text(0.97, 0.95, f"rUV = {ruv:+.2f}  (median)\nSCF = {100*scf:.0f}%  (median)\n"
+                 f"n = {n} systems", transform=ax3.transAxes, va="top", ha="right", fontsize=10.5,
                  bbox=dict(boxstyle="round", fc="white", ec="0.7", alpha=0.85))
-        if i == 0:
-            ax3.set_title("expansion coefficients U, V (mode 1)", fontsize=10)
-            ax3.legend(fontsize=6.5, loc="lower right", framealpha=0.9)
         if i == 2:
-            ax3.set_xlabel("year")
-        ax3.tick_params(labelsize=7)
+            ax3.set_xlabel("year", fontsize=12)
+            # leyenda COMPARTIDA fuera, debajo del panel (i); U en color NEUTRO (no es de una cuenca)
+            ax3.legend(handles=[
+                Line2D([], [], color="0.25", lw=1.8, label="U (SST), system mean"),
+                Line2D([], [], color="0.35", lw=1.6, ls="--", label="V (rainfall), system mean"),
+                Patch(fc="0.6", alpha=0.3, label="inter-system p10–p90")],
+                fontsize=10, loc="upper center", bbox_to_anchor=(0.5, -0.30), ncol=1,
+                framealpha=0.9)
+        ax3.tick_params(labelsize=11, labelbottom=(i == 2))
 
-    # sin título embebido: el número de figura vive solo en el caption del manuscrito
+    # barras de color HORIZONTALES compartidas (igual que F1)
+    cax1 = fig.add_subplot(gs[3, 0]); cax2 = fig.add_subplot(gs[3, 1])
+    for cax in (cax1, cax2):
+        p = cax.get_position(); cax.set_position([p.x0, p.y0 - 0.03, p.width, p.height])
+    cb1 = fig.colorbar(m1, cax=cax1, orientation="horizontal", ticks=[-1, -0.5, 0, 0.5, 1])
+    cb1.set_label("SST anomaly  (°C per σ of U)", fontsize=12)
+    cb1.ax.tick_params(labelsize=11)
+    cb2 = fig.colorbar(m2, cax=cax2, orientation="horizontal", ticks=[-0.8, -0.4, 0, 0.4, 0.8])
+    cb2.set_label("rainfall anomaly  (normalized, per σ of U)", fontsize=12)
+    cb2.ax.tick_params(labelsize=11)
+
     out = C.repo_root() / "figures" / "diagnostic" / f"fig4_system_teleconnections_L{args.lead}{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=300, bbox_inches="tight")
