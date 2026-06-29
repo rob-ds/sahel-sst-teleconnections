@@ -55,6 +55,13 @@ def _read(path):
     return list(csv.DictReader(open(path)))
 
 
+def _plet(ax, letter):
+    """Letra de panel (formato estándar): caja blanca en la esquina superior izquierda."""
+    ax.text(0.025, 0.975, f"({letter})", transform=ax.transAxes, va="top", ha="left",
+            fontsize=13, fontweight="bold", zorder=10,
+            bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
+
+
 def _faceted(rows, figd, suffix, filt, mlabel, mtag):
     """3 paneles por cuenca, TODOS los leads (tamaño=lead): X=skill, Y=footprint, color=mecanismo."""
     fig, axes = plt.subplots(1, 3, figsize=(16, 5.6), sharex=True, sharey=True)
@@ -89,8 +96,10 @@ def _faceted(rows, figd, suffix, filt, mlabel, mtag):
     return 0
 
 
-def _draw_causal(ax, rows, mlabel):
-    """Dibuja el enlace causal mecanismo→footprint en `ax` (IC 2D + relleno=robusto)."""
+def _draw_causal(ax, rows, mlabel, legend=True):
+    """Dibuja el enlace causal mecanismo→footprint en `ax` (IC 2D + relleno=robusto).
+
+    `legend=False` para F6 (síntesis): la leyenda es compartida y va fuera, debajo de ambos paneles."""
     for r in rows:
         c = COL[r["basin"]]
         if r["mech_lo"] is not None:                          # IC95 como segmentos (lo–hi)
@@ -113,19 +122,23 @@ def _draw_causal(ax, rows, mlabel):
     ax.axhline(0, color="grey", lw=.6); ax.axvline(0, color="grey", lw=.6)
     ax.set_xlim(-0.6, 1); ax.set_ylim(-1, 1)
     ax.set_xlabel(mlabel)
-    ax.set_ylabel("footprint STRUCTURE fidelity (m1_structure @WAfr)")
-    leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
-           [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]),
-                   label=f"lead {l}") for l in (1, 2, 3)] +
-           [Line2D([], [], marker="o", mfc="0.4", mec="0.4", ls="", label="filled: robust mean"),
-            Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", label="open: mean CI crosses 0"),
-            Line2D([], [], color="0.3", ls="--", label="fit (gate-passing)")])
-    ax.legend(handles=leg, fontsize=7, ncol=2, loc="lower right")
+    ax.set_ylabel("footprint STRUCTURE fidelity")
+    if legend:
+        leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=9, label=b) for b in BASINS] +
+               [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]),
+                       label=f"lead {l}") for l in (1, 2, 3)] +
+               [Line2D([], [], marker="o", mfc="0.35", mec="k", mew=1.0, ls="", ms=10,
+                       label="filled: robust mean"),
+                Line2D([], [], marker="o", mfc="none", mec="0.35", mew=2.2, ls="", ms=10,
+                       label="open: CI crosses 0"),
+                Line2D([], [], color="0.3", ls="--", label="fit (gate-passing)")])
+        ax.legend(handles=leg, fontsize=9, ncol=2, loc="lower right", framealpha=0.92,
+                  borderpad=0.6, labelspacing=0.6, handletextpad=0.5, columnspacing=1.2)
 
 
 def _draw_coherence(ax, rows):
     """Dibuja la coherencia de firmas (gran escala vs local) en `ax`; relleno = robusto."""
-    ax.plot([-1, 1], [-1, 1], ls=":", color="0.6", lw=1.0, zorder=1)        # 1:1
+    ax.plot([-1, 1], [-1, 1], ls=":", color="0.6", lw=1.0, zorder=1)        # 1:1 (clave en leyenda)
     for r in rows:
         c = COL[r["basin"]]
         if r["large_lo"] is not None:                          # IC95 por firma como segmentos (lo–hi)
@@ -141,11 +154,8 @@ def _draw_coherence(ax, rows):
     ax.set_xlim(-1, 1); ax.set_ylim(-1, 1); ax.set_aspect("equal")
     ax.set_xlabel("large-scale mechanism fidelity")
     ax.set_ylabel("local mechanism fidelity")
-    ax.annotate("both signatures\n(closed mechanism)", xy=(0.6, 0.6), fontsize=8, color="0.3",
-                ha="center")
-    ax.text(0.02, 0.02, "filled = robust mean (95% CI ∌ 0)\nbars = 95% CI per signature "
-            "(X = large-scale, Y = local)", transform=ax.transAxes, fontsize=6.5,
-            color="0.4", va="bottom", ha="left")
+    # anotaciones movidas al caption: "both signatures (closed mechanism)" en la esquina alta,
+    # la clave (relleno=robusto, barras=IC95 por firma X=gran escala/Y=local) y la 1:1 punteada.
 
 
 def _causal(rows, figd, suffix, filt, mlabel, mtag):
@@ -161,13 +171,33 @@ def _causal(rows, figd, suffix, filt, mlabel, mtag):
 
 def _synthesis(rows, figd, suffix, filt, mlabel, mtag):
     """F7 de DOS paneles: (a) enlace causal mecanismo→footprint; (b) coherencia de firmas."""
-    fig, (axA, axB) = plt.subplots(1, 2, figsize=(14.5, 6.6))
-    _draw_causal(axA, rows, mlabel)
-    axA.set_title("(a) causal link: mechanism → footprint (95% CI)", fontsize=11)
+    fig, (axA, axB) = plt.subplots(1, 2, figsize=(14.5, 7.0))
+    _draw_causal(axA, rows, mlabel, legend=False)         # leyenda compartida fuera
+    axA.set_title("causal link: mechanism → footprint (95% CI)", fontsize=12)
+    _plet(axA, "a")
     _draw_coherence(axB, rows)
-    axB.set_title("(b) coherence: large-scale vs local", fontsize=11)
-    # sin título embebido: el número de figura vive solo en el caption del manuscrito
-    out = figd / f"fig6_mechanism_synthesis{mtag}{suffix}.png"
+    axB.set_title("coherence: large-scale vs local", fontsize=12)
+    _plet(axB, "b")
+
+    # leyenda COMPARTIDA (aplica a ambos paneles), fuera y debajo, en una sola fila;
+    # incluye la clave de la línea 1:1 punteada del panel (b)
+    handles = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=9, label=b) for b in BASINS] +
+               [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]),
+                       label=f"lead {l}") for l in (1, 2, 3)] +
+               [Line2D([], [], marker="o", mfc="0.35", mec="k", mew=1.0, ls="", ms=10,
+                       label="filled: robust mean"),
+                Line2D([], [], marker="o", mfc="none", mec="0.35", mew=2.2, ls="", ms=10,
+                       label="open: CI crosses 0"),
+                Line2D([], [], color="0.3", ls="--", label="fit (gate-passing)"),
+                Line2D([], [], color="0.6", ls=":", label="1:1 (equal signatures)")])
+    fig.legend(handles=handles, loc="lower center", ncol=len(handles), fontsize=9,
+               bbox_to_anchor=(0.5, 0.045), frameon=False,
+               handletextpad=0.5, columnspacing=1.1, borderpad=0.7)
+    fig.subplots_adjust(bottom=0.16)
+    # sin título embebido: el número de figura vive solo en el caption del manuscrito.
+    # combined = cuerpo (F6); combined+detrend = suplementaria S14 (atribución interanual de F6).
+    prefix = "figS14" if (suffix == "_detrend" and mtag == "") else "fig6"
+    out = figd / f"{prefix}_mechanism_synthesis{mtag}{suffix}.png"
     fig.savefig(out, dpi=600, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0

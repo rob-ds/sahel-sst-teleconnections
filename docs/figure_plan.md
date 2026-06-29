@@ -86,8 +86,10 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
 > **RECONCILIADO 2026-06-29 — numeración FÍSICA (= la que emiten los scripts), deroga el plan viejo
 > por-categorías (S0–S11).** Anclas **S1–S13 bloqueadas** (el nombre de archivo lo fija el emisor; no
 > renumerar): `figS1_regions` · `figS2_screening` · `figS3–figS11` (systems SST/precip/series × leads
-> 1–3) · `figS12/figS13` (F5 por firma). El bloque **S14+ es legacy aún no emitido** → orden por
-> asociación con la figura de cuerpo, **reordenable** sin coste (no hay archivos que renombrar todavía).
+> 1–3) · `figS12/figS13` (F5 por firma) · `figS14` (F6 detrend). El bloque **S15+ es legacy aún no
+> emitido** → orden por asociación con la figura de cuerpo, **reordenable** sin coste (no hay archivos
+> que renombrar todavía). **2026-06-30:** la antigua "atribución detrend (S18)" **es** la detrend de F6
+> → promovida a **S14** (emitida); *coupling* baja a S18. Gate (S16) y budget (S17) sin tocar.
 
 **Emitidas (S1–S13, ancladas):**
 - **S1** — **Regiones y diseño** (ex-F1, bajada por formato AAS; `scripts/16_fig1_regions.py` →
@@ -109,9 +111,14 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
   serlo en cada firma** — ej. PAC/L1 `bom_s2`: gran escala +0.98 [+0.90,…] robusta, local +0.31 [−0.04,…]
   **no** robusta → media +0.61 [+0.37,…] robusta. El sello revela **qué firma sostiene la robustez**;
   frase de caption acordada (`manuscript_brief.md` §6, Fig 5) para **preempción de revisor**.
+- **S14** — **Réplica detrend de F6** (atribución interanual; `scripts/09_scatter_mechanism.py --layout
+  synthesis --detrend` → `figS14_mechanism_synthesis_detrend`): mismo formato que F6, mecanismo combinado
+  sin tendencia. El enlace causal (panel a) **aguanta sin tendencia** y **MED refuerza** hacia el cluster
+  robusto (panel b: 13/45 robustas) → la cadena es **interanual**, no artefacto de tendencia común.
+  **Condicionada (2026-06-30): se queda solo si el cuerpo la menciona y referencia** (gancho = el punto
+  "la señal es interanual"); cita `(Fig S14)` añadida en `manuscript_brief.md` / `methods_brief.md`.
 
-**Legacy / planificadas (S14+, orden propuesto · reordenable):**
-- **S14** — Acoplamiento `rUV` y SCF (tablas/barras) vs obs, todo el cubo (M2; ↔F1).
+**Legacy / planificadas (S15+, orden propuesto · reordenable):**
 - **S15** — **Mecanismo completo por cuenca, dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local −∇·(qv)₈₅₀
   uniforme), todos los sistemas (lead repr.) + **toggle de atribución uvq850↔uv850**
   (`scripts/13_toggle_moisture.py`; ↔F2/F6). **Supeditado a revista**: si el suplemento aprieta, el budget
@@ -124,8 +131,8 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
   área, crudo vs filtrado.
 - **S17** — **Moisture budget del estado medio (de F7)**: descomposición del sesgo de `mfc_clim`
   (termo/dinámico/transitorio, `scripts/26_fig8supp_budget.py`) + variantes q̄/wind (`scripts/25_`).
-- **S18** — **Atribución detrend** (rama interanual, n-boot=300): mecanismo combinado sin tendencia (MED
-  refuerza: 13/45 robustas) — corrobora que la señal es interanual.
+- **S18** — Acoplamiento `rUV` y SCF (tablas/barras) vs obs, todo el cubo (M2; ↔F1). *(movido desde S14
+  el 06-30 al promover la detrend de F6 a S14.)*
 - **S19** — Flujo PRISMA de inclusión (D-11) + Tablas de atributos de sistemas.
 - **S20** — Sensibilidad por versión/centro (D-11): primaria vs sensibilidad.
 - **S21** — Media de ensemble vs distribución entre miembros (M4): CIs/bootstrap; spread/fiabilidad.
