@@ -83,19 +83,20 @@ def main() -> int:
         ax.set_theta_zero_location("E"); ax.set_theta_direction(1)
         ax.set_rlim(0, rmax)
         ax.set_xticks([])                        # fuera las marcas/líneas de grados (0–90°)
-        ax.tick_params(labelsize=9)              # σ-ratio (radial) al tamaño de referencia
+        ax.tick_params(axis="y", labelsize=10, pad=7)   # σ-ratio (radial): + grande y separada
+        ax.yaxis.grid(True, color="0.55", linewidth=0.7, alpha=0.9)   # círculos de σ más oscuros
         # MSSS como sombreado de color (fondo)
         cs = ax.contourf(TG, RG, MS, levels=np.linspace(-0.4, 1.0, 15), cmap="BrBG", alpha=0.45,
                          zorder=0, extend="min")
         # contornos = RMSE (arcos centrados en ★ obs)
         cl = ax.contour(TG, RG, RMSE, levels=[0.25, 0.5, 0.75, 1.0, 1.25, 1.5], colors="0.35",
                         linewidths=0.6, zorder=1)
-        ax.clabel(cl, fontsize=7, fmt="RMSE=%.2f")
+        ax.clabel(cl, fontsize=8.5, fmt="RMSE=%.2f")
         # rejilla de correlación (radios a R constante): líneas tenues, valores en NEGRO
         for R in (0.2, 0.4, 0.6, 0.8, 0.9, 0.95):
             th = np.arccos(R)
-            ax.plot([th, th], [0, rmax], color="0.85", lw=0.5, zorder=0.5)
-            ax.text(th, rmax * 1.03, f"{R}", fontsize=9, color="k", ha="center", va="bottom")
+            ax.plot([th, th], [0, rmax], color="0.55", lw=0.7, zorder=0.5)
+            ax.text(th, rmax * 1.06, f"{R}", fontsize=10, color="k", ha="center", va="center")
         ax.plot(0, 1.0, marker="*", color="k", ms=16, zorder=6, clip_on=False)   # ★ obs (completa)
         for (s, ld), d in D[b].items():
             R = float(np.clip(d.correlation, 0, 1)); a = float(d.sigma_ratio)
@@ -103,28 +104,27 @@ def main() -> int:
             ax.scatter(np.arccos(R), a, s=SZ[ld], marker=BMK[b],
                        facecolor=COL[b] if passes else "none",
                        edgecolor="0.25" if passes else COL[b],
-                       linewidths=0.8 if passes else 2.0, alpha=0.9, zorder=4)
-        ax.set_title(b, fontsize=12, color=COL[b], fontweight="bold", pad=16)
-        ax.text(np.deg2rad(48), rmax * 1.32, "correlation", fontsize=7.5, color="0.4",
-                ha="center", rotation=-48)
-        ax.set_xlabel("σ model / σ obs", fontsize=8, labelpad=2)
+                       linewidths=0.6 if passes else 1.6, alpha=0.85, zorder=4)
+        ax.set_title(b, fontsize=13, color=COL[b], fontweight="bold", pad=18)
+        ax.text(np.deg2rad(45), rmax * 1.13, "correlation", fontsize=11, color="k",
+                ha="center", va="center", rotation=-45)
+        ax.set_xlabel("σ model / σ obs", fontsize=11, labelpad=30)
+        ax.text(0.02, 0.97, f"({'abc'[j]})", transform=ax.transAxes, va="top", ha="left",
+                fontsize=13, fontweight="bold", zorder=10,
+                bbox=dict(boxstyle="square,pad=0.2", fc="white", ec="0.4", alpha=1.0))
 
-    cbar = fig.colorbar(cs, ax=fig.get_axes(), location="right", fraction=0.018, pad=0.02,
-                        extend="min")
-    cbar.set_label("MSSS (centred)", fontsize=9); cbar.ax.tick_params(labelsize=8)
+    cbar = fig.colorbar(cs, ax=fig.get_axes(), location="right", fraction=0.026, pad=0.02,
+                        shrink=0.9, extend="min")
+    cbar.set_label("MSSS (centred)", fontsize=12); cbar.ax.tick_params(labelsize=10)
     leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
-           [Line2D([], [], marker="o", color="0.4", ls="", ms=np.sqrt(SZ[l]) * 0.7,
+           [Line2D([], [], marker="o", color="0.4", ls="", ms=np.sqrt(SZ[l]) * 0.8,
                    label=f"lead {l}") for l in LEADS] +
-           [Line2D([], [], marker="o", mfc="0.4", mec="0.4", ls="", label="passes gate"),
-            Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", label="fails gate"),
-            Line2D([], [], marker="*", color="k", ls="", ms=11, label="obs")])
-    fig.legend(handles=leg, fontsize=8, loc="lower center", ncol=9, frameon=False,
-               bbox_to_anchor=(0.5, -0.02))
-    filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
-    # sin título embebido: el número de figura vive solo en el caption del manuscrito
-    fig.text(0.5, 0.92, "Shading = MSSS (colorbar); contour arcs = RMSE "
-             "(distance to ★ obs = RMSE);  angle = correlation, radius = σ model / σ obs",
-             ha="center", fontsize=8, style="italic", color="0.35")
+           [Line2D([], [], marker="o", mfc="0.4", mec="0.4", ls="", ms=9, label="passes gate"),
+            Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", ms=9, label="fails gate"),
+            Line2D([], [], marker="*", color="k", ls="", ms=14, label="obs")])
+    fig.legend(handles=leg, fontsize=11, loc="lower center", ncol=9, frameon=False,
+               columnspacing=1.4, handletextpad=0.4, bbox_to_anchor=(0.5, 0.03))
+    # nota de método (shading=MSSS, arcos=RMSE, ángulo=correlación, radio=σ-ratio) → va al CAPTION
     out = C.repo_root() / "figures" / "diagnostic" / f"fig3_taylor_msss{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=600, bbox_inches="tight")

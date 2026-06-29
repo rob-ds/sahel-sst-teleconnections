@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""S0 (suplementario) — regiones y diseño del análisis (figura de 3 paneles).
+"""S1 (suplementario) — regiones y diseño del análisis (figura de 3 paneles).
 
 (a) Diseño MCA: las 3 cuencas SST (PAC/ATL/MED) y el predictando de precipitación (Sahel), con las
     vías de teleconexión documentadas como flechas que convergen en el Sahel (indicativas, NO skill).
@@ -37,12 +37,19 @@ from sahelsst import config as C
 PROJ = ccrs.PlateCarree()
 # Mercator acotada a la banda tropical (±40°): conforme, distorsión modesta a 40°, sin el
 # aplastamiento de Equal Earth ni la rigidez de PlateCarree. Centro 0° -> Pacífico no se corta.
-EXTENT = [-180, 180, -38, 40]
-MAP = ccrs.Mercator(central_longitude=0, min_latitude=-42, max_latitude=44)
+EXTENT = [-180, 180, -38, 50]
+MAP = ccrs.Mercator(central_longitude=0, min_latitude=-42, max_latitude=54)
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 SAHEL_C = "#2e7d32"
 LAND = "#aeb9c0"; INK = "#1f2d3d"; GREY = "0.42"
 HALO = [pe.withStroke(linewidth=3, foreground="white")]
+
+
+def _plet(ax, lab):
+    """Letra de panel en caja blanca (consistente con F1–F3)."""
+    ax.text(0.012, 0.965, f"({lab})", transform=ax.transAxes, va="top", ha="left",
+            fontsize=13, fontweight="bold", zorder=12,
+            bbox=dict(boxstyle="square,pad=0.2", fc="white", ec="0.4", alpha=1.0))
 
 ORDER = ("PAC", "ATL", "MED")
 # nombre + palabra-clave del mecanismo (descriptivo; las citas van al texto)
@@ -64,7 +71,8 @@ def _basemap(ax, extent):
     ax.add_feature(cfeature.LAND, facecolor=LAND, zorder=0)
     ax.add_feature(cfeature.BORDERS, edgecolor="white", linewidth=0.4, zorder=1)
     ax.add_feature(cfeature.COASTLINE, edgecolor="white", linewidth=0.5, zorder=1)
-    ax.spines["geo"].set_visible(False)
+    ax.spines["geo"].set_visible(True)            # marco del panel (a/b encuadrados)
+    ax.spines["geo"].set_edgecolor("0.3"); ax.spines["geo"].set_linewidth(1.0)
 
 
 def _box(ax, box, ec, lw, ls):
@@ -102,9 +110,9 @@ def panel_a(ax, reg):
     _box(ax, sahel, SAHEL_C, 1.8, "-")
     ax.scatter(sx, sy, s=110, marker="*", c="white", edgecolors=SAHEL_C, linewidths=1.0,
                transform=PROJ, zorder=6)
-    ax.text(sx, sy - 8, "SAHEL", color=SAHEL_C, ha="center", va="top", fontsize=9.5,
+    ax.text(sahel[1] + 2, sy + 1.6, "SAHEL", color=SAHEL_C, ha="left", va="center", fontsize=10,
             fontweight="bold", transform=PROJ, zorder=7, path_effects=HALO)
-    ax.text(sx, sy - 12.5, "JAS rainfall · predictand", color=GREY, ha="center", va="top",
+    ax.text(sahel[1] + 2, sy - 2.4, "JAS rainfall · predictand", color=GREY, ha="left", va="center",
             fontsize=7.5, style="italic", transform=PROJ, zorder=7, path_effects=HALO)
     # leyenda numerada compacta (nombre + mecanismo; sin citas)
     handles = [Line2D([], [], marker="o", ls="", mfc=COL[b], mec="white", ms=9,
@@ -112,26 +120,30 @@ def panel_a(ax, reg):
                for i, b in enumerate(ORDER, start=1)]
     ax.legend(handles=handles, loc="lower left", fontsize=7.5, frameon=True, framealpha=0.92,
               handletextpad=0.2, borderpad=0.6, labelspacing=0.5)
-    ax.set_title("(a)  MCA design — SST basins and the Sahel rainfall predictand; "
-                 "arrows = teleconnection pathways (indicative)", fontsize=10, loc="left")
+    _plet(ax, "a")
 
 
 def panel_b(ax, reg, gs_sec, lo_sec):
     """(b) dominios del mecanismo: gran escala (– –) y local (· ·)."""
     sahel = reg["SAHEL"]["box"]
     _basemap(ax, EXTENT)
+    seen = []
     for b in ORDER:
         _box(ax, gs_sec[b]["box"], COL[b], 1.7, "--")   # gran escala (incl. pan-tropical PAC)
-        _box(ax, lo_sec[b]["box"], COL[b], 1.5, ":")     # local (mfc850)
+        lb = list(lo_sec[b]["box"])
+        # PAC y ATL comparten el dominio LOCAL (mfc850, mismo box): anidar el coincidente con un
+        # pequeño inset para que ambos punteados se vean (ver caption: dominio local PAC≡ATL).
+        d = 2.0 * sum(1 for s in seen if s == tuple(lb))
+        seen.append(tuple(lb))
+        _box(ax, [lb[0] + d, lb[1] - d, lb[2] + d, lb[3] - d], COL[b], 1.5, ":")     # local (mfc850)
     _box(ax, sahel, SAHEL_C, 1.8, "-")
     leg = [mpatches.Patch(ec=COL[b], fc="none", label=INFO[b][0]) for b in ORDER] + \
           [Line2D([], [], color="0.3", ls="--", label="large-scale conduit"),
            Line2D([], [], color="0.3", ls=":", label="local moisture convergence"),
            Line2D([], [], color=SAHEL_C, ls="-", label="Sahel (target)")]
-    ax.legend(handles=leg, fontsize=7, loc="lower left", ncol=2, framealpha=0.92,
-              handlelength=1.7, columnspacing=1.0)
-    ax.set_title("(b)  Mechanism domains (tropical band) — large-scale conduit (– –) and "
-                 "local convergence (· ·)", fontsize=10, loc="left")
+    ax.legend(handles=leg, fontsize=7, loc="lower left", bbox_to_anchor=(0.01, 0.13), ncol=2,
+              framealpha=0.95, handlelength=1.7, columnspacing=1.0)   # subida sobre la línea roja −30°
+    _plet(ax, "b")
 
 
 def panel_c(ax):
@@ -146,24 +158,25 @@ def panel_c(ax):
                              dy * 0.7, fc="none" if d else COL[b], ec="0.3",
                              alpha=1.0 if d == 0 else 0.5, lw=0.8))
         ax.text(x0 - 0.25, y0 - i * dy + dy * 0.35, b, color=COL[b], ha="right", va="center",
-                fontsize=9, fontweight="bold")
+                fontsize=11, fontweight="bold")
     for j, ld in enumerate(leads):
-        ax.text(x0 + j * dx + dx * 0.4, y0 + 0.75, f"L{ld}", ha="center", fontsize=8.5)
-    ax.text(x0 + 3 * dx + 0.2, y0 - dy, "× 16\nsystems", fontsize=7.5, color="0.3", va="center")
-    ax.text(x0 + 1.5 * dx, y0 + 1.7, "analysis cube  (basins × leads × systems)", ha="center",
-            fontsize=9, fontweight="bold")
+        ax.text(x0 + j * dx + dx * 0.4, y0 + 1.2, f"L{ld}", ha="center", fontsize=11)
+    ax.text(x0 + 3 * dx + 0.2, y0 - dy, "× 16\nsystems", fontsize=9.5, color="0.3", va="center")
+    ax.text(x0 + 1.5 * dx, y0 + 2.15, "analysis cube  (basins × leads × systems)", ha="center",
+            fontsize=12, fontweight="bold")
     # eje de proceso (SST -> mecanismo -> lluvia)
-    ax.annotate("", xy=(8.9, 3.4), xytext=(1.0, 3.4),
+    ax.annotate("", xy=(8.9, 3.9), xytext=(1.0, 3.9),
                 arrowprops=dict(arrowstyle="-|>", color="0.2", lw=1.8))
-    for x, t in ((1.4, "basin\nSST"), (5.0, "mechanism\n(2 signatures)"), (8.4, "Sahel\nrainfall")):
-        ax.text(x, 2.7, t, ha="center", va="top", fontsize=8)
-    ax.text(5.0, 3.7, "process", ha="center", fontsize=8.5, style="italic", color="0.2")
-    # eje de timing (lead)
-    ax.annotate("", xy=(8.9, 1.0), xytext=(1.0, 1.0),
-                arrowprops=dict(arrowstyle="-|>", color="0.45", lw=1.5))
-    ax.text(5.0, 1.25, "timing: lead 1 → 2 → 3 (skill degradation)", ha="center", fontsize=8,
-            style="italic", color="0.45")
-    ax.set_title("(c)  Analysis cube and axes", fontsize=10, loc="left")
+    ax.text(5.0, 4.25, "process", ha="center", fontsize=10.5, style="italic", color="0.2")
+    for x, t in ((1.4, "basin\nSST"), (5.0, "mechanism\n(large-scale + local)"),
+                 (8.4, "Sahel\nrainfall")):
+        ax.text(x, 3.45, t, ha="center", va="top", fontsize=10)
+    # eje de timing (lead) — bien separado del bloque de proceso
+    ax.annotate("", xy=(8.9, 0.7), xytext=(1.0, 0.7),
+                arrowprops=dict(arrowstyle="-|>", color="0.3", lw=1.5))
+    ax.text(5.0, 1.05, "timing: lead 1 → 2 → 3 (skill degradation)", ha="center", fontsize=10,
+            style="italic", color="k")
+    _plet(ax, "c")
 
 
 def main() -> int:
@@ -178,10 +191,10 @@ def main() -> int:
     panel_b(fig.add_subplot(gs[1], projection=MAP), reg, gs_sec, lo_sec)
     panel_c(fig.add_subplot(gs[2]))
 
-    fig.suptitle("Figure S0 — Study regions and analysis design", fontsize=13, y=0.995)
-    out = C.repo_root() / "figures" / "diagnostic" / "figS0_regions.png"
+    # sin título embebido: el número de figura va solo en el caption del manuscrito
+    out = C.repo_root() / "figures" / "diagnostic" / "figS1_regions.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=150, bbox_inches="tight")
+    fig.savefig(out, dpi=300, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

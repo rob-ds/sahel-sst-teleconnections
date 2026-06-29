@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-"""F3-supp — cribado de skill SST (D-10) destilado: matriz sistema × lead por cuenca.
+"""S2 (suplementaria de F3) — cribado de skill SST (D-10): matriz sistema × lead por cuenca.
 
 Por cuenca (panel), matriz sistemas × lead del **ACC del índice de SST** (área-media de la caja),
-con el **gate de campo** marcado: recuadro verde = NO pasa (field-significance < nivel). Es el INPUT
-del estudio (qué sistemas tienen skill de SST), separado del resultado de fidelidad (F5/F6).
+con el **gate de campo** marcado: celda GRIS = NO pasa (field-significance < nivel). Es el INPUT
+del estudio (qué sistemas tienen skill de SST), separado del resultado de fidelidad. Salida figS2_.
 
 Datos: data/interim/screening/sst_screening{,_detrend}.csv (`04_screen_sst.py`, D-10).
 
@@ -30,6 +30,7 @@ from sahelsst import config as C
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 CMAP = "RdBu_r"; VMIN, VMAX = -1.0, 1.0
+plt.rcParams["hatch.linewidth"] = 0.35       # diagonales finas (gate ACC), igual que F5
 
 
 def main() -> int:
@@ -46,8 +47,8 @@ def main() -> int:
 
     cmap = plt.get_cmap(CMAP).copy(); cmap.set_bad("0.9")
     norm = plt.Normalize(VMIN, VMAX)
-    metrics = [("acc_index", "ACC del índice SST"),
-               ("msss_index", "MSSS (Murphy) del índice SST")]
+    metrics = [("acc_index", "SST-index ACC"),
+               ("msss_index", "SST-index MSSS (Murphy)")]
     fig, axes = plt.subplots(2, 3, figsize=(13, 15))
     for mrow, (mkey, mlabel) in enumerate(metrics):
         for j, basin in enumerate(BASINS):
@@ -65,33 +66,44 @@ def main() -> int:
                     r = cell.get((s, basin, ld))
                     if not r:
                         continue
-                    npass += (r["passes"] == "True")
-                    if r["passes"] != "True":        # celda gris = NO pasa el gate (conserva nº)
-                        ax.add_patch(plt.Rectangle((k - .5, i - .5), 1, 1, facecolor="0.7",
-                                                   alpha=0.8, ec="none", zorder=2))
+                    passes = (r["passes"] == "True")
+                    npass += passes
+                    # lenguaje visual de F5: color pleno SIEMPRE + borde negro fino
+                    ax.add_patch(plt.Rectangle((k - .5, i - .5), 1, 1, fill=False,
+                                               edgecolor="k", linewidth=0.5, zorder=4))
+                    if passes:                       # significativo (pasa gate) → sello triangular ↗
+                        t = 0.34
+                        ax.add_patch(plt.Polygon([(k + .5 - t, i - .5), (k + .5, i - .5),
+                                                  (k + .5, i - .5 + t)], closed=True,
+                                                 facecolor="k", edgecolor="none", zorder=5))
+                    else:                            # NO pasa gate → hatch diagonal (conserva color)
+                        ax.add_patch(plt.Rectangle((k - .5, i - .5), 1, 1, fill=False, hatch="/////",
+                                                   edgecolor="k", linewidth=0, zorder=3.5))
                     ax.text(k, i, f"{float(r[mkey]):+.2f}", ha="center", va="center",
-                            fontsize=6, color="k", zorder=3)
+                            fontsize=8.5, color="k", zorder=6)
             ax.set_xticks([0, 1, 2])
             ax.set_xticklabels(["L1", "L2", "L3"] if mrow == 1 else [""] * 3, fontsize=8)
             ax.set_yticks(range(len(systems)))
             ax.set_yticklabels(systems if j == 0 else [""] * len(systems), fontsize=7)
             ax.tick_params(length=0)
             if mrow == 0:
-                ax.set_title(f"{basin}  ({npass // 1} pasan gate)", fontsize=11,
+                ax.set_title(f"{basin}  ({npass} pass gate)", fontsize=11,
                              color=COL[basin], fontweight="bold")
+            ax.text(0.0, 1.015, f"({'abcdef'[mrow * 3 + j]})", transform=ax.transAxes,
+                    va="bottom", ha="left", fontsize=12, fontweight="bold")
         # etiqueta de la métrica a la izquierda de la fila
-        axes[mrow, 0].text(-0.55, 0.5, mlabel, transform=axes[mrow, 0].transAxes,
-                           rotation=90, va="center", ha="center", fontsize=10, fontweight="bold")
+        axes[mrow, 0].text(-0.45, 0.5, mlabel, transform=axes[mrow, 0].transAxes,
+                           rotation=90, va="center", ha="center", fontsize=14, fontweight="bold")
 
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
-    cb = fig.colorbar(sm, ax=axes, fraction=0.022, pad=0.02)
-    cb.set_label("skill del índice SST (ACC / MSSS; 1 = perfecto, 0 = climatología)", size=9)
-    filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
-    fig.suptitle(f"F3 — cribado de skill SST (D-10): ACC (arriba) y MSSS (abajo), sistema × lead — "
-                 f"celda gris = NO pasa el gate — {filt}", fontsize=12)
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig3_screening{suffix}.png"
+    cb = fig.colorbar(sm, ax=axes, location="bottom", orientation="horizontal",
+                      fraction=0.030, pad=0.05, shrink=0.45, aspect=40)
+    cb.set_label("SST-index skill (ACC / MSSS; 1 = perfect, 0 = climatology)", size=12)
+    cb.ax.tick_params(labelsize=10)
+    # sin título embebido: número de figura, "grey = fails gate" y señal/detrend → al caption
+    out = C.repo_root() / "figures" / "diagnostic" / f"figS2_screening{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=130, bbox_inches="tight")
+    fig.savefig(out, dpi=600, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 
