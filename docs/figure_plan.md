@@ -109,6 +109,19 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
 - **S11** — **Atribución detrend** (rama interanual, regenerada 06-24 a n-boot=300): mecanismo
   combinado sin tendencia (MED refuerza: 13/45 robustas) — corrobora que la señal es interanual.
 
+> **Suplementarias de F5 (trayectorias+fingerprint) — S12/S13, 2026-06-29.** Réplicas de F5 por
+> **FIRMA** de mecanismo: **S12 = gran escala** (`10_trajectories.py --metric large` →
+> `figS12_…_large`), **S13 = local** (`--metric local` → `figS13_…_local`). Mismo lenguaje visual que F5.
+> **El sello de robustez (esquina negra rellena) es específico de la métrica de cada figura**: en F5 =
+> **combinada** (media gran-escala+local, `mean_lo > 0` de `mechanism_boot_combined`); en S12/S13 = la
+> **firma individual** (`mech_congruence_lo > 0` de su bootstrap propio). **Una celda robusta en la
+> combinada NO tiene por qué serlo en cada firma** — ej. PAC/L1 `bom_s2`: gran escala +0.98 [+0.90, …]
+> robusta, local +0.31 [−0.04, …] **no** robusta → media +0.61 [+0.37, …] robusta. El sello revela **qué
+> firma sostiene la robustez**; frase de caption acordada (en `manuscript_brief.md` §6, Fig 5) para
+> **preempción de revisor**. ⚠️ La numeración S12/S13 es de la **emisión física nueva** (S1 regions · S2
+> screening · S3–S11 systems × leads · S12/S13 · PRISMA→S14); la lista S0–S11 de arriba es del **plan
+> viejo por categorías** — la reconciliación global es el **sync pendiente**.
+
 ## Decisiones resueltas (2026-06-15)
 - Lead representativo para F3/F5: **corto + largo** en paralelo (contraste).
 - Destilado de F5: **composite multi-modelo** (de los que pasan gate por-cuenca) + ilustrativos al suplementario.

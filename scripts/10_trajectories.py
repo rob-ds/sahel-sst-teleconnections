@@ -51,6 +51,17 @@ def _read(path):
     return list(csv.DictReader(open(path)))
 
 
+def _plet(ax, letter, *, inside=True):
+    """Letra de panel (a)-(f). inside=True → recuadro blanco dentro (scatter); False → encima (matriz)."""
+    if inside:
+        ax.text(0.025, 0.975, f"({letter})", transform=ax.transAxes, va="top", ha="left",
+                fontsize=13, fontweight="bold", zorder=10,
+                bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
+    else:
+        ax.text(0.0, 1.012, f"({letter})", transform=ax.transAxes, va="bottom", ha="left",
+                fontsize=13, fontweight="bold")
+
+
 def _robust_set(mdir, suffix, metric):
     """Celdas ROBUSTAS = mecanismo robustamente POSITIVO (IC95 entero > 0) según la métrica mostrada.
 
@@ -118,24 +129,29 @@ def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False,
             ax.errorbar(x, y, xerr=[[max(0, x - ic[0])], [max(0, ic[1] - x)]],
                         yerr=[[max(0, y - ic[2])], [max(0, ic[3] - y)]], fmt="none",
                         ecolor="0.25", elinewidth=1.0, capsize=2.5, alpha=0.75, zorder=6)
-        ax.scatter(x, y, s=MSZ[ld], c=[mc], cmap=cmap, norm=norm, marker="D", alpha=0.5,
+        ax.scatter(x, y, s=MSZ[ld], c=[mc], cmap=cmap, norm=norm, marker=BMK[basin], alpha=0.5,
                    edgecolors="k", linewidths=1.6, zorder=7)
-        ax.annotate(f"L{ld}", (x, y), fontsize=8.5, fontweight="bold",
+        ax.annotate(f"L{ld}", (x, y), fontsize=11.5, fontweight="bold",
                     xytext=(7, 7), textcoords="offset points", zorder=8)
-    ax.axhline(0, color="grey", lw=.6)
+    ax.set_axisbelow(True)
+    ax.grid(True, color="0.85", lw=0.6, zorder=0)         # rejilla gris H+V
+    ax.axhline(0, color="0.55", lw=0.8, zorder=0.5)       # referencia de estructura nula
     ax.set_xlim(0, 1); ax.set_ylim(-1, 1)
-    ax.set_xlabel("skill — SST index ACC")
+    # rótulo del eje X omitido a propósito: la definición (skill — SST index ACC) va en el caption
     if ylabel:
-        ax.set_ylabel("footprint STRUCTURE fidelity\n(m1_structure)")
+        ax.set_ylabel("footprint STRUCTURE fidelity", fontsize=14)
+    ax.tick_params(labelsize=12, labelleft=ylabel)        # números de ejes mayores; Y solo en panel izq.
     if legend:
-        leg = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(SZ[l]),
+        mk = BMK[basin]                                   # leyenda propia; marcador = cuenca
+        leg = ([Line2D([], [], marker=mk, color="0.5", ls="", ms=np.sqrt(SZ[l]),
                        label=f"lead {l}") for l in (1, 2, 3)] +
-               [Line2D([], [], marker="D", mfc="0.6", mec="k", ls="", ms=10, alpha=0.6,
+               [Line2D([], [], marker=mk, mfc="0.6", mec="k", ls="", ms=11, alpha=0.6,
                        label="multi-model mean")])
         if desat:
-            leg.append(Line2D([], [], marker="o", mfc="none", mec="0.3", mew=2.2, ls="", ms=9,
+            leg.append(Line2D([], [], marker=mk, mfc="none", mec="0.3", mew=2.0, ls="", ms=9,
                               label="not robust (hollow)"))
-        ax.legend(handles=leg, fontsize=7, loc="lower right", framealpha=0.9)
+        ax.legend(handles=leg, fontsize=8, loc="lower right", framealpha=0.45,
+                  borderpad=0.6, labelspacing=0.5, handletextpad=0.5)
 
 
 def _mark_cell(ax, j, i, style):
@@ -192,11 +208,11 @@ def _fingerprint(ax, basin, cell, systems, cmap, norm, *, ylabels=False,
                     txtcol = "k"
                     if is_rob:                            # robusta → resaltar (borde)
                         _mark_cell(ax, j, i, mark)
-            ax.text(j, i, f"{val:+.2f}", ha="center", va="center", fontsize=8.5,
+            ax.text(j, i, f"{val:+.2f}", ha="center", va="center", fontsize=10.5,
                     color=txtcol, zorder=5)
-    ax.set_xticks([0, 1, 2]); ax.set_xticklabels(["L1", "L2", "L3"], fontsize=8)
+    ax.set_xticks([0, 1, 2]); ax.set_xticklabels(["L1", "L2", "L3"], fontsize=12)
     ax.set_yticks(range(len(systems)))
-    ax.set_yticklabels([s if ylabels else "" for s in systems], fontsize=7)
+    ax.set_yticklabels([s if ylabels else "" for s in systems], fontsize=10)
     ax.tick_params(length=0)
 
 
@@ -259,26 +275,36 @@ def main() -> int:
 
     if not args.no_fingerprint:
         fig = plt.figure(figsize=(16, 11))
-        gs = fig.add_gridspec(2, 3, height_ratios=[1, 1.55], hspace=0.16, wspace=0.1)
+        gs = fig.add_gridspec(2, 3, height_ratios=[1, 1.55], hspace=0.16, wspace=0.1,
+                              left=0.07, right=0.98, top=0.95, bottom=0.10)
         for j, basin in enumerate(BASINS):
             axs = fig.add_subplot(gs[0, j])
-            _scatter(axs, basin, traj, cmap, norm, ylabel=(j == 0), legend=(j == 0),
+            _scatter(axs, basin, traj, cmap, norm, ylabel=(j == 0), legend=True,
                      robust=robust, mark=args.ic_mark, bic=bic)
-            axs.set_title(basin, fontsize=12, color=COL[basin], fontweight="bold")
+            axs.set_title(basin, fontsize=16, color=COL[basin], fontweight="bold")
+            _plet(axs, "abc"[j])
             axf = fig.add_subplot(gs[1, j])
             _fingerprint(axf, basin, cell, systems, cmap, norm, ylabels=(j == 0),
                          robust=robust, mark=args.ic_mark)
+            _plet(axf, "def"[j], inside=False)
         sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
-        cb = fig.colorbar(sm, ax=fig.axes, fraction=0.016, pad=0.02)
-        cb.set_label(MLABEL[args.metric], size=9)
-        # sin título embebido: el número de figura vive solo en el caption del manuscrito
-        out = figd / f"fig5_trajectories_fingerprint{mtag}{imtag}{suffix}{ctag}.png"
+        cax = fig.add_axes([0.27, 0.036, 0.46, 0.030])     # horizontal, centrada, ~46% del ancho
+        cb = fig.colorbar(sm, cax=cax, orientation="horizontal",
+                          ticks=[-1, -0.5, 0, 0.5, 1])
+        cb.set_label(MLABEL[args.metric], size=14)         # igualado a "footprint STRUCTURE fidelity"
+        cb.ax.tick_params(labelsize=13)
+        # sin título embebido: el número de figura vive solo en el caption del manuscrito.
+        # combined = cuerpo (F5); large/local = suplementarias S12/S13 (réplicas por firma).
+        SUP = {"large": "S12", "local": "S13"}
+        prefix = f"fig{SUP[args.metric]}" if args.metric in SUP else "fig5"
+        out = figd / f"{prefix}_trajectories_fingerprint{mtag}{imtag}{suffix}{ctag}.png"
     else:
         fig, axes = plt.subplots(1, 3, figsize=(16, 5.6), sharex=True, sharey=True)
-        for ax, basin in zip(axes, BASINS):
+        for k, (ax, basin) in enumerate(zip(axes, BASINS)):
             _scatter(ax, basin, traj, cmap, norm, ylabel=(basin == BASINS[0]),
-                     legend=(basin == BASINS[0]), robust=robust, mark=args.ic_mark, bic=bic)
+                     legend=True, robust=robust, mark=args.ic_mark, bic=bic)
             ax.set_title(basin, fontsize=12, color=COL[basin], fontweight="bold")
+            _plet(ax, "abc"[k])
         sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
         cb = fig.colorbar(sm, ax=axes, fraction=0.022, pad=0.015)
         cb.set_label(MLABEL[args.metric], size=9)
