@@ -50,6 +50,13 @@ FID = {"mech": ("mech", "MECHANISM fidelity", ("mech_lo", "mech_hi")),
        "fp": ("fp", "footprint STRUCTURE fidelity", ("fp_lo", "fp_hi"))}
 
 
+def _plet(ax, letter):
+    """Letra de panel (formato estándar): caja blanca en la esquina superior izquierda."""
+    ax.text(0.025, 0.975, f"({letter})", transform=ax.transAxes, va="top", ha="left",
+            fontsize=13, fontweight="bold", zorder=10,
+            bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
+
+
 def _resid(y, x):
     """Residuos de y tras regresar sobre x (con intercepto)."""
     x = np.asarray(x, float); y = np.asarray(y, float)
@@ -68,8 +75,8 @@ def main() -> int:
     fcol, flab, (lo_k, hi_k) = FID[args.fidelity]
 
     rec = list(csv.DictReader(open(C.data_dir("interim", cfg) / "metrics" / "meanstate_bias.csv")))
-    fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.6), sharey=True)
-    for ax, b in zip(axes, BASINS):
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 6.2), sharey=True)
+    for pi, (ax, b) in enumerate(zip(axes, BASINS)):
         sub = [r for r in rec if r["basin"] == b]
         acc = [float(r["acc"]) for r in sub]
         x = [float(r[bcol]) for r in sub]
@@ -96,19 +103,25 @@ def main() -> int:
         xx = np.linspace(ex.min(), ex.max(), 50)
         ax.plot(xx, sl * xx + ic, color="0.3", lw=1.5, ls="--", zorder=2)
         pr = np.corrcoef(ex, ey)[0, 1]
-        ax.text(0.04, 0.96, f"partial r | ACC = {pr:+.2f}\n(n={len(sub)}, leads 1–3)",
-                transform=ax.transAxes, va="top", ha="left", fontsize=9.5,
+        # caja "partial r" movida a la esquina superior DERECHA; letra de panel en la sup-izq
+        ax.text(0.96, 0.96, f"partial r | ACC = {pr:+.2f}\n(n={len(sub)}, leads 1–3)",
+                transform=ax.transAxes, va="top", ha="right", fontsize=9.5,
                 bbox=dict(boxstyle="round", fc="white", ec=c, alpha=0.9))
+        _plet(ax, "abc"[pi])
         ax.set_title(b, fontsize=12, color=c, fontweight="bold")
         ax.set_xlabel(f"{args.bias} bias  (residual | ACC)")
     axes[0].set_ylabel(f"{flab}\n(residual | ACC)")
-    # leyenda (lead = tamaño, relleno/hueco = robustez) en el primer panel
-    leg = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
-            for l in (1, 2, 3)] +
-           [Line2D([], [], marker="o", mfc="0.4", mec="0.25", ls="", label="filled: robust mech (95% CI ∌ 0)"),
-            Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", label="open: CI crosses 0"),
-            Line2D([], [], color="0.3", ls="--", label="partial fit | ACC")])
-    axes[0].legend(handles=leg, fontsize=7, loc="lower left", ncol=1, framealpha=0.9)
+    # leyenda COMPARTIDA fuera, una fila debajo de los tres paneles (sin recuadro), ítems mejorados
+    handles = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
+                for l in (1, 2, 3)] +
+               [Line2D([], [], marker="o", mfc="0.35", mec="k", mew=1.0, ls="", ms=10,
+                       label="filled: robust mech (95% CI ∌ 0)"),
+                Line2D([], [], marker="o", mfc="none", mec="0.35", mew=2.2, ls="", ms=10,
+                       label="open: CI crosses 0"),
+                Line2D([], [], color="0.3", ls="--", label="partial fit | ACC")])
+    fig.legend(handles=handles, loc="lower center", ncol=len(handles), fontsize=9,
+               bbox_to_anchor=(0.5, 0.02), frameon=False, handletextpad=0.5, columnspacing=1.4)
+    fig.subplots_adjust(bottom=0.17)
     # sin título embebido: el número de figura vive solo en el caption del manuscrito
     out = C.repo_root() / "figures" / "diagnostic" / f"fig7_meanstate_bias_{args.bias}_{args.fidelity}.png"
     out.parent.mkdir(parents=True, exist_ok=True)

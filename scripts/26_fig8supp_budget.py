@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-"""S10 (F9-SUP) — descomposición del moisture budget del SESGO de estado medio (matriz cuenca × término).
+"""S15 (suplementaria de F7) — descomposición del moisture budget del SESGO de estado medio (cuenca × término).
 
-Suplementario de la F8 (scripts/25_). El sesgo de la convergencia climatológica del flujo de humedad
+Suplementario de la F7 (scripts/25_). El sesgo de la convergencia climatológica del flujo de humedad
 `mfc_clim = −∇·(q̄V̄)` se parte EXACTAMENTE (Held&Soden06/Seager10) en:
     total  −∇·(q̄V̄)   =   termo −∇·(V̄_obs·δq̄)  +  dinámico −∇·(q̄_obs·δV̄)  +  transitorio −∇·(δV̄·δq̄)
 Cada panel es un added-variable plot (regresión parcial): x = residuo del sesgo del término tras
@@ -45,6 +45,13 @@ ROWS = [("b_mfc", "total\n−∇·(q̄V̄)"),
         ("b_mfc_trans", "transient\n−∇·(δV̄·δq̄)")]
 FID = {"mech": ("mech", "MECHANISM fidelity", ("mech_lo", "mech_hi")),
        "fp": ("fp", "footprint STRUCTURE fidelity", ("fp_lo", "fp_hi"))}
+
+
+def _plet(ax, letter):
+    """Letra de panel (formato estándar): caja blanca en la esquina superior izquierda."""
+    ax.text(0.04, 0.95, f"({letter})", transform=ax.transAxes, va="top", ha="left",
+            fontsize=11, fontweight="bold", zorder=10,
+            bbox=dict(boxstyle="square,pad=0.22", fc="white", ec="0.4", lw=0.6))
 
 
 def _resid(y, x):
@@ -92,9 +99,11 @@ def main() -> int:
             xx = np.linspace(ex.min(), ex.max(), 50)
             ax.plot(xx, sl * xx + ic, color="0.3", lw=1.5, ls="--", zorder=2)
             pr = np.corrcoef(ex, ey)[0, 1]
-            ax.text(0.04, 0.96, f"partial r | ACC = {pr:+.2f}", transform=ax.transAxes,
-                    va="top", ha="left", fontsize=9, bbox=dict(boxstyle="round", fc="white",
+            # caja "partial r" a la esquina superior DERECHA; letra de panel en la sup-izq
+            ax.text(0.96, 0.95, f"partial r | ACC = {pr:+.2f}", transform=ax.transAxes,
+                    va="top", ha="right", fontsize=9, bbox=dict(boxstyle="round", fc="white",
                     ec=c, alpha=0.9))
+            _plet(ax, "abcdefghijkl"[i * 3 + j])
             if i == 0:
                 ax.set_title(b, fontsize=13, color=c, fontweight="bold", pad=8)
             if j == 0:
@@ -105,21 +114,21 @@ def main() -> int:
 
     fig.text(0.045, 0.5, f"{flab}  (residual | ACC)", rotation=90, va="center", ha="center",
              fontsize=11)
-    leg = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
-            for l in (1, 2, 3)] +
-           [Line2D([], [], marker="o", mfc="0.4", mec="0.25", ls="", label="filled: robust mech (95% CI ∌ 0)"),
-            Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", label="open: CI crosses 0"),
-            Line2D([], [], color="0.3", ls="--", label="partial fit | ACC")])
-    fig.legend(handles=leg, fontsize=8, loc="lower center", ncol=6, frameon=False,
-               bbox_to_anchor=(0.5, -0.012))
-    fig.suptitle("Figure S10 — moisture-budget decomposition of the mean-state convergence bias: "
-                 "which term degrades the teleconnection beyond SST skill\n"
-                 "(added-variable plots; total = thermodynamic + dynamic + transient; "
-                 "bars = 95% CI of fidelity)", fontsize=11.5)
-    fig.tight_layout(rect=(0.06, 0.02, 1, 0.97))
-    out = C.repo_root() / "figures" / "diagnostic" / f"figS10_budget_{args.fidelity}.png"
+    # leyenda compartida abajo, una fila, sin recuadro; ítems mejorados (filled/open como F6/F7)
+    handles = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
+                for l in (1, 2, 3)] +
+               [Line2D([], [], marker="o", mfc="0.35", mec="k", mew=1.0, ls="", ms=10,
+                       label="filled: robust mech (95% CI ∌ 0)"),
+                Line2D([], [], marker="o", mfc="none", mec="0.35", mew=2.2, ls="", ms=10,
+                       label="open: CI crosses 0"),
+                Line2D([], [], color="0.3", ls="--", label="partial fit | ACC")])
+    fig.legend(handles=handles, fontsize=9, loc="lower center", ncol=len(handles), frameon=False,
+               bbox_to_anchor=(0.5, 0.005), handletextpad=0.5, columnspacing=1.4)
+    # sin título embebido: el número de figura vive solo en el caption del manuscrito
+    fig.tight_layout(rect=(0.06, 0.035, 1, 0.99))
+    out = C.repo_root() / "figures" / "diagnostic" / f"figS15_budget_{args.fidelity}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=130)
+    fig.savefig(out, dpi=600, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

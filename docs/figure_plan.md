@@ -86,10 +86,11 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
 > **RECONCILIADO 2026-06-29 — numeración FÍSICA (= la que emiten los scripts), deroga el plan viejo
 > por-categorías (S0–S11).** Anclas **S1–S13 bloqueadas** (el nombre de archivo lo fija el emisor; no
 > renumerar): `figS1_regions` · `figS2_screening` · `figS3–figS11` (systems SST/precip/series × leads
-> 1–3) · `figS12/figS13` (F5 por firma) · `figS14` (F6 detrend). El bloque **S15+ es legacy aún no
-> emitido** → orden por asociación con la figura de cuerpo, **reordenable** sin coste (no hay archivos
-> que renombrar todavía). **2026-06-30:** la antigua "atribución detrend (S18)" **es** la detrend de F6
-> → promovida a **S14** (emitida); *coupling* baja a S18. Gate (S16) y budget (S17) sin tocar.
+> 1–3) · `figS12/figS13` (F5 por firma) · `figS14` (F6 detrend) · `figS15` (F7 budget) · `table_S16`
+> (gate, tabla). El bloque **S17+ es legacy aún no emitido** → orden por asociación con la figura de
+> cuerpo, **reordenable** sin coste. **2026-06-30:** (i) la antigua "atribución detrend (S18)" **es** la
+> detrend de F6 → **S14**; *coupling* baja a S18. (ii) el budget del estado medio (F7-supp) **promovido
+> S17→S15** (swap con mechanism-maps, que baja a S17), dejando gate intacto en S16 (sin renombrar).
 
 **Emitidas (S1–S13, ancladas):**
 - **S1** — **Regiones y diseño** (ex-F1, bajada por formato AAS; `scripts/16_fig1_regions.py` →
@@ -117,20 +118,25 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
   robusto (panel b: 13/45 robustas) → la cadena es **interanual**, no artefacto de tendencia común.
   **Condicionada (2026-06-30): se queda solo si el cuerpo la menciona y referencia** (gancho = el punto
   "la señal es interanual"); cita `(Fig S14)` añadida en `manuscript_brief.md` / `methods_brief.md`.
+- **S15** — **Descomposición del moisture budget del sesgo de estado medio** (suplementaria de F7;
+  `scripts/26_fig8supp_budget.py` → `figS15_budget_mech`): matriz 4 términos × 3 cuencas (added-variable
+  plots; `mfc = termo + dinámico + transitorio`). **Resultado: la degradación es DINÁMICA** — la fila
+  dinámica −∇·(q̄·δV̄) reproduce el total en las tres cuencas (r parcial −0.59/−0.72/−0.66) mientras la
+  termodinámica es plana/inconsistente (−0.55/+0.05/−0.26). Mismo lenguaje visual que F7. **2026-06-30:
+  promovida desde S17 a S15** (swap con mechanism-maps) para que las emitidas vayan en orden de cuerpo sin
+  renombrar la tabla del gate (S16). Cita `(Fig S15)` en `manuscript_brief.md` / `methods_brief.md`.
 
-**Legacy / planificadas (S15+, orden propuesto · reordenable):**
-- **S15** — **Mecanismo completo por cuenca, dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local −∇·(qv)₈₅₀
-  uniforme), todos los sistemas (lead repr.) + **toggle de atribución uvq850↔uv850**
-  (`scripts/13_toggle_moisture.py`; ↔F2/F6). **Supeditado a revista**: si el suplemento aprieta, el budget
-  de estado medio (S17/D-23, término dinámico) es la atribución primaria y el toggle (atribución de la
-  *anomalía* de humedad) se retira; no se contradicen (anomalía vs estado medio, ver D-23). **Regenerar la
-  figura del toggle + `toggle_moisture_detrend.csv` (pre-fix) antes del envío.**
+**Legacy / planificadas (S16+, orden propuesto · reordenable):**
 - **S16** — Robustez D-10/D-19: **sensibilidad del gate = TABLA** (`scripts/27_gate_sensitivity.py` →
   `docs/table_S16_gate_sensitivity.md` + CSV; ↔F3): ACC vs ACC+σ-ratio vs ACC+MSSS → veredicto por cuenca
   invariante (PAC 100/100/100% · ATL 0/0/0% · MED 21/30/21% robusto); + nivel de significancia, umbral de
   área, crudo vs filtrado.
-- **S17** — **Moisture budget del estado medio (de F7)**: descomposición del sesgo de `mfc_clim`
-  (termo/dinámico/transitorio, `scripts/26_fig8supp_budget.py`) + variantes q̄/wind (`scripts/25_`).
+- **S17** — **Mecanismo completo por cuenca, dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local −∇·(qv)₈₅₀
+  uniforme), todos los sistemas (lead repr.) + **toggle de atribución uvq850↔uv850**
+  (`scripts/13_toggle_moisture.py`; ↔F2/F6). *(movido desde S15 el 06-30 al promover el budget a S15.)*
+  **Supeditado a revista**; si aprieta, el budget (S15/D-23, dinámico) es la atribución primaria y el
+  toggle (anomalía de humedad) se retira. **Regenerar la figura del toggle +
+  `toggle_moisture_detrend.csv` (pre-fix) antes del envío.**
 - **S18** — Acoplamiento `rUV` y SCF (tablas/barras) vs obs, todo el cubo (M2; ↔F1). *(movido desde S14
   el 06-30 al promover la detrend de F6 a S14.)*
 - **S19** — Flujo PRISMA de inclusión (D-11) + Tablas de atributos de sistemas.
