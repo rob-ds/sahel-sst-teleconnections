@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Tabla S7 (D-19) — sensibilidad del GATE de SST: ¿cambia la conclusión de fidelidad si el gate
+"""Tabla S16 (D-19) — sensibilidad del GATE de SST: ¿cambia la conclusión de fidelidad si el gate
 exige también amplitud (σ-ratio / MSSS) además de la fase (ACC)?  (Decisión 2026-06-24: SALIDA =
 TABLA, no figura — el resultado son 18 números; la figura de barras se retiró.)
 
@@ -114,7 +114,7 @@ def main() -> int:
                 counts[scope][g] = n; robust[scope][g] = frac
         print()
 
-    # ---- TABLA suplementaria S7 (sin figura, decisión 2026-06-24): CSV + markdown para pegar ----
+    # ---- TABLA suplementaria S16 (sin figura, decisión 2026-06-24; renum. 06-29): CSV + markdown ----
     gn = {"G_ACC": "ACC", "G_σ": "ACC∧σ∈[0.5,1.5]", "G_MSSS": "ACC∧MSSS>0"}
     csv_out = C.data_dir("interim", cfg) / "metrics" / f"gate_sensitivity{suffix}.csv"
     with open(csv_out, "w", newline="") as fh:
@@ -125,10 +125,10 @@ def main() -> int:
                 sub = [r for r in rec if r["basin"] == b and gate(r, g)]
                 w.writerow([b, gn[g], len(sub), sum(r["mech_robust"] for r in sub),
                             f"{robust[b][g]:.3f}"])
-    md_out = C.repo_root() / "docs" / f"table_S7_gate_sensitivity{suffix}.md"
+    md_out = C.repo_root() / "docs" / f"table_S16_gate_sensitivity{suffix}.md"
     with open(md_out, "w") as fh:
         filt = "detrend" if args.detrend else "señal completa"
-        fh.write(f"**Tabla S7 (D-19) — Sensibilidad del gate de SST ({filt}).** Endurecer el gate "
+        fh.write(f"**Tabla S16 (D-19) — Sensibilidad del gate de SST ({filt}).** Endurecer el gate "
                  f"por amplitud (σ-ratio o MSSS) encoge N pero el veredicto de mecanismo por cuenca "
                  f"es invariante (PAC ~todo robusto; ATL ninguno; MED solo los sistemas hábiles).\n\n")
         fh.write("| cuenca | N pasa (ACC / σ / MSSS) | mecanismo robusto (ACC / σ / MSSS) |\n")
@@ -138,7 +138,7 @@ def main() -> int:
             ff = "/".join(f"{robust[b][g]:.0%}" for g in GATES)
             fh.write(f"| {b} | {nn} | {ff} |\n")
     print(f"OK -> {csv_out}")
-    print(f"OK -> {md_out}  (tabla S7 para el suplementario; figura retirada)")
+    print(f"OK -> {md_out}  (tabla S16 para el suplementario; figura retirada)")
     return 0
 
 

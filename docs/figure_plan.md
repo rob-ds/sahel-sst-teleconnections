@@ -48,7 +48,7 @@ GRAN ESCALA — PAC χ₂₀₀ (dinámico), ATL/MED uvq₈₅₀ (húmedo); LOC
 > = 9**. **Disco y scripts emisores CASCADEADOS** a la numeración de manuscrito (el ID de archivo = nº de
 > figura). Mapeo aplicado: `fig2→fig1 (obs) · fig3→fig2 (mech) · fig4→fig3 (taylor) · fig5→fig4 (rpc) ·
 > fig6→fig5 (systems) · fig7→fig6 (trajectories) · fig8→fig7 (synthesis) · fig9→fig8 (meanstate)`;
-> `fig1_regions→figS0_regions`. Tokens internos vueltos **content-based** para no volver a renumerar
+> `fig1_regions→figS0_regions` (luego **→figS1_regions** en la reconciliación 06-29). Tokens internos vueltos **content-based** para no volver a renumerar
 > (`09 --layout synthesis`; salida auxiliar `scatter_causal`). Esto **deroga** el plan de "dos espacios de
 > nombres / no re-cascadar" de la nota previa. ⚠️ El número **rotulado dentro** de cada PNG sigue siendo el
 > viejo hasta la **regeneración a ≥300 DPI** previa al envío (los scripts ya emiten el número correcto).
@@ -79,48 +79,57 @@ GRAN ESCALA — PAC χ₂₀₀ (dinámico), ATL/MED uvq₈₅₀ (húmedo); LOC
 | **F8** | **El sesgo de estado medio degrada la teleconexión más allá del skill SST** (`scripts/25_fig8_meanstate_bias.py`, 2026-06-24; D-23): added-variable plot por cuenca — x = sesgo de `mfc_clim=−∇·(q̄V̄)` (residual\|ACC), y = fidelidad de mecanismo (residual\|ACC); **r parcial\|ACC PAC −0.60 / ATL −0.69 / MED −0.70** (n=42/cuenca). Mismo lenguaje visual que F6/F7 (tamaño=lead, relleno=robusto, barras IC95). Explica el "skill≠fidelidad" y, con D-24, distingue MED (amplitud calibrable) de ATL (fallo de fidelidad). Descomposición del budget (termo/dinámico/transitorio, `scripts/26_`) y variantes q̄/wind → suplementario. | D-23 | **nuevo (2026-06-24)** |
 
 **El mecanismo de los sistemas** no va como mapas al manuscrito: entra como **escalar** (congruencia
-de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4).
+de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S15**, ver lista reconciliada).
 
 ## Suplementario
 
-- **S0** — **Regiones y diseño** (ex-F1, bajada por formato AAS; `scripts/16_fig1_regions.py`, archivo
-  `figS0_regions`): (A) mundo = 3 cuencas SST + Sahel (diseño MCA); (B) África O. = dominios de mecanismo
-  gran escala (– –) y local (· ·) por cuenca [**panel clave a conservar**]; (C) esquema del cubo
-  (sistemas×cuencas×leads) + ejes proceso/timing. Orientación; no cuenta como display item del cuerpo.
-- **S1** — Flujo PRISMA de inclusión (D-11) + Tablas 1–2 (atributos de sistemas).
-- **S2** — ACC SST completo: todo sistema × cuenca × lead.
-- **S3** — Footprints + diferencias (SST y precip) completos: todo sistema × cuenca × lead.
-- **S4** — **Mecanismo completo por cuenca, dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local
-  −∇·(qv)₈₅₀ uniforme), todos los sistemas (lead representativo) + **toggle de atribución uvq850↔uv850**
-  (`scripts/13_toggle_moisture.py` → `figS4_moisture_attribution`). **Integrado a S4 (2026-06-25),
-  supeditado a revista**: si el límite de suplementario aprieta, el budget de estado medio
-  (S10/D-23, término dinámico) es la atribución primaria y el toggle (atribución de la *anomalía* de
-  humedad) se retira; no se contradicen (anomalía vs estado medio, ver D-23).
-- **S5** — Acoplamiento `rUV` y SCF (tablas/barras) vs obs, todo el cubo (M2).
-- **S6** — Sensibilidad por versión (D-11): primaria vs sensibilidad por centro.
-- **S7** — Robustez D-10/D-19: **sensibilidad del gate = TABLA** (no figura; `scripts/27_gate_sensitivity.py`
-  → `docs/table_S7_gate_sensitivity.md` + CSV): ACC vs ACC+σ-ratio vs ACC+MSSS → veredicto por cuenca
-  invariante (PAC 100/100/100% · ATL 0/0/0% · MED 21/30/21% robusto); + nivel de significancia
-  (0.01/0.05/0.10), umbral de área, crudo vs filtrado.
-- **S8** — Media de ensemble vs distribución entre miembros (M4): CIs/bootstrap; spread/fiabilidad.
-- **S9** — Taylor completos (SST y fidelidad de patrón).
-- **S10** — **Moisture budget de la F9**: descomposición del sesgo de `mfc_clim` (termo/dinámico/
-  transitorio, `scripts/26_fig8supp_budget.py`) + variantes q̄/wind × mech/fp de la F9 (`scripts/25_`).
-- **S11** — **Atribución detrend** (rama interanual, regenerada 06-24 a n-boot=300): mecanismo
-  combinado sin tendencia (MED refuerza: 13/45 robustas) — corrobora que la señal es interanual.
+> **RECONCILIADO 2026-06-29 — numeración FÍSICA (= la que emiten los scripts), deroga el plan viejo
+> por-categorías (S0–S11).** Anclas **S1–S13 bloqueadas** (el nombre de archivo lo fija el emisor; no
+> renumerar): `figS1_regions` · `figS2_screening` · `figS3–figS11` (systems SST/precip/series × leads
+> 1–3) · `figS12/figS13` (F5 por firma). El bloque **S14+ es legacy aún no emitido** → orden por
+> asociación con la figura de cuerpo, **reordenable** sin coste (no hay archivos que renombrar todavía).
 
-> **Suplementarias de F5 (trayectorias+fingerprint) — S12/S13, 2026-06-29.** Réplicas de F5 por
-> **FIRMA** de mecanismo: **S12 = gran escala** (`10_trajectories.py --metric large` →
-> `figS12_…_large`), **S13 = local** (`--metric local` → `figS13_…_local`). Mismo lenguaje visual que F5.
-> **El sello de robustez (esquina negra rellena) es específico de la métrica de cada figura**: en F5 =
-> **combinada** (media gran-escala+local, `mean_lo > 0` de `mechanism_boot_combined`); en S12/S13 = la
-> **firma individual** (`mech_congruence_lo > 0` de su bootstrap propio). **Una celda robusta en la
-> combinada NO tiene por qué serlo en cada firma** — ej. PAC/L1 `bom_s2`: gran escala +0.98 [+0.90, …]
-> robusta, local +0.31 [−0.04, …] **no** robusta → media +0.61 [+0.37, …] robusta. El sello revela **qué
-> firma sostiene la robustez**; frase de caption acordada (en `manuscript_brief.md` §6, Fig 5) para
-> **preempción de revisor**. ⚠️ La numeración S12/S13 es de la **emisión física nueva** (S1 regions · S2
-> screening · S3–S11 systems × leads · S12/S13 · PRISMA→S14); la lista S0–S11 de arriba es del **plan
-> viejo por categorías** — la reconciliación global es el **sync pendiente**.
+**Emitidas (S1–S13, ancladas):**
+- **S1** — **Regiones y diseño** (ex-F1, bajada por formato AAS; `scripts/16_fig1_regions.py` →
+  `figS1_regions`): (A) mundo = 3 cuencas SST + Sahel; (B) África O. = dominios de mecanismo gran escala
+  (– –) y local (· ·) [**panel clave**]; (C) esquema del cubo. Orientación; no es display item del cuerpo.
+- **S2** — **Cribado SST = matrices** sistema×lead de ACC y MSSS con valores + gate gris
+  (`scripts/19_fig4_screening.py` → `figS2_screening`). Compañera de F3 (Taylor).
+- **S3 / S4 / S5** — **Sistemas, lead 1** (espejo individual de F4; `scripts/31_/32_/33_`):
+  S3 = SST homogénea + stippling per-system (`figS3_systems_sst_L1`) · S4 = footprint precip, sin
+  stippling (`figS4_systems_precip_L1`) · S5 = series U,V + obs, `rU`/`rV` por celda (`figS5_systems_series_L1`).
+- **S6 / S7 / S8** — Ídem **lead 2** (`figS6/figS7/figS8`).
+- **S9 / S10 / S11** — Ídem **lead 3** (`figS9/figS10/figS11`). La batería L1–L3 documenta la erosión de
+  la teleconexión con el lead (suplemento online, sin coste de páginas).
+- **S12 / S13** — **Réplicas de F5 por FIRMA de mecanismo** (`scripts/10_trajectories.py --metric
+  large` / `local`): S12 = gran escala (`figS12_…_large`) · S13 = local (`figS13_…_local`). Mismo
+  lenguaje visual que F5. **El sello de robustez (esquina negra) es específico de la métrica de cada
+  figura**: F5 = combinada (`mean_lo > 0` de `mechanism_boot_combined`); S12/S13 = la firma individual
+  (`mech_congruence_lo > 0` de su bootstrap propio). **Una celda robusta en la combinada NO tiene por qué
+  serlo en cada firma** — ej. PAC/L1 `bom_s2`: gran escala +0.98 [+0.90,…] robusta, local +0.31 [−0.04,…]
+  **no** robusta → media +0.61 [+0.37,…] robusta. El sello revela **qué firma sostiene la robustez**;
+  frase de caption acordada (`manuscript_brief.md` §6, Fig 5) para **preempción de revisor**.
+
+**Legacy / planificadas (S14+, orden propuesto · reordenable):**
+- **S14** — Acoplamiento `rUV` y SCF (tablas/barras) vs obs, todo el cubo (M2; ↔F1).
+- **S15** — **Mecanismo completo por cuenca, dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local −∇·(qv)₈₅₀
+  uniforme), todos los sistemas (lead repr.) + **toggle de atribución uvq850↔uv850**
+  (`scripts/13_toggle_moisture.py`; ↔F2/F6). **Supeditado a revista**: si el suplemento aprieta, el budget
+  de estado medio (S17/D-23, término dinámico) es la atribución primaria y el toggle (atribución de la
+  *anomalía* de humedad) se retira; no se contradicen (anomalía vs estado medio, ver D-23). **Regenerar la
+  figura del toggle + `toggle_moisture_detrend.csv` (pre-fix) antes del envío.**
+- **S16** — Robustez D-10/D-19: **sensibilidad del gate = TABLA** (`scripts/27_gate_sensitivity.py` →
+  `docs/table_S16_gate_sensitivity.md` + CSV; ↔F3): ACC vs ACC+σ-ratio vs ACC+MSSS → veredicto por cuenca
+  invariante (PAC 100/100/100% · ATL 0/0/0% · MED 21/30/21% robusto); + nivel de significancia, umbral de
+  área, crudo vs filtrado.
+- **S17** — **Moisture budget del estado medio (de F7)**: descomposición del sesgo de `mfc_clim`
+  (termo/dinámico/transitorio, `scripts/26_fig8supp_budget.py`) + variantes q̄/wind (`scripts/25_`).
+- **S18** — **Atribución detrend** (rama interanual, n-boot=300): mecanismo combinado sin tendencia (MED
+  refuerza: 13/45 robustas) — corrobora que la señal es interanual.
+- **S19** — Flujo PRISMA de inclusión (D-11) + Tablas de atributos de sistemas.
+- **S20** — Sensibilidad por versión/centro (D-11): primaria vs sensibilidad.
+- **S21** — Media de ensemble vs distribución entre miembros (M4): CIs/bootstrap; spread/fiabilidad.
+- **S22** — Taylor completos (SST y fidelidad de patrón).
 
 ## Decisiones resueltas (2026-06-15)
 - Lead representativo para F3/F5: **corto + largo** en paralelo (contraste).
@@ -158,10 +167,11 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (S4)
 - **Scatter de COHERENCIA** (gran escala vs local): PAC cierra ambas; ATL/MED débiles/fallan.
   **RESUELTO (2026-06-22): entra como panel (b) de F7** (`09_ --layout synthesis`); el standalone
   `12_scatter_coherence.py` queda como utilidad (suplementario/detrend).
-- **Suplementario de atribución — toggle uvq850↔uv850** (`13_toggle_moisture.py`→`figS4`, **S4**, ATL/MED):
+- **Suplementario de atribución — toggle uvq850↔uv850** (`13_toggle_moisture.py`→`figS15_moisture`, **S15**
+  tras reconciliación 06-29, ATL/MED):
   ~~(PRE-fix: el viento se reproduce y la humedad rompe, ATL Δq +0.38 / MED Δq +0.68)~~ **OBSOLETO** —
   post-fix D-18: meter q **NO rompe** (ATL Δq −0.01, MED +0.16, sin invertir signo); el fallo es
-  **dinámico** (sesgo de viento medio δV̄, D-23). **Regenerar figura S4 + `toggle_moisture_detrend.csv` (pre-fix).**
+  **dinámico** (sesgo de viento medio δV̄, D-23). **Regenerar figura S15 + `toggle_moisture_detrend.csv` (pre-fix).**
 - **Incertidumbre del mecanismo**: ~~(PRE-fix: PAC 51/54 · ATL 0/51 · MED 0/51)~~ **OBSOLETO** — ver
   arriba: post-fix (D-18) combinado **PAC 45/45 · ATL 0/45 · MED 11/45** (full) / **13/45** (detrend).
 - Renombrado de cuencas **ETPAC→PAC, ETATL→ATL** (fuera el prefijo Eastern Tropical).
