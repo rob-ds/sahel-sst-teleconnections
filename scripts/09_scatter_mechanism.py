@@ -81,7 +81,7 @@ def _faceted(rows, figd, suffix, filt, mlabel, mtag):
                      arrowprops=dict(arrowstyle="->", color="#7a3b00", lw=1.0))
     cb = fig.colorbar(sm, ax=axes, fraction=0.022, pad=0.015)
     cb.set_label(mlabel, size=9)
-    fig.suptitle(f"F7 (facetado por cuenca, tamaño=lead): skill → mecanismo (color) → footprint "
+    fig.suptitle(f"faceted by basin (size=lead): skill → mechanism (colour) → footprint "
                  f"— {filt}", fontsize=13)
     out = figd / f"scatter_mechanism_faceted{mtag}{suffix}.png"
     fig.savefig(out, dpi=130, bbox_inches="tight")
@@ -152,7 +152,7 @@ def _causal(rows, figd, suffix, filt, mlabel, mtag):
     """F7 aislado (un panel): enlace causal mecanismo→footprint con IC."""
     fig, ax = plt.subplots(figsize=(7.8, 6.8))
     _draw_causal(ax, rows, mlabel)
-    ax.set_title(f"Figure 7 — causal link: mechanism → rainfall response (95% CI) — {filt}", fontsize=11)
+    ax.set_title(f"causal link: mechanism → rainfall response (95% CI) — {filt}", fontsize=11)
     out = figd / f"scatter_causal{mtag}{suffix}.png"
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")
@@ -166,9 +166,9 @@ def _synthesis(rows, figd, suffix, filt, mlabel, mtag):
     axA.set_title("(a) causal link: mechanism → footprint (95% CI)", fontsize=11)
     _draw_coherence(axB, rows)
     axB.set_title("(b) coherence: large-scale vs local", fontsize=11)
-    fig.suptitle(f"Figure 7 — mechanism synthesis — {filt}", fontsize=12)
-    out = figd / f"fig7_mechanism_synthesis{mtag}{suffix}.png"
-    fig.savefig(out, dpi=130, bbox_inches="tight")
+    # sin título embebido: el número de figura vive solo en el caption del manuscrito
+    out = figd / f"fig6_mechanism_synthesis{mtag}{suffix}.png"
+    fig.savefig(out, dpi=600, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F6 (embrión) — trayectorias faro: deriva de cada sistema con el lead en el plano skill×footprint.
+"""F5 (manuscrito) — trayectorias faro: deriva de cada sistema con el lead en el plano skill×footprint.
 
 Por cuenca (panel), cada sistema es una trayectoria que une sus leads 1→2→3 (flecha hacia el lead 3)
 en (X=skill ACC de SST, Y=fidelidad de ESTRUCTURA del footprint). La línea se colorea por la
@@ -271,9 +271,8 @@ def main() -> int:
         sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
         cb = fig.colorbar(sm, ax=fig.axes, fraction=0.016, pad=0.02)
         cb.set_label(MLABEL[args.metric], size=9)
-        fig.suptitle(f"Figure 6: trajectories (top) + per-system values (bottom) — "
-                     f"{args.metric} mechanism — {filt}", fontsize=13)
-        out = figd / f"fig6_trajectories_fingerprint{mtag}{imtag}{suffix}{ctag}.png"
+        # sin título embebido: el número de figura vive solo en el caption del manuscrito
+        out = figd / f"fig5_trajectories_fingerprint{mtag}{imtag}{suffix}{ctag}.png"
     else:
         fig, axes = plt.subplots(1, 3, figsize=(16, 5.6), sharex=True, sharey=True)
         for ax, basin in zip(axes, BASINS):
@@ -283,11 +282,10 @@ def main() -> int:
         sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
         cb = fig.colorbar(sm, ax=axes, fraction=0.022, pad=0.015)
         cb.set_label(MLABEL[args.metric], size=9)
-        fig.suptitle(f"Figure 6 (lighthouse trajectories): drift with lead in skill×footprint — {filt}",
-                     fontsize=13)
-        out = figd / f"fig6_trajectories{mtag}{suffix}.png"
+        # sin título embebido
+        out = figd / f"fig5_trajectories{mtag}{suffix}.png"
 
-    fig.savefig(out, dpi=130, bbox_inches="tight")
+    fig.savefig(out, dpi=600, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

@@ -53,6 +53,20 @@ GRAN ESCALA — PAC χ₂₀₀ (dinámico), ATL/MED uvq₈₅₀ (húmedo); LOC
 > nombres / no re-cascadar" de la nota previa. ⚠️ El número **rotulado dentro** de cada PNG sigue siendo el
 > viejo hasta la **regeneración a ≥300 DPI** previa al envío (los scripts ya emiten el número correcto).
 
+> **CASCADA C — a2 = figura propia F9 (2026-06-29, EJECUTADA).** Elegida la Ruta C; **el orden de Results NO
+> cambia**. Mapeo final aplicado a archivos en `figures/diagnostic/` y a emisores (`out=`):
+> `fig5 footprint→F4 · fig6 trayectorias→F5 · fig7 sintesis→F6 · fig8 mean-state→F7 · fig4 amplitud/RPC→F8 ·
+> NUEVA a2→F9`. F1/F2/F3 sin cambio; **S0 sin cambio**. **Cuerpo = 9 figuras + Tabla 1 = 10 display items**;
+> orden de cita 1→9 **monotono**. **Numeros embebidos** (suptitle "Figure N") **ELIMINADOS** de TODAS las de
+> cuerpo — el numero vive solo en el caption. **DPI:** mapas (F1/F2/F4) 300; scatter/diagramas
+> (F3/F5/F6/F7/F8/F9) 600. El archivo del footprint se renombro `fig5_systems_teleconnections →
+> fig4_system_teleconnections` (su contenido es el **espejo de sistemas de F1** — SST composite | footprint |
+> U,V — no solo footprint). **F9** = `fig9_rain_skill_closure.png` (`scripts/30_fig9_rain_skill.py`): (a)
+> scatter fidelidad→skill de lluvia ACC(Z) con r parcial|ACC-SST + IC95; (b) barras `fid|sst` vs `sst|fid` con
+> IC95 (colapso del predictor). Notacion **Z** = coef. de expansion de respuesta (V en la literatura; Z para no
+> chocar con el viento V). **La tabla de abajo conserva las etiquetas PRE-C** (F4=amplitud, F5=footprint, …);
+> leer con este mapeo. **Fuente de verdad del mapeo vigente = este banner + `docs/manuscript_brief.md` §6.**
+
 | Fig (= archivo) | Contenido | Encarna | Notas |
 |----|-----------|---------|-------|
 | **F1** | Teleconexiones **observadas** (benchmark) (`scripts/18_fig1_obs_teleconnections.py`, draft 2026-06-19), filas PAC/ATL/MED: SST homogénea (sobre U) \| footprint precip Sahel \| series `U`,`V` con `rUV`/SCF anotados. Solo obs (OISST/GPCC). | M2 | implementada |

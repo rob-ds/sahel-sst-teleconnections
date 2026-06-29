@@ -121,14 +121,13 @@ def main() -> int:
     fig.legend(handles=leg, fontsize=8, loc="lower center", ncol=9, frameon=False,
                bbox_to_anchor=(0.5, -0.02))
     filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
-    fig.suptitle(f"Figure 3 — Taylor diagram of the SST index: angle=correlation, radius=σ-ratio, "
-                 f"shading=MSSS, contours=RMSE — {filt}", fontsize=12)
+    # sin título embebido: el número de figura vive solo en el caption del manuscrito
     fig.text(0.5, 0.92, "Shading = MSSS (colorbar); contour arcs = RMSE "
              "(distance to ★ obs = RMSE);  angle = correlation, radius = σ model / σ obs",
              ha="center", fontsize=8, style="italic", color="0.35")
     out = C.repo_root() / "figures" / "diagnostic" / f"fig3_taylor_msss{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=130, bbox_inches="tight")
+    fig.savefig(out, dpi=600, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

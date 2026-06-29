@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F8 (apoyo) — el sesgo de estado medio degrada la teleconexión MÁS ALLÁ del skill SST.
+"""F7 (manuscrito) — el sesgo de estado medio degrada la teleconexión MÁS ALLÁ del skill SST.
 
 Added-variable plot (partial-regression) por cuenca: x = residuo del SESGO de estado medio tras
 regresar el skill SST (ACC); y = residuo de la fidelidad tras regresar ACC. La pendiente/correlación
@@ -13,10 +13,10 @@ de la fidelidad propagadas al espacio de residuos, recta de ajuste parcial.
 Lee interim/metrics/meanstate_bias.csv (scripts/24_meanstate_bias.py).
 
 Uso:
-    python scripts/25_fig8_meanstate_bias.py                      # mfc, mecanismo (F8 principal)
+    python scripts/25_fig8_meanstate_bias.py                      # mfc, mecanismo (F7 principal)
     python scripts/25_fig8_meanstate_bias.py --bias q --fidelity fp     # suplementario
 
-NOTA: en figures/diagnostic/ solo se mantiene la F8 del manuscrito principal (mfc · mecanismo).
+NOTA: en figures/diagnostic/ solo se mantiene la F7 del manuscrito principal (mfc · mecanismo).
 Las variantes SUPLEMENTARIAS están borradas a propósito; regenerarlas más adelante (al montar el
 material suplementario) con:
     for B in q wind; do for F in mech fp; do python scripts/25_fig8_meanstate_bias.py --bias $B --fidelity $F; done; done
@@ -109,12 +109,10 @@ def main() -> int:
             Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", label="open: CI crosses 0"),
             Line2D([], [], color="0.3", ls="--", label="partial fit | ACC")])
     axes[0].legend(handles=leg, fontsize=7, loc="lower left", ncol=1, framealpha=0.9)
-    fig.suptitle(f"Figure 8 — mean-state bias degrades the teleconnection beyond SST skill: "
-                 f"{flab} vs {blab}\n(added-variable plot per basin; bars = 95% CI of fidelity)",
-                 fontsize=11.5)
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig8_meanstate_bias_{args.bias}_{args.fidelity}.png"
+    # sin título embebido: el número de figura vive solo en el caption del manuscrito
+    out = C.repo_root() / "figures" / "diagnostic" / f"fig7_meanstate_bias_{args.bias}_{args.fidelity}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=130, bbox_inches="tight")
+    fig.savefig(out, dpi=600, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

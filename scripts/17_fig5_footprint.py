@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F5 (manuscrito) — teleconexiones de los SISTEMAS (espejo de F1), una fila por cuenca.
+"""F4 (manuscrito) — teleconexiones de los SISTEMAS (espejo de F1), una fila por cuenca.
 
 Réplica de F1 para los modelos C3S (gate-passers de skill SST a lead `--lead`), promedio
 one-model-one-vote (peso igual por sistema, no por miembro → evita que ensembles grandes dominen):
@@ -124,12 +124,10 @@ def main() -> int:
             ax3.set_xlabel("year")
         ax3.tick_params(labelsize=7)
 
-    filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
-    fig.suptitle(f"Figure 5 — System teleconnections (mirror of Fig. 1): homogeneous SST | rainfall "
-                 f"footprint | U,V — lead {args.lead}, {filt}", fontsize=12)
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig5_systems_teleconnections_L{args.lead}{suffix}.png"
+    # sin título embebido: el número de figura vive solo en el caption del manuscrito
+    out = C.repo_root() / "figures" / "diagnostic" / f"fig4_system_teleconnections_L{args.lead}{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=130, bbox_inches="tight")
+    fig.savefig(out, dpi=300, bbox_inches="tight")
     print(f"OK -> {out}  (gate-passers: " +
           ", ".join(f"{b}={len(gate[b])}" for b in BASINS) + ")")
     return 0
