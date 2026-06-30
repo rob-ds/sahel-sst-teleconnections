@@ -3,7 +3,8 @@
 
 Suplementario de la F7 (scripts/25_). El sesgo de la convergencia climatológica del flujo de humedad
 `mfc_clim = −∇·(q̄V̄)` se parte EXACTAMENTE (Held&Soden06/Seager10) en:
-    total  −∇·(q̄V̄)   =   termo −∇·(V̄_obs·δq̄)  +  dinámico −∇·(q̄_obs·δV̄)  +  transitorio −∇·(δV̄·δq̄)
+    total  −∇·(q̄V̄)   =   termo −∇·(V̄_obs·δq̄)  +  dinámico −∇·(q̄_obs·δV̄)  +  no-lineal/2º orden −∇·(δV̄·δq̄)
+(cierre EXACTO, "="; el 3er término es el CRUZADO de 2º orden δq̄·δV̄, no un eddy transitorio)
 Cada panel es un added-variable plot (regresión parcial): x = residuo del sesgo del término tras
 regresar ACC; y = residuo de la fidelidad (mecanismo) tras regresar ACC → la pendiente/r parcial = el
 aporte de ESE término del sesgo CONTROLANDO por el skill SST. Columnas = cuencas, filas = términos.
@@ -42,7 +43,7 @@ LSZ = {1: 130, 2: 80, 3: 45}
 ROWS = [("b_mfc", "total\n−∇·(q̄V̄)"),
         ("b_mfc_thermo", "thermodynamic\n−∇·(V̄·δq̄)"),
         ("b_mfc_dyn", "dynamic\n−∇·(q̄·δV̄)"),
-        ("b_mfc_trans", "transient\n−∇·(δV̄·δq̄)")]
+        ("b_mfc_trans", "non-linear (2nd order)\n−∇·(δV̄·δq̄)")]
 FID = {"mech": ("mech", "MECHANISM fidelity", ("mech_lo", "mech_hi")),
        "fp": ("fp", "footprint STRUCTURE fidelity", ("fp_lo", "fp_hi"))}
 

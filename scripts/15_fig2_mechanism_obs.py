@@ -85,7 +85,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
     ap.add_argument("--no-sig", action="store_true", help="sin significación (rápido)")
-    ap.add_argument("--n-permutations", type=int, default=300)
+    ap.add_argument("--n-permutations", type=int, default=1000)   # uniforme con la vía ciencia
     args = ap.parse_args()
     sig = not args.no_sig
 
