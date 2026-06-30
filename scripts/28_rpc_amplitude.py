@@ -219,7 +219,7 @@ def main() -> int:
         fig.legend(handles=leg, loc="lower center", ncol=len(leg), fontsize=9,
                    bbox_to_anchor=(0.5, -0.02), frameon=False, handletextpad=0.5, columnspacing=1.4)
         fig.subplots_adjust(bottom=0.16, wspace=0.22)
-        fout = C.repo_root() / "figures" / "diagnostic" / "figS16_rpc_decomp.png"
+        fout = C.repo_root() / "figures" / "diagnostic" / "figS17_rpc_decomp.png"
         fout.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(fout, dpi=600, bbox_inches="tight")
         print(f"OK -> {fout}")

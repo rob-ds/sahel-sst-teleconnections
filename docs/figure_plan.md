@@ -86,15 +86,14 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
 > **RECONCILIADO 2026-06-29 — numeración FÍSICA (= la que emiten los scripts), deroga el plan viejo
 > por-categorías (S0–S11).** Anclas **S1–S13 bloqueadas** (el nombre de archivo lo fija el emisor; no
 > renumerar): `figS1_regions` · `figS2_screening` · `figS3–figS11` (systems SST/precip/series × leads
-> 1–3) · `figS12/figS13` (F5 por firma) · `figS14` (F6 detrend) · `figS15` (F7 budget) · `figS16`
-> (F8 RPC-decomp) · `figS17` (F9 detrend) · `figS18` (mecanismo de sistemas, espejo F2). **S19+ es legacy
-> aún no emitido** → orden por asociación con la figura de
-> cuerpo, **reordenable** sin coste. **2026-06-30:** (i) la antigua "atribución detrend (S18)" **es** la
-> detrend de F6 → **S14**; *coupling* baja a S18. (ii) el budget del estado medio (F7-supp) **promovido
-> S17→S15** (swap con mechanism-maps, que baja a S17). (iii) **las figuras se numeran Fig Sx y las TABLAS
-> tienen secuencia propia Table Sx (hecho 06-30):** la tabla de gate-sensitivity sale de la numeración de
-> figuras (era "table_S16") y pasa a **Table S1**; **Fig S16 es la figura RPC-decomp** (suplementaria de
-> F8). Tablas: **Table S1** gate · **S2** sistemas-sensibilidad · **S3** procedencia (ver sección de tablas).
+> 1–3) · `figS12/figS13` (F5 por firma) · `figS14` (**mecanismo de sistemas, espejo F2**) · `figS15`
+> (F6 detrend) · `figS16` (F7 budget) · `figS17` (F8 RPC-decomp) · `figS18` (F9 detrend). **S19+ es legacy
+> aún no emitido** → orden por asociación con la figura de cuerpo, **reordenable** sin coste.
+> **2026-06-30 (storytelling):** el **mecanismo de sistemas pasa a S14** (clúster de mecanismo, se
+> referencia tras F6); F6-detrend/budget/RPC/F9-detrend **bajan +1 → S15/S16/S17/S18**.
+> **Figuras = Fig Sx; TABLAS = secuencia propia Table Sx:** la gate-sensitivity sale de la numeración de
+> figuras (era "table_S16") y pasa a **Table S1**. Tablas: **Table S1** gate · **S2** sistemas-sensibilidad ·
+> **S3** procedencia (ver sección de tablas).
 
 **Emitidas (S1–S18, ancladas):**
 - **S1** — **Regiones y diseño** (ex-F1, bajada por formato AAS; `scripts/16_fig1_regions.py` →
@@ -116,29 +115,36 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
   serlo en cada firma** — ej. PAC/L1 `bom_s2`: gran escala +0.98 [+0.90,…] robusta, local +0.31 [−0.04,…]
   **no** robusta → media +0.61 [+0.37,…] robusta. El sello revela **qué firma sostiene la robustez**;
   frase de caption acordada (`manuscript_brief.md` §6, Fig 5) para **preempción de revisor**.
-- **S14** — **Réplica detrend de F6** (atribución interanual; `scripts/09_scatter_mechanism.py --layout
-  synthesis --detrend` → `figS14_mechanism_synthesis_detrend`): mismo formato que F6, mecanismo combinado
+- **S14** — **Mecanismo de los SISTEMAS, espejo de F2** (`scripts/35_figS14_systems_mechanism.py` →
+  `figS14_systems_mechanism`): media **one-model-one-vote** de los gate-passers a lead 1, cada sistema
+  regresado sobre su PROPIO U; layout idéntico a F2 (PAC χ₂₀₀ Walker ancho; fila 2 PAC-local / ATL / MED
+  con quiver uvq₈₅₀). **Stippling = acuerdo de signo ≥2/3** (análogo multi-modelo de la significación de
+  F2). Excluye sistemas sin q850 (NCEP) en los paneles de humedad → n=16 (χ₂₀₀) / 15 / 15 / 14. Muestra
+  *visualmente* que los sistemas **reproducen la celda de Walker** de PAC; cierra el hueco "los campos de
+  mecanismo de los sistemas no se ven en ningún sitio" (F5/F6 solo dan el escalar). **Colocada en S14
+  (storytelling): clúster de mecanismo, se referencia tras F6.** El **toggle** uvq↔uv (pre-fix) **se
+  retira** (S16-budget ya da la atribución dinámica).
+- **S15** — **Réplica detrend de F6** (atribución interanual; `scripts/09_scatter_mechanism.py --layout
+  synthesis --detrend` → `figS15_mechanism_synthesis_detrend`): mismo formato que F6, mecanismo combinado
   sin tendencia. El enlace causal (panel a) **aguanta sin tendencia** y **MED refuerza** hacia el cluster
-  robusto (panel b: 13/45 robustas) → la cadena es **interanual**, no artefacto de tendencia común.
-  **Condicionada (2026-06-30): se queda solo si el cuerpo la menciona y referencia** (gancho = el punto
-  "la señal es interanual"); cita `(Fig S14)` añadida en `manuscript_brief.md` / `methods_brief.md`.
-- **S15** — **Descomposición del moisture budget del sesgo de estado medio** (suplementaria de F7;
-  `scripts/26_fig8supp_budget.py` → `figS15_budget_mech`): matriz 4 términos × 3 cuencas (added-variable
+  robusto (panel b: 13/45 robustas) → la cadena es **interanual**, no artefacto de baja frecuencia (tendencia
+  + decadal/AMV). **Condicionada: se queda solo si el cuerpo la menciona**; cita `(Fig S15)`.
+- **S16** — **Descomposición del moisture budget del sesgo de estado medio** (suplementaria de F7;
+  `scripts/26_fig8supp_budget.py` → `figS16_budget_mech`): matriz 4 términos × 3 cuencas (added-variable
   plots; `mfc = termo + dinámico + transitorio`). **Resultado: la degradación es DINÁMICA** — la fila
   dinámica −∇·(q̄·δV̄) reproduce el total en las tres cuencas (r parcial −0.59/−0.72/−0.66) mientras la
-  termodinámica es plana/inconsistente (−0.55/+0.05/−0.26). Mismo lenguaje visual que F7. **2026-06-30:
-  promovida desde S17 a S15** (swap con mechanism-maps) para que las emitidas vayan en orden de cuerpo.
-  Cita `(Fig S15)` en `manuscript_brief.md` / `methods_brief.md`.
-- **S16** — **Descomposición RPC + robustez a ensemble finito** (suplementaria de F8;
-  `scripts/28_rpc_amplitude.py --supp` → `figS16_rpc_decomp`): dos paneles. **(a)** ACC vs PC (diagonal =
+  termodinámica es plana/inconsistente (−0.55/+0.05/−0.26). Mismo lenguaje visual que F7.
+  Cita `(Fig S16)` en `manuscript_brief.md` / `methods_brief.md`.
+- **S17** — **Descomposición RPC + robustez a ensemble finito** (suplementaria de F8;
+  `scripts/28_rpc_amplitude.py --supp` → `figS17_rpc_decomp`): dos paneles. **(a)** ACC vs PC (diagonal =
   RPC 1) descompone cada régimen — **ATL bajo la diagonal** (PC>ACC → overconfident), **MED sobre ella**
   (RPC≈1), **PAC** alto en ambos; relleno = veredicto RPC robusto como en F8. **(b)** RPC crudo vs
   **corregido por tamaño de ensemble** (desesgar σ_sig² con σ_noise²/N; Eade 2014 / Scaife & Smith 2018):
   la corrección es **despreciable** (S/N alto del índice SST; medianas se mueven ≤0.04, ninguna celda
-  cruza RPC=1) → **la overconfidence de ATL NO es artefacto de ensemble finito**. Cita `(Fig S16)` en
+  cruza RPC=1) → **la overconfidence de ATL NO es artefacto de ensemble finito**. Cita `(Fig S17)` en
   `manuscript_brief.md` (punto de overconfidence de ATL).
-- **S17** — **Réplica detrend de F9** (robustez interanual del cierre; `scripts/30_fig9_rain_skill.py
-  --detrend` → `figS17_rain_skill_detrend`): mismos dos paneles sobre datos detrendados (partición
+- **S18** — **Réplica detrend de F9** (robustez interanual del cierre; `scripts/30_fig9_rain_skill.py
+  --detrend` → `figS18_rain_skill_detrend`): mismos dos paneles sobre datos detrendados (partición
   `detrend-45`). El cierre fidelidad→skill es **robustamente interanual para PAC** (r parcial|ACC +0.72
   [+0.42,+0.88]) y moderado para ATL (+0.29 [+0.05,+0.59]); al pool **se atenúa** (+0.22 [−0.09,+0.49],
   IC cruza 0) y MED no es robusto (+0.09 [−0.38,+0.58]). **Encuadre sobrio deliberado:** se reporta la
@@ -146,22 +152,14 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
   lineal quita baja frecuencia que **confunde tendencia con decadal/AMV** (no separables) → NO atribuir
   a "tendencia forzada". La descomposición/atribución trend-vs-interanual es de un **companion paper (en
   preparación, Paper 2)** que cita éste; el cuerpo hace forward-reference. *Solo se queda si el cuerpo la
-  menciona.* Cita `(Fig S17)` en `manuscript_brief.md`.
-- **S18** — **Mecanismo de los SISTEMAS, espejo de F2** (`scripts/35_figS18_systems_mechanism.py` →
-  `figS18_systems_mechanism`): media **one-model-one-vote** de los gate-passers a lead 1, cada sistema
-  regresado sobre su PROPIO U; layout idéntico a F2 (PAC χ₂₀₀ Walker ancho; fila 2 PAC-local / ATL / MED
-  con quiver uvq₈₅₀). **Stippling = acuerdo de signo ≥2/3** (análogo multi-modelo de la significación de
-  F2). Excluye sistemas sin q850 (NCEP) en los paneles de humedad → n=16 (χ₂₀₀) / 15 / 15 / 14. Muestra
-  *visualmente* que los sistemas **reproducen la celda de Walker** de PAC; cierra el hueco "los campos de
-  mecanismo de los sistemas no se ven en ningún sitio" (F5/F6 solo dan el escalar). El **toggle**
-  uvq↔uv (pre-fix) **se retira** (S15-budget ya da la atribución dinámica).
+  menciona.* Cita `(Fig S18)` en `manuscript_brief.md`.
 
 > **CAUTELA "TREND" — norma de todo el manuscrito (2026-06-30).** Sobre **1993–2016 (24 años)** el detrend
 > lineal elimina baja frecuencia que **mezcla la tendencia de calentamiento con variabilidad decadal–
 > multidecadal (AMV/AMO)** — **no separables** en esta ventana. En todo el manuscrito y captions, NO
 > atribuir resultados sensibles al detrend a "una tendencia"; redactar como *"baja frecuencia (tendencia +
 > decadal)"* y evitar atribución a forzamiento. La atribución forzado-vs-interno es de **Paper 2 (en
-> preparación)** que cita éste. Aplica también a S14 (lenguaje suavizado).
+> preparación)** que cita éste. Aplica también a S15 (réplica detrend de F6, lenguaje suavizado).
 
 **Tablas suplementarias (secuencia propia Table Sx; emitidas 2026-06-30).** Cuerpo = **Tabla 1**
 (sistemas, versiones primarias; `21_table1_systems.py` → `table1_systems.md`).
@@ -174,11 +172,9 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
   GPCC v2022, NOAA OISST, ERA5, C3S multi-sistema; versión/DOI/resolución/acceso (obs desde `data_provenance.json`).
 
 **Legacy / planificadas (figuras S19+, orden propuesto · reordenable):**
-- *(S18 = **emitida**, ver lista de arriba: mapas de mecanismo de los sistemas, espejo de F2. El
-  **toggle uvq850↔uv850** (`13_toggle_moisture.py`, pre-fix) se **retira**: S15-budget ya da la
+- *(El **toggle uvq850↔uv850** (`13_toggle_moisture.py`, pre-fix) se **retira**: S16-budget ya da la
   atribución dinámica correcta; el toggle solo añadiría una contradicción pre-fix.)*
-- **S19** — Acoplamiento `rUZ` y SCF (tablas/barras) vs obs, todo el cubo (M2; ↔F1). *(S14→S18→S19 al
-  tomar las detrend de F6 y F9 los números S14 y S17.)*
+- **S19** — Acoplamiento `rUZ` y SCF (tablas/barras) vs obs, todo el cubo (M2; ↔F1).
 - **S20** — Flujo PRISMA de inclusión (D-11) + Tablas de atributos de sistemas.
 - **S21** — Sensibilidad por versión/centro (D-11): primaria vs sensibilidad.
 - **S22** — Media de ensemble vs distribución entre miembros (M4): CIs/bootstrap; spread/fiabilidad.
@@ -220,11 +216,11 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
 - **Scatter de COHERENCIA** (gran escala vs local): PAC cierra ambas; ATL/MED débiles/fallan.
   **RESUELTO (2026-06-22): entra como panel (b) de F7** (`09_ --layout synthesis`); el standalone
   `12_scatter_coherence.py` queda como utilidad (suplementario/detrend).
-- **Suplementario de atribución — toggle uvq850↔uv850** (`13_toggle_moisture.py`→`figS15_moisture`, **S15**
-  tras reconciliación 06-29, ATL/MED):
+- **Atribución dinámica vs termodinámica — toggle uvq850↔uv850** (`13_toggle_moisture.py`):
   ~~(PRE-fix: el viento se reproduce y la humedad rompe, ATL Δq +0.38 / MED Δq +0.68)~~ **OBSOLETO** —
   post-fix D-18: meter q **NO rompe** (ATL Δq −0.01, MED +0.16, sin invertir signo); el fallo es
-  **dinámico** (sesgo de viento medio δV̄, D-23). **Regenerar figura S15 + `toggle_moisture_detrend.csv` (pre-fix).**
+  **dinámico** (sesgo de viento medio δV̄, D-23). **RETIRADO del suplemento (2026-06-30):** S16-budget ya
+  da la atribución dinámica correcta; el toggle (pre-fix) solo añadiría contradicción.
 - **Incertidumbre del mecanismo**: ~~(PRE-fix: PAC 51/54 · ATL 0/51 · MED 0/51)~~ **OBSOLETO** — ver
   arriba: post-fix (D-18) combinado **PAC 45/45 · ATL 0/45 · MED 11/45** (full) / **13/45** (detrend).
 - Renombrado de cuencas **ETPAC→PAC, ETATL→ATL** (fuera el prefijo Eastern Tropical).

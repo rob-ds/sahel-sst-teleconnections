@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Fig S18 (suplementario) — mecanismo de los SISTEMAS (multi-modelo medio), ESPEJO de F2.
+"""Fig S14 (suplementario) — mecanismo de los SISTEMAS (multi-modelo medio), ESPEJO de F2.
 
 Como F2 (mecanismo observado, ERA5) pero con el composite **one-model-one-vote de los sistemas que
 pasan el gate** de SST al lead representativo: cada sistema regresa su campo de circulación sobre su
@@ -10,8 +10,8 @@ Layout idéntico a F2 (lectura pareada obs↔sistemas): fila 1 = PAC χ₂₀₀
 [PAC local −∇·(qv)₈₅₀ | ATL | MED] con quiver del flujo uvq₈₅₀ en ATL/MED.
 
 Uso:
-    python scripts/35_figS18_systems_mechanism.py            # lead 1, gate-passers
-    python scripts/35_figS18_systems_mechanism.py --lead 2 --detrend
+    python scripts/35_figS14_systems_mechanism.py            # lead 1, gate-passers
+    python scripts/35_figS14_systems_mechanism.py --lead 2 --detrend
 """
 from __future__ import annotations
 
@@ -175,7 +175,7 @@ def main() -> int:
     cbM = fig.colorbar(mM, cax=caxM, orientation="horizontal", ticks=[-1, -0.5, 0, 0.5, 1])
     cbM.set_label(MFC_LAB, fontsize=11); cbM.ax.tick_params(labelsize=10)
 
-    out = C.repo_root() / "figures" / "diagnostic" / f"figS18_systems_mechanism{suffix}.png"
+    out = C.repo_root() / "figures" / "diagnostic" / f"figS14_systems_mechanism{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=300, bbox_inches="tight")
     print(f"OK -> {out}")

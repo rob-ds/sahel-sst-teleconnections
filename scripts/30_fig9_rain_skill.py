@@ -138,7 +138,7 @@ def main() -> int:
     _plet(axB, "b")
 
     # nota de notación Z → al caption del manuscrito, no embebida en la figura
-    fname = "figS17_rain_skill_detrend" if args.detrend else "fig9_rain_skill_closure"
+    fname = "figS18_rain_skill_detrend" if args.detrend else "fig9_rain_skill_closure"
     out = C.repo_root() / "figures" / "diagnostic" / f"{fname}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=600, bbox_inches="tight")

@@ -195,8 +195,8 @@ def _synthesis(rows, figd, suffix, filt, mlabel, mtag):
                handletextpad=0.5, columnspacing=1.1, borderpad=0.7)
     fig.subplots_adjust(bottom=0.16)
     # sin título embebido: el número de figura vive solo en el caption del manuscrito.
-    # combined = cuerpo (F6); combined+detrend = suplementaria S14 (atribución interanual de F6).
-    prefix = "figS14" if (suffix == "_detrend" and mtag == "") else "fig6"
+    # combined = cuerpo (F6); combined+detrend = suplementaria S15 (atribución interanual de F6).
+    prefix = "figS15" if (suffix == "_detrend" and mtag == "") else "fig6"
     out = figd / f"{prefix}_mechanism_synthesis{mtag}{suffix}.png"
     fig.savefig(out, dpi=600, bbox_inches="tight")
     print(f"OK -> {out}")

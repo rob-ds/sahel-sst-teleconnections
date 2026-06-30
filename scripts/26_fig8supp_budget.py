@@ -126,7 +126,7 @@ def main() -> int:
                bbox_to_anchor=(0.5, 0.005), handletextpad=0.5, columnspacing=1.4)
     # sin título embebido: el número de figura vive solo en el caption del manuscrito
     fig.tight_layout(rect=(0.06, 0.035, 1, 0.99))
-    out = C.repo_root() / "figures" / "diagnostic" / f"figS15_budget_{args.fidelity}.png"
+    out = C.repo_root() / "figures" / "diagnostic" / f"figS16_budget_{args.fidelity}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=600, bbox_inches="tight")
     print(f"OK -> {out}")
