@@ -87,7 +87,8 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
 > por-categorías (S0–S11).** Anclas **S1–S13 bloqueadas** (el nombre de archivo lo fija el emisor; no
 > renumerar): `figS1_regions` · `figS2_screening` · `figS3–figS11` (systems SST/precip/series × leads
 > 1–3) · `figS12/figS13` (F5 por firma) · `figS14` (F6 detrend) · `figS15` (F7 budget) · `figS16`
-> (F8 RPC-decomp). El bloque **S17+ es legacy aún no emitido** → orden por asociación con la figura de
+> (F8 RPC-decomp) · `figS17` (F9 detrend) · `figS18` (mecanismo de sistemas, espejo F2). **S19+ es legacy
+> aún no emitido** → orden por asociación con la figura de
 > cuerpo, **reordenable** sin coste. **2026-06-30:** (i) la antigua "atribución detrend (S18)" **es** la
 > detrend de F6 → **S14**; *coupling* baja a S18. (ii) el budget del estado medio (F7-supp) **promovido
 > S17→S15** (swap con mechanism-maps, que baja a S17). (iii) **las figuras se numeran Fig Sx y las TABLAS
@@ -95,7 +96,7 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
 > figuras (era "table_S16") y pasa a **Table S1**; **Fig S16 es la figura RPC-decomp** (suplementaria de
 > F8). Tablas: **Table S1** gate · **S2** sistemas-sensibilidad · **S3** procedencia (ver sección de tablas).
 
-**Emitidas (S1–S16, ancladas):**
+**Emitidas (S1–S18, ancladas):**
 - **S1** — **Regiones y diseño** (ex-F1, bajada por formato AAS; `scripts/16_fig1_regions.py` →
   `figS1_regions`): (A) mundo = 3 cuencas SST + Sahel; (B) África O. = dominios de mecanismo gran escala
   (– –) y local (· ·) [**panel clave**]; (C) esquema del cubo. Orientación; no es display item del cuerpo.
@@ -146,6 +147,14 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
   a "tendencia forzada". La descomposición/atribución trend-vs-interanual es de un **companion paper (en
   preparación, Paper 2)** que cita éste; el cuerpo hace forward-reference. *Solo se queda si el cuerpo la
   menciona.* Cita `(Fig S17)` en `manuscript_brief.md`.
+- **S18** — **Mecanismo de los SISTEMAS, espejo de F2** (`scripts/35_figS18_systems_mechanism.py` →
+  `figS18_systems_mechanism`): media **one-model-one-vote** de los gate-passers a lead 1, cada sistema
+  regresado sobre su PROPIO U; layout idéntico a F2 (PAC χ₂₀₀ Walker ancho; fila 2 PAC-local / ATL / MED
+  con quiver uvq₈₅₀). **Stippling = acuerdo de signo ≥2/3** (análogo multi-modelo de la significación de
+  F2). Excluye sistemas sin q850 (NCEP) en los paneles de humedad → n=16 (χ₂₀₀) / 15 / 15 / 14. Muestra
+  *visualmente* que los sistemas **reproducen la celda de Walker** de PAC; cierra el hueco "los campos de
+  mecanismo de los sistemas no se ven en ningún sitio" (F5/F6 solo dan el escalar). El **toggle**
+  uvq↔uv (pre-fix) **se retira** (S15-budget ya da la atribución dinámica).
 
 > **CAUTELA "TREND" — norma de todo el manuscrito (2026-06-30).** Sobre **1993–2016 (24 años)** el detrend
 > lineal elimina baja frecuencia que **mezcla la tendencia de calentamiento con variabilidad decadal–
@@ -164,14 +173,11 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
 - **Table S3** — **Procedencia de datos** (`scripts/34_table_S3_provenance.py` → `table_S3_data_provenance.md`):
   GPCC v2022, NOAA OISST, ERA5, C3S multi-sistema; versión/DOI/resolución/acceso (obs desde `data_provenance.json`).
 
-**Legacy / planificadas (figuras S18+, orden propuesto · reordenable):**
-- **S18** — **Mecanismo completo por cuenca, dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local −∇·(qv)₈₅₀
-  uniforme), todos los sistemas (lead repr.) + **toggle de atribución uvq850↔uv850**
-  (`scripts/13_toggle_moisture.py`; ↔F2/F6). *(S15→S17→S18: subido al tomar el budget S15 y la detrend de F9 S17.)*
-  **Supeditado a revista**; si aprieta, el budget (S15/D-23, dinámico) es la atribución primaria y el
-  toggle (anomalía de humedad) se retira. **Regenerar la figura del toggle +
-  `toggle_moisture_detrend.csv` (pre-fix) antes del envío.**
-- **S19** — Acoplamiento `rUV` y SCF (tablas/barras) vs obs, todo el cubo (M2; ↔F1). *(S14→S18→S19 al
+**Legacy / planificadas (figuras S19+, orden propuesto · reordenable):**
+- *(S18 = **emitida**, ver lista de arriba: mapas de mecanismo de los sistemas, espejo de F2. El
+  **toggle uvq850↔uv850** (`13_toggle_moisture.py`, pre-fix) se **retira**: S15-budget ya da la
+  atribución dinámica correcta; el toggle solo añadiría una contradicción pre-fix.)*
+- **S19** — Acoplamiento `rUZ` y SCF (tablas/barras) vs obs, todo el cubo (M2; ↔F1). *(S14→S18→S19 al
   tomar las detrend de F6 y F9 los números S14 y S17.)*
 - **S20** — Flujo PRISMA de inclusión (D-11) + Tablas de atributos de sistemas.
 - **S21** — Sensibilidad por versión/centro (D-11): primaria vs sensibilidad.
