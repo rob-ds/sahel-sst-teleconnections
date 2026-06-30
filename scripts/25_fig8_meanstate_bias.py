@@ -124,8 +124,8 @@ def main() -> int:
                        label="open: CI crosses 0"),
                 Line2D([], [], color="0.3", ls="--", label="partial fit | ACC")])
     fig.legend(handles=handles, loc="lower center", ncol=len(handles), fontsize=9,
-               bbox_to_anchor=(0.5, 0.02), frameon=False, handletextpad=0.5, columnspacing=1.4)
-    fig.subplots_adjust(bottom=0.17)
+               bbox_to_anchor=(0.5, -0.04), frameon=False, handletextpad=0.5, columnspacing=1.4)
+    fig.subplots_adjust(bottom=0.20)
     # sin título embebido: el número de figura vive solo en el caption del manuscrito
     out = C.repo_root() / "figures" / "diagnostic" / f"fig7_meanstate_bias_{args.bias}_{args.fidelity}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
