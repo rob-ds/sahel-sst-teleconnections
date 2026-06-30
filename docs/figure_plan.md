@@ -90,9 +90,10 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
 > (F8 RPC-decomp). El bloque **S17+ es legacy aún no emitido** → orden por asociación con la figura de
 > cuerpo, **reordenable** sin coste. **2026-06-30:** (i) la antigua "atribución detrend (S18)" **es** la
 > detrend de F6 → **S14**; *coupling* baja a S18. (ii) el budget del estado medio (F7-supp) **promovido
-> S17→S15** (swap con mechanism-maps, que baja a S17). (iii) **las figuras se numeran Sx y las TABLAS
-> tienen secuencia propia (pasada pendiente):** la tabla de gate-sensitivity sale de la numeración de
-> figuras (era "S16") y **S16 es ahora la figura RPC-decomp** (suplementaria de F8).
+> S17→S15** (swap con mechanism-maps, que baja a S17). (iii) **las figuras se numeran Fig Sx y las TABLAS
+> tienen secuencia propia Table Sx (hecho 06-30):** la tabla de gate-sensitivity sale de la numeración de
+> figuras (era "table_S16") y pasa a **Table S1**; **Fig S16 es la figura RPC-decomp** (suplementaria de
+> F8). Tablas: **Table S1** gate · **S2** sistemas-sensibilidad · **S3** procedencia (ver sección de tablas).
 
 **Emitidas (S1–S16, ancladas):**
 - **S1** — **Regiones y diseño** (ex-F1, bajada por formato AAS; `scripts/16_fig1_regions.py` →
@@ -153,12 +154,15 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
 > decadal)"* y evitar atribución a forzamiento. La atribución forzado-vs-interno es de **Paper 2 (en
 > preparación)** que cita éste. Aplica también a S14 (lenguaje suavizado).
 
-**Tabla suplementaria (secuencia propia, pasada pendiente):**
-- **Tabla S? (gate-sensitivity)** — `scripts/27_gate_sensitivity.py` → `docs/table_S16_gate_sensitivity.md`
-  + CSV (↔F3): ACC vs ACC+σ-ratio vs ACC+MSSS → veredicto por cuenca invariante (PAC 100/100/100% ·
-  ATL 0/0/0% · MED 21/30/21% robusto); + nivel de significancia, umbral de área, crudo vs filtrado.
-  *Era "S16" bajo la numeración compartida; ahora pertenece a la secuencia de tablas (renombrar el archivo
-  en la pasada de tablas).*
+**Tablas suplementarias (secuencia propia Table Sx; emitidas 2026-06-30).** Cuerpo = **Tabla 1**
+(sistemas, versiones primarias; `21_table1_systems.py` → `table1_systems.md`).
+- **Table S1** — **Gate-sensitivity** (`scripts/27_gate_sensitivity.py` → `docs/table_S1_gate_sensitivity.md`
+  + CSV; ↔F3): ACC vs ACC+σ-ratio vs ACC+MSSS → veredicto por cuenca invariante (PAC 100/100/100% ·
+  ATL 0/0/0% · MED 21/30/21% robusto). *Renombrada desde la antigua "table_S16" al pasar a secuencia de tablas.*
+- **Table S2** — **Sistemas, versiones de sensibilidad** (segunda versión por centro, D-11;
+  `21_table1_systems.py` → `table_S2_systems_sensitivity.md`). Sale de la Tabla 1 (antes "S1b"); complementa Tabla 1.
+- **Table S3** — **Procedencia de datos** (`scripts/34_table_S3_provenance.py` → `table_S3_data_provenance.md`):
+  GPCC v2022, NOAA OISST, ERA5, C3S multi-sistema; versión/DOI/resolución/acceso (obs desde `data_provenance.json`).
 
 **Legacy / planificadas (figuras S18+, orden propuesto · reordenable):**
 - **S18** — **Mecanismo completo por cuenca, dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local −∇·(qv)₈₅₀

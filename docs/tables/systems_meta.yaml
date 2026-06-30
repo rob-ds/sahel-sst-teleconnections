@@ -12,7 +12,7 @@ primary:
   - {centre: UKMO, system: "GloSea6-GC5.1", period: "1993–2016", init: "1, 9, 17, 25 de cada mes",
      ensemble: "28 (7/inicio)", atm: "UM GA7.2 — N216 (~60 km), 85 niveles",
      ocean: "NEMO v3.6 GO6 — ORCA 0.25°, 75 niveles", reference: "Williams et al. (2017)",
-     note: "EXCLUIDO (no forma JAS a leads 1–3); UKMO se analiza con GC3.2 (S1b)"}
+     note: "EXCLUIDO (no forma JAS a leads 1–3); UKMO se analiza con GC3.2 (Tabla S2)"}
   - {centre: "Météo-France", system: "System 9", period: "1993–2018",
      init: "último y penúltimo jueves del mes previo", ensemble: "31† (config; confluence: 15 hindcast)",
      atm: "ARPEGE 6.5 — TL359 (~0.5°), 137 niveles", ocean: "NEMO 4.2 — ORCA 0.25°, 75 niveles",

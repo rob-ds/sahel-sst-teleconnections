@@ -1,9 +1,10 @@
 #!/usr/bin/env python
-"""Tabla 1 (manuscrito/suplementario) — descripción de los sistemas, desde `docs/tables/systems_meta.yaml`.
+"""Table 1 + Table S2 — descripción de los sistemas, desde `docs/tables/systems_meta.yaml`.
 
-DOS tablas (D-11): S1a = versiones PRIMARIAS (operativas), S1b = versiones de SENSIBILIDAD. Formato
-estilo draft: centro-sistema · periodo · inicialización · ensemble · atmósfera (modelo, res) ·
-océano (modelo, res) · referencia. Emite Markdown (revisión); `†` = dato a verificar.
+DOS ficheros (D-11): **Table 1** (cuerpo) = versiones PRIMARIAS (operativas) →
+`table1_systems.md`; **Table S2** (suplemento) = versiones de SENSIBILIDAD (segunda versión por
+centro) → `table_S2_systems_sensitivity.md`. Formato: centro-sistema · periodo · inicialización ·
+ensemble · atmósfera (modelo, res) · océano (modelo, res) · referencia. `†` = dato a verificar.
 
 Uso:
     python scripts/21_table1_systems.py
@@ -24,10 +25,10 @@ COLS = [("system", "Centro — sistema"), ("period", "Periodo"), ("init", "Inici
         ("ocean", "Océano (modelo — resolución)"), ("reference", "Referencia")]
 
 
-def _table(rows, title):
-    out = [f"**{title}**", "",
-           "| " + " | ".join(h for _, h in COLS) + " |",
-           "|" + "|".join(["---"] * len(COLS)) + "|"]
+def _table(rows, title=""):
+    out = ([f"**{title}**", ""] if title else [])
+    out += ["| " + " | ".join(h for _, h in COLS) + " |",
+            "|" + "|".join(["---"] * len(COLS)) + "|"]
     for r in rows:
         cells = []
         for k, _ in COLS:
@@ -50,18 +51,30 @@ def _table(rows, title):
 def main() -> int:
     meta = yaml.safe_load((C.repo_root() / "docs" / "tables" / "systems_meta.yaml").read_text())
     per = C.load_config()["period"]
-    hdr = (f"**Tabla 1.** Descripción de los sistemas de predicción estacional "
-           f"(reforecast común {per['year_start']}–{per['year_end']}, estación JAS). "
-           f"Dos versiones por centro (D-11): primarias (operativas) y de sensibilidad. "
-           f"† = dato a verificar.")
-    s1a = _table(meta["primary"], "Tabla S1a — versiones PRIMARIAS (operativas)")
-    s1b = _table(meta["sensitivity"], "Tabla S1b — versiones de SENSIBILIDAD (generación previa)")
-    doc = hdr + "\n\n" + s1a + "\n\n" + s1b + "\n"
+    ys, ye = per["year_start"], per["year_end"]
+    tdir = C.repo_root() / "docs" / "tables"
 
-    out = C.repo_root() / "docs" / "tables" / "table1_systems.md"
-    out.write_text(doc)
-    print(doc)
-    print(f"\nOK -> {out}  ({len(meta['primary'])} primarias · {len(meta['sensitivity'])} sensibilidad)")
+    # --- Table 1 (cuerpo): versiones PRIMARIAS / operativas ---
+    hdr1 = (f"**Tabla 1.** Sistemas de predicción estacional, versiones **primarias (operativas)** "
+            f"(reforecast común {ys}–{ye}, estación JAS). La segunda versión por centro (análisis de "
+            f"sensibilidad, D-11) está en la **Tabla S2**. Todos se analizan sobre la ventana común "
+            f"{ys}–{ye} (24 años, verificado en el cubo); *Periodo* = disponibilidad nativa cuando "
+            f"excede esa ventana. † = dato pendiente de verificar contra literatura.")
+    doc1 = hdr1 + "\n\n" + _table(meta["primary"]) + "\n"
+    out1 = tdir / "table1_systems.md"
+    out1.write_text(doc1)
+
+    # --- Table S2 (suplemento): versiones de SENSIBILIDAD ---
+    hdrS2 = (f"**Tabla S2.** Versiones de **sensibilidad** (generación previa) de cada centro — "
+             f"soporte de la robustez 'dos versiones por centro' (D-11); complementa la Tabla 1. "
+             f"Misma ventana común {ys}–{ye}. † = dato pendiente de verificar.")
+    docS2 = hdrS2 + "\n\n" + _table(meta["sensitivity"]) + "\n"
+    out2 = tdir / "table_S2_systems_sensitivity.md"
+    out2.write_text(docS2)
+
+    print(doc1 + "\n\n" + docS2)
+    print(f"\nOK -> {out1}  ({len(meta['primary'])} primarias)")
+    print(f"OK -> {out2}  ({len(meta['sensitivity'])} sensibilidad)")
     return 0
 
 
