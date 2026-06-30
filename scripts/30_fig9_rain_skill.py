@@ -17,6 +17,7 @@ metrics.csv}.  Uso:  conda run -n sahelsst python scripts/30_fig9_rain_skill.py
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -27,62 +28,91 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 
 from sahelsst import config as C
 
 BAS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"PAC": "o", "ATL": "s", "MED": "^"}
+LSZ = {1: 130, 2: 80, 3: 45}                       # tamaño = lead (+ grande = - lag), como F5/F6/F8
 
 
 def _plet(ax, lab):
-    ax.text(0.035, 0.96, f"({lab})", transform=ax.transAxes, va="top", ha="left", fontsize=10,
-            fontweight="bold", zorder=10, bbox=dict(boxstyle="square,pad=0.2", fc="white", ec="0.4"))
+    """Letra de panel (formato estándar F5–F8): caja blanca en la esquina superior izquierda."""
+    ax.text(0.025, 0.975, f"({lab})", transform=ax.transAxes, va="top", ha="left", fontsize=13,
+            fontweight="bold", zorder=10,
+            bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--detrend", action="store_true",
+                    help="S17: réplica detrend de F9 (cierre interanual; partición detrend-45)")
+    args = ap.parse_args()
+    sfx = "_detrend" if args.detrend else ""
+    part = "detrend-45" if args.detrend else "primary-45"
     cfg = C.load_config()
     M = C.data_dir("interim", cfg) / "metrics"
-    a2 = pd.read_csv(M / "acc_a2.csv")
-    large = pd.read_csv(M / "mechanism.csv")[["system", "basin", "lead", "mech_congruence"]].rename(
+    a2 = pd.read_csv(M / f"acc_a2{sfx}.csv")
+    large = pd.read_csv(M / f"mechanism{sfx}.csv")[["system", "basin", "lead", "mech_congruence"]].rename(
         columns={"mech_congruence": "large"})
-    local = pd.read_csv(M / "mechanism_local.csv")[["system", "basin", "lead", "mfc850_congr"]].rename(
+    local = pd.read_csv(M / f"mechanism_local{sfx}.csv")[["system", "basin", "lead", "mfc850_congr"]].rename(
         columns={"mfc850_congr": "local"})
-    acc = pd.read_csv(M / "metrics.csv")[["system", "basin", "lead", "acc_index"]]
+    acc = pd.read_csv(M / f"metrics{sfx}.csv")[["system", "basin", "lead", "acc_index"]]
     fid = large.merge(local, on=["system", "basin", "lead"])
     fid["fidelity"] = fid[["large", "local"]].mean(axis=1)
     df = (a2.merge(fid[["system", "basin", "lead", "fidelity"]], on=["system", "basin", "lead"])
             .merge(acc, on=["system", "basin", "lead"]))
+    # robustez por celda = IC95 de la fidelidad COMBINADA ∌ 0 (mismo criterio que F5/F6)
+    boot = pd.read_csv(M / f"mechanism_boot_combined{sfx}.csv")[["system", "basin", "lead", "mean_lo"]]
+    df = df.merge(boot, on=["system", "basin", "lead"], how="left")
+    df["robust"] = df["mean_lo"].fillna(-1.0) > 0
     prim = (pd.read_csv(M / "a2_skill_link.csv")
-              .query("metric=='a2' and partition=='primary-45'").set_index("scope"))
+              .query(f"metric=='a2' and partition=='{part}'").set_index("scope"))
 
-    plt.rcParams.update({"font.size": 9})
-    fig, (axS, axB) = plt.subplots(1, 2, figsize=(7.48, 3.55),
-                                   gridspec_kw=dict(width_ratios=[1.05, 1.0], wspace=0.28))
-    fig.subplots_adjust(left=0.085, right=0.985, top=0.95, bottom=0.20)
+    plt.rcParams.update({"font.size": 11})
+    fig, (axS, axB) = plt.subplots(1, 2, figsize=(13.6, 5.9),
+                                   gridspec_kw=dict(width_ratios=[1.05, 1.0], wspace=0.18))
+    fig.subplots_adjust(left=0.065, right=0.99, top=0.95, bottom=0.24)
 
-    # (a) scatter fidelity -> rainfall skill
-    axS.axhline(0, color="0.85", lw=.6)
+    # (a) scatter fidelity -> rainfall skill (marcador = cuenca, tamaño = lead, estilo F6/F8;
+    #     relleno = fidelidad combinada robusta (IC95 ∌ 0) / hueco = cruza 0)
+    axS.grid(True, color="0.88", lw=0.6); axS.set_axisbelow(True)
+    axS.axhline(0, color="0.55", lw=0.8, zorder=1)
     for b in BAS:
         d = df[df.basin == b]
-        axS.scatter(d.fidelity, d.acc_a2, marker=BMK[b], s=16, facecolor=COL[b], edgecolors="none",
-                    alpha=.55, zorder=3, label=b)
-        sl, ic = np.polyfit(d.fidelity, d.acc_a2, 1)
+        rob = d.robust.values
+        # robusto = relleno color + borde oscuro; no robusto = relleno BLANCO opaco + borde de color
+        # (blanco, no "none": a esta densidad un centro transparente deja ver lo de debajo = sucio)
+        axS.scatter(d.fidelity, d.acc_a2, marker=BMK[b], s=[LSZ[l] for l in d.lead],
+                    facecolor=[COL[b] if r else "white" for r in rob],
+                    edgecolors=["0.25" if r else COL[b] for r in rob],
+                    linewidths=[0.5 if r else 1.5 for r in rob], alpha=0.9, zorder=3)
+        sl, ic = np.polyfit(d.fidelity, d.acc_a2, 1)     # recta a TODAS (universo del partial-r)
         xx = np.linspace(d.fidelity.min(), d.fidelity.max(), 30)
-        axS.plot(xx, sl * xx + ic, color=COL[b], lw=1.4, zorder=4)
-    axS.set_xlabel("mechanism fidelity  (congruence)", fontsize=9)
-    axS.set_ylabel(r"rainfall skill   ACC($Z_\mathrm{sys}$, $Z_\mathrm{obs}$)", fontsize=9)
+        axS.plot(xx, sl * xx + ic, color=COL[b], lw=2.4, zorder=4)
+    axS.set_xlabel("mechanism fidelity  (congruence)", fontsize=12)
+    axS.set_ylabel(r"rainfall skill   ACC($Z_\mathrm{sys}$, $Z_\mathrm{obs}$)", fontsize=12)
     txt = "partial $r\\,|\\,$ACC$_\\mathrm{SST}$\n" + "\n".join(
         [rf"{b}: {prim.loc[b].r_part:+.2f} [{prim.loc[b].r_part_lo:+.2f}, {prim.loc[b].r_part_hi:+.2f}]"
          for b in BAS]
         + [rf"pool: {prim.loc['POOLED'].r_part:+.2f} "
            rf"[{prim.loc['POOLED'].r_part_lo:+.2f}, {prim.loc['POOLED'].r_part_hi:+.2f}]"])
-    axS.text(0.96, 0.045, txt, transform=axS.transAxes, va="bottom", ha="right", fontsize=6.6,
-             bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="0.6", alpha=.93))
-    axS.legend(fontsize=7.5, loc="upper left", handletextpad=.2, borderpad=.3,
-               labelspacing=.2, bbox_to_anchor=(0.10, 0.99))
-    axS.tick_params(labelsize=8)
+    axS.text(0.035, 0.885, txt, transform=axS.transAxes, va="top", ha="left", fontsize=9.5,
+             bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="0.6", alpha=.93))
+    axS.tick_params(labelsize=11)
     _plet(axS, "a")
+    # leyenda BAJO el panel (a), como F6/F7/F8: cuenca + lead + relleno/hueco
+    handles_a = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=8, label=b) for b in BAS] +
+                 [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]) * 0.7,
+                         label=f"lead {l}") for l in (1, 2, 3)] +
+                 [Line2D([], [], marker="o", mfc="0.35", mec="0.25", mew=0.7, ls="", ms=9,
+                         label="filled: robust fidelity (CI ∌ 0)"),
+                  Line2D([], [], marker="o", mfc="white", mec="0.35", mew=1.6, ls="", ms=9,
+                         label="open: CI crosses 0")])
+    axS.legend(handles=handles_a, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.13),
+               ncol=4, frameon=False, handletextpad=.3, columnspacing=1.1, labelspacing=.4)
 
     # (b) unique-contribution bars
     groups = ["PAC", "ATL", "MED", "POOLED"]
@@ -92,26 +122,24 @@ def main() -> int:
         return ([prim.loc[g][col] - prim.loc[g][col + "_lo"] for g in groups],
                 [prim.loc[g][col + "_hi"] - prim.loc[g][col] for g in groups])
 
-    axB.axhline(0, color="0.4", lw=.7)
+    axB.grid(True, axis="y", color="0.88", lw=0.6); axB.set_axisbelow(True)
+    axB.axhline(0, color="0.4", lw=.8)
     axB.bar(xp - w / 2, [prim.loc[g].fid_g_sst for g in groups], w, yerr=err("fid_g_sst"),
-            capsize=3, color="#2a7f62", ec="0.2", lw=.5, error_kw=dict(lw=1.0),
+            capsize=4, color="#2a7f62", ec="0.2", lw=.6, error_kw=dict(lw=1.2),
             label=r"fidelity $|$ ACC$_\mathrm{SST}$")
     axB.bar(xp + w / 2, [prim.loc[g].sst_g_fid for g in groups], w, yerr=err("sst_g_fid"),
-            capsize=3, color="#c4c4c4", ec="0.2", lw=.5, error_kw=dict(lw=1.0),
+            capsize=4, color="#c4c4c4", ec="0.2", lw=.6, error_kw=dict(lw=1.2),
             label=r"SST skill $|$ fidelity")
-    axB.set_xticks(xp); axB.set_xticklabels(groups, fontsize=8.5)
-    axB.set_ylabel("unique partial $r$", fontsize=9); axB.tick_params(labelsize=8)
-    axB.legend(fontsize=7.5, loc="upper right", handletextpad=.3, borderpad=.3, labelspacing=.2)
-    axB.annotate("predictor's unique\nshare ≈ 0 (CI ∌ 0)", xy=(3 + w / 2, 0.17), xytext=(2.55, 0.66),
-                 fontsize=6.6, color="0.35", ha="center",
-                 arrowprops=dict(arrowstyle="->", color="0.5", lw=.8))
+    axB.set_xticks(xp); axB.set_xticklabels(groups, fontsize=11)
+    axB.set_ylabel("unique partial $r$", fontsize=12); axB.tick_params(labelsize=11)
+    axB.legend(fontsize=9.5, loc="upper center", bbox_to_anchor=(0.5, -0.10), ncol=2,
+               frameon=False, handletextpad=.4, columnspacing=1.4)
+    # interpretación ("el aporte único del predictor colapsa a ~0") → caption / texto principal
     _plet(axB, "b")
 
-    fig.text(0.5, 0.025, r"$Z$ = response (rainfall) expansion coefficient; usually denoted $V$ in the "
-             r"literature — here $Z$ to avoid clashing with the wind $\mathbf{V}$.",
-             ha="center", fontsize=6.2, style="italic", color="0.4")
-
-    out = C.repo_root() / "figures" / "diagnostic" / "fig9_rain_skill_closure.png"
+    # nota de notación Z → al caption del manuscrito, no embebida en la figura
+    fname = "figS17_rain_skill_detrend" if args.detrend else "fig9_rain_skill_closure"
+    out = C.repo_root() / "figures" / "diagnostic" / f"{fname}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=600, bbox_inches="tight")
     print(f"OK -> {out}")

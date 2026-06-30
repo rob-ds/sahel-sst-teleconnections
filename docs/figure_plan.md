@@ -135,6 +135,23 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
   la corrección es **despreciable** (S/N alto del índice SST; medianas se mueven ≤0.04, ninguna celda
   cruza RPC=1) → **la overconfidence de ATL NO es artefacto de ensemble finito**. Cita `(Fig S16)` en
   `manuscript_brief.md` (punto de overconfidence de ATL).
+- **S17** — **Réplica detrend de F9** (robustez interanual del cierre; `scripts/30_fig9_rain_skill.py
+  --detrend` → `figS17_rain_skill_detrend`): mismos dos paneles sobre datos detrendados (partición
+  `detrend-45`). El cierre fidelidad→skill es **robustamente interanual para PAC** (r parcial|ACC +0.72
+  [+0.42,+0.88]) y moderado para ATL (+0.29 [+0.05,+0.59]); al pool **se atenúa** (+0.22 [−0.09,+0.49],
+  IC cruza 0) y MED no es robusto (+0.09 [−0.38,+0.58]). **Encuadre sobrio deliberado:** se reporta la
+  atenuación, NO se interpreta. **Cautela (norma de todo el manuscrito):** sobre 1993–2016 el detrend
+  lineal quita baja frecuencia que **confunde tendencia con decadal/AMV** (no separables) → NO atribuir
+  a "tendencia forzada". La descomposición/atribución trend-vs-interanual es de un **companion paper (en
+  preparación, Paper 2)** que cita éste; el cuerpo hace forward-reference. *Solo se queda si el cuerpo la
+  menciona.* Cita `(Fig S17)` en `manuscript_brief.md`.
+
+> **CAUTELA "TREND" — norma de todo el manuscrito (2026-06-30).** Sobre **1993–2016 (24 años)** el detrend
+> lineal elimina baja frecuencia que **mezcla la tendencia de calentamiento con variabilidad decadal–
+> multidecadal (AMV/AMO)** — **no separables** en esta ventana. En todo el manuscrito y captions, NO
+> atribuir resultados sensibles al detrend a "una tendencia"; redactar como *"baja frecuencia (tendencia +
+> decadal)"* y evitar atribución a forzamiento. La atribución forzado-vs-interno es de **Paper 2 (en
+> preparación)** que cita éste. Aplica también a S14 (lenguaje suavizado).
 
 **Tabla suplementaria (secuencia propia, pasada pendiente):**
 - **Tabla S? (gate-sensitivity)** — `scripts/27_gate_sensitivity.py` → `docs/table_S16_gate_sensitivity.md`
@@ -143,19 +160,19 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
   *Era "S16" bajo la numeración compartida; ahora pertenece a la secuencia de tablas (renombrar el archivo
   en la pasada de tablas).*
 
-**Legacy / planificadas (figuras S17+, orden propuesto · reordenable):**
-- **S17** — **Mecanismo completo por cuenca, dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local −∇·(qv)₈₅₀
+**Legacy / planificadas (figuras S18+, orden propuesto · reordenable):**
+- **S18** — **Mecanismo completo por cuenca, dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local −∇·(qv)₈₅₀
   uniforme), todos los sistemas (lead repr.) + **toggle de atribución uvq850↔uv850**
-  (`scripts/13_toggle_moisture.py`; ↔F2/F6). *(movido desde S15 el 06-30 al promover el budget a S15.)*
+  (`scripts/13_toggle_moisture.py`; ↔F2/F6). *(S15→S17→S18: subido al tomar el budget S15 y la detrend de F9 S17.)*
   **Supeditado a revista**; si aprieta, el budget (S15/D-23, dinámico) es la atribución primaria y el
   toggle (anomalía de humedad) se retira. **Regenerar la figura del toggle +
   `toggle_moisture_detrend.csv` (pre-fix) antes del envío.**
-- **S18** — Acoplamiento `rUV` y SCF (tablas/barras) vs obs, todo el cubo (M2; ↔F1). *(movido desde S14
-  el 06-30 al promover la detrend de F6 a S14.)*
-- **S19** — Flujo PRISMA de inclusión (D-11) + Tablas de atributos de sistemas.
-- **S20** — Sensibilidad por versión/centro (D-11): primaria vs sensibilidad.
-- **S21** — Media de ensemble vs distribución entre miembros (M4): CIs/bootstrap; spread/fiabilidad.
-- **S22** — Taylor completos (SST y fidelidad de patrón).
+- **S19** — Acoplamiento `rUV` y SCF (tablas/barras) vs obs, todo el cubo (M2; ↔F1). *(S14→S18→S19 al
+  tomar las detrend de F6 y F9 los números S14 y S17.)*
+- **S20** — Flujo PRISMA de inclusión (D-11) + Tablas de atributos de sistemas.
+- **S21** — Sensibilidad por versión/centro (D-11): primaria vs sensibilidad.
+- **S22** — Media de ensemble vs distribución entre miembros (M4): CIs/bootstrap; spread/fiabilidad.
+- **S23** — Taylor completos (SST y fidelidad de patrón).
 
 ## Decisiones resueltas (2026-06-15)
 - Lead representativo para F3/F5: **corto + largo** en paralelo (contraste).

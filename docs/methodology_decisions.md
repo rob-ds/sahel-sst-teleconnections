@@ -49,7 +49,8 @@
 > 143/162 pasan** — PAC 18/18/18 (ACC del índice .90→.76), ATL 18/18/12 (.51→.24, barrera de
 > primavera), MED 17/13/11 (.33→.05, marginal/persistencia); único fallo en lead 1 = `cmcc_s4` MED.
 > **Suplemento (detrend OFF): 156/162** — los pases extra se concentran en ATL-L3 y MED-L2/3 (skill
-> aliaseado por la tendencia compartida modelo↔obs; PAC inmune) → **valida detrend ON como primario**
+> aliaseado por **baja frecuencia compartida modelo↔obs** —tendencia + decadal/AMV, no separables en
+> 1993–2016—; PAC inmune) → **valida detrend ON como primario**
 > (aísla el skill interanual de teleconexión, foco del paper). Skill escalar continuo `acc_index`/`msss_index`
 > (índice de área cos-lat) emitido para el scatter de D-13. Salidas: `data/interim/screening/sst_screening{,_nodetrend}.csv`
 > + `sst_masks{,_nodetrend}.nc` (FDR→F4). Diagnósticas en `figures/diagnostic/`. **Fleco abierto:** ubicación
