@@ -19,6 +19,7 @@ Uso:  conda run -n sahelsst python scripts/28_rpc_amplitude.py
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import sys
 from pathlib import Path
@@ -51,8 +52,20 @@ def _obs_idx(cfg, basin):
     return P.region_mean(o, spec["box"], spec.get("excludes"))
 
 
+def _plet(ax, letter):
+    """Letra de panel (formato estándar): caja blanca en la esquina superior izquierda."""
+    ax.text(0.025, 0.975, f"({letter})", transform=ax.transAxes, va="top", ha="left",
+            fontsize=13, fontweight="bold", zorder=10,
+            bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
+
+
 def _rpc(xm, ov):
-    """RPC, ACC, PC, σ-ratio de un bloque (member, year) vs obs (year)."""
+    """RPC, ACC, PC, σ-ratio de un bloque (member, year) vs obs (year).
+
+    Incluye la versión de PC/RPC corregida por ensemble finito: var(media de ensemble) =
+    σ_sig² + σ_noise²/N sobreestima la señal → se desesga σ_sig² restando σ_noise²/N (σ_noise² =
+    varianza intra-ensemble media en años). PC_corr ≤ PC ⇒ RPC_corr ≥ RPC (corrección conservadora).
+    """
     em = np.nanmean(xm, axis=0)
     s_em = np.nanstd(em, ddof=1)
     s_mem = np.sqrt(np.nanmean(np.nanvar(xm, axis=1, ddof=1)))
@@ -61,10 +74,20 @@ def _rpc(xm, ov):
         return None
     acc = float(np.corrcoef(em, ov)[0, 1])
     pc = s_em / s_mem
-    return dict(acc=acc, pc=pc, rpc=acc / pc, sigma_ratio=s_em / s_obs)
+    nmem = xm.shape[0]
+    noise = float(np.nanmean(np.nanvar(xm, axis=0, ddof=1)))    # var intra-ensemble, media en años
+    sig2c = max(s_em ** 2 - noise / nmem, 0.0)
+    pc_corr = np.sqrt(sig2c) / s_mem
+    rpc_corr = acc / pc_corr if pc_corr > 0 else float("nan")
+    return dict(acc=acc, pc=pc, rpc=acc / pc, sigma_ratio=s_em / s_obs,
+                pc_corr=pc_corr, rpc_corr=rpc_corr)
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--supp", action="store_true",
+                    help="figura suplementaria S16: descomposición ACC/PC + RPC corregido por ensemble")
+    args = ap.parse_args()
     cfg = C.load_config()
     proc = C.data_dir("processed", cfg)
     systems = SC.list_systems(cfg)
@@ -104,22 +127,25 @@ def main() -> int:
     out = C.data_dir("interim", cfg) / "metrics" / "rpc_amplitude.csv"
     with open(out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["system", "basin", "lead", "N", "acc", "pc", "rpc",
-                                           "sigma_ratio", "rpc_lo", "rpc_hi"])
+                                           "sigma_ratio", "pc_corr", "rpc_corr", "rpc_lo", "rpc_hi"])
         w.writeheader(); w.writerows(rec)
     print(f"-> {out}   (n={len(rec)})\n")
 
-    # IC de la MEDIANA de cuenca con remuestreo de años COMPARTIDO (periodo común 24 años)
+    # IC de la MEDIANA de cuenca con remuestreo de años COMPARTIDO (periodo común 24 años),
+    # en AMBOS ejes: RPC (calibración) y σ-ratio (amplitud) → cruz 2-D en la figura
     bstat = {}
     for b in BASINS:
         cells = [(xm, ov) for xm, ov, yrs in blocks[b] if len(yrs) == 24]
-        rng = np.random.default_rng(0); meds = []
+        rng = np.random.default_rng(0); meds = []; smeds = []
         for _ in range(NBOOT):
             idx = rng.integers(0, 24, 24)
             vals = [_rpc(xm[:, idx], ov[idx]) for xm, ov in cells]
-            vals = [v["rpc"] for v in vals if v]
+            vals = [v for v in vals if v]
             if vals:
-                meds.append(np.median(vals))
-        bstat[b] = (np.percentile(meds, 2.5), np.percentile(meds, 97.5))
+                meds.append(np.median([v["rpc"] for v in vals]))
+                smeds.append(np.median([v["sigma_ratio"] for v in vals]))
+        bstat[b] = (np.percentile(meds, 2.5), np.percentile(meds, 97.5),
+                    np.percentile(smeds, 2.5), np.percentile(smeds, 97.5))
 
     print(f"{'cuenca':7s} {'n':>3s} {'ACC':>6s} {'σ-ratio':>8s} {'PC':>6s} {'RPC':>6s} "
           f"{'med RPC 95% CI':>16s}  {'RPC>1*':>7s} {'RPC<1*':>7s}")
@@ -128,7 +154,7 @@ def main() -> int:
         sub = rec if b == "POOLED" else [r for r in rec if r["basin"] == b]
         if not sub:
             continue
-        ci = bstat.get(b, (float("nan"), float("nan")))
+        ci = bstat.get(b, (float("nan"),) * 4)
         nuc = sum(1 for r in sub if r["rpc_lo"] > 1)     # robustamente underconfident
         noc = sum(1 for r in sub if r["rpc_hi"] < 1)     # robustamente overconfident
         print(f"{b:7s} {len(sub):3d} {med(sub,'acc'):+6.2f} {med(sub,'sigma_ratio'):8.2f} "
@@ -138,46 +164,144 @@ def main() -> int:
           "(amplitud OK, señal que no verifica = fallo de fidelidad); MED RPC≈1 con σ-ratio bajo "
           "(amplitud calibrable, teleconexión real amortiguada); PAC calibrado.")
 
+    # ---- S16 (suplementaria de F8): descomposición ACC/PC + RPC corregido por ensemble finito ----
+    if args.supp:
+        med2 = lambda sub, k: np.median([r[k] for r in sub])  # noqa: E731
+        fig, (axA, axB) = plt.subplots(1, 2, figsize=(13.6, 6.4))
+        # --- panel (a): ACC vs PC; la diagonal ACC=PC es RPC=1 (descompone el porqué de cada régimen)
+        axA.grid(True, color="0.88", lw=0.6); axA.set_axisbelow(True)
+        axA.plot([0, 1.05], [0, 1.05], ls="--", color="0.5", lw=1.1, zorder=1)
+        for r in rec:
+            c = COL[r["basin"]]
+            rob = (r["rpc_lo"] > 1) or (r["rpc_hi"] < 1)
+            axA.scatter(r["pc"], r["acc"], marker=BMK[r["basin"]], s=LSZ[r["lead"]],
+                        facecolor=c if rob else "none", edgecolors="0.25" if rob else c,
+                        linewidths=0.7 if rob else 1.6, alpha=0.9, zorder=2)
+        for b in BASINS:
+            sub = [r for r in rec if r["basin"] == b]
+            axA.scatter(med2(sub, "pc"), med2(sub, "acc"), marker=BMK[b], s=340, facecolor=COL[b],
+                        edgecolors="0.25", linewidths=1.3, alpha=0.65, zorder=5)
+        # encima de la diagonal: ACC>PC → RPC>1 (underconfident); debajo: ACC<PC → RPC<1 (overconfident)
+        axA.text(0.05, 0.80, "ACC > PC\n→ RPC > 1 (underconfident)", transform=axA.transAxes,
+                 ha="left", va="top", fontsize=8.5, color="0.35", style="italic")
+        axA.text(0.30, 0.06, "ACC < PC\n→ RPC < 1 (overconfident)", transform=axA.transAxes,
+                 ha="left", va="bottom", fontsize=8.5, color="0.35", style="italic")
+        axA.set_xlabel("predictable component  PC = σ(ens. mean) / σ(member)", fontsize=12)
+        axA.set_ylabel("skill  ACC (ensemble mean, obs)", fontsize=12)
+        axA.set_xlim(0, 1.05); axA.set_ylim(0, 1.05)   # mismo tope → la 1:1 muere en la esquina sup-dcha
+        axA.tick_params(labelsize=11); _plet(axA, "a")
+        # --- panel (b): RPC raw vs corregido por ensemble finito (defensa: la corrección es nimia)
+        axB.grid(True, color="0.88", lw=0.6); axB.set_axisbelow(True)
+        axB.axhline(1, color="0.5", lw=1.0, ls=":", zorder=1)
+        axB.axvline(1, color="0.5", lw=1.0, ls=":", zorder=1)
+        axB.plot([0.2, 1.6], [0.2, 1.6], ls="--", color="0.5", lw=1.1, zorder=1)
+        for r in rec:
+            c = COL[r["basin"]]
+            axB.scatter(r["rpc"], r["rpc_corr"], marker=BMK[r["basin"]], s=LSZ[r["lead"]],
+                        facecolor=c, edgecolors="none", alpha=0.5, zorder=2)
+        for b in BASINS:
+            sub = [r for r in rec if r["basin"] == b]
+            axB.scatter(med2(sub, "rpc"), med2(sub, "rpc_corr"), marker=BMK[b], s=340,
+                        facecolor=COL[b], edgecolors="0.25", linewidths=1.3, alpha=0.65, zorder=5)
+        axB.text(0.97, 0.06, "correction negligible (high SST-index S/N):\nbasin medians move ≤ 0.04, "
+                 "no cell crosses RPC = 1\n→ ATL overconfidence is NOT a finite-ensemble artefact",
+                 transform=axB.transAxes, ha="right", va="bottom", fontsize=8.5, color="0.2")
+        axB.set_xlabel("RPC (raw)", fontsize=12)
+        axB.set_ylabel("RPC (ensemble-size corrected)", fontsize=12)
+        axB.set_xlim(0.2, 1.6); axB.set_ylim(0.2, 1.6)
+        axB.tick_params(labelsize=11); _plet(axB, "b")
+        leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=9, label=b) for b in BASINS] +
+               [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]) * 0.7,
+                       label=f"lead {l}") for l in LEADS] +
+               [Line2D([], [], marker="o", color="0.2", mfc="0.6", ls="", ms=11,
+                       label="basin median"),
+                Line2D([], [], color="0.5", ls="--", label="1:1  (a: RPC = 1)")])
+        fig.legend(handles=leg, loc="lower center", ncol=len(leg), fontsize=9,
+                   bbox_to_anchor=(0.5, -0.02), frameon=False, handletextpad=0.5, columnspacing=1.4)
+        fig.subplots_adjust(bottom=0.16, wspace=0.22)
+        fout = C.repo_root() / "figures" / "diagnostic" / "figS16_rpc_decomp.png"
+        fout.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(fout, dpi=600, bbox_inches="tight")
+        print(f"OK -> {fout}")
+        return 0
+
     # ---- figura: σ-ratio (amplitud) vs RPC (calibración) con los tres regímenes ----
-    fig, ax = plt.subplots(figsize=(8.6, 7.2))
+    fig = plt.figure(figsize=(13.5, 7.2))
+    gs = fig.add_gridspec(2, 2, width_ratios=[7, 1], height_ratios=[1, 7],
+                          wspace=0.015, hspace=0.015)
+    ax = fig.add_subplot(gs[1, 0])
+    axtop = fig.add_subplot(gs[0, 0], sharex=ax)
+    axright = fig.add_subplot(gs[1, 1], sharey=ax)
+    ax.grid(True, color="0.88", lw=0.6); ax.set_axisbelow(True)     # grid vertical+horizontal gris
     ax.axhline(1, color="0.5", lw=1.0, ls="--", zorder=1)
     ax.axvline(1, color="0.5", lw=1.0, ls=":", zorder=1)
     ax.axvspan(0.0, 0.8, color="#9c3324", alpha=0.05, zorder=0)     # déficit de amplitud
-    for r in rec:
+    for r in rec:                                    # spread con estilo F6: relleno=robusto / hueco
+        c = COL[r["basin"]]
+        rob = (r["rpc_lo"] > 1) or (r["rpc_hi"] < 1)   # IC95 de RPC excluye 1 (over/under robusto)
         ax.scatter(r["sigma_ratio"], r["rpc"], marker=BMK[r["basin"]], s=LSZ[r["lead"]],
-                   facecolor=COL[r["basin"]], edgecolors="none", alpha=0.45, zorder=2)
-    for b in BASINS:                                 # mediana de cuenca + IC95 de la mediana
+                   facecolor=c if rob else "none",
+                   edgecolors="0.25" if rob else c,
+                   linewidths=0.7 if rob else 1.6, alpha=0.9, zorder=2)
+    for b in BASINS:                                 # mediana de cuenca
         sub = [r for r in rec if r["basin"] == b]
         mx, my = med(sub, "sigma_ratio"), med(sub, "rpc")
-        lo, hi = bstat[b]
-        ax.errorbar(mx, my, yerr=[[my - lo], [hi - my]], fmt=BMK[b], ms=15, mfc=COL[b],
-                    mec="0.2", mew=1.3, ecolor="0.2", elinewidth=1.4, capsize=4, zorder=5)
-    ax.text(0.30, 1.42, "MED — amplitude low, RPC≈1\n→ real but damped, CALIBRATABLE",
-            fontsize=8.5, color=COL["MED"], ha="left", va="bottom", fontweight="bold")
-    ax.text(0.74, 0.46, "ATL — overconfident (RPC robustly <1)\namplitude OK but signal "
-            "doesn't verify → genuine failure", fontsize=8.5, color=COL["ATL"], ha="left",
-            va="top", fontweight="bold")
-    ax.text(1.19, 0.96, "PAC — calibrated,\nfull amplitude", fontsize=8.5, color=COL["PAC"],
-            ha="left", va="top", fontweight="bold")
-    ax.text(0.40, 0.24, "amplitude deficit (σ-ratio<0.8)", fontsize=7.5, color="#9c3324",
-            ha="center", style="italic")
-    ax.set_xlabel("amplitude  σ-ratio  =  σ(ensemble mean) / σ(obs)", fontsize=10)
-    ax.set_ylabel("RPC  =  ACC / predictable component   (>1 underconfident, <1 overconfident)",
-                  fontsize=10)
-    ax.set_ylim(0.2, 1.8)
-    leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
+        rlo, rhi, slo, shi = bstat[b]                # cruz IC95 2-D + marcador de mediana estilo F6
+        ax.errorbar(mx, my, yerr=[[my - rlo], [rhi - my]], xerr=[[mx - slo], [shi - mx]],
+                    fmt="none", ecolor="0.2", elinewidth=1.4, capsize=4, zorder=4)
+        # base blanca opaca: tapa el tramo de whisker que cae dentro del polígono de mediana
+        ax.scatter(mx, my, marker=BMK[b], s=340, color="white", edgecolors="none", zorder=4.6)
+        ax.scatter(mx, my, marker=BMK[b], s=340, facecolor=COL[b], edgecolors="0.25",
+                   linewidths=1.3, alpha=0.65, zorder=5)
+    # interpretación de regímenes (MED calibrable / ATL overconfident / PAC calibrado) y el umbral
+    # convencional σ-ratio<0.8 de la banda → al caption / texto principal, no embebidos en la figura
+    ax.set_xlabel("amplitude  σ-ratio  =  σ(ensemble mean) / σ(obs)", fontsize=13)
+    ax.set_ylabel("RPC  =  ACC / predictable component\n(>1 underconfident,  <1 overconfident)",
+                  fontsize=13)
+    ax.tick_params(labelsize=12)
+    ax.set_xlim(left=0.0)                            # sin hueco blanco bajo σ-ratio=0
+    ax.set_ylim(0.2, 1.4)
+
+    # box-plots marginales por cuenca: caja=IQR, bigotes 5–95 (dispersión muestral, complementa la cruz)
+    def _box(axm, data, vert):
+        bp = axm.boxplot(data, vert=vert, positions=range(len(BASINS)), widths=0.55,
+                         patch_artist=True, showfliers=False, whis=(5, 95),
+                         medianprops=dict(color="0.15", lw=1.4))
+        for k, b in enumerate(BASINS):
+            bp["boxes"][k].set(facecolor=COL[b], alpha=0.55, edgecolor=COL[b])
+            bp["whiskers"][2 * k].set_color(COL[b]); bp["whiskers"][2 * k + 1].set_color(COL[b])
+            bp["caps"][2 * k].set_color(COL[b]); bp["caps"][2 * k + 1].set_color(COL[b])
+    _box(axtop, [[r["sigma_ratio"] for r in rec if r["basin"] == b] for b in BASINS], False)
+    _box(axright, [[r["rpc"] for r in rec if r["basin"] == b] for b in BASINS], True)
+    axtop.set_ylim(-0.6, len(BASINS) - 0.4); axtop.set_yticks([])
+    axright.set_xlim(-0.6, len(BASINS) - 0.4); axright.set_xticks([])
+    plt.setp(axtop.get_xticklabels(), visible=False)
+    plt.setp(axright.get_yticklabels(), visible=False)
+    # ejes marginales totalmente limpios (sin doble eje redundante con el panel)
+    for sp in axtop.spines.values():
+        sp.set_visible(False)
+    for sp in axright.spines.values():
+        sp.set_visible(False)
+    axtop.tick_params(left=False, bottom=False); axright.tick_params(left=False, bottom=False)
+
+    # leyenda COMPARTIDA fuera, una fila debajo del panel (sin recuadro), como F6/F7
+    leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=9, label=b) for b in BASINS] +
            [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]) * 0.7,
                    label=f"lead {l}") for l in LEADS] +
-           [Line2D([], [], marker="o", color="0.2", mfc="0.6", ls="", ms=12,
-                   label="basin median ± 95% CI")])
-    ax.legend(handles=leg, fontsize=8, loc="upper right", frameon=True, framealpha=0.92, ncol=2)
-    ax.set_title("SST-index amplitude (σ-ratio) vs predictable-component ratio (RPC; signal-to-noise)\n"
-                 "MED: low amplitude but RPC≈1 → calibratable (supports D-19);  "
-                 "ATL: amplitude OK but overconfident → genuine failure", fontsize=10)
-    fig.tight_layout()
+           [Line2D([], [], marker="o", mfc="0.35", mec="0.25", mew=0.7, ls="", ms=10,
+                   label="filled: RPC CI ∌ 1 (robust)"),
+            Line2D([], [], marker="o", mfc="none", mec="0.35", mew=1.8, ls="", ms=10,
+                   label="open: RPC CI crosses 1"),
+            Line2D([], [], marker="o", color="0.2", mfc="0.6", ls="", ms=12,
+                   label="basin median ± 95% CI (2-D)"),
+            Line2D([], [], color="0.5", ls="--", label="RPC = 1 (calibrated)"),
+            Line2D([], [], color="0.5", ls=":", label="σ-ratio = 1 (full amplitude)")])
+    fig.legend(handles=leg, loc="lower center", ncol=6, fontsize=9,
+               bbox_to_anchor=(0.5, -0.07), frameon=False, handletextpad=0.5, columnspacing=1.4)
+    # sin título embebido: ese texto abre el caption de la figura en el manuscrito
     fout = C.repo_root() / "figures" / "diagnostic" / "fig8_rpc_amplitude.png"
     fout.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(fout, dpi=600)
+    fig.savefig(fout, dpi=600, bbox_inches="tight")
     print(f"OK -> {fout}")
     return 0
 

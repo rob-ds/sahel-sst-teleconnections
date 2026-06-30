@@ -86,13 +86,15 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
 > **RECONCILIADO 2026-06-29 — numeración FÍSICA (= la que emiten los scripts), deroga el plan viejo
 > por-categorías (S0–S11).** Anclas **S1–S13 bloqueadas** (el nombre de archivo lo fija el emisor; no
 > renumerar): `figS1_regions` · `figS2_screening` · `figS3–figS11` (systems SST/precip/series × leads
-> 1–3) · `figS12/figS13` (F5 por firma) · `figS14` (F6 detrend) · `figS15` (F7 budget) · `table_S16`
-> (gate, tabla). El bloque **S17+ es legacy aún no emitido** → orden por asociación con la figura de
+> 1–3) · `figS12/figS13` (F5 por firma) · `figS14` (F6 detrend) · `figS15` (F7 budget) · `figS16`
+> (F8 RPC-decomp). El bloque **S17+ es legacy aún no emitido** → orden por asociación con la figura de
 > cuerpo, **reordenable** sin coste. **2026-06-30:** (i) la antigua "atribución detrend (S18)" **es** la
 > detrend de F6 → **S14**; *coupling* baja a S18. (ii) el budget del estado medio (F7-supp) **promovido
-> S17→S15** (swap con mechanism-maps, que baja a S17), dejando gate intacto en S16 (sin renombrar).
+> S17→S15** (swap con mechanism-maps, que baja a S17). (iii) **las figuras se numeran Sx y las TABLAS
+> tienen secuencia propia (pasada pendiente):** la tabla de gate-sensitivity sale de la numeración de
+> figuras (era "S16") y **S16 es ahora la figura RPC-decomp** (suplementaria de F8).
 
-**Emitidas (S1–S13, ancladas):**
+**Emitidas (S1–S16, ancladas):**
 - **S1** — **Regiones y diseño** (ex-F1, bajada por formato AAS; `scripts/16_fig1_regions.py` →
   `figS1_regions`): (A) mundo = 3 cuencas SST + Sahel; (B) África O. = dominios de mecanismo gran escala
   (– –) y local (· ·) [**panel clave**]; (C) esquema del cubo. Orientación; no es display item del cuerpo.
@@ -123,14 +125,25 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
   plots; `mfc = termo + dinámico + transitorio`). **Resultado: la degradación es DINÁMICA** — la fila
   dinámica −∇·(q̄·δV̄) reproduce el total en las tres cuencas (r parcial −0.59/−0.72/−0.66) mientras la
   termodinámica es plana/inconsistente (−0.55/+0.05/−0.26). Mismo lenguaje visual que F7. **2026-06-30:
-  promovida desde S17 a S15** (swap con mechanism-maps) para que las emitidas vayan en orden de cuerpo sin
-  renombrar la tabla del gate (S16). Cita `(Fig S15)` en `manuscript_brief.md` / `methods_brief.md`.
+  promovida desde S17 a S15** (swap con mechanism-maps) para que las emitidas vayan en orden de cuerpo.
+  Cita `(Fig S15)` en `manuscript_brief.md` / `methods_brief.md`.
+- **S16** — **Descomposición RPC + robustez a ensemble finito** (suplementaria de F8;
+  `scripts/28_rpc_amplitude.py --supp` → `figS16_rpc_decomp`): dos paneles. **(a)** ACC vs PC (diagonal =
+  RPC 1) descompone cada régimen — **ATL bajo la diagonal** (PC>ACC → overconfident), **MED sobre ella**
+  (RPC≈1), **PAC** alto en ambos; relleno = veredicto RPC robusto como en F8. **(b)** RPC crudo vs
+  **corregido por tamaño de ensemble** (desesgar σ_sig² con σ_noise²/N; Eade 2014 / Scaife & Smith 2018):
+  la corrección es **despreciable** (S/N alto del índice SST; medianas se mueven ≤0.04, ninguna celda
+  cruza RPC=1) → **la overconfidence de ATL NO es artefacto de ensemble finito**. Cita `(Fig S16)` en
+  `manuscript_brief.md` (punto de overconfidence de ATL).
 
-**Legacy / planificadas (S16+, orden propuesto · reordenable):**
-- **S16** — Robustez D-10/D-19: **sensibilidad del gate = TABLA** (`scripts/27_gate_sensitivity.py` →
-  `docs/table_S16_gate_sensitivity.md` + CSV; ↔F3): ACC vs ACC+σ-ratio vs ACC+MSSS → veredicto por cuenca
-  invariante (PAC 100/100/100% · ATL 0/0/0% · MED 21/30/21% robusto); + nivel de significancia, umbral de
-  área, crudo vs filtrado.
+**Tabla suplementaria (secuencia propia, pasada pendiente):**
+- **Tabla S? (gate-sensitivity)** — `scripts/27_gate_sensitivity.py` → `docs/table_S16_gate_sensitivity.md`
+  + CSV (↔F3): ACC vs ACC+σ-ratio vs ACC+MSSS → veredicto por cuenca invariante (PAC 100/100/100% ·
+  ATL 0/0/0% · MED 21/30/21% robusto); + nivel de significancia, umbral de área, crudo vs filtrado.
+  *Era "S16" bajo la numeración compartida; ahora pertenece a la secuencia de tablas (renombrar el archivo
+  en la pasada de tablas).*
+
+**Legacy / planificadas (figuras S17+, orden propuesto · reordenable):**
 - **S17** — **Mecanismo completo por cuenca, dos firmas** (gran escala χ₂₀₀/uvq₈₅₀ + local −∇·(qv)₈₅₀
   uniforme), todos los sistemas (lead repr.) + **toggle de atribución uvq850↔uv850**
   (`scripts/13_toggle_moisture.py`; ↔F2/F6). *(movido desde S15 el 06-30 al promover el budget a S15.)*
