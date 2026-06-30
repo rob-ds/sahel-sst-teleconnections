@@ -40,7 +40,7 @@ COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"PAC": "o", "ATL": "s", "MED": "^"}
 LSZ = {1: 130, 2: 80, 3: 45}
 # filas = términos del budget del sesgo (total = termo + dinámico + transitorio)
-ROWS = [("b_mfc", "total\n−∇·(q̄V̄)"),
+ROWS = [("b_mfc", "total\nδ(−∇·q̄V̄)"),
         ("b_mfc_thermo", "thermodynamic\n−∇·(V̄·δq̄)"),
         ("b_mfc_dyn", "dynamic\n−∇·(q̄·δV̄)"),
         ("b_mfc_trans", "non-linear (2nd order)\n−∇·(δV̄·δq̄)")]

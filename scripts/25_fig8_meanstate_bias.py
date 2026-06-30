@@ -43,9 +43,9 @@ BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca (concordancia F6/F7)
 LSZ = {1: 130, 2: 80, 3: 45}                       # tamaño = lead (+ grande = - lag)
-# término matemático explícito por eje (mismo que la fila 'total' de S16: −∇·(q̄V̄))
-XTERM = {"mfc": r"$-\nabla\!\cdot(\bar{q}\bar{V})$",
-         "q": r"$\bar{q}_{850}$", "wind": r"$|\bar{V}_{850}|$"}
+# término explícito por eje = LHS de la Eq (3), forma-δ (idéntico a la fila 'total' de S16)
+XTERM = {"mfc": r"$\delta(-\nabla\!\cdot\bar{q}\bar{V})$",
+         "q": r"$\delta(\bar{q}_{850})$", "wind": r"$\delta(|\bar{V}_{850}|)$"}
 BIAS = {"mfc": ("b_mfc", "climatological moisture-flux convergence bias  −∇·(q̄V̄)"),
         "q": ("b_q", "mean low-level humidity bias  q̄₈₅₀"),
         "wind": ("b_wind", "mean low-level wind bias  |V̄₈₅₀|")}
@@ -112,8 +112,8 @@ def main() -> int:
                 bbox=dict(boxstyle="round", fc="white", ec=c, alpha=0.9))
         _plet(ax, "abc"[pi])
         ax.set_title(b, fontsize=12, color=c, fontweight="bold")
-        # término explícito de la ecuación (mismo que la fila 'total' de S16): −∇·(q̄V̄)
-        ax.set_xlabel(f"mean-state bias  {XTERM[args.bias]}\n(residual | ACC)", fontsize=11)
+        # término explícito = LHS de la Eq (3): δ(−∇·q̄V̄), idéntico a la fila 'total' de S16
+        ax.set_xlabel(f"{XTERM[args.bias]}\n(residual | ACC)", fontsize=12)
     axes[0].set_ylabel(f"{flab}\n(residual | ACC)")
     # leyenda COMPARTIDA fuera, una fila debajo de los tres paneles (sin recuadro), ítems mejorados
     handles = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
