@@ -2,7 +2,8 @@
 """S5 (suplementaria de F4) — series de expansión U,V por SISTEMA: matriz 16 sistemas × 3 cuencas.
 
 Tercera compañera de `31_/32_figS3/figS4_systems_*` (S3, S4): una fila por sistema, una columna por cuenca, las
-series de los coef. de expansión U (SST) y V (precip) del modo 1 de ESE sistema, con el **obs
+series de los coef. de expansión U (SST) y Z (precip; =V de la literatura, renombrado para no chocar
+con el viento V) del modo 1 de ESE sistema, con el **obs
 superpuesto** (negro) como benchmark. Las celdas que **no pasan el gate** de skill SST (al lead) van
 con fondo gris. Lead representativo.
 
@@ -68,10 +69,10 @@ def main() -> int:
                 vs = exp["v"].sel(cell=cell).values
                 ax.plot(yrs, us, color=COL[b], lw=1.3)
                 ax.plot(yrs, vs, color=COL[b], lw=1.0, ls="--")
-                # fidelidad temporal sistema↔obs: predictor (rU) y respuesta (rV), en una línea
+                # fidelidad temporal sistema↔obs: predictor (rU) y respuesta (rZ), en una línea
                 ru = float(np.corrcoef(us, uo)[0, 1])
                 rv = float(np.corrcoef(vs, vo)[0, 1])
-                ax.text(0.985, 0.03, f"rU {ru:+.2f}   rV {rv:+.2f}", transform=ax.transAxes,
+                ax.text(0.985, 0.03, f"rU {ru:+.2f}   rZ {rv:+.2f}", transform=ax.transAxes,
                         va="bottom", ha="right", fontsize=5.5, color="0.15")
             ax.plot(yrs, uo, color="k", lw=0.9)
             ax.plot(yrs, vo, color="k", lw=0.8, ls="--")
@@ -88,7 +89,7 @@ def main() -> int:
     lax = fig.add_subplot(gs[n, :]); lax.axis("off")
     # leyenda factorizada: estilo = variable (sólido/discont.), color = fuente (cuenca/negro)
     handles = [Line2D([], [], color="0.35", lw=1.6, ls="-", label="U (SST)"),
-               Line2D([], [], color="0.35", lw=1.6, ls="--", label="V (rainfall)"),
+               Line2D([], [], color="0.35", lw=1.6, ls="--", label="Z (rainfall)"),
                Line2D([], [], color=COL["ATL"], lw=2.4, ls="-", label="system (basin colour)"),
                Line2D([], [], color="k", lw=2.0, ls="-", label="observed (black)"),
                plt.Rectangle((0, 0), 1, 1, fc="0.92", ec="0.6", label="fails SST gate")]

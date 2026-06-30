@@ -3,7 +3,8 @@
 
 Por cuenca (PAC/ATL/MED): (1) patrón SST homogéneo (SST regresada sobre su propio U); (2) footprint
 de precip (precip regresada sobre U = faro); (3) series de los coeficientes de expansión U (SST) y
-V (precip) del modo 1, con rUV y SCF anotados. Solo observación (OISST/GPCC + MCA).
+Z (precip; =V de la literatura, renombrado para no chocar con el viento V) del modo 1, con rUZ y SCF
+anotados. Solo observación (OISST/GPCC + MCA).
 
 Uso:
     python scripts/18_fig1_obs_teleconnections.py
@@ -95,15 +96,15 @@ def main() -> int:
         MP.make_map_ax(ax2, extent=pcp_dom, labels_bottom=(i == 2), labels_left=False, label_size=11)
         MP.panel_label(ax2, letters[i * 3 + 1])
 
-        # (3) series U (SST) y V (precip)
+        # (3) series U (SST) y Z (precip)
         ax3 = fig.add_subplot(gs[i, 2])
         ax3.axhline(0, color="0.7", lw=0.6)
         ax3.grid(axis="x", color="0.85", lw=0.6, zorder=0)
         ax3.plot(yrs, u, color=COL[b], lw=1.8, label="U (SST)")
-        ax3.plot(yrs, v, color="0.35", lw=1.6, ls="--", label="V (rainfall)")
+        ax3.plot(yrs, v, color="0.35", lw=1.6, ls="--", label="Z (rainfall)")
         ax3.set_xlim(yrs.min(), yrs.max())
         MP.panel_label(ax3, letters[i * 3 + 2])
-        ax3.text(0.97, 0.95, f"rUV = {float(sc['r_uv']):+.2f}\nSCF = {100*float(sc['scf']):.0f}%",
+        ax3.text(0.97, 0.95, f"rUZ = {float(sc['r_uv']):+.2f}\nSCF = {100*float(sc['scf']):.0f}%",
                  transform=ax3.transAxes, va="top", ha="right", fontsize=11,
                  bbox=dict(boxstyle="round", fc="white", ec="0.7", alpha=0.85))
         if i == 0:

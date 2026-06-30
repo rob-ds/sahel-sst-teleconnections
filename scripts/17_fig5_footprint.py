@@ -6,8 +6,9 @@ one-model-one-vote (peso igual por sistema):
 - (1) SST homogénea: composite (media de sistemas); stippling = ≥12/16 sistemas con la regresión
   localmente significativa (permutación+FDR) → ACUERDO inter-sistema (no es el test de obs de F1).
 - (2) footprint de precip: composite multi-modelo (media de sistemas).
-- (3) coef. de expansión U (SST), V (precip) del modo 1: media one-model-one-vote + envolvente
-  INTER-SISTEMA (p10–p90). **Sin la curva observada** (el benchmark obs está en F1); rUV mediano
+- (3) coef. de expansión U (SST), Z (precip; =V de la literatura, renombrado para no chocar con el
+  viento V) del modo 1: media one-model-one-vote + envolvente
+  INTER-SISTEMA (p10–p90). **Sin la curva observada** (el benchmark obs está en F1); rUZ mediano
   y nº de sistemas anotados.
 
 Mismo lenguaje visual que F1 (`scripts/18_…`): rangos de color comunes, colorbars horizontales
@@ -55,7 +56,7 @@ def main() -> int:
     cells = set(str(c) for c in exp["cell"].values)
     met = list(csv.DictReader(open(C.data_dir("interim", cfg) / "metrics" / f"metrics{suffix}.csv")))
     scal = {r["cell"]: r for r in csv.DictReader(open(mdir / f"mca_scalars{suffix}.csv"))
-            if r["mode"] == "1"}                       # scf/rUV por celda (modo 1)
+            if r["mode"] == "1"}                       # scf/rUZ por celda (modo 1)
     sahel = cfg["regions"]["SAHEL"]["box"]
     sst_dom = cfg["regression_domains"]["sst"]
     pcp_dom = cfg["regression_domains"]["precip"]["box"]
@@ -113,12 +114,12 @@ def main() -> int:
         ax3.fill_between(yrs, np.percentile(V, 10, 0), np.percentile(V, 90, 0),
                          color="0.5", alpha=0.16, lw=0)
         ax3.plot(yrs, U.mean(0), color=COL[b], lw=1.8, label="U (SST)")
-        ax3.plot(yrs, V.mean(0), color="0.35", lw=1.6, ls="--", label="V (rainfall)")
+        ax3.plot(yrs, V.mean(0), color="0.35", lw=1.6, ls="--", label="Z (rainfall)")
         ax3.set_xlim(yrs.min(), yrs.max())
         MP.panel_label(ax3, letters[i * 3 + 2])
         ruv = float(np.median([np.corrcoef(U[k], V[k])[0, 1] for k in range(n)]))
         scf = float(np.median([float(scal[c]["scf"]) for c in h_cells if c in scal]))
-        ax3.text(0.97, 0.95, f"rUV = {ruv:+.2f}  (median)\nSCF = {100*scf:.0f}%  (median)\n"
+        ax3.text(0.97, 0.95, f"rUZ = {ruv:+.2f}  (median)\nSCF = {100*scf:.0f}%  (median)\n"
                  f"n = {n} systems", transform=ax3.transAxes, va="top", ha="right", fontsize=10.5,
                  bbox=dict(boxstyle="round", fc="white", ec="0.7", alpha=0.85))
         if i == 2:
@@ -126,7 +127,7 @@ def main() -> int:
             # leyenda COMPARTIDA fuera, debajo del panel (i); U en color NEUTRO (no es de una cuenca)
             ax3.legend(handles=[
                 Line2D([], [], color="0.25", lw=1.8, label="U (SST), system mean"),
-                Line2D([], [], color="0.35", lw=1.6, ls="--", label="V (rainfall), system mean"),
+                Line2D([], [], color="0.35", lw=1.6, ls="--", label="Z (rainfall), system mean"),
                 Patch(fc="0.6", alpha=0.3, label="inter-system p10–p90")],
                 fontsize=10, loc="upper center", bbox_to_anchor=(0.5, -0.30), ncol=1,
                 framealpha=0.9)
