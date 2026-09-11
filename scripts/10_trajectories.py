@@ -268,6 +268,41 @@ def main() -> int:
         v.sort()
     systems = sorted({s for (_, s) in traj})
 
+    # volcados (fuente de los números del texto). Independientes de --metric/--ic-mark: siempre
+    # mecanismo COMBINADO (media gran escala+local) y robustez = mean_lo > 0 del bootstrap combinado.
+    comb_rob = _robust_set(mdir, suffix, "combined") or set()
+    with open(mdir / f"fig5_points{suffix}.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["system", "basin", "lead", "acc_index", "m1_structure", "mech_mean",
+                    "robust", "acc_passes"])
+        for k, m in sorted(met.items()):
+            if k not in comb:
+                continue
+            sys_, basin, lead = k[0], k[1], int(k[2])
+            w.writerow([sys_, basin, lead, m["acc_index"], m["m1_structure"],
+                        repr(comb[k]["mean"]), (sys_, basin, lead) in comb_rob,
+                        m["acc_passes"] == "True"])
+    print(f"OK -> {mdir / f'fig5_points{suffix}.csv'}")
+
+    # multi-modelo: medias por (cuenca, lead) + IC medio (las barras de error de los rombos)
+    with open(mdir / f"fig5_multimodel{suffix}.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["basin", "lead", "n", "acc_index", "m1_structure", "mech_mean",
+                    "n_ci", "acc_lo", "acc_hi", "struct_lo", "struct_hi"])
+        for basin in BASINS:
+            for ld in (1, 2, 3):
+                cs = [p for (b, _), v in traj.items() if b == basin for p in v if p[0] == ld]
+                if not cs:
+                    continue
+                rows = [bic[(c[4], basin, ld)] for c in cs
+                        if bic is not None and (c[4], basin, ld) in bic]
+                ic = ([repr(float(np.mean([r[k] for r in rows]))) for k in range(4)]
+                      if rows else ["", "", "", ""])
+                w.writerow([basin, ld, len(cs)] +
+                           [repr(float(np.mean([c[i] for c in cs]))) for i in (1, 2, 3)] +
+                           [len(rows)] + ic)
+    print(f"OK -> {mdir / f'fig5_multimodel{suffix}.csv'}")
+
     figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
     filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
     cmap = plt.get_cmap(args.cmap); norm = plt.Normalize(MECH_VMIN, MECH_VMAX)
