@@ -5,3 +5,5 @@ Python port (and methodological upgrade) of the original MATLAB code. See
 """
 
 __version__ = "0.1.0.dev0"
+
+from .systems import DISPLAY_NAMES, TABLE1_ORDER, display_name, order_systems  # noqa: E402,F401

@@ -29,6 +29,7 @@ plt.rcParams["hatch.linewidth"] = 0.35      # diagonales finas (gate ACC)
 plt.rcParams["axes.linewidth"] = 0.6        # recuadros de panel finos
 
 from sahelsst import config as C
+from sahelsst import systems as SY
 from sahelsst.analysis import mechanism as ME
 
 BASINS = ("PAC", "ATL", "MED")
@@ -88,7 +89,7 @@ def _robust_set(mdir, suffix, metric):
 
 
 def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False,
-             robust=None, mark="desat", bic=None):
+             robust=None, mark="desat", mmic=None):
     """Nube (todos los modelos×leads, tamaño=lead) + flecha del multi-modelo medio L1→L3.
 
     Con mark='desat' las celdas NO robustas (IC del mecanismo cruza 0) se agrisan; solo las
@@ -111,11 +112,7 @@ def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False,
         cs = [p for (b, _), v in traj.items() if b == basin for p in v if p[0] == ld]
         if not cs:
             continue
-        ic = None
-        if bic is not None:
-            rows = [bic[(c[4], basin, ld)] for c in cs if (c[4], basin, ld) in bic]
-            if rows:
-                ic = tuple(np.mean([r[k] for r in rows]) for k in range(4))  # axlo,axhi,aylo,ayhi
+        ic = mmic.get((basin, ld)) if mmic else None     # IC95 de la MEDIA multi-modelo
         mean.append((ld, np.mean([c[1] for c in cs]), np.mean([c[2] for c in cs]),
                      np.mean([c[3] for c in cs]), ic))
     mx = [m[1] for m in mean]; my = [m[2] for m in mean]
@@ -125,7 +122,7 @@ def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False,
                     arrowprops=dict(arrowstyle="-|>", color="0.2", lw=2.4, alpha=0.6,
                                     mutation_scale=20), zorder=4)
     for (ld, x, y, mc, ic) in mean:
-        if ic is not None:        # IC año-bootstrap de la media (x=ACC, y=estructura)
+        if ic is not None:        # IC95 de la MEDIA multi-modelo (bootstrap de años emparejado)
             ax.errorbar(x, y, xerr=[[max(0, x - ic[0])], [max(0, ic[1] - x)]],
                         yerr=[[max(0, y - ic[2])], [max(0, ic[3] - y)]], fmt="none",
                         ecolor="0.25", elinewidth=1.0, capsize=2.5, alpha=0.75, zorder=6)
@@ -137,7 +134,7 @@ def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False,
     ax.grid(True, color="0.85", lw=0.6, zorder=0)         # rejilla gris H+V
     ax.axhline(0, color="0.55", lw=0.8, zorder=0.5)       # referencia de estructura nula
     ax.set_xlim(0, 1); ax.set_ylim(-1, 1)
-    # rótulo del eje X omitido a propósito: la definición (skill — SST index ACC) va en el caption
+    ax.set_xlabel("SST skill (ACC of the basin SST index)", fontsize=13)
     if ylabel:
         ax.set_ylabel("footprint STRUCTURE fidelity", fontsize=14)
     ax.tick_params(labelsize=12, labelleft=ylabel)        # números de ejes mayores; Y solo en panel izq.
@@ -212,7 +209,7 @@ def _fingerprint(ax, basin, cell, systems, cmap, norm, *, ylabels=False,
                     color=txtcol, zorder=5)
     ax.set_xticks([0, 1, 2]); ax.set_xticklabels(["L1", "L2", "L3"], fontsize=12)
     ax.set_yticks(range(len(systems)))
-    ax.set_yticklabels([s if ylabels else "" for s in systems], fontsize=10)
+    ax.set_yticklabels([SY.display_name(s) if ylabels else "" for s in systems], fontsize=10)
     ax.tick_params(length=0)
 
 
@@ -253,6 +250,32 @@ def main() -> int:
         print("  [aviso] falta bootstrap.csv → rombos sin IC")
         bic = None
 
+    # IC95 de la MEDIA multi-modelo: promedio ENTRE SISTEMAS réplica a réplica y percentiles
+    # 2.5/97.5 sobre réplicas. Requiere el sorteo de años COMPARTIDO entre sistemas, que es lo
+    # que garantiza bootstrap_reps (ver `_cell_reps` en 07_bootstrap.py). NO es la media de los
+    # IC individuales (esa se conserva en fig5_multimodel.csv con sufijo _persys).
+    reps = None
+    rpath = mdir / f"bootstrap_reps{suffix}.npz"
+    if rpath.exists():
+        reps = np.load(rpath)
+    else:
+        print("  [aviso] falta bootstrap_reps.npz → rombos sin IC "
+              "(genéralo con: python scripts/07_bootstrap.py --jobs 8)")
+
+    def _mean_ci(basin, lead, syss):
+        """(xlo, xhi, ylo, yhi) del IC95 de la media multi-modelo, o None."""
+        if reps is None:
+            return None
+        out = []
+        for k in ("acc_index", "m1_structure"):
+            a = [reps[f"{s}|{basin}|{lead}|{k}"] for s in syss
+                 if f"{s}|{basin}|{lead}|{k}" in reps]
+            if not a:
+                return None
+            m = np.nanmean(np.vstack(a), axis=0)          # media entre sistemas, por réplica
+            out += [float(np.nanpercentile(m, 2.5)), float(np.nanpercentile(m, 97.5))]
+        return tuple(out)
+
     # agrupar por (cuenca, sistema) → trayectoria; y lookup plano por celda (mech + gate)
     traj = {}
     cell = {}
@@ -266,7 +289,16 @@ def main() -> int:
         cell[(sys_, basin, lead)] = (mc, m["acc_passes"] == "True")
     for v in traj.values():
         v.sort()
-    systems = sorted({s for (_, s) in traj})
+    systems = SY.order_systems({s for (_, s) in traj})     # orden de Tabla 1 (no alfabético)
+
+    mmic = {}
+    for basin in BASINS:
+        for ld in (1, 2, 3):
+            syss = sorted({s for (b, s), v in traj.items() if b == basin
+                           and any(pt[0] == ld for pt in v)})
+            ci = _mean_ci(basin, ld, syss)
+            if ci is not None:
+                mmic[(basin, ld)] = ci
 
     # volcados (fuente de los números del texto). Independientes de --metric/--ic-mark: siempre
     # mecanismo COMBINADO (media gran escala+local) y robustez = mean_lo > 0 del bootstrap combinado.
@@ -284,11 +316,14 @@ def main() -> int:
                         m["acc_passes"] == "True"])
     print(f"OK -> {mdir / f'fig5_points{suffix}.csv'}")
 
-    # multi-modelo: medias por (cuenca, lead) + IC medio (las barras de error de los rombos)
+    # multi-modelo: medias por (cuenca, lead) + IC95 DE LA MEDIA (barras de error dibujadas) y,
+    # para comparación, la media de los IC por sistema que se dibujaba antes (sufijo _persys).
     with open(mdir / f"fig5_multimodel{suffix}.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["basin", "lead", "n", "acc_index", "m1_structure", "mech_mean",
-                    "n_ci", "acc_lo", "acc_hi", "struct_lo", "struct_hi"])
+                    "acc_lo", "acc_hi", "struct_lo", "struct_hi",
+                    "n_ci_persys", "acc_lo_persys", "acc_hi_persys",
+                    "struct_lo_persys", "struct_hi_persys"])
         for basin in BASINS:
             for ld in (1, 2, 3):
                 cs = [p for (b, _), v in traj.items() if b == basin for p in v if p[0] == ld]
@@ -296,11 +331,16 @@ def main() -> int:
                     continue
                 rows = [bic[(c[4], basin, ld)] for c in cs
                         if bic is not None and (c[4], basin, ld) in bic]
-                ic = ([repr(float(np.mean([r[k] for r in rows]))) for k in range(4)]
+                ps = ([repr(float(np.mean([r[k] for r in rows]))) for k in range(4)]
                       if rows else ["", "", "", ""])
+                ci = mmic.get((basin, ld))
+                # mech SIEMPRE combinado (no c[3], que seguiría a --metric y contaminaría el CSV)
+                mech = float(np.mean([comb[(c[4], basin, str(ld))]["mean"] for c in cs]))
                 w.writerow([basin, ld, len(cs)] +
-                           [repr(float(np.mean([c[i] for c in cs]))) for i in (1, 2, 3)] +
-                           [len(rows)] + ic)
+                           [repr(float(np.mean([c[i] for c in cs]))) for i in (1, 2)] +
+                           [repr(mech)] +
+                           ([repr(v) for v in ci] if ci else ["", "", "", ""]) +
+                           [len(rows)] + ps)
     print(f"OK -> {mdir / f'fig5_multimodel{suffix}.csv'}")
 
     figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
@@ -315,7 +355,7 @@ def main() -> int:
         for j, basin in enumerate(BASINS):
             axs = fig.add_subplot(gs[0, j])
             _scatter(axs, basin, traj, cmap, norm, ylabel=(j == 0), legend=True,
-                     robust=robust, mark=args.ic_mark, bic=bic)
+                     robust=robust, mark=args.ic_mark, mmic=mmic)
             axs.set_title(basin, fontsize=16, color=COL[basin], fontweight="bold")
             _plet(axs, "abc"[j])
             axf = fig.add_subplot(gs[1, j])
@@ -337,7 +377,7 @@ def main() -> int:
         fig, axes = plt.subplots(1, 3, figsize=(16, 5.6), sharex=True, sharey=True)
         for k, (ax, basin) in enumerate(zip(axes, BASINS)):
             _scatter(ax, basin, traj, cmap, norm, ylabel=(basin == BASINS[0]),
-                     legend=True, robust=robust, mark=args.ic_mark, bic=bic)
+                     legend=True, robust=robust, mark=args.ic_mark, mmic=mmic)
             ax.set_title(basin, fontsize=12, color=COL[basin], fontweight="bold")
             _plet(ax, "abc"[k])
         sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)

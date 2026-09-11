@@ -9,8 +9,10 @@ Flag de NO-EVALUABLE (D-12 rev. 2026-06-17): por robustez del MODO OBSERVADO —
 SCF de obs (modo 1) < SCF_MIN se marca como fidelidad no fiable (la teleconexión observada no es
 un modo dominante; p.ej. tATL/NSC). Más defendible que la FDR del footprint (demasiado estricta).
 
-Salida: data/interim/metrics/bootstrap{,_detrend}.csv + scatters central (Y=estructura) y
-complementario (Y=respuesta) con barras de error, no-evaluables sombreados.
+Salida: data/interim/metrics/bootstrap{,_detrend}.csv (IC por celda) +
+bootstrap_reps{,_detrend}.npz (valores POR RÉPLICA, necesarios para el IC de medias
+multi-modelo: el sorteo de años es COMPARTIDO entre celdas, ver nota en `_cell_reps`) +
+scatters central (Y=estructura) y complementario (Y=respuesta) con barras de error.
 
 PRIMARIO = señal completa; `--detrend` = suplemento. `--quick` = 200 réplicas.
 """
@@ -43,6 +45,22 @@ def _pct(a):
     return np.nanpercentile(a, [2.5, 50, 97.5])
 
 
+def _cell_reps(job):
+    """Bootstrap de una celda; devuelve los valores POR RÉPLICA de las 4 métricas.
+
+    El sorteo de años es COMPARTIDO entre celdas: `bootstrap_fidelity` arranca su propio
+    `default_rng(seed)` con el mismo seed y las 144 celdas tienen los mismos 24 años
+    (1993–2016), así que la réplica b usa los MISMOS años en todos los sistemas. Eso es lo
+    que permite promediar entre sistemas réplica a réplica y sacar el IC de la media
+    multi-modelo (F5), no solo la media de los IC individuales.
+    """
+    system, basin, lead, detrend, nboot, seed = job
+    cfg = C.load_config()
+    bs = MT.bootstrap_fidelity(system, basin, lead, cfg=cfg, detrend=detrend,
+                               n_boot=nboot, seed=seed)
+    return system, basin, lead, bs          # float64: los percentiles del CSV se calculan aquí
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
@@ -50,6 +68,10 @@ def main() -> int:
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--systems", nargs="*", default=None)
+    ap.add_argument("--jobs", type=int, default=1,
+                    help="procesos en paralelo (compute-bound). IMPORTANTE: fija los hilos de BLAS "
+                         "a 1 o cada worker abrirá tantos como núcleos y sobresuscribirá la CPU "
+                         "(OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python ...)")
     ap.add_argument("--plot-only", action="store_true",
                     help="redibuja los scatters desde bootstrap{,_detrend}.csv (sin re-bootstrap)")
     args = ap.parse_args()
@@ -92,13 +114,29 @@ def main() -> int:
         sst_obs = SC.load_obs_sst(cfg); pcp_obs = MT.load_obs_precip(cfg)
         print(f"M4 bootstrap | detrend={args.detrend} | nboot={nboot} | "
               f"{len(systems)}×{len(BASINS)}×{len(leads)} celdas")
+        jobs = [(sy, b, ld, args.detrend, nboot, args.seed)
+                for sy in systems for ld in leads for b in BASINS]
+        reps = {}
+        if args.jobs > 1:
+            from concurrent.futures import ProcessPoolExecutor
+            with ProcessPoolExecutor(max_workers=args.jobs) as ex:
+                done = 0
+                for system, basin, lead, bs in ex.map(_cell_reps, jobs):
+                    reps[(system, basin, lead)] = bs
+                    done += 1
+                    if done % len(BASINS) == 0:
+                        print(f"  {done}/{len(jobs)} celdas", flush=True)
+        else:
+            for job in jobs:
+                system, basin, lead, bs = _cell_reps(job)
+                reps[(system, basin, lead)] = bs
+                print(f"  {system:<16} {basin} L{lead} hecho")
+
         rows = []
         for system in systems:
             for lead in leads:
                 for basin in BASINS:
-                    bs = MT.bootstrap_fidelity(system, basin, lead, cfg=cfg,
-                                               sst_obs=sst_obs, precip_obs=pcp_obs,
-                                               detrend=args.detrend, n_boot=nboot, seed=args.seed)
+                    bs = reps[(system, basin, lead)]
                     row = dict(system=system, basin=basin, lead=lead,
                                evaluable=int(obs_scf.get(basin, 1.0) >= SCF_MIN),
                                obs_scf=obs_scf.get(basin, np.nan),
@@ -107,10 +145,17 @@ def main() -> int:
                         lo, md, hi = _pct(bs[k])
                         row[f"{k}_lo"] = lo; row[f"{k}_med"] = md; row[f"{k}_hi"] = hi
                     rows.append(row)
-            print(f"  {system:<16} hecho")
         with open(csv_path, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
             w.writeheader(); w.writerows(rows)
+
+        # valores por réplica (sorteo de años compartido) -> IC de medias multi-modelo
+        npz = out_dir / f"bootstrap_reps{suffix}.npz"
+        # float32 SOLO al almacenar (mitad de tamaño); los IC del CSV ya salieron de float64
+        np.savez_compressed(npz, n_boot=nboot, seed=args.seed,
+                            **{f"{sy}|{b}|{ld}|{k}": v.astype("float32")
+                               for (sy, b, ld), bs in reps.items() for k, v in bs.items()})
+        print(f"  réplicas -> {npz}")
 
     # --- scatters con IC ---
     figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
