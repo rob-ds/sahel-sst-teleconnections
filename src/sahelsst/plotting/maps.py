@@ -108,6 +108,55 @@ def stipple(ax, sig: xr.DataArray, *, marker=".", size=3, color="k", step=1):
                linewidths=0, transform=PROJ, zorder=5)
 
 
+def nice_round(x, sig=1):
+    """Redondea `x` a `sig` cifras significativas (valor 'bonito' para una flecha de referencia)."""
+    if not np.isfinite(x) or x <= 0:
+        return 1.0
+    e = np.floor(np.log10(x))
+    return float(np.round(x / 10 ** e, sig - 1) * 10 ** e)
+
+
+def quiver_field(ax, px, py, *, step=2, scale=None, width=0.006, color="k", zorder=5):
+    """Quiver de un campo vectorial (px, py) submuestreado cada `step` puntos.
+
+    `scale` en unidades de anchura del eje (matplotlib `scale_units='width'`): una flecha de módulo
+    m mide m/scale anchuras de eje. Si es None se usa 15×|máx| del panel (escala propia). Para que
+    varios paneles sean comparables, pasar la MISMA `scale` a todos (y una flecha de referencia
+    con `quiver_key`). Devuelve (Q, mag_max).
+    """
+    px = px.transpose("lat", "lon"); py = py.transpose("lat", "lon")
+    LON, LAT = np.meshgrid(px.lon.values, px.lat.values)
+    U, V = px.values, py.values
+    sl = (slice(None, None, step), slice(None, None, step))
+    LON, LAT, U, V = LON[sl], LAT[sl], U[sl], V[sl]
+    ok = np.isfinite(U) & np.isfinite(V)
+    LON, LAT, U, V = (a[ok] for a in (LON, LAT, U, V))
+    mag = float(np.nanmax(np.hypot(U, V))) if U.size else 0.0
+    if scale is None:
+        scale = mag * 15 if mag > 0 else None
+    Q = ax.quiver(LON, LAT, U, V, color=color, transform=PROJ, scale=scale,
+                  scale_units="width", width=width, zorder=zorder)
+    return Q, mag
+
+
+def quiver_key(ax, Q, ref, label, *, scale, loc="lower right", size=8.5,
+               box_w=0.36, box_h=0.16, pad=0.015):
+    """Flecha de referencia (quiverkey) de módulo `ref` sobre un recuadro blanco en una esquina.
+
+    `scale` debe ser la misma que se pasó a `quiver_field` (fija la longitud de la flecha:
+    ref/scale anchuras de eje). `label` admite '\\n' (dos líneas: valor y unidades).
+    """
+    import matplotlib.patches as mpatches
+    x0 = 1 - pad - box_w if "right" in loc else pad
+    y0 = 1 - pad - box_h if "upper" in loc else pad
+    ax.add_patch(mpatches.Rectangle((x0, y0), box_w, box_h, transform=ax.transAxes,
+                                    fc="white", ec="0.4", lw=0.8, zorder=8))
+    alen = ref / scale                                   # longitud de la flecha (fracción de anchura)
+    # labelpos='E' ancla la PUNTA de la flecha en (X, Y) y pone la etiqueta a su derecha
+    ax.quiverkey(Q, x0 + 0.02 + alen, y0 + box_h / 2, ref, label, labelpos="E",
+                 coordinates="axes", labelsep=0.05, fontproperties={"size": size}, zorder=9)
+
+
 def region_box(ax, box, *, ec="k", lw=1.3, ls="-"):
     """Dibuja la caja [lon0, lon1, lat0, lat1] de una región."""
     import matplotlib.patches as mpatches

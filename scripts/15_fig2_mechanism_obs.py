@@ -5,7 +5,8 @@ Las DOS firmas de cada teleconexión (D-17), con significación (permutación+FD
 - **PAC** (vía dinámica): χ₂₀₀ pan-tropical (Walker) + panel de −∇·(qv)₈₅₀ (mfc850, firma local
   UNIFICADA a las tres cuencas el 2026-06-22; −∇·v₈₅₀ de masa = robustez suplementaria).
 - **ATL/MED** (vía húmeda): quiver del flujo uvq₈₅₀ + shading de −∇·(qv)₈₅₀ (convergencia);
-  caja de métrica local dashed.
+  caja de métrica local dashed. Flechas con escala COMÚN a (c) y (d) y flecha de referencia
+  (`MP.quiver_key`, 2026-09-11; antes cada panel se escalaba a su propio máximo, sin referencia).
 
 Layout: fila 1 = [PAC χ₂₀₀ (ancho) | PAC −∇·(qv)₈₅₀]; fila 2 = [ATL | MED] (grandes).
 
@@ -54,19 +55,6 @@ def _pvmax(da):
     return v if v > 0 else 1.0
 
 
-def _quiver(ax, px, py, *, step):
-    px = px.transpose("lat", "lon"); py = py.transpose("lat", "lon")
-    LON, LAT = np.meshgrid(px.lon.values, py.lat.values)
-    U, V = px.values, py.values
-    sl = (slice(None, None, step), slice(None, None, step))
-    LON, LAT, U, V = LON[sl], LAT[sl], U[sl], V[sl]
-    ok = np.isfinite(U) & np.isfinite(V)
-    LON, LAT, U, V = (a[ok] for a in (LON, LAT, U, V))
-    mag = np.nanmax(np.hypot(U, V)); scale = mag * 15 if mag > 0 else None
-    ax.quiver(LON, LAT, U, V, color="k", transform=MP.PROJ, scale=scale,
-              width=0.006, zorder=5)
-
-
 def _hcbar(fig, m, ax, label, **kw):
     cb = fig.colorbar(m, ax=ax, orientation="horizontal",
                       fraction=kw.get("fraction", 0.05), pad=kw.get("pad", 0.1))
@@ -111,6 +99,16 @@ def main() -> int:
     CHI_LAB = r"$\chi_{200}$  ($\times10^{6}$ m$^2$ s$^{-1}$ per $\sigma$ of U)"
     MFC_LAB = r"$-\nabla\!\cdot(q\mathbf{V})_{850}$  ($\times10^{-8}$ kg kg$^{-1}$ s$^{-1}$ per $\sigma$ of U)"
 
+    # flechas (c, d): escala COMÚN a ambos paneles + flecha de referencia (valor redondo ≈ 0.8 del
+    # máximo conjunto; unidades del flujo qV: kg kg⁻¹ m s⁻¹ por σ de U, como la colorbar)
+    qmag = {b: float(np.nanmax(np.hypot(wet[b]["px"].values, wet[b]["py"].values)))
+            for b in ("ATL", "MED")}
+    QSCALE = max(qmag.values()) * 15
+    QREF = MP.nice_round(0.8 * max(qmag.values()))
+    QLAB = rf"{QREF * 1e3:g}$\times10^{{-3}}$" + "\n" + r"kg kg$^{-1}$ m s$^{-1}$"
+    QLOC = {"ATL": "lower right", "MED": "lower left"}   # esquinas sin cruzar la caja local
+    print(f"quiver |qV|max ATL={qmag['ATL']:.3e} MED={qmag['MED']:.3e} -> ref={QREF:.3e}")
+
     # fila inferior (b,c,d): ancho de columna ∝ aspect del dominio -> alturas iguales SIN
     # distorsión NI huecos (geografía real, sin expandir el extent)
     asp = lambda bx: (bx[1] - bx[0]) / (bx[3] - bx[2])
@@ -147,7 +145,8 @@ def main() -> int:
         if sig:
             MP.stipple(ax, sigf, size=2, step=2)
         if b != "PAC":
-            _quiver(ax, wet[b]["px"], wet[b]["py"], step=2)
+            Q, _ = MP.quiver_field(ax, wet[b]["px"], wet[b]["py"], step=2, scale=QSCALE)
+            MP.quiver_key(ax, Q, QREF, QLAB, scale=QSCALE, loc=QLOC[b])
             MP.region_box(ax, box(b, True), ec="k", lw=1.4, ls="--")
         MP.make_map_ax(ax, extent=bx, labels_left=(c == 0), label_size=11, coast_lw=1.1)
         ax.set_title(ttl, fontsize=12)

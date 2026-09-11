@@ -7,7 +7,8 @@ PROPIO U(modo 1), y se promedia entre sistemas. Stippling = **acuerdo de signo �
 sistemas (análogo multi-modelo de la significación por permutación de obs).
 
 Layout idéntico a F2 (lectura pareada obs↔sistemas): fila 1 = PAC χ₂₀₀ (Walker, ancho); fila 2 =
-[PAC local −∇·(qv)₈₅₀ | ATL | MED] con quiver del flujo uvq₈₅₀ en ATL/MED.
+[PAC local −∇·(qv)₈₅₀ | ATL | MED] con quiver del flujo uvq₈₅₀ en ATL/MED (escala común a ambos
+paneles + flecha de referencia, como en F2; `MP.quiver_field`/`MP.quiver_key`).
 
 Uso:
     python scripts/35_figS14_systems_mechanism.py            # lead 1, gate-passers
@@ -52,18 +53,6 @@ def _mmm(pats):
     n = stk.notnull().sum("sys")
     agree = (np.sign(stk) == np.sign(mean)).where(stk.notnull()).sum("sys") / n.where(n > 0)
     return mean, agree
-
-
-def _quiver(ax, px, py, *, step):
-    px = px.transpose("lat", "lon"); py = py.transpose("lat", "lon")
-    LON, LAT = np.meshgrid(px.lon.values, py.lat.values)
-    U, V = px.values, py.values
-    sl = (slice(None, None, step), slice(None, None, step))
-    LON, LAT, U, V = LON[sl], LAT[sl], U[sl], V[sl]
-    ok = np.isfinite(U) & np.isfinite(V)
-    LON, LAT, U, V = (a[ok] for a in (LON, LAT, U, V))
-    mag = np.nanmax(np.hypot(U, V)); scale = mag * 15 if mag > 0 else None
-    ax.quiver(LON, LAT, U, V, color="k", transform=MP.PROJ, scale=scale, width=0.006, zorder=5)
 
 
 def _stipple_agree(ax, mean, agree):
@@ -132,6 +121,16 @@ def main() -> int:
     CHI_LAB = r"$\chi_{200}$  ($\times10^{6}$ m$^2$ s$^{-1}$ per $\sigma$ of U)"
     MFC_LAB = r"$-\nabla\!\cdot(q\mathbf{V})_{850}$  ($\times10^{-8}$ kg kg$^{-1}$ s$^{-1}$ per $\sigma$ of U)"
 
+    # flechas (c, d): escala COMÚN a ambos paneles + flecha de referencia (valor redondo ≈ 0.8 del
+    # máximo conjunto; unidades del flujo qV: kg kg⁻¹ m s⁻¹ por σ de U, como la colorbar)
+    qmag = {b: float(np.nanmax(np.hypot(wet[b]["px"].values, wet[b]["py"].values)))
+            for b in ("ATL", "MED")}
+    QSCALE = max(qmag.values()) * 15
+    QREF = MP.nice_round(0.8 * max(qmag.values()))
+    QLAB = rf"{QREF * 1e3:g}$\times10^{{-3}}$" + "\n" + r"kg kg$^{-1}$ m s$^{-1}$"
+    QLOC = {"ATL": "lower right", "MED": "lower left"}   # esquinas sin cruzar la caja local
+    print(f"quiver |qV|max ATL={qmag['ATL']:.3e} MED={qmag['MED']:.3e} -> ref={QREF:.3e}")
+
     asp = lambda bx: (bx[1] - bx[0]) / (bx[3] - bx[2])
     bxs = [box("PAC", True), box("ATL", False), box("MED", False)]
 
@@ -165,7 +164,8 @@ def main() -> int:
         mM = MP.plot_field(ax, mean, kind="precip", cmap=MOIST_CMAP, vmax=MFC_VMAX)
         _stipple_agree(ax, mean, agr)
         if b != "PAC":
-            _quiver(ax, wet[b]["px"], wet[b]["py"], step=2)
+            Q, _ = MP.quiver_field(ax, wet[b]["px"], wet[b]["py"], step=2, scale=QSCALE)
+            MP.quiver_key(ax, Q, QREF, QLAB, scale=QSCALE, loc=QLOC[b])
             MP.region_box(ax, box(b, True), ec="k", lw=1.4, ls="--")
         MP.make_map_ax(ax, extent=bx, labels_left=(c == 0), label_size=11, coast_lw=1.1)
         ax.set_title(ttl, fontsize=12)
