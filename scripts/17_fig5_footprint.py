@@ -36,6 +36,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
 from sahelsst import config as C
+from sahelsst.analysis import metrics as M
 from sahelsst.plotting import maps as MP
 
 BASINS = ("PAC", "ATL", "MED")
@@ -65,6 +66,27 @@ def main() -> int:
     gate = {b: [r["system"] for r in met
                 if r["basin"] == b and int(r["lead"]) == args.lead and r["acc_passes"] == "True"]
             for b in BASINS}
+
+    # volcado de la fidelidad del COMPOSITE multi-modelo vs obs (fuente de los rangos del texto).
+    # Mismo núcleo que la fidelidad por sistema (06_metrics.py): M.footprint_fidelity sobre la caja
+    # SAHEL con w = cos(lat)·|Rg_obs|. Cubre los tres leads, no solo `--lead`.
+    cdir = C.data_dir("interim", cfg) / "metrics"
+    cdir.mkdir(parents=True, exist_ok=True)
+    cpath = cdir / f"footprint_composite{suffix}.csv"
+    with open(cpath, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["basin", "lead", "n_systems", "congruence", "pattern_corr"])
+        for b in BASINS:
+            for ld in (1, 2, 3):
+                cl = [f"{r['system']}_{b}_lead{ld}" for r in met
+                      if r["basin"] == b and int(r["lead"]) == ld and r["acc_passes"] == "True"]
+                cl = [c for c in cl if c in cells]
+                if not cl:
+                    continue
+                fid = M.footprint_fidelity(foot.sel(cell=f"obs_{b}"),
+                                           foot.sel(cell=cl).mean("cell"), domain_box=sahel)
+                w.writerow([b, ld, len(cl), repr(fid["congruence"]), repr(fid["pattern_corr"])])
+    print(f"OK -> {cpath}")
 
     # extents SST recortados al aspect COMÚN de precip (igual que F1): alturas iguales, sin huecos
     aspect = (pcp_dom[1] - pcp_dom[0]) / (pcp_dom[3] - pcp_dom[2])
