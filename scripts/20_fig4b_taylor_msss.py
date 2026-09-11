@@ -69,6 +69,17 @@ def main() -> int:
                 except Exception as e:
                     print(f"  [skip] {s} {b} L{ld}: {e}")
 
+    # volcado de las coordenadas del Taylor (chequeo cruzado vs acc_index de sst_screening.csv)
+    tp = C.data_dir("interim", cfg) / "screening" / f"taylor_points{suffix}.csv"
+    tp.parent.mkdir(parents=True, exist_ok=True)
+    with open(tp, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["basin", "system", "lead", "correlation", "sigma_ratio"])
+        for b in BASINS:
+            for (s, ld), d in D[b].items():
+                w.writerow([b, s, ld, repr(float(d.correlation)), repr(float(d.sigma_ratio))])
+    print(f"OK -> {tp}")
+
     rmax = 1.65
     TH = np.linspace(0, np.pi / 2, 120); RR = np.linspace(0.001, rmax, 120)
     TG, RG = np.meshgrid(TH, RR)
