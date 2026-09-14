@@ -203,6 +203,78 @@ def _synthesis(rows, figd, suffix, filt, mlabel, mtag):
     return 0
 
 
+def _pearson_fit(x, y):
+    """Least-squares line and Pearson r (same calls as the dashed fit in `_draw_causal`)."""
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    if len(x) <= 2:
+        return np.nan, np.nan, np.nan, len(x)
+    b1, b0 = np.polyfit(x, y, 1)
+    return float(b1), float(b0), float(np.corrcoef(x, y)[0, 1]), len(x)
+
+
+def _dump(rows, mdir, suffix, mtag, pref):
+    """Write the plotted rows and the panel statistics (source of the numbers in the text).
+
+    fig6_points{mtag}{suffix}.csv : exactly the `rows` the figure draws, one per cell.
+    fig6_stats{mtag}{suffix}.csv  : long format (panel, basin, statistic, value); basin=ALL = pooled.
+      (a) fit of fp_structure on the mechanism metric over gate-passing cells (the dashed line),
+          pooled and per basin, plus r over all cells pooled for reference.
+      (b) signature coherence per basin: robust-positive counts per signature, their overlap,
+          distribution of large/local, r(large, local) and cells with local > large.
+    """
+    cols = ["system", "basin", "lead", f"mech_{pref}", "mech_lo", "mech_hi", "robust",
+            "fp_structure", "fp_lo", "fp_hi", "large", "large_lo", "large_hi",
+            "local", "local_lo", "local_hi", "acc_passes"]
+    keys = ["system", "basin", "lead", "mech", "mech_lo", "mech_hi", "robust",
+            "fp_structure", "fp_lo", "fp_hi", "large", "large_lo", "large_hi",
+            "local", "local_lo", "local_hi", "passes"]
+    with open(mdir / f"fig6_points{mtag}{suffix}.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(cols)
+        for r in sorted(rows, key=lambda r: (r["basin"], r["system"], r["lead"])):
+            w.writerow(["" if r[k] is None else (repr(r[k]) if isinstance(r[k], float) else r[k])
+                        for k in keys])
+
+    stats = []
+    def add(panel, basin, name, value):
+        stats.append([panel, basin, name, value])
+
+    # (a) dashed fit: gate-passing cells, pooled and per basin; r over all cells for reference
+    for basin in ("ALL",) + BASINS:
+        sub = [r for r in rows if basin == "ALL" or r["basin"] == basin]
+        gp = [r for r in sub if r["passes"]]
+        b1, b0, rr, n = _pearson_fit([r["mech"] for r in gp], [r["fp_structure"] for r in gp])
+        add("a", basin, "fit_gate_slope", b1); add("a", basin, "fit_gate_intercept", b0)
+        add("a", basin, "fit_gate_r", rr); add("a", basin, "fit_gate_n", n)
+        add("a", basin, "n_cells", len(sub))
+        add("a", basin, "n_robust", sum(r["robust"] for r in sub))
+    _, _, r_all, n_all = _pearson_fit([r["mech"] for r in rows], [r["fp_structure"] for r in rows])
+    add("a", "ALL", "r_all_cells", r_all); add("a", "ALL", "n_all_cells", n_all)
+
+    # (b) coherence of the two signatures, per basin
+    for basin in BASINS:
+        sub = [r for r in rows if r["basin"] == basin]
+        lg = np.array([r["large"] for r in sub]); lc = np.array([r["local"] for r in sub])
+        lg_pos = [r["large_lo"] is not None and r["large_lo"] > 0 for r in sub]
+        lc_pos = [r["local_lo"] is not None and r["local_lo"] > 0 for r in sub]
+        add("b", basin, "n_large_lo_pos", sum(lg_pos))
+        add("b", basin, "n_local_lo_pos", sum(lc_pos))
+        add("b", basin, "n_both_lo_pos", sum(a and b for a, b in zip(lg_pos, lc_pos)))
+        for name, v in (("large", lg), ("local", lc)):
+            add("b", basin, f"{name}_median", float(np.median(v)))
+            add("b", basin, f"{name}_min", float(v.min())); add("b", basin, f"{name}_max", float(v.max()))
+        add("b", basin, "r_large_local", float(np.corrcoef(lg, lc)[0, 1]))
+        add("b", basin, "n_local_gt_large", int((lc > lg).sum()))
+        add("b", basin, "n_cells", len(sub))
+
+    with open(mdir / f"fig6_stats{mtag}{suffix}.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["panel", "basin", "statistic", "value"])
+        for row in stats:
+            w.writerow(row[:3] + [repr(row[3]) if isinstance(row[3], float) else row[3]])
+    print(f"OK -> {mdir / f'fig6_points{mtag}{suffix}.csv'} , fig6_stats{mtag}{suffix}.csv")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
@@ -254,6 +326,7 @@ def main() -> int:
             local_hi=float(bm["local_hi"]) if bm else None,
         ))
     print(f"join: {len(rows)} celdas (metrics {len(met)} ∩ mecanismo combinado {len(comb)})")
+    _dump(rows, mdir, suffix, mtag, pref)      # tagged by metric: other metrics never overwrite F6
 
     figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
     filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
