@@ -10,7 +10,8 @@ Salida: data/interim/metrics/mechanism_boot_combined{,_detrend}.csv. Solo celdas
 firmas (ncep_s2 ATL/MED fuera: gran escala uvq850 necesita q850). `--n-boot` (def. 1000), `--quick`.
 
 Uso:
-    python scripts/14_bootstrap_combined.py --n-boot 300
+    python scripts/14_bootstrap_combined.py              # 1000 replicates (default since 2026-09-14)
+    python scripts/14_bootstrap_combined.py --detrend
 """
 from __future__ import annotations
 

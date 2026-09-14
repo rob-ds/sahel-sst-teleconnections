@@ -127,7 +127,7 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
 - **S15** — **Réplica detrend de F6** (atribución interanual; `scripts/09_scatter_mechanism.py --layout
   synthesis --detrend` → `figS15_mechanism_synthesis_detrend`): mismo formato que F6, mecanismo combinado
   sin tendencia, 45 celdas/cuenca. El enlace causal (panel a) **aguanta sin tendencia** (r = +0.689 sobre
-  las 120 celdas que pasan el gate) y **MED refuerza** hacia el cluster robusto (13/45 robustas) → la
+  las 120 celdas que pasan el gate) y **MED refuerza** hacia el cluster robusto (9/45 robustas) → la
   cadena es **interanual**, no artefacto de baja frecuencia (tendencia + decadal/AMV). **Condicionada: se
   queda solo si el cuerpo la menciona**; cita `(Fig S15)`.
 - **S16** — **Descomposición del moisture budget del sesgo de estado medio** (suplementaria de F7;
@@ -199,9 +199,8 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
 
 ## Abierto / pendiente
 - **Incertidumbre del mecanismo**: ✅ bootstrap combinado implementado (`14_bootstrap_combined.py`, IC95 +
-  crosses_zero por celda, n-boot=300). Resultado **POST-fix del flujo de humedad (D-18, 06-22)** —
-  robustamente positivas (combinado): **PAC 45/45**, **ATL 0/45**, **MED 11/45** (señal completa, 4
-  centros europeos), **MED 13/45** en detrend (interanual, reforzado). ⚠️ Los **51/54 · 0/51 · 0/51**
+  crosses_zero por celda, n-boot=1000 desde 2026-09-14; antes 300). Resultado **POST-fix del flujo de humedad (D-18, 06-22)** —
+  robustamente positivas (combinado): **PAC 45/45**, **ATL 0/45**, **MED 9/45** (señal completa, 4 centros europeos), **MED 9/45** en detrend (interanual, reforzado). ⚠️ Los **51/54 · 0/51 · 0/51**
   citados abajo y en ADR D-17 son **PRE-fix** (obsoletos, ver D-18). En el fingerprint de F6→F7 las
   celdas con IC∌0 se marcan con borde.
 - **Color de síntesis**: `Spectral_r` (divergente sin blanco), números del fingerprint en negro. F7 aislado =
@@ -225,5 +224,5 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
   **dinámico** (sesgo de viento medio δV̄, D-23). **RETIRADO del suplemento (2026-06-30):** S16-budget ya
   da la atribución dinámica correcta; el toggle (pre-fix) solo añadiría contradicción.
 - **Incertidumbre del mecanismo**: ~~(PRE-fix: PAC 51/54 · ATL 0/51 · MED 0/51)~~ **OBSOLETO** — ver
-  arriba: post-fix (D-18) combinado **PAC 45/45 · ATL 0/45 · MED 11/45** (full) / **13/45** (detrend).
+  arriba: post-fix (D-18) combinado **PAC 45/45 · ATL 0/45 · MED 9/45** (full) / **9/45** (detrend).
 - Renombrado de cuencas **ETPAC→PAC, ETATL→ATL** (fuera el prefijo Eastern Tropical).
