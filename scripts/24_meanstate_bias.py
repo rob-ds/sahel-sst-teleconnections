@@ -7,7 +7,7 @@ aporta poder explicativo ADICIONAL tras controlar por el skill SST (correlación
 
 Por sistema×cuenca×lead (1–3): sesgo área-pesado (RMSE vs ERA5) de q̄₈₅₀, |V̄₈₅₀| y mfc_clim=−∇·(q̄V̄)
 sobre la caja LOCAL de la cuenca. Se cruza con ACC_SST, fidelidad de mecanismo (combinada) y de
-footprint (m1_structure), junto con sus IC bootstrap y el flag de robustez (mean_crosses_zero) para
+footprint (m1_structure), junto con sus IC bootstrap y el flag de robustez (ME.is_robust: mean_lo > 0) para
 que la Fig 8 hable el mismo lenguaje visual que la Fig 7. Reporta corr cruda, corr(ACC,fid) y corr
 PARCIAL(sesgo,fid | ACC) agrupando los tres leads por cuenca.
 
@@ -148,7 +148,7 @@ def main() -> int:
                     mfc_closure=closure,
                     mech_lo=float(bm["mean_lo"]) if bm else "",
                     mech_hi=float(bm["mean_hi"]) if bm else "",
-                    mech_robust=int(int(bm["mean_crosses_zero"]) == 0) if bm else 0,
+                    mech_robust=int(ME.is_robust(bm["mean_lo"])) if bm else 0,
                     fp_lo=float(bf["m1_structure_lo"]) if bf else "",
                     fp_hi=float(bf["m1_structure_hi"]) if bf else "",
                     acc_passes=met[k]["acc_passes"]))

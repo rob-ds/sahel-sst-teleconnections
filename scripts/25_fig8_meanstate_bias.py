@@ -38,6 +38,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 from sahelsst import config as C
+from sahelsst.analysis import mechanism as ME
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
@@ -96,7 +97,7 @@ def main() -> int:
                 ax.plot([ex[i]] * 2, [float(r[lo_k]) - pred[i], float(r[hi_k]) - pred[i]],
                         color=c, lw=0.5, alpha=0.22, zorder=2)
             robust = (r.get("mech_robust") == "1") if args.fidelity == "mech" \
-                else (r.get("fp_lo") not in (None, "") and float(r["fp_lo"]) > 0)
+                else ME.is_robust(r.get("fp_lo"))
             ax.scatter(ex[i], ey[i], marker=BMK[b], s=LSZ[lead],
                        facecolor=c if robust else "none",
                        edgecolors="0.25" if robust else c,

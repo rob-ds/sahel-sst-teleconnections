@@ -64,14 +64,10 @@ def _plet(ax, letter, *, inside=True):
 
 
 def _robust_set(mdir, suffix, metric):
-    """Celdas ROBUSTAS = mecanismo robustamente POSITIVO (IC95 entero > 0) según la métrica mostrada.
+    """Robust cells for the displayed metric, by the single rule `ME.is_robust` (CI lo > 0).
 
-    Se exige `lo > 0` (no solo `crosses_zero == 0`): "no cruza 0" incluiría celdas robustamente
-    NEGATIVAS (reproducen el mecanismo AL REVÉS), que no deben marcarse como robustas. Hoy ambos
-    criterios coinciden (no hay celdas robustamente negativas), pero `lo > 0` lo blinda.
-
-    combined(media)/min → bootstrap COMBINADO (remuestreo compartido, IC propio de la métrica);
-    large/local → bootstrap por firma. Si falta el CSV necesario, devuelve None (sin marca).
+    combined(mean)/min -> COMBINED bootstrap (shared resampling, the metric's own CI);
+    large/local -> per-signature bootstrap. Returns None (no marking) if the CSV is missing.
     """
     if metric in ("combined", "min"):
         p = mdir / f"mechanism_boot_combined{suffix}.csv"
@@ -79,13 +75,13 @@ def _robust_set(mdir, suffix, metric):
             print("  [aviso] falta mechanism_boot_combined → sin marca de robustez")
             return None
         lo = "mean_lo" if metric == "combined" else "min_lo"
-        return {(r["system"], r["basin"], int(r["lead"])) for r in _read(p) if float(r[lo]) > 0}
+        return {(r["system"], r["basin"], int(r["lead"])) for r in _read(p) if ME.is_robust(r[lo])}
     p = mdir / f"mechanism_boot{'' if metric == 'large' else '_local'}{suffix}.csv"
     if not p.exists():
         print("  [aviso] falta el bootstrap por firma → sin marca de robustez")
         return None
     return {(r["system"], r["basin"], int(r["lead"]))
-            for r in _read(p) if float(r["mech_congruence_lo"]) > 0}
+            for r in _read(p) if ME.is_robust(r["mech_congruence_lo"])}
 
 
 def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False,

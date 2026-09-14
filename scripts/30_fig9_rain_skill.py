@@ -31,6 +31,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 from sahelsst import config as C
+from sahelsst.analysis import mechanism as ME
 
 BAS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
@@ -64,10 +65,10 @@ def main() -> int:
     fid["fidelity"] = fid[["large", "local"]].mean(axis=1)
     df = (a2.merge(fid[["system", "basin", "lead", "fidelity"]], on=["system", "basin", "lead"])
             .merge(acc, on=["system", "basin", "lead"]))
-    # robustez por celda = IC95 de la fidelidad COMBINADA ∌ 0 (mismo criterio que F5/F6)
+    # robust cell = whole 95% CI of the COMBINED fidelity above zero (ME.is_robust, as F5/F6)
     boot = pd.read_csv(M / f"mechanism_boot_combined{sfx}.csv")[["system", "basin", "lead", "mean_lo"]]
     df = df.merge(boot, on=["system", "basin", "lead"], how="left")
-    df["robust"] = df["mean_lo"].fillna(-1.0) > 0
+    df["robust"] = ME.is_robust(df["mean_lo"])
     prim = (pd.read_csv(M / "a2_skill_link.csv")
               .query(f"metric=='a2' and partition=='{part}'").set_index("scope"))
 

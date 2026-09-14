@@ -81,9 +81,7 @@ def main() -> int:
                     acc=float(scr[k]["acc_index"]), msss=float(scr[k]["msss_index"]),
                     sigma=float(d.sigma_ratio), passes_acc=(scr[k]["passes"] == "True"),
                     mech=float(comb[k]["mean"]),
-                    # "reproduce el mecanismo" = congruencia robustamente POSITIVA (IC95 entero > 0),
-                    # no solo IC∌0 (que incluiría celdas robustamente NEGATIVAS = robustamente mal)
-                    mech_robust=(float(bmech[k]["mean_lo"]) > 0)))
+                    mech_robust=ME.is_robust(bmech[k]["mean_lo"])))   # single rule: CI lo > 0
 
     def gate(r, g):
         if not r["passes_acc"]:

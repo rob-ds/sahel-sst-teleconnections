@@ -317,7 +317,7 @@ def main() -> int:
             passes=m["acc_passes"] == "True",
             mech_lo=float(bm[f"{pref}_lo"]) if bm else None,
             mech_hi=float(bm[f"{pref}_hi"]) if bm else None,
-            robust=bool(bm) and int(bm[f"{pref}_crosses_zero"]) == 0,
+            robust=bool(bm) and bool(ME.is_robust(bm[f"{pref}_lo"])),
             fp_lo=float(bf["m1_structure_lo"]) if bf else None,
             fp_hi=float(bf["m1_structure_hi"]) if bf else None,
             large_lo=float(bm["large_lo"]) if bm else None,

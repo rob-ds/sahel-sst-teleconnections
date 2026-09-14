@@ -78,8 +78,8 @@ def main() -> int:
     print(f"OK: {len(rows)} celdas -> {csv_path}")
     for basin in BASINS:
         sub = [r for r in rows if r["basin"] == basin]
-        sig = sum(1 for r in sub if not r["crosses_zero"])
-        print(f"  {basin:6s}: {sig}/{len(sub)} celdas con mecanismo significativo (IC no cruza 0)")
+        sig = sum(1 for r in sub if ME.is_robust(r["mech_congruence_lo"]))
+        print(f"  {basin:6s}: {sig}/{len(sub)} robust cells (95% CI lower bound > 0)")
     return 0
 
 

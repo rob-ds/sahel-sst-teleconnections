@@ -76,8 +76,8 @@ def main() -> int:
     for basin in BASINS:
         sub = [r for r in rows if r["basin"] == basin]
         for k in ("mean", "min"):
-            sig = sum(1 for r in sub if not r[f"{k}_crosses_zero"])
-            print(f"  {basin:4s} {k:5s}: {sig}/{len(sub)} robustas (IC no cruza 0)")
+            sig = sum(1 for r in sub if ME.is_robust(r[f"{k}_lo"]))
+            print(f"  {basin:4s} {k:5s}: {sig}/{len(sub)} robust (95% CI lower bound > 0)")
     return 0
 
 

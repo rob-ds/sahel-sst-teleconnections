@@ -429,3 +429,19 @@ def combined_mechanism(cfg, *, detrend=False) -> dict:
         lg = float(big[k]["mech_congruence"]); lc = float(loc[k]["mech_congruence"])
         out[k] = {"large": lg, "local": lc, "mean": 0.5 * (lg + lc), "min": min(lg, lc)}
     return out
+
+
+def is_robust(lo):
+    """Single definition of a robust cell: the whole 95% CI lies above zero (``lo > 0``).
+
+    Every figure and table that marks robustness must use this. ``crosses_zero == 0`` is NOT
+    equivalent: it also accepts robustly NEGATIVE cells (CI entirely below zero, i.e. the
+    signature reproduced with the wrong sign). Accepts a scalar, a CSV string or an
+    array/Series; missing values (None, "", NaN) are not robust.
+    """
+    if lo is None or (isinstance(lo, str) and not lo.strip()):
+        return False
+    a = np.asarray(lo, dtype=float)
+    with np.errstate(invalid="ignore"):
+        out = np.isfinite(a) & (a > 0)
+    return bool(out) if out.ndim == 0 else out
