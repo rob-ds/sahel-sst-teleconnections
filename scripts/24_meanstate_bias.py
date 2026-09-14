@@ -105,6 +105,11 @@ def main() -> int:
              for r in csv.DictReader(open(mdir / "mechanism_boot_combined.csv"))}
     bfoot = {(r["system"], r["basin"], r["lead"]): r
              for r in csv.DictReader(open(mdir / "bootstrap.csv"))}
+    ME.check_join(set(met) & set(comb), {"metrics": met, "mechanism": comb},
+                  label="24 metrics x mechanism")
+    ME.check_coverage(set(met) & set(comb), bmech, label="24 CI lookup",
+                      name="mechanism_boot_combined")
+    ME.check_coverage(set(met) & set(comb), bfoot, label="24 CI lookup", name="bootstrap")
 
     e = {v: _ms(proc, "era5", v, 1) for v in ("ubar", "vbar", "qbar")}  # clim ERA5 (sin lead)
     e_mfc = _mfc_clim(e["ubar"], e["vbar"], e["qbar"])

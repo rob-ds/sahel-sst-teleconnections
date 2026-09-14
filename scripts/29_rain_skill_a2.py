@@ -43,6 +43,7 @@ import pandas as pd
 from scipy import stats
 
 from sahelsst import config as C
+from sahelsst.analysis import mechanism as ME
 from sahelsst.analysis import screening as SC
 from sahelsst.analysis import mca_teleconnection as MT
 from sahelsst.core import masking as MK
@@ -116,6 +117,8 @@ def load_link_table(cfg, detrend):
     local = pd.read_csv(base / f"mechanism_local{suf}.csv")[
         ["system", "basin", "lead", "mfc850_congr"]].rename(columns={"mfc850_congr": "local"})
     fid = large.merge(local, on=["system", "basin", "lead"], how="inner")
+    ME.check_join(fid, {f"mechanism{suf}": large, f"mechanism_local{suf}": local},
+                  label=f"29 large x local{suf}")
     fid["fidelity"] = fid[["large", "local"]].mean(axis=1)
     return met, fid[["system", "basin", "lead", "fidelity"]]
 
@@ -179,11 +182,15 @@ def cluster_bootstrap(d, within=False, n_boot=N_BOOT, seed=SEED):
     return out
 
 
-def analyse(df_skill, met, fid, skillcol, label, partitions):
+def analyse(df_skill, met, fid, skillcol, label, partitions, tag=""):
     """df_skill tiene `skillcol`; renombra a 'skill' y corre todas las particiones/cuencas."""
     d0 = df_skill.rename(columns={skillcol: "skill"}).merge(
         met, on=["system", "basin", "lead"], how="left").merge(
         fid, on=["system", "basin", "lead"], how="left")
+    # _stats_on drops rows lacking skill/acc_index/fidelity: that is the effective inner join
+    ME.check_join(d0.dropna(subset=["skill", "acc_index", "fidelity"]),
+                  {skillcol: df_skill, "metrics": met, "fidelity": fid},
+                  label=f"29 {label}{' ' + tag if tag else ''} skill x metrics x fidelity")
     recs = []
     for part_name, dpart in partitions(d0):
         for scope in list(BASINS) + ["POOLED", "POOLED-w"]:
@@ -227,7 +234,7 @@ def main() -> int:
     tables = []
     tables.append(analyse(a2[False], met0, fid0, "acc_a2", "a2", parts_primary))
     tables.append(analyse(a2[True], metd, fidd, "acc_a2", "a2",
-                          lambda d: [("detrend-45", d)]))
+                          lambda d: [("detrend-45", d)], tag="detrend"))
     tables.append(analyse(own, met0, fid0, "acc_own", "a_own", parts_primary))
 
     res = pd.concat(tables, ignore_index=True)

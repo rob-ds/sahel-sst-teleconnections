@@ -69,6 +69,12 @@ def main() -> int:
     boot = pd.read_csv(M / f"mechanism_boot_combined{sfx}.csv")[["system", "basin", "lead", "mean_lo"]]
     df = df.merge(boot, on=["system", "basin", "lead"], how="left")
     df["robust"] = ME.is_robust(df["mean_lo"])
+    ME.check_join(fid, {f"mechanism{sfx}": large, f"mechanism_local{sfx}": local},
+                  label=f"30 large x local{sfx}")
+    ME.check_join(df, {f"acc_a2{sfx}": a2, "fidelity": fid, f"metrics{sfx}": acc},
+                  label=f"30 skill x fidelity x metrics{sfx}")
+    ME.check_coverage(df, boot, label=f"30 robustness lookup{sfx}",
+                      name=f"mechanism_boot_combined{sfx}")
     prim = (pd.read_csv(M / "a2_skill_link.csv")
               .query(f"metric=='a2' and partition=='{part}'").set_index("scope"))
 

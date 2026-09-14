@@ -84,6 +84,14 @@ def _robust_set(mdir, suffix, metric):
             for r in _read(p) if ME.is_robust(r["mech_congruence_lo"])}
 
 
+def _robust_source(mdir, suffix, metric):
+    """(file name, all cells) of the bootstrap table `_robust_set` reads, or None if absent."""
+    name = (f"mechanism_boot_combined{suffix}.csv" if metric in ("combined", "min") else
+            f"mechanism_boot{'' if metric == 'large' else '_local'}{suffix}.csv")
+    p = mdir / name
+    return (name, [(r["system"], r["basin"], r["lead"]) for r in _read(p)]) if p.exists() else None
+
+
 def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False,
              robust=None, mark="desat", mmic=None):
     """Nube (todos los modelos×leads, tamaño=lead) + flecha del multi-modelo medio L1→L3.
@@ -286,6 +294,19 @@ def main() -> int:
     for v in traj.values():
         v.sort()
     systems = SY.order_systems({s for (_, s) in traj})     # orden de Tabla 1 (no alfabético)
+
+    # join guard: name lost cells; stop unless the loss is the known CFSv2 exclusion
+    ME.check_join(cell, {f"metrics{suffix}": met, f"mechanism{suffix}": comb},
+                  label=f"10 metrics x mechanism{suffix}")
+    for metric in {args.metric, "combined"}:           # displayed marks + the combined dump
+        src = _robust_source(mdir, suffix, metric)
+        if src is not None:
+            ME.check_coverage(cell, src[1], label=f"10 robustness lookup{suffix}", name=src[0])
+    if bic is not None:
+        ME.check_coverage(cell, bic, label=f"10 CI lookup{suffix}", name=f"bootstrap{suffix}.csv")
+    if reps is not None:
+        ME.check_coverage(cell, [tuple(k.split("|")[:3]) for k in reps.files if "|" in k],
+                          label=f"10 CI lookup{suffix}", name=f"bootstrap_reps{suffix}.npz")
 
     mmic = {}
     for basin in BASINS:

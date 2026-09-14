@@ -326,6 +326,12 @@ def main() -> int:
             local_hi=float(bm["local_hi"]) if bm else None,
         ))
     print(f"join: {len(rows)} celdas (metrics {len(met)} ∩ mecanismo combinado {len(comb)})")
+    cells = [(r["system"], r["basin"], r["lead"]) for r in rows]
+    ME.check_join(cells, {f"metrics{suffix}": met, f"mechanism{suffix}": comb},
+                  label=f"09 metrics x mechanism{suffix}")
+    for name, lut in ((f"mechanism_boot_combined{suffix}", bmech), (f"bootstrap{suffix}", bfoot)):
+        if lut:                                  # absent file = no CI drawn (existing behaviour)
+            ME.check_coverage(cells, lut, label=f"09 CI lookup{suffix}", name=name)
     _dump(rows, mdir, suffix, mtag, pref)      # tagged by metric: other metrics never overwrite F6
 
     figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)

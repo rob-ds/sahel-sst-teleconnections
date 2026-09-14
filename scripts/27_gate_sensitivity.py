@@ -59,7 +59,11 @@ def main() -> int:
         open(idir / "screening" / f"sst_screening{suffix}.csv"))}
     comb = ME.combined_mechanism(cfg, detrend=args.detrend)
     bmech = {(r["system"], r["basin"], r["lead"]): r for r in csv.DictReader(
-        open(idir / "metrics" / "mechanism_boot_combined.csv"))}
+        open(idir / "metrics" / f"mechanism_boot_combined{suffix}.csv"))}   # was unsuffixed
+    ME.check_join(set(scr) & set(comb) & set(bmech),
+                  {f"sst_screening{suffix}": scr, f"mechanism{suffix}": comb,
+                   f"mechanism_boot_combined{suffix}": bmech},
+                  label=f"27 screening x mechanism x boot{suffix}")
 
     systems = SC.list_systems(cfg)
     rec = []

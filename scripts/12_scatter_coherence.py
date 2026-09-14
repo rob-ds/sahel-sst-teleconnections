@@ -55,6 +55,8 @@ def main() -> int:
     met = {(r["system"], r["basin"], r["lead"]): (r["acc_passes"] == "True")
            for r in csv.DictReader(open(mdir / f"metrics{suffix}.csv"))}
 
+    ME.check_join(set(comb) & set(met), {f"metrics{suffix}": met, f"mechanism{suffix}": comb},
+                  label=f"12 metrics x mechanism{suffix}")
     rows = [dict(basin=k[1], lead=int(k[2]), large=v["large"], local=v["local"],
                  passes=met.get(k, False)) for k, v in comb.items()]
     print(f"coherencia: {len(rows)} celdas (mecanismo combinado)")

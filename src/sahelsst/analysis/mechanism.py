@@ -431,6 +431,61 @@ def combined_mechanism(cfg, *, detrend=False) -> dict:
     return out
 
 
+# Cells legitimately absent from the combined mechanism: NCEP CFSv2 has no q850, so it has no local
+# signature (and no moisture-flux large-scale signature). Any OTHER cell lost when metrics/bootstrap
+# tables are joined with the mechanism tables is a data problem (stale keys, partial reruns) and
+# must stop the script instead of silently shrinking a figure.
+KNOWN_JOIN_EXCLUSIONS = frozenset({"ncep_s2"})
+
+
+def _cell(k):
+    s, b, l = k
+    return str(s), str(b), str(int(float(l)))
+
+
+def _keys(obj):
+    """(system, basin, lead) keys from a DataFrame, a dict keyed by cells, or an iterable of cells."""
+    if hasattr(obj, "columns"):
+        return {_cell(k) for k in zip(obj["system"], obj["basin"], obj["lead"])}
+    return {_cell(k) for k in obj}
+
+
+def _report_lost(label, name, lost, known):
+    grouped = {}
+    for s, b, l in sorted(lost):
+        grouped.setdefault((s, b), []).append(l)
+    desc = "; ".join(f"{s} {b} L{','.join(v)}" for (s, b), v in grouped.items())
+    bad = sorted(k for k in lost if k[0] not in known)
+    print(f"  [join {'ERROR' if bad else 'warning'}] {label}: {len(lost)} cell(s) of "
+          f"'{name}' dropped: {desc}")
+    return bad
+
+
+def check_join(kept, sources, *, label, known=KNOWN_JOIN_EXCLUSIONS):
+    """Name every cell an inner join dropped; exit non-zero unless all drops are known exclusions.
+
+    kept    : the join result (DataFrame, dict keyed by cells, or iterable of cells).
+    sources : {input name: its cells} for every input of the join.
+    """
+    kept = _keys(kept)
+    bad = []
+    for name, src in sources.items():
+        lost = _keys(src) - kept
+        if lost:
+            bad += _report_lost(label, name, lost, known)
+    if bad:
+        raise SystemExit(f"[join ERROR] {label}: {len(bad)} dropped cell(s) are not the known "
+                         f"exclusion ({', '.join(sorted(known))}) -- stale or mismatched inputs")
+
+
+def check_coverage(needed, available, *, label, name, known=KNOWN_JOIN_EXCLUSIONS):
+    """Same contract for a lookup/left join: every needed cell must exist in `available`."""
+    lost = _keys(needed) - _keys(available)
+    if lost and _report_lost(label, name, lost, known):
+        raise SystemExit(f"[join ERROR] {label}: cells missing from '{name}' -- stale or "
+                         f"mismatched inputs")
+
+
 def is_robust(lo):
     """Single definition of a robust cell: the whole 95% CI lies above zero (``lo > 0``).
 
