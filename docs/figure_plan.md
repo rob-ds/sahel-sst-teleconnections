@@ -126,9 +126,10 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
   retira** (S16-budget ya da la atribución dinámica).
 - **S15** — **Réplica detrend de F6** (atribución interanual; `scripts/09_scatter_mechanism.py --layout
   synthesis --detrend` → `figS15_mechanism_synthesis_detrend`): mismo formato que F6, mecanismo combinado
-  sin tendencia. El enlace causal (panel a) **aguanta sin tendencia** y **MED refuerza** hacia el cluster
-  robusto (panel b: 13/45 robustas) → la cadena es **interanual**, no artefacto de baja frecuencia (tendencia
-  + decadal/AMV). **Condicionada: se queda solo si el cuerpo la menciona**; cita `(Fig S15)`.
+  sin tendencia, 45 celdas/cuenca. El enlace causal (panel a) **aguanta sin tendencia** (r = +0.689 sobre
+  las 120 celdas que pasan el gate) y **MED refuerza** hacia el cluster robusto (13/45 robustas) → la
+  cadena es **interanual**, no artefacto de baja frecuencia (tendencia + decadal/AMV). **Condicionada: se
+  queda solo si el cuerpo la menciona**; cita `(Fig S15)`.
 - **S16** — **Descomposición del moisture budget del sesgo de estado medio** (suplementaria de F7;
   `scripts/26_fig8supp_budget.py` → `figS16_budget_mech`): matriz 4 términos × 3 cuencas (added-variable
   plots; `mfc = termo + dinámico + transitorio`). **Resultado: la degradación es DINÁMICA** — la fila
@@ -145,14 +146,16 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
   `manuscript_brief.md` (punto de overconfidence de ATL).
 - **S18** — **Réplica detrend de F9** (robustez interanual del cierre; `scripts/30_fig9_rain_skill.py
   --detrend` → `figS18_rain_skill_detrend`): mismos dos paneles sobre datos detrendados (partición
-  `detrend-45`). El cierre fidelidad→skill es **robustamente interanual para PAC** (r parcial|ACC +0.72
-  [+0.42,+0.88]) y moderado para ATL (+0.29 [+0.05,+0.59]); al pool **se atenúa** (+0.22 [−0.09,+0.49],
-  IC cruza 0) y MED no es robusto (+0.09 [−0.38,+0.58]). **Encuadre sobrio deliberado:** se reporta la
-  atenuación, NO se interpreta. **Cautela (norma de todo el manuscrito):** sobre 1993–2016 el detrend
-  lineal quita baja frecuencia que **confunde tendencia con decadal/AMV** (no separables) → NO atribuir
-  a "tendencia forzada". La descomposición/atribución trend-vs-interanual es de un **companion paper (en
-  preparación, Paper 2)** que cita éste; el cuerpo hace forward-reference. *Solo se queda si el cuerpo la
-  menciona.* Cita `(Fig S18)` en `manuscript_brief.md`.
+  `detrend-45`). El cierre fidelidad→skill es **robustamente interanual para PAC** (r parcial|ACC +0.705
+  [+0.381, +0.875]); ATL (+0.180 [−0.099, +0.506]) y MED (+0.119 [−0.348, +0.581]) no son robustos (IC
+  cruza 0); al pool **se atenúa** (+0.169 [−0.120, +0.445], p = 0.051; pool-within +0.209 [−0.086,
+  +0.471]). 45 celdas/cuenca (regenerado 2026-09-14 tras corregir las claves ECCC de la cadena detrend;
+  antes 39/cuenca). **Encuadre sobrio deliberado:** se reporta la atenuación, NO se interpreta. **Cautela
+  (norma de todo el manuscrito):** sobre 1993–2016 el detrend lineal quita baja frecuencia que **confunde
+  tendencia con decadal/AMV** (no separables) → NO atribuir a "tendencia forzada". La
+  descomposición/atribución trend-vs-interanual es de un **companion paper (en preparación, Paper 2)**
+  que cita éste; el cuerpo hace forward-reference. *Solo se queda si el cuerpo la menciona.* Cita `(Fig
+  S18)` en `manuscript_brief.md`.
 
 > **CAUTELA "TREND" — norma de todo el manuscrito (2026-06-30).** Sobre **1993–2016 (24 años)** el detrend
 > lineal elimina baja frecuencia que **mezcla la tendencia de calentamiento con variabilidad decadal–
