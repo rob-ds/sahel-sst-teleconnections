@@ -85,3 +85,37 @@ def effective_sample_size(x: np.ndarray) -> float:
         return float(n)
     n_eff = n * (1.0 - r1) / (1.0 + r1)
     return float(np.clip(n_eff, 2.0, n))
+
+
+def partial_corr(x, y, z) -> float:
+    """Partial Pearson correlation r_xy.z over finite rows; NaN if fewer than 5 rows."""
+    x, y, z = (np.asarray(a, float) for a in (x, y, z))
+    ok = np.isfinite(x) & np.isfinite(y) & np.isfinite(z)
+    x, y, z = x[ok], y[ok], z[ok]
+    if len(x) < 5:
+        return np.nan
+    rxy = np.corrcoef(x, y)[0, 1]; rxz = np.corrcoef(x, z)[0, 1]; ryz = np.corrcoef(y, z)[0, 1]
+    den = np.sqrt((1 - rxz ** 2) * (1 - ryz ** 2))
+    return float((rxy - rxz * ryz) / den) if den > 0 else np.nan
+
+
+def cluster_bootstrap_ci(clusters, stat, *, n_boot: int = 1000, seed: int = 0,
+                         q=(2.5, 97.5)) -> tuple:
+    """Percentile CI of `stat` under a cluster bootstrap (clusters resampled with replacement).
+
+    clusters : one label per row (e.g. the system); all rows of a drawn cluster stay together.
+    stat     : callable(row_indices) -> float, evaluated on the concatenated rows of each draw.
+    Mirrors scripts/29_rain_skill_a2.py::cluster_bootstrap (sorted unique labels, one
+    default_rng(seed).choice per replicate, groups concatenated in draw order), so the CIs of
+    F7/S16 and F9 come from the same machinery.
+    """
+    labels = np.asarray(clusters)
+    uniq = np.array(sorted(set(labels.tolist())))
+    groups = {u: np.flatnonzero(labels == u) for u in uniq}
+    rng = np.random.default_rng(seed)
+    vals = np.full(n_boot, np.nan)
+    for it in range(n_boot):
+        pick = rng.choice(uniq, size=len(uniq), replace=True)
+        vals[it] = stat(np.concatenate([groups[u] for u in pick]))
+    v = vals[np.isfinite(vals)]
+    return tuple(float(np.nanpercentile(v, p)) for p in q) if len(v) else (np.nan, np.nan)

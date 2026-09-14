@@ -35,11 +35,15 @@ from matplotlib.lines import Line2D
 
 from sahelsst import config as C
 from sahelsst.analysis import mechanism as ME
+from sahelsst.core import stats as ST
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"PAC": "o", "ATL": "s", "MED": "^"}
 LSZ = {1: 130, 2: 80, 3: 45}
+N_BOOT, SEED = 1000, 0            # cluster bootstrap over systems, as scripts/29_rain_skill_a2.py
+TERM = {"b_mfc": "total", "b_mfc_thermo": "thermodynamic", "b_mfc_dyn": "dynamic",
+        "b_mfc_trans": "transient"}   # CSV names; the figure labels b_mfc_trans "non-linear (2nd order)"
 # filas = términos del budget del sesgo (total = termo + dinámico + transitorio)
 ROWS = [("b_mfc", "total\nδ(−∇·q̄V̄)"),
         ("b_mfc_thermo", "thermodynamic\n−∇·(V̄·δq̄)"),
@@ -71,6 +75,7 @@ def main() -> int:
     fcol, flab, (lo_k, hi_k) = FID[args.fidelity]
 
     rec = list(csv.DictReader(open(C.data_dir("interim", cfg) / "metrics" / "meanstate_bias.csv")))
+    stats = []
     nrow = len(ROWS)
     fig, axes = plt.subplots(nrow, 3, figsize=(14.5, 4.2 * nrow), sharey=True)
 
@@ -101,8 +106,15 @@ def main() -> int:
             xx = np.linspace(ex.min(), ex.max(), 50)
             ax.plot(xx, sl * xx + ic, color="0.3", lw=1.5, ls="--", zorder=2)
             pr = np.corrcoef(ex, ey)[0, 1]
+            A, X, Y = (np.asarray(v, float) for v in (acc, x, y))
+            lo, hi = ST.cluster_bootstrap_ci([r["system"] for r in sub],
+                                             lambda k: ST.partial_corr(X[k], Y[k], A[k]),
+                                             n_boot=N_BOOT, seed=SEED)
+            stats.append([TERM[tk], tk, b, len(sub), len({r["system"] for r in sub}), float(pr), lo, hi,
+                          float(sl)])
             # caja "partial r" a la esquina superior DERECHA; letra de panel en la sup-izq
-            ax.text(0.96, 0.95, f"partial r | ACC = {pr:+.2f}", transform=ax.transAxes,
+            ax.text(0.96, 0.95, f"partial r | ACC = {pr:+.2f}\n95% CI [{lo:+.2f}, {hi:+.2f}]",
+                    transform=ax.transAxes,
                     va="top", ha="right", fontsize=9, bbox=dict(boxstyle="round", fc="white",
                     ec=c, alpha=0.9))
             _plet(ax, "abcdefghijkl"[i * 3 + j])
@@ -113,6 +125,24 @@ def main() -> int:
                             ha="center", va="center", fontsize=10, fontweight="bold", color="0.2")
             if i == nrow - 1:
                 ax.set_xlabel("mean-state bias amplitude  (residual | ACC)", fontsize=9)
+
+    # pooled row per term (CSV only): residuals on ACC over all cells, clusters = systems
+    A = np.array([float(r["acc"]) for r in rec]); Y = np.array([float(r[fcol]) for r in rec])
+    ey = _resid(Y, A)
+    for tk, _ in ROWS:
+        X = np.array([float(r[tk]) for r in rec]); ex = _resid(X, A)
+        lo, hi = ST.cluster_bootstrap_ci([r["system"] for r in rec],
+                                         lambda k: ST.partial_corr(X[k], Y[k], A[k]), n_boot=N_BOOT, seed=SEED)
+        stats.append([TERM[tk], tk, "POOLED", len(rec), len({r["system"] for r in rec}),
+                      float(np.corrcoef(ex, ey)[0, 1]), lo, hi, float(np.polyfit(ex, ey, 1)[0])])
+    out_csv = (C.data_dir("interim", cfg) / "metrics" /
+               f"figS16_stats{'' if args.fidelity == 'mech' else '_' + args.fidelity}.csv")
+    with open(out_csv, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["term", "column", "basin", "n", "n_systems", "partial_r", "ci_lo", "ci_hi", "slope"])
+        for row in stats:
+            w.writerow([repr(float(v)) if isinstance(v, (float, np.floating)) else v for v in row])
+    print(f"OK -> {out_csv}")
 
     fig.text(0.045, 0.5, f"{flab}  (residual | ACC)", rotation=90, va="center", ha="center",
              fontsize=11)
