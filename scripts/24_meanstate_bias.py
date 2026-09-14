@@ -41,7 +41,8 @@ def _ms(proc, tag, var, lead):
     if tag == "era5":
         p = proc / "era5" / f"era5_{var}_850.nc"
     else:
-        p = proc / "c3s" / f"{tag}_{var}_850_lead{lead}.nc"
+        # NorCPM1 lives in its own processed/ subdirectory, as in the other loaders
+        p = proc / ("norcpm1" if tag == "norcpm1" else "c3s") / f"{tag}_{var}_850_lead{lead}.nc"
     return xr.open_dataset(p)[var].squeeze(drop=True)
 
 
@@ -120,7 +121,8 @@ def main() -> int:
         for lead in LEADS:
             try:
                 m = {v: _ms(proc, s, v, lead) for v in ("ubar", "vbar", "qbar")}
-            except FileNotFoundError:
+            except FileNotFoundError as exc:
+                print(f"  [warning] {s} L{lead}: mean-state file not found, cell skipped ({exc})")
                 continue
             m_mfc = _mfc_clim(m["ubar"], m["vbar"], m["qbar"])
             wind_bias_mag = (m["ubar"] - e["ubar"]), (m["vbar"] - e["vbar"])

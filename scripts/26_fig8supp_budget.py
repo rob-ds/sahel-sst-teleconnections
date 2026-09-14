@@ -144,6 +144,30 @@ def main() -> int:
             w.writerow([repr(float(v)) if isinstance(v, (float, np.floating)) else v for v in row])
     print(f"OK -> {out_csv}")
 
+    # leave-one-system-out sensitivity of every term's partial r | ACC (per basin and pooled)
+    full = {(s[1], s[2]): s[5] for s in stats}
+    loso = []
+    for tk, _ in ROWS:
+        for scope in BASINS + ("POOLED",):
+            sub = rec if scope == "POOLED" else [r for r in rec if r["basin"] == scope]
+            res = ST.leave_one_cluster_out([r["system"] for r in sub], [float(r[tk]) for r in sub],
+                                           [float(r[fcol]) for r in sub], [float(r["acc"]) for r in sub],
+                                           n_boot=N_BOOT, seed=SEED)
+            loso += [[TERM[tk], tk, scope, d, n, ns, r_, lo_, hi_, r_ - full[(tk, scope)]]
+                     for d, n, ns, r_, lo_, hi_ in res]
+    loso_csv = out_csv.with_name(out_csv.name.replace("figS16_stats", "figS16_loso"))
+    with open(loso_csv, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["term", "column", "basin", "dropped_system", "n", "n_systems", "partial_r",
+                    "ci_lo", "ci_hi", "delta_r"])
+        for row in loso:
+            w.writerow([repr(float(v)) if isinstance(v, (float, np.floating)) else v for v in row])
+    print(f"OK -> {loso_csv}")
+
+    # headroom on the shared y axis so the two-line partial-r box never covers the highest points
+    ylo, yhi = axes[0, 0].get_ylim()
+    axes[0, 0].set_ylim(ylo, yhi + 0.20 * (yhi - ylo))
+
     fig.text(0.045, 0.5, f"{flab}  (residual | ACC)", rotation=90, va="center", ha="center",
              fontsize=11)
     # leyenda compartida abajo, una fila, sin recuadro; ítems mejorados (filled/open como F6/F7)

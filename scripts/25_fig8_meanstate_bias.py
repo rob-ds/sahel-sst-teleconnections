@@ -156,6 +156,18 @@ def main() -> int:
            ["system", "basin", "lead", "acc", bcol, fcol, lo_k, hi_k, "robust", "x_resid", "y_resid"], points)
     _write(mdir / f"fig7_stats{tag}.csv",
            ["basin", "n", "n_systems", "partial_r", "ci_lo", "ci_hi", "slope"], stats)
+
+    # leave-one-system-out sensitivity of the partial r | ACC (per basin and pooled)
+    full = {s[0]: s[3] for s in stats}
+    loso = []
+    for scope in BASINS + ("POOLED",):
+        sub = rec if scope == "POOLED" else [r for r in rec if r["basin"] == scope]
+        res = ST.leave_one_cluster_out([r["system"] for r in sub], [float(r[bcol]) for r in sub],
+                                       [float(r[fcol]) for r in sub], [float(r["acc"]) for r in sub],
+                                       n_boot=N_BOOT, seed=SEED)
+        loso += [[scope, d, n, ns, r_, lo_, hi_, r_ - full[scope]] for d, n, ns, r_, lo_, hi_ in res]
+    _write(mdir / f"fig7_loso{tag}.csv",
+           ["basin", "dropped_system", "n", "n_systems", "partial_r", "ci_lo", "ci_hi", "delta_r"], loso)
     # leyenda COMPARTIDA fuera, una fila debajo de los tres paneles (sin recuadro), ítems mejorados
     handles = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
                 for l in (1, 2, 3)] +

@@ -119,3 +119,21 @@ def cluster_bootstrap_ci(clusters, stat, *, n_boot: int = 1000, seed: int = 0,
         vals[it] = stat(np.concatenate([groups[u] for u in pick]))
     v = vals[np.isfinite(vals)]
     return tuple(float(np.nanpercentile(v, p)) for p in q) if len(v) else (np.nan, np.nan)
+
+
+def leave_one_cluster_out(clusters, x, y, z, *, n_boot: int = 1000, seed: int = 0) -> list:
+    """Partial r_xy.z and its cluster-bootstrap CI recomputed with each cluster dropped in turn.
+
+    Returns [(dropped_label, n_rows, n_clusters, r, ci_lo, ci_hi), ...] in sorted label order.
+    The CI of each reduced sample uses `cluster_bootstrap_ci` with the same n_boot and seed.
+    """
+    labels = np.asarray(clusters)
+    x, y, z = (np.asarray(a, float) for a in (x, y, z))
+    out = []
+    for u in sorted(set(labels.tolist())):
+        keep = labels != u
+        xs, ys, zs, ls = x[keep], y[keep], z[keep], labels[keep]
+        lo, hi = cluster_bootstrap_ci(ls, lambda k: partial_corr(xs[k], ys[k], zs[k]),
+                                      n_boot=n_boot, seed=seed)
+        out.append((u, int(keep.sum()), len(set(ls.tolist())), partial_corr(xs, ys, zs), lo, hi))
+    return out
