@@ -175,6 +175,14 @@ def _synthesis(rows, figd, suffix, filt, mlabel, mtag):
     _draw_causal(axA, rows, mlabel, legend=False)         # leyenda compartida fuera
     axA.set_title("causal link: mechanism → footprint (95% CI)", fontsize=12)
     _plet(axA, "a")
+    # fit correlations over gate-passing cells, read from the dump written by `_dump` (not hard-coded)
+    stp = C.data_dir("interim", C.load_config()) / "metrics" / f"fig6_stats{mtag}{suffix}.csv"
+    rfit = {r["basin"]: float(r["value"]) for r in csv.DictReader(open(stp))
+            if r["panel"] == "a" and r["statistic"] == "fit_gate_r"}
+    axA.text(0.98, 0.03, "r (gate-passing): " + " · ".join(
+                 f"{'all' if b == 'ALL' else b} {rfit[b]:+.2f}" for b in ("ALL",) + BASINS),
+             transform=axA.transAxes, ha="right", va="bottom", fontsize=9.5, zorder=10,
+             bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="0.5", lw=0.6, alpha=0.92))
     _draw_coherence(axB, rows)
     axB.set_title("coherence: large-scale vs local", fontsize=12)
     _plet(axB, "b")
