@@ -75,6 +75,21 @@ def main() -> int:
                   label=f"30 skill x fidelity x metrics{sfx}")
     ME.check_coverage(df, boot, label=f"30 robustness lookup{sfx}",
                       name=f"mechanism_boot_combined{sfx}")
+
+    # dump: acc_a2 over the plotted cells, per basin and pooled (source of the numbers in the text)
+    stats = []
+    for b in BAS + ("POOLED",):
+        d = df if b == "POOLED" else df[df.basin == b]
+        lo, hi = d.loc[d.acc_a2.idxmin()], d.loc[d.acc_a2.idxmax()]
+        label = lambda r: f"{r.system} {r.basin} L{int(r.lead)}"  # noqa: E731
+        stats.append(dict(basin=b, n=len(d), n_systems=d.system.nunique(),
+                          mean_acc_a2=d.acc_a2.mean(), median_acc_a2=d.acc_a2.median(),
+                          min_acc_a2=lo.acc_a2, min_cell=label(lo),
+                          max_acc_a2=hi.acc_a2, max_cell=label(hi),
+                          n_acc_a2_gt_0=int((d.acc_a2 > 0).sum())))
+    stats_path = M / f"fig9_stats{sfx}.csv"
+    pd.DataFrame(stats).to_csv(stats_path, index=False, float_format="%.17g")
+    print(f"OK -> {stats_path}")
     prim = (pd.read_csv(M / "a2_skill_link.csv")
               .query(f"metric=='a2' and partition=='{part}'").set_index("scope"))
 
