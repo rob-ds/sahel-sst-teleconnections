@@ -34,6 +34,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 from sahelsst import config as C
+from sahelsst import systems as SY
 from sahelsst.analysis import screening as SC
 from sahelsst.preprocess import pipeline as P
 
@@ -68,6 +69,18 @@ def _dump(path, rows):
             w.writerow({k: repr(float(v)) if isinstance(v, (float, np.floating)) else v
                         for k, v in r.items()})
     print(f"OK -> {path}")
+
+
+def _span(values, pad=0.05):
+    """Axis limits covering every value, padded and rounded outwards to 0.1."""
+    v = [x for x in values if np.isfinite(x)]
+    return float(np.floor((min(v) - pad) * 10) / 10), float(np.ceil((max(v) + pad) * 10) / 10)
+
+
+def _cell_label(cell):
+    """'eccc_cansipsv2 MED L1' -> 'ECCC CanSIPSv2 MED L1' (Table 1 name)."""
+    system, *rest = cell.split(" ")
+    return " ".join([SY.display_name(system)] + rest)
 
 
 def _rpc(xm, ov):
@@ -216,7 +229,11 @@ def main() -> int:
                         median_shift=med(sub, "rpc_corr") - med(sub, "rpc"),
                         max_abs_diff=abs(big["rpc_corr"] - big["rpc"]), max_abs_diff_cell=cell(big),
                         n_cells_cross_rpc1=len(cross),
-                        cells_cross_rpc1="; ".join(cell(r) for r in cross)))
+                        n_cells_cross_rpc1_robust=int(sum((r["rpc_lo"] > 1) or (r["rpc_hi"] < 1)
+                                                          for r in cross)),
+                        cells_cross_rpc1="; ".join(cell(r) for r in cross),
+                        cells_cross_rpc1_ci="; ".join(f"[{r['rpc_lo']:.2f}, {r['rpc_hi']:.2f}]"
+                                                      for r in cross)))
     _dump(mdir / "figS17_stats.csv", s17)
 
     # ---- S16 (suplementaria de F8): descomposición ACC/PC + RPC corregido por ensemble finito ----
@@ -249,7 +266,8 @@ def main() -> int:
         axB.grid(True, color="0.88", lw=0.6); axB.set_axisbelow(True)
         axB.axhline(1, color="0.5", lw=1.0, ls=":", zorder=1)
         axB.axvline(1, color="0.5", lw=1.0, ls=":", zorder=1)
-        axB.plot([0.2, 1.6], [0.2, 1.6], ls="--", color="0.5", lw=1.1, zorder=1)
+        blo, bhi = _span([r[k] for r in rec for k in ("rpc", "rpc_corr")])   # every cell drawn
+        axB.plot([blo, bhi], [blo, bhi], ls="--", color="0.5", lw=1.1, zorder=1)
         for r in rec:
             c = COL[r["basin"]]
             axB.scatter(r["rpc"], r["rpc_corr"], marker=BMK[r["basin"]], s=LSZ[r["lead"]],
@@ -258,12 +276,31 @@ def main() -> int:
             sub = [r for r in rec if r["basin"] == b]
             axB.scatter(med2(sub, "rpc"), med2(sub, "rpc_corr"), marker=BMK[b], s=340,
                         facecolor=COL[b], edgecolors="0.25", linewidths=1.3, alpha=0.65, zorder=5)
-        axB.text(0.97, 0.06, "correction negligible (high SST-index S/N):\nbasin medians move ≤ 0.04, "
-                 "no cell crosses RPC = 1\n→ ATL overconfidence is NOT a finite-ensemble artefact",
-                 transform=axB.transAxes, ha="right", va="bottom", fontsize=8.5, color="0.2")
+        # annotation built from figS17_stats.csv written above (no hard-coded numbers)
+        st = {r["basin"]: r for r in csv.DictReader(open(mdir / "figS17_stats.csv"))}
+        pool = st["POOLED"]
+        shift = max(abs(float(st[b]["median_shift"])) for b in BASINS if b in st)
+        lines = ["ensemble-size correction (RPC_corr − RPC):",
+                 f"basin medians move ≤ {shift:.2f}",
+                 f"largest cell change {float(pool['max_abs_diff']):.2f} "
+                 f"({_cell_label(pool['max_abs_diff_cell'])})"]
+        ncross, nrob = int(pool["n_cells_cross_rpc1"]), int(pool["n_cells_cross_rpc1_robust"])
+        if ncross == 0:
+            lines.append("no cell crosses RPC = 1")
+        else:
+            cells = ", ".join(_cell_label(c) for c in pool["cells_cross_rpc1"].split("; "))
+            lines.append(f"{ncross} cell{' crosses' if ncross == 1 else 's cross'} RPC = 1: {cells}")
+            rob = "robust" if nrob == ncross else ("not robust" if nrob == 0 else f"{nrob} robust")
+            lines.append(f"({rob}; RPC 95% CI {pool['cells_cross_rpc1_ci']})")
+        print("  S17(b) annotation:", " | ".join(lines))
+        # short lines keep the block in the empty lower-right half-plane (all points lie on the 1:1);
+        # the white box only hides grid lines there, never a point
+        axB.text(0.97, 0.04, "\n".join(lines), transform=axB.transAxes, ha="right", va="bottom",
+                 fontsize=8.5, color="0.2", zorder=6,
+                 bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="0.7", lw=0.6, alpha=0.92))
         axB.set_xlabel("RPC (raw)", fontsize=12)
         axB.set_ylabel("RPC (ensemble-size corrected)", fontsize=12)
-        axB.set_xlim(0.2, 1.6); axB.set_ylim(0.2, 1.6)
+        axB.set_xlim(blo, bhi); axB.set_ylim(blo, bhi)
         axB.tick_params(labelsize=11); _plet(axB, "b")
         leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=9, label=b) for b in BASINS] +
                [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]) * 0.7,
@@ -315,7 +352,9 @@ def main() -> int:
                   fontsize=13)
     ax.tick_params(labelsize=12)
     ax.set_xlim(left=0.0)                            # sin hueco blanco bajo σ-ratio=0
-    ax.set_ylim(0.2, 1.4)
+    ylim = _span([r["rpc"] for r in rec] + [bstat[b][k] for b in BASINS for k in (0, 1)])
+    ax.set_ylim(*ylim)                               # every cell drawn; right box plot shares this axis
+    print(f"  F8 RPC axis: {ylim}")
 
     # box-plots marginales por cuenca: caja=IQR, bigotes 5–95 (dispersión muestral, complementa la cruz)
     def _box(axm, data, vert):
