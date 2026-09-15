@@ -59,6 +59,17 @@ def _plet(ax, letter):
             bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
 
 
+def _dump(path, rows):
+    """CSV dump of a list of dicts; floats written with full precision."""
+    with open(path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: repr(float(v)) if isinstance(v, (float, np.floating)) else v
+                        for k, v in r.items()})
+    print(f"OK -> {path}")
+
+
 def _rpc(xm, ov):
     """RPC, ACC, PC, σ-ratio de un bloque (member, year) vs obs (year).
 
@@ -95,15 +106,18 @@ def main() -> int:
 
     rec = []; blocks = {b: [] for b in BASINS}   # blocks: (xm, ov) por cuenca para bootstrap común
     for s in systems:
-        p = proc / "c3s" / f"{s}_sst_idx_members.nc"
+        # NorCPM1 lives in its own processed/ subdirectory, as in the other loaders
+        p = proc / ("norcpm1" if s == "norcpm1" else "c3s") / f"{s}_sst_idx_members.nc"
         if not p.exists():
+            print(f"  [warning] {s}: member-index file not found, system skipped ({p})")
             continue
         da = xr.open_dataset(p)["sst_index"]
         for b in BASINS:
             if REGION[b] not in da["region"].values:
                 continue
             for ld in LEADS:
-                x = da.sel(region=REGION[b], lead=ld)
+                # explicit (member, year): NorCPM1 stores (year, member), C3S (member, year)
+                x = da.sel(region=REGION[b], lead=ld).transpose("member", "year")
                 o = obs[b]
                 yrs = np.intersect1d(x["year"].values, o["year"].values)
                 if len(yrs) < 8:
@@ -134,8 +148,9 @@ def main() -> int:
     # IC de la MEDIANA de cuenca con remuestreo de años COMPARTIDO (periodo común 24 años),
     # en AMBOS ejes: RPC (calibración) y σ-ratio (amplitud) → cruz 2-D en la figura
     bstat = {}
-    for b in BASINS:
-        cells = [(xm, ov) for xm, ov, yrs in blocks[b] if len(yrs) == 24]
+    for b in BASINS + ("POOLED",):
+        pool = [c for bb in BASINS for c in blocks[bb]] if b == "POOLED" else blocks[b]
+        cells = [(xm, ov) for xm, ov, yrs in pool if len(yrs) == 24]
         rng = np.random.default_rng(0); meds = []; smeds = []
         for _ in range(NBOOT):
             idx = rng.integers(0, 24, 24)
@@ -163,6 +178,46 @@ def main() -> int:
     print("\n* IC95 por celda entero >1 (under) o <1 (over).  Lectura: ATL overconfident ROBUSTO "
           "(amplitud OK, señal que no verifica = fallo de fidelidad); MED RPC≈1 con σ-ratio bajo "
           "(amplitud calibrable, teleconexión real amortiguada); PAC calibrado.")
+
+    # ---- dumps (source of the numbers in the text); refreshed by both the main and the --supp run ----
+    mdir = C.data_dir("interim", cfg) / "metrics"
+    cell = lambda r: f"{r['system']} {r['basin']} L{r['lead']}"  # noqa: E731
+    f8 = []
+    for b in BASINS + ("POOLED",):
+        sub = rec if b == "POOLED" else [r for r in rec if r["basin"] == b]
+        if not sub:
+            continue
+        rlo, rhi, slo, shi = bstat.get(b, (float("nan"),) * 4)
+        row = dict(basin=b, n=len(sub), n_systems=len({r["system"] for r in sub}),
+                   median_acc=med(sub, "acc"), median_pc=med(sub, "pc"), median_rpc=med(sub, "rpc"),
+                   median_sigma_ratio=med(sub, "sigma_ratio"),
+                   rpc_median_ci_lo=rlo, rpc_median_ci_hi=rhi,
+                   sigma_median_ci_lo=slo, sigma_median_ci_hi=shi,
+                   n_rpc_lo_gt_1=int(sum(r["rpc_lo"] > 1 for r in sub)),     # robustly underconfident
+                   n_rpc_hi_lt_1=int(sum(r["rpc_hi"] < 1 for r in sub)),     # robustly overconfident
+                   n_sigma_lt_0p8=int(sum(r["sigma_ratio"] < 0.8 for r in sub)),
+                   n_sigma_gt_1p2=int(sum(r["sigma_ratio"] > 1.2 for r in sub)))
+        for k, short in (("sigma_ratio", "sigma"), ("rpc", "rpc")):
+            lo_r, hi_r = min(sub, key=lambda r: r[k]), max(sub, key=lambda r: r[k])
+            row.update({f"{short}_min": lo_r[k], f"{short}_min_cell": cell(lo_r),
+                        f"{short}_max": hi_r[k], f"{short}_max_cell": cell(hi_r)})
+        f8.append(row)
+    _dump(mdir / "fig8_stats.csv", f8)
+
+    s17 = []
+    for b in BASINS + ("POOLED",):
+        sub = [r for r in rec if (b == "POOLED" or r["basin"] == b) and np.isfinite(r["rpc_corr"])]
+        if not sub:
+            continue
+        big = max(sub, key=lambda r: abs(r["rpc_corr"] - r["rpc"]))
+        cross = [r for r in sub if (r["rpc"] > 1) != (r["rpc_corr"] > 1)]
+        s17.append(dict(basin=b, n=len(sub), median_rpc=med(sub, "rpc"),
+                        median_rpc_corr=med(sub, "rpc_corr"),
+                        median_shift=med(sub, "rpc_corr") - med(sub, "rpc"),
+                        max_abs_diff=abs(big["rpc_corr"] - big["rpc"]), max_abs_diff_cell=cell(big),
+                        n_cells_cross_rpc1=len(cross),
+                        cells_cross_rpc1="; ".join(cell(r) for r in cross)))
+    _dump(mdir / "figS17_stats.csv", s17)
 
     # ---- S16 (suplementaria de F8): descomposición ACC/PC + RPC corregido por ensemble finito ----
     if args.supp:
