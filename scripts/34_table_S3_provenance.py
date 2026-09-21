@@ -27,7 +27,10 @@ def main() -> int:
     by: dict[str, list] = {}
     for v in prov.values():
         by.setdefault(v.get("source", "?"), []).append(v)
-    g = by["gpcc"][0]
+    # GPCC: the manifest also lists the 1921-1980 decades, downloaded for the sliding-window
+    # side experiment. This table describes the MANUSCRIPT pipeline, so pick the decade the
+    # manuscript period sits in; picking [0] would make the access date drift with the manifest.
+    g = next(v for v in by["gpcc"] if "1981_1990" in v["url"])
     o = by["oisst"][0]
 
     rows = [

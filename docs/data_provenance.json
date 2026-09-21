@@ -1,4 +1,64 @@
 {
+  "full_data_monthly_v2022_1921_1930_10.nc.gz": {
+    "access_date": "2026-09-21",
+    "bytes": 23535234,
+    "doi": "10.5676/DWD_GPCC/FD_M_V2022_100",
+    "sha256": "6cdb8d94b3b495f9a2671b236e49c5bab72823e7f71bca485c082a987cd75937",
+    "source": "gpcc",
+    "url": "https://opendata.dwd.de/climate_environment/GPCC/full_data_monthly_v2022/10/full_data_monthly_v2022_1921_1930_10.nc.gz",
+    "usable_file": "full_data_monthly_v2022_1921_1930_10.nc",
+    "version": "GPCC Full Data Monthly v2022 1.0deg"
+  },
+  "full_data_monthly_v2022_1931_1940_10.nc.gz": {
+    "access_date": "2026-09-21",
+    "bytes": 23361472,
+    "doi": "10.5676/DWD_GPCC/FD_M_V2022_100",
+    "sha256": "90d3b6edd168bc7f132fa6a2f13ef798005d569b1c77fd6a9bd70827924da90a",
+    "source": "gpcc",
+    "url": "https://opendata.dwd.de/climate_environment/GPCC/full_data_monthly_v2022/10/full_data_monthly_v2022_1931_1940_10.nc.gz",
+    "usable_file": "full_data_monthly_v2022_1931_1940_10.nc",
+    "version": "GPCC Full Data Monthly v2022 1.0deg"
+  },
+  "full_data_monthly_v2022_1941_1950_10.nc.gz": {
+    "access_date": "2026-09-21",
+    "bytes": 22999115,
+    "doi": "10.5676/DWD_GPCC/FD_M_V2022_100",
+    "sha256": "88378a166b1f3fd2bcaa86c7c8de37d941b1384e1a295112d2897c16642f793e",
+    "source": "gpcc",
+    "url": "https://opendata.dwd.de/climate_environment/GPCC/full_data_monthly_v2022/10/full_data_monthly_v2022_1941_1950_10.nc.gz",
+    "usable_file": "full_data_monthly_v2022_1941_1950_10.nc",
+    "version": "GPCC Full Data Monthly v2022 1.0deg"
+  },
+  "full_data_monthly_v2022_1951_1960_10.nc.gz": {
+    "access_date": "2026-09-21",
+    "bytes": 22193297,
+    "doi": "10.5676/DWD_GPCC/FD_M_V2022_100",
+    "sha256": "84a35fccd9d16e6efc0b5a5d3cda6f3c1c1208601bf72b059d04bacc8ff7d8d0",
+    "source": "gpcc",
+    "url": "https://opendata.dwd.de/climate_environment/GPCC/full_data_monthly_v2022/10/full_data_monthly_v2022_1951_1960_10.nc.gz",
+    "usable_file": "full_data_monthly_v2022_1951_1960_10.nc",
+    "version": "GPCC Full Data Monthly v2022 1.0deg"
+  },
+  "full_data_monthly_v2022_1961_1970_10.nc.gz": {
+    "access_date": "2026-09-21",
+    "bytes": 21675676,
+    "doi": "10.5676/DWD_GPCC/FD_M_V2022_100",
+    "sha256": "95a36c88f0e6c8c631613cb9a7f8a480c467c22bb1cb33e8440cdd4340ca0e9c",
+    "source": "gpcc",
+    "url": "https://opendata.dwd.de/climate_environment/GPCC/full_data_monthly_v2022/10/full_data_monthly_v2022_1961_1970_10.nc.gz",
+    "usable_file": "full_data_monthly_v2022_1961_1970_10.nc",
+    "version": "GPCC Full Data Monthly v2022 1.0deg"
+  },
+  "full_data_monthly_v2022_1971_1980_10.nc.gz": {
+    "access_date": "2026-09-21",
+    "bytes": 21674913,
+    "doi": "10.5676/DWD_GPCC/FD_M_V2022_100",
+    "sha256": "3aeb12473c7abb3bba85487ae6841a2553445483e5ce6c846d97a747f553647f",
+    "source": "gpcc",
+    "url": "https://opendata.dwd.de/climate_environment/GPCC/full_data_monthly_v2022/10/full_data_monthly_v2022_1971_1980_10.nc.gz",
+    "usable_file": "full_data_monthly_v2022_1971_1980_10.nc",
+    "version": "GPCC Full Data Monthly v2022 1.0deg"
+  },
   "full_data_monthly_v2022_1981_1990_10.nc.gz": {
     "access_date": "2026-06-15",
     "bytes": 21548109,
