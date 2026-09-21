@@ -100,16 +100,25 @@ def partial_corr(x, y, z) -> float:
 
 
 def cluster_bootstrap_ci(clusters, stat, *, n_boot: int = 1000, seed: int = 0,
-                         q=(2.5, 97.5)) -> tuple:
+                         q=(2.5, 97.5), cluster_key=None) -> tuple:
     """Percentile CI of `stat` under a cluster bootstrap (clusters resampled with replacement).
 
-    clusters : one label per row (e.g. the system); all rows of a drawn cluster stay together.
-    stat     : callable(row_indices) -> float, evaluated on the concatenated rows of each draw.
+    clusters    : one label per row (e.g. the system); all rows of a drawn cluster stay together.
+    stat        : callable(row_indices) -> float, evaluated on the concatenated rows of each draw.
+    cluster_key : optional callable mapping each label to the label actually resampled, so the
+                  resampled unit can be coarsened without changing the caller. ``None`` (the
+                  default) resamples the labels as given -- i.e. by system, bit-identical to
+                  before. ``systems.centre`` resamples by producing centre, which keeps two
+                  versions of the same centre together (robustness check: they share code and
+                  therefore share biases, so they are not independent draws).
+
     Mirrors scripts/29_rain_skill_a2.py::cluster_bootstrap (sorted unique labels, one
     default_rng(seed).choice per replicate, groups concatenated in draw order), so the CIs of
     F7/S16 and F9 come from the same machinery.
     """
     labels = np.asarray(clusters)
+    if cluster_key is not None:
+        labels = np.array([cluster_key(v) for v in labels.tolist()])
     uniq = np.array(sorted(set(labels.tolist())))
     groups = {u: np.flatnonzero(labels == u) for u in uniq}
     rng = np.random.default_rng(seed)
@@ -121,13 +130,18 @@ def cluster_bootstrap_ci(clusters, stat, *, n_boot: int = 1000, seed: int = 0,
     return tuple(float(np.nanpercentile(v, p)) for p in q) if len(v) else (np.nan, np.nan)
 
 
-def leave_one_cluster_out(clusters, x, y, z, *, n_boot: int = 1000, seed: int = 0) -> list:
+def leave_one_cluster_out(clusters, x, y, z, *, n_boot: int = 1000, seed: int = 0,
+                          cluster_key=None) -> list:
     """Partial r_xy.z and its cluster-bootstrap CI recomputed with each cluster dropped in turn.
 
     Returns [(dropped_label, n_rows, n_clusters, r, ci_lo, ci_hi), ...] in sorted label order.
     The CI of each reduced sample uses `cluster_bootstrap_ci` with the same n_boot and seed.
+    `cluster_key` coarsens the resampled unit exactly as in `cluster_bootstrap_ci`; ``None``
+    (the default) leaves the labels as given.
     """
     labels = np.asarray(clusters)
+    if cluster_key is not None:
+        labels = np.array([cluster_key(v) for v in labels.tolist()])
     x, y, z = (np.asarray(a, float) for a in (x, y, z))
     out = []
     for u in sorted(set(labels.tolist())):

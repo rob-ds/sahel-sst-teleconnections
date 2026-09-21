@@ -162,10 +162,17 @@ def _stats_on(d, within=False):
                 sst_g_fid=_pcorr(dd.acc_index, dd.skill, dd.fidelity))
 
 
-def cluster_bootstrap(d, within=False, n_boot=N_BOOT, seed=SEED):
-    """IC95 por cluster-bootstrap sobre SISTEMAS (mantiene juntas las celdas de cada sistema)."""
-    systems = np.array(sorted(d.system.unique()))
-    groups = {s: d[d.system == s] for s in systems}
+def cluster_bootstrap(d, within=False, n_boot=N_BOOT, seed=SEED, cluster_key=None):
+    """IC95 por cluster-bootstrap sobre SISTEMAS (mantiene juntas las celdas de cada sistema).
+
+    `cluster_key` (callable sistema -> etiqueta) permite ENGROSAR la unidad remuestreada sin
+    tocar a quien llama; None (por defecto) remuestrea por sistema, bit a bit como antes.
+    `sahelsst.systems.centre` remuestrea por CENTRO (chequeo de robustez: dos versiones del
+    mismo centro comparten código y sesgos, no son extracciones independientes).
+    """
+    lab = d.system if cluster_key is None else d.system.map(cluster_key)
+    systems = np.array(sorted(lab.unique()))
+    groups = {s: d[(lab == s).values] for s in systems}
     rng = np.random.default_rng(seed)
     keys = ("r_part", "fid_g_sst", "sst_g_fid")
     acc = {k: np.full(n_boot, np.nan) for k in keys}

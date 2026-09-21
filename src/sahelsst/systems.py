@@ -36,6 +36,34 @@ DISPLAY_NAMES: dict[str, str] = {
 # orden canónico de filas/leyendas (= orden de inserción del dict de arriba)
 TABLE1_ORDER: tuple[str, ...] = tuple(DISPLAY_NAMES)
 
+# Internal key -> producing CENTRE. Two versions of the same centre (ECMWF SEAS5 / SEAS5.1,
+# DWD GCFS2.1 / 2.2, ...) share code and therefore share biases, so a resampling that treats
+# them as independent units overstates the independent information. This is the single source
+# of truth for the centre-level cluster bootstrap (`core.stats.cluster_bootstrap_ci`).
+CENTRES: dict[str, str] = {
+    "ecmwf_s51": "ECMWF",
+    "ecmwf_s5": "ECMWF",
+    "ukmo_s604": "UKMO",
+    "meteo_france_s9": "Meteo-France",
+    "meteo_france_s8": "Meteo-France",
+    "dwd_s22": "DWD",
+    "dwd_s21": "DWD",
+    "cmcc_s4": "CMCC",
+    "cmcc_s35": "CMCC",
+    "jma_s4": "JMA",
+    "jma_s3": "JMA",
+    "eccc_cansipsv3": "ECCC",
+    "eccc_cansipsv2": "ECCC",
+    "ncep_s2": "NCEP",
+    "bom_s2": "BoM",
+    "norcpm1": "BCCR",
+}
+
+
+def centre(system: str) -> str:
+    """Producing centre of a system; unknown keys are returned unchanged (own cluster)."""
+    return CENTRES.get(system, system)
+
 
 def display_name(system: str) -> str:
     """Nombre de Tabla 1 del sistema; si la clave es desconocida, la devuelve tal cual."""
