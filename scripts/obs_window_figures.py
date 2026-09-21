@@ -1,17 +1,18 @@
 #!/usr/bin/env python
-"""Diagnostic figures of the sliding-observed-window experiment (see `36_obs_window_similarity.py`).
+"""Figures S19 and S20 of the sliding-observed-window experiment (see `obs_window_similarity.py`).
 
-Two figures, both written to `figures/diagnostic/` and named by content (they are not
-manuscript figures and carry no figure number):
+Both are written to `figures/diagnostic/`, named by manuscript number; the number lives only
+in the PNG filename and in the caption, never inside the image:
 
-  footprint_similarity_sliding.png -- per basin, the median rainfall-footprint similarity
-      of the system x lead cells against each observed window, with the 10th-90th percentile
-      band across cells, the SST-map similarity as a second line, the observed rUZ of the
-      window and the GPCC gauge density on secondary axes, and the two fixed windows shaded.
+  figS19_footprint_similarity_sliding.png -- per basin, the median rainfall-footprint
+      similarity of the system x lead cells against each observed window, with the
+      10th-90th percentile band across cells, the SST-map similarity as a second line, the
+      observed rUZ of the window and the GPCC gauge density on secondary axes, and the two
+      fixed windows shaded.
 
-  atl_mode_windows_maps.png -- the observed ATL homogeneous SST map and rainfall footprint
-      for 1942-1987 and for 1993-2016, next to the multi-model composite at lead 1, on
-      common colour scales.
+  figS20_atl_mode_windows_maps.png -- the observed ATL homogeneous SST map and rainfall
+      footprint for 1942-1987 and for 1993-2016, next to the multi-model composite at
+      lead 1, on common colour scales.
 """
 from __future__ import annotations
 
@@ -146,8 +147,7 @@ def figure_sliding(cfg, rows, out_path):
 # --------------------------------------------------------------------------- #
 def figure_atl_maps(cfg, fields, sysmaps, args, out_path):
     """Observed ATL mode of 1942-1987 and 1993-2016 next to the lead-1 system composite."""
-    from importlib import import_module
-    mod = import_module("36_obs_window_similarity")
+    import obs_window_similarity as mod
 
     obs = {}
     for y0, y1 in MAP_WINDOWS:
@@ -217,5 +217,5 @@ def make_figures(cfg, fields, sysmaps, args) -> None:
     out_dir = C.data_dir("figures", cfg) / "diagnostic"
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = _read_windows(cfg)
-    figure_sliding(cfg, rows, out_dir / "footprint_similarity_sliding.png")
-    figure_atl_maps(cfg, fields, sysmaps, args, out_dir / "atl_mode_windows_maps.png")
+    figure_sliding(cfg, rows, out_dir / "figS19_footprint_similarity_sliding.png")
+    figure_atl_maps(cfg, fields, sysmaps, args, out_dir / "figS20_atl_mode_windows_maps.png")

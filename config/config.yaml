@@ -152,9 +152,10 @@ observations:
       base_url: "https://opendata.dwd.de/climate_environment/GPCC/full_data_monthly_v2022/10/"
       gunzip: true
       files:
-        # Decades 1921-1980 added 2026-09-21 for the sliding-window experiment (observed modes
-        # back to 1921). Same product/version/grid as the 1981-2020 decades, so they concatenate
-        # without any version break. Not used by the manuscript pipeline, which stays on 1993-2016.
+        # Decades 1921-1980 added 2026-09-21 for the sliding-window observed reference (observed
+        # modes back to 1921; Section 4.4, Figs. S19-S20). Same product/version/grid as the
+        # 1981-2020 decades, so they concatenate without any version break. Read only by
+        # `scripts/obs_window_similarity.py`; the rest of the pipeline stays on 1993-2016.
         - full_data_monthly_v2022_1921_1930_10.nc.gz
         - full_data_monthly_v2022_1931_1940_10.nc.gz
         - full_data_monthly_v2022_1941_1950_10.nc.gz

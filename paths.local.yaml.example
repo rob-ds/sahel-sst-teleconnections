@@ -23,6 +23,7 @@ processed: "/ruta/a/disco/datos-procesados"
 # que contiene monthly/{netcdf,netcdf_derived}. Déjalo vacío si no usas NorCPM1.
 norcpm1_raw: "/ruta/a/NorCPM_NorESM1_ME"
 
-# Long SST product (HadISST1 monthly, 1deg) for the sliding-window side experiment
-# (scripts/36_obs_window_similarity.py). Optional: the manuscript pipeline does not need it.
+# Long SST product (HadISST1 monthly, 1deg) for the sliding-window observed reference
+# (scripts/obs_window_similarity.py). Needed to regenerate Figs. S19-S20; the rest of the
+# pipeline does not use it.
 hadisst_raw: "/path/to/HadISST_sst.nc"

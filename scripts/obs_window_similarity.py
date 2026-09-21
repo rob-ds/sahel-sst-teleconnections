@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 """Do the systems' Sahel footprints look like the observed mode of EARLIER decades?
 
-Exploratory side experiment, outside the manuscript. The systems stay exactly as the
-manuscript computed them (footprint and homogeneous SST map regressed on each system's own
-mode-1 U, 1993-2016 reforecasts, read from `data/interim/mca/`); only the OBSERVED
-reference changes. The observed mode is recomputed with the manuscript's own decomposition
+Backs Section 4.4 and Figs. S19-S20. The systems stay exactly as the rest of the pipeline
+computed them (footprint and homogeneous SST map regressed on each system's own mode-1 U,
+1993-2016 reforecasts, read from `data/interim/mca/`); only the OBSERVED reference changes.
+The observed mode is recomputed with the manuscript's own decomposition
 (`analysis.obs_windows.observed_mode`) over sliding 24-year windows from 1921 on, using
 HadISST1 for SST and the full GPCC Full Data Monthly v2022 record for rainfall.
 
@@ -16,11 +16,11 @@ Stages:
               maps -> footprint_similarity_fixed.csv
   diagnostics -- sign of the observed footprint over Guinea/Sahel and shape of the observed
               ATL SST mode -> obs_window_mode_diagnostics.csv
-  figures  -- footprint_similarity_sliding.png and atl_mode_windows_maps.png
+  figures  -- figS19_footprint_similarity_sliding.png and figS20_atl_mode_windows_maps.png
 
 Usage:
-    python scripts/36_obs_window_similarity.py --stage control
-    python scripts/36_obs_window_similarity.py --stage all
+    python scripts/obs_window_similarity.py --stage control
+    python scripts/obs_window_similarity.py --stage all
 """
 from __future__ import annotations
 
