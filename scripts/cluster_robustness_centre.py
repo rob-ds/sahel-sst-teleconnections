@@ -137,8 +137,8 @@ def fig9_table(cfg):
     met, fid = mod.load_link_table(cfg, False)
     a2 = pd.read_csv(base / "acc_a2.csv")
     # Same merge as 29_rain_skill_a2.analyse for the `primary-45` partition: a left join, so
-    # cells without a fidelity (NCEP has no q850) stay as rows and are dropped later by
-    # _stats_on. They keep their own bootstrap cluster, exactly as in the published CIs.
+    # cells without a fidelity (NCEP has no q850) come through as NaN rows. Both the statistic
+    # and the bootstrap drop them via `complete_cases`, so they form no cluster.
     d0 = (a2.rename(columns={"acc_a2": "skill"})
           .merge(met, on=["system", "basin", "lead"], how="left")
           .merge(fid, on=["system", "basin", "lead"], how="left"))
@@ -159,12 +159,13 @@ def fig9_table(cfg):
                 figure="F9", term=term.replace("fid_g_sst", "fid|sst").replace("sst_g_fid",
                                                                                "sst|fid"),
                 basin=scope, n_cells=int(st["n"]),
-                n_clusters=d.system.map(SY.centre).nunique(),
+                n_clusters=mod.complete_cases(d).system.map(SY.centre).nunique(),
                 partial_r=float(pub[term]),
                 ci_lo_system=lo_s, ci_hi_system=hi_s, ci_lo_centre=lo_c, ci_hi_centre=hi_c,
                 excludes_zero_system=_excludes_zero(lo_s, hi_s),
                 excludes_zero_centre=_excludes_zero(lo_c, hi_c),
-                _n_systems=int(d.system.nunique()), _r_recomputed=float(st[term]),
+                _n_systems=int(mod.complete_cases(d).system.nunique()),
+                _r_recomputed=float(st[term]),
                 _ci_published=(float(pub[f"{term}_lo"]), float(pub[f"{term}_hi"])),
             ))
     return rows
@@ -182,13 +183,8 @@ def main() -> int:
           f"{sorted({SY.centre(s) for s in bias_systems})}")
 
     f9_rows = fig9_table(cfg)
-    n_sys9 = f9_rows[0]["_n_systems"]
-    n_cen9 = f9_rows[0]["n_clusters"]
-    print(f"  F9 (primary-45): {f9_rows[0]['n_cells']} cells from {n_sys9 - 1} systems, but the "
-          f"bootstrap resamples {n_sys9} system clusters -> {n_cen9} centres")
-    print("     (NCEP CFSv2 has no q850, so it carries no fidelity; its rows are dropped by "
-          "the statistic\n      yet still form a cluster. That is how the published CIs were "
-          "built, so it is kept here.)")
+    print(f"  F9 (primary-45): {f9_rows[0]['n_cells']} cells from "
+          f"{f9_rows[0]['_n_systems']} systems -> {f9_rows[0]['n_clusters']} centres")
 
     f7_rows = bias_table(cfg, "F7", [("total", "b_mfc")],
                          read_published_bias(cfg, "fig7_stats.csv", has_term=False))

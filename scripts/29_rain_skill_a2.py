@@ -145,9 +145,25 @@ def _p_partial(r, n):
     return float(2 * stats.t.sf(abs(t), n - 3))
 
 
+# columnas que el estadístico necesita: una fila sin las tres NO entra en ningún cálculo
+STAT_COLS = ["fidelity", "skill", "acc_index"]
+
+
+def complete_cases(d):
+    """Filas que REALMENTE entran en el estadístico (las tres columnas presentes).
+
+    Único sitio donde se define ese filtro: `_stats_on` lo aplica para calcular, y
+    `cluster_bootstrap` para construir la lista de clusters, de modo que la población
+    remuestreada es exactamente la población analizada. Sin esto, un sistema sin fidelity
+    (NCEP: no tiene q850) formaría un cluster fantasma que aporta 0 filas al estadístico
+    pero sí consume una de las extracciones del bootstrap, ensanchando el IC.
+    """
+    return d.dropna(subset=STAT_COLS)
+
+
 def _stats_on(d, within=False):
     """Dict de estadísticos sobre un dataframe `d` (cols fidelity, skill, acc_index)."""
-    dd = d.dropna(subset=["fidelity", "skill", "acc_index"]).copy()
+    dd = complete_cases(d).copy()
     if within:
         for c in ("fidelity", "skill", "acc_index"):
             dd[c] = dd[c] - dd.groupby("basin")[c].transform("mean")
@@ -165,11 +181,16 @@ def _stats_on(d, within=False):
 def cluster_bootstrap(d, within=False, n_boot=N_BOOT, seed=SEED, cluster_key=None):
     """IC95 por cluster-bootstrap sobre SISTEMAS (mantiene juntas las celdas de cada sistema).
 
+    Los clusters salen de `complete_cases(d)`: solo se remuestrean los sistemas que aportan
+    filas al estadístico (ver esa función). El estimador puntual no cambia — `_stats_on` ya
+    descartaba esas filas —; solo el IC, que deja de perder extracciones en un cluster vacío.
+
     `cluster_key` (callable sistema -> etiqueta) permite ENGROSAR la unidad remuestreada sin
-    tocar a quien llama; None (por defecto) remuestrea por sistema, bit a bit como antes.
+    tocar a quien llama; None (por defecto) remuestrea por sistema.
     `sahelsst.systems.centre` remuestrea por CENTRO (chequeo de robustez: dos versiones del
     mismo centro comparten código y sesgos, no son extracciones independientes).
     """
+    d = complete_cases(d)
     lab = d.system if cluster_key is None else d.system.map(cluster_key)
     systems = np.array(sorted(lab.unique()))
     groups = {s: d[(lab == s).values] for s in systems}
@@ -205,8 +226,13 @@ def analyse(df_skill, met, fid, skillcol, label, partitions, tag=""):
             d = dpart if scope in ("POOLED", "POOLED-w") else dpart[dpart.basin == scope]
             st = _stats_on(d, within=within)
             ci = cluster_bootstrap(d, within=within)
+            n_clusters = complete_cases(d).system.nunique()
+            if st["n"] == 45:          # partición de 45 celdas = 15 sistemas x 3 leads
+                assert n_clusters == 15, (
+                    f"{label}/{part_name}/{scope}: {n_clusters} clusters for 45 cells")
             recs.append(dict(
                 metric=label, partition=part_name, scope=scope, n=st["n"],
+                n_clusters=n_clusters,
                 r_raw=st["r_raw"], r_part=st["r_part"], p_part=_p_partial(st["r_part"], st["n"]),
                 r_part_lo=ci["r_part"][0], r_part_hi=ci["r_part"][1],
                 fid_g_sst=st["fid_g_sst"], fid_g_sst_lo=ci["fid_g_sst"][0], fid_g_sst_hi=ci["fid_g_sst"][1],
@@ -272,10 +298,11 @@ def _own_mode_acc(cfg):
 def _print_report(res):
     for (metric, part), g in res.groupby(["metric", "partition"], sort=False):
         print(f"\n=== {metric} / {part} ===")
-        print(f"{'scope':<9}{'n':>4} {'r_raw':>7} {'r_part':>7} {'[IC95]':>16} {'p':>8}  "
-              f"{'fid|sst':>8}{'[IC95]':>16}  {'sst|fid':>8}{'[IC95]':>16}")
+        print(f"{'scope':<9}{'n':>4}{'clus':>5} {'r_raw':>7} {'r_part':>7} {'[IC95]':>16} "
+              f"{'p':>8}  {'fid|sst':>8}{'[IC95]':>16}  {'sst|fid':>8}{'[IC95]':>16}")
         for _, r in g.iterrows():
-            print(f"{r.scope:<9}{int(r.n):>4} {r.r_raw:>7.3f} {r.r_part:>7.3f} "
+            print(f"{r.scope:<9}{int(r.n):>4}{int(r.n_clusters):>5} {r.r_raw:>7.3f} "
+                  f"{r.r_part:>7.3f} "
                   f"[{r.r_part_lo:>6.3f},{r.r_part_hi:>6.3f}] {r.p_part:>8.4f}  "
                   f"{r.fid_g_sst:>8.3f}[{r.fid_g_sst_lo:>6.3f},{r.fid_g_sst_hi:>6.3f}]  "
                   f"{r.sst_g_fid:>8.3f}[{r.sst_g_fid_lo:>6.3f},{r.sst_g_fid_hi:>6.3f}]")
