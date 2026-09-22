@@ -22,6 +22,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from sahelsst import config as C
+from sahelsst import systems as SY
 from sahelsst.analysis import screening as SC
 from sahelsst.plotting import maps as MP
 
@@ -39,16 +40,18 @@ def main() -> int:
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
     mdir = C.data_dir("interim", cfg) / "mca"
-    systems = sorted(SC.list_systems(cfg))
+    # Table 1 names and Table 1 order (same helper as F5/S12-S13): internal ids never
+    # reach a manuscript figure, and the row order matches every other system-by-row figure.
+    systems = SY.order_systems(SC.list_systems(cfg))
     sahel = cfg["regions"]["SAHEL"]["box"]
     pcp_dom = cfg["regression_domains"]["precip"]["box"]
     VMAX = 0.8
     foot = xr.open_dataset(mdir / f"mca_footprints{suffix}.nc").sel(mode=1)["precip_het"]
 
     n = len(systems)
-    fig = plt.figure(figsize=(7.6, 0.85 * n + 1.3))
+    fig = plt.figure(figsize=(8.9, 0.85 * n + 1.3))
     gs = fig.add_gridspec(n + 1, 3, height_ratios=[1] * n + [0.5],
-                          left=0.165, right=0.99, top=0.97, bottom=0.04, hspace=0.12, wspace=0.06)
+                          left=0.255, right=0.99, top=0.97, bottom=0.04, hspace=0.12, wspace=0.06)
     m = None
     for i, s in enumerate(systems):
         for j, b in enumerate(BASINS):
@@ -60,7 +63,8 @@ def main() -> int:
             if i == 0:
                 ax.set_title(b, fontsize=12, color=COL[b], fontweight="bold", pad=5)
             if j == 0:
-                ax.text(-0.05, 0.5, s, transform=ax.transAxes, va="center", ha="right", fontsize=7.5)
+                ax.text(-0.05, 0.5, SY.display_name(s), transform=ax.transAxes,
+                        va="center", ha="right", fontsize=7.5)
 
     cax = fig.add_subplot(gs[n, :])
     p = cax.get_position(); w = p.width * 0.5

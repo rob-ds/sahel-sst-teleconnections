@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""S5 (suplementaria de F4) — series de expansión U,V por SISTEMA: matriz 16 sistemas × 3 cuencas.
+"""S5 (suplementaria de F4) — series de expansión U,Z por SISTEMA: matriz 16 sistemas × 3 cuencas.
 
 Tercera compañera de `31_/32_figS3/figS4_systems_*` (S3, S4): una fila por sistema, una columna por cuenca, las
 series de los coef. de expansión U (SST) y Z (precip; =V de la literatura, renombrado para no chocar
@@ -26,6 +26,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 from sahelsst import config as C
+from sahelsst import systems as SY
 from sahelsst.analysis import screening as SC
 
 BASINS = ("PAC", "ATL", "MED")
@@ -45,14 +46,16 @@ def main() -> int:
     exp = xr.open_dataset(mdir / f"mca_expansion{suffix}.nc")
     cells = set(str(c) for c in exp["cell"].values)
     yrs = exp["year"].values
-    systems = sorted(SC.list_systems(cfg))
+    # Table 1 names and Table 1 order (same helper as F5/S12-S13): internal ids never
+    # reach a manuscript figure, and the row order matches every other system-by-row figure.
+    systems = SY.order_systems(SC.list_systems(cfg))
     met = list(csv.DictReader(open(C.data_dir("interim", cfg) / "metrics" / f"metrics{suffix}.csv")))
     passes = {(r["system"], r["basin"], int(r["lead"])): (r["acc_passes"] == "True") for r in met}
 
     n = len(systems)
-    fig = plt.figure(figsize=(8.4, 0.78 * n + 1.4))
+    fig = plt.figure(figsize=(9.6, 0.78 * n + 1.4))
     gs = fig.add_gridspec(n + 1, 3, height_ratios=[1] * n + [0.4],
-                          left=0.10, right=0.99, top=0.975, bottom=0.05, hspace=0.18, wspace=0.10)
+                          left=0.21, right=0.99, top=0.975, bottom=0.05, hspace=0.18, wspace=0.10)
     for i, s in enumerate(systems):
         for j, b in enumerate(BASINS):
             ax = fig.add_subplot(gs[i, j])
@@ -63,7 +66,7 @@ def main() -> int:
             ax.axhline(0, color="0.7", lw=0.4)
             uo = exp["u"].sel(cell=f"obs_{b}").values
             vo = exp["v"].sel(cell=f"obs_{b}").values
-            # color = fuente (cuenca = sistema, negro = obs); estilo = variable (sólido U, discont. V)
+            # color = fuente (cuenca = sistema, negro = obs); estilo = variable (sólido U, discont. Z)
             if cell in cells:
                 us = exp["u"].sel(cell=cell).values
                 vs = exp["v"].sel(cell=cell).values
@@ -83,7 +86,8 @@ def main() -> int:
             if i == 0:
                 ax.set_title(b, fontsize=12, color=COL[b], fontweight="bold", pad=5)
             if j == 0:
-                ax.text(-0.16, 0.5, s, transform=ax.transAxes, va="center", ha="right", fontsize=7)
+                ax.text(-0.16, 0.5, SY.display_name(s), transform=ax.transAxes,
+                        va="center", ha="right", fontsize=7)
 
     # leyenda compartida abajo
     lax = fig.add_subplot(gs[n, :]); lax.axis("off")

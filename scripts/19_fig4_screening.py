@@ -26,6 +26,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from sahelsst import config as C
+from sahelsst import systems as SY
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
@@ -43,7 +44,10 @@ def main() -> int:
     mdir = C.data_dir("interim", cfg) / "screening"
     rows = list(csv.DictReader(open(mdir / f"sst_screening{suffix}.csv")))
     cell = {(r["system"], r["basin"], int(r["lead"])): r for r in rows}
-    systems = sorted({r["system"] for r in rows})
+    # Table 1 names and Table 1 order (same helper as F5/S12-S13): internal ids never reach a
+    # manuscript figure, and the row order matches every other system-by-row figure.
+    systems = SY.order_systems({r["system"] for r in rows})
+    labels = [SY.display_name(s) for s in systems]
 
     cmap = plt.get_cmap(CMAP).copy(); cmap.set_bad("0.9")
     norm = plt.Normalize(VMIN, VMAX)
@@ -84,7 +88,7 @@ def main() -> int:
             ax.set_xticks([0, 1, 2])
             ax.set_xticklabels(["L1", "L2", "L3"] if mrow == 1 else [""] * 3, fontsize=8)
             ax.set_yticks(range(len(systems)))
-            ax.set_yticklabels(systems if j == 0 else [""] * len(systems), fontsize=7)
+            ax.set_yticklabels(labels if j == 0 else [""] * len(systems), fontsize=7)
             ax.tick_params(length=0)
             if mrow == 0:
                 ax.set_title(f"{basin}  ({npass} pass gate)", fontsize=11,
@@ -92,7 +96,7 @@ def main() -> int:
             ax.text(0.0, 1.015, f"({'abcdef'[mrow * 3 + j]})", transform=ax.transAxes,
                     va="bottom", ha="left", fontsize=12, fontweight="bold")
         # etiqueta de la métrica a la izquierda de la fila
-        axes[mrow, 0].text(-0.45, 0.5, mlabel, transform=axes[mrow, 0].transAxes,
+        axes[mrow, 0].text(-0.62, 0.5, mlabel, transform=axes[mrow, 0].transAxes,
                            rotation=90, va="center", ha="center", fontsize=14, fontweight="bold")
 
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
