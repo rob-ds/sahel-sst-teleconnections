@@ -89,7 +89,20 @@ def _rpc(xm, ov):
     Incluye la versión de PC/RPC corregida por ensemble finito: var(media de ensemble) =
     σ_sig² + σ_noise²/N sobreestima la señal → se desesga σ_sig² restando σ_noise²/N (σ_noise² =
     varianza intra-ensemble media en años). PC_corr ≤ PC ⇒ RPC_corr ≥ RPC (corrección conservadora).
+
+    N is the number of members that CARRY DATA, not the size of the `member` dimension. The
+    CDS pads that dimension to the largest ensemble a system has at any start month and fills
+    the rest with NaN (CFSv2 is served with 24 usable members at some start months and 28 at
+    others), so the dimension size would overstate N and under-correct σ_sig². Every reduction
+    here is nan-aware and therefore already averages over exactly the populated members; this
+    count is the same set, which keeps N consistent with the σ_em and the noise it divides.
+    Returned as `nmem` so the caller records what was used.
     """
+    present = np.isfinite(xm).any(axis=1)                       # members with any finite year
+    nmem = int(present.sum())
+    if nmem < 2:
+        raise ValueError(f"finite-ensemble correction needs >=2 members carrying data, got "
+                         f"{nmem} of a {xm.shape[0]}-member dimension")
     em = np.nanmean(xm, axis=0)
     s_em = np.nanstd(em, ddof=1)
     s_mem = np.sqrt(np.nanmean(np.nanvar(xm, axis=1, ddof=1)))
@@ -98,12 +111,11 @@ def _rpc(xm, ov):
         return None
     acc = float(np.corrcoef(em, ov)[0, 1])
     pc = s_em / s_mem
-    nmem = xm.shape[0]
     noise = float(np.nanmean(np.nanvar(xm, axis=0, ddof=1)))    # var intra-ensemble, media en años
     sig2c = max(s_em ** 2 - noise / nmem, 0.0)
     pc_corr = np.sqrt(sig2c) / s_mem
     rpc_corr = acc / pc_corr if pc_corr > 0 else float("nan")
-    return dict(acc=acc, pc=pc, rpc=acc / pc, sigma_ratio=s_em / s_obs,
+    return dict(nmem=nmem, acc=acc, pc=pc, rpc=acc / pc, sigma_ratio=s_em / s_obs,
                 pc_corr=pc_corr, rpc_corr=rpc_corr)
 
 
@@ -147,7 +159,8 @@ def main() -> int:
                     if r:
                         boot.append(r["rpc"])
                 lo, hi = np.nanpercentile(boot, [2.5, 97.5])
-                rec.append(dict(system=s, basin=b, lead=ld, N=int(xm.shape[0]), **pt,
+                nmem = pt.pop("nmem")        # members that carried data, as `_rpc` counted them
+                rec.append(dict(system=s, basin=b, lead=ld, N=nmem, **pt,
                                 rpc_lo=lo, rpc_hi=hi))
                 blocks[b].append((xm, ov, yrs))
 
