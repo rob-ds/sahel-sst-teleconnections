@@ -1,10 +1,14 @@
 #!/usr/bin/env python
-"""Table 1 + Table S2 — descripción de los sistemas, desde `docs/tables/systems_meta.yaml`.
+"""Table 1 — descripción de los sistemas, desde `docs/tables/systems_meta.yaml`.
 
-DOS ficheros (D-11): **Table 1** (cuerpo) = versiones PRIMARIAS (operativas) →
-`table1_systems.md`; **Table S2** (suplemento) = versiones de SENSIBILIDAD (segunda versión por
-centro) → `table_S2_systems_sensitivity.md`. Formato: centro-sistema · periodo · inicialización ·
-ensemble · atmósfera (modelo, res) · océano (modelo, res) · referencia. `†` = dato a verificar.
+**Table 1** (cuerpo) = versiones PRIMARIAS (operativas) → `table1_systems.md`. Formato:
+centro-sistema · periodo · inicialización · ensemble · atmósfera (modelo, res) · océano
+(modelo, res) · referencia. `†` = dato a verificar.
+
+La antigua "Tabla S2, versiones de sensibilidad" se retiró del suplemento (2026-09-28): el
+suplemento tiene tres tablas (S1 gate, S2 procedencia de datos, S3 dominios) y las versiones
+de sensibilidad ya no se tabulan aparte. `meta["sensitivity"]` sigue en el YAML porque el
+resto del pipeline lo usa; aquí ya no se emite.
 
 Uso:
     python scripts/21_table1_systems.py
@@ -64,17 +68,8 @@ def main() -> int:
     out1 = tdir / "table1_systems.md"
     out1.write_text(doc1)
 
-    # --- Table S2 (suplemento): versiones de SENSIBILIDAD ---
-    hdrS2 = (f"**Tabla S2.** Versiones de **sensibilidad** (generación previa) de cada centro — "
-             f"soporte de la robustez 'dos versiones por centro' (D-11); complementa la Tabla 1. "
-             f"Misma ventana común {ys}–{ye}. † = dato pendiente de verificar.")
-    docS2 = hdrS2 + "\n\n" + _table(meta["sensitivity"]) + "\n"
-    out2 = tdir / "table_S2_systems_sensitivity.md"
-    out2.write_text(docS2)
-
-    print(doc1 + "\n\n" + docS2)
+    print(doc1)
     print(f"\nOK -> {out1}  ({len(meta['primary'])} primarias)")
-    print(f"OK -> {out2}  ({len(meta['sensitivity'])} sensibilidad)")
     return 0
 
 

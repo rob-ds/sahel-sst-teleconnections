@@ -43,12 +43,12 @@ BMK = {"PAC": "o", "ATL": "s", "MED": "^"}
 LSZ = {1: 130, 2: 80, 3: 45}
 N_BOOT, SEED = 1000, 0            # cluster bootstrap over systems, as scripts/29_rain_skill_a2.py
 TERM = {"b_mfc": "total", "b_mfc_thermo": "thermodynamic", "b_mfc_dyn": "dynamic",
-        "b_mfc_trans": "transient"}   # CSV names; the figure labels b_mfc_trans "non-linear (2nd order)"
+        "b_mfc_trans": "transient"}   # CSV names; the figure labels b_mfc_trans "cross term"
 # filas = términos del budget del sesgo (total = termo + dinámico + transitorio)
 ROWS = [("b_mfc", "total\nδ(−∇·q̄V̄)"),
         ("b_mfc_thermo", "thermodynamic\n−∇·(V̄·δq̄)"),
         ("b_mfc_dyn", "dynamic\n−∇·(q̄·δV̄)"),
-        ("b_mfc_trans", "non-linear (2nd order)\n−∇·(δV̄·δq̄)")]
+        ("b_mfc_trans", "cross term\n−∇·(δV̄·δq̄)")]
 FID = {"mech": ("mech", "MECHANISM fidelity", ("mech_lo", "mech_hi")),
        "fp": ("fp", "footprint STRUCTURE fidelity", ("fp_lo", "fp_hi"))}
 

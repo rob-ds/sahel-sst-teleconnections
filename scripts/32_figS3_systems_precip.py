@@ -70,7 +70,7 @@ def main() -> int:
     p = cax.get_position(); w = p.width * 0.5
     cax.set_position([p.x0 + (p.width - w) / 2, p.y0 + p.height * 0.2, w, p.height * 0.5])
     cb = fig.colorbar(m, cax=cax, orientation="horizontal", ticks=[-0.8, -0.4, 0, 0.4, 0.8])
-    cb.set_label("rainfall anomaly  (normalized, per σ of U)  —  black box = Sahel target", fontsize=10)
+    cb.set_label("rainfall anomaly  (normalised, per σ of U);  black box = Sahel target", fontsize=10)
     cb.ax.tick_params(labelsize=9)
 
     out = C.repo_root() / "figures" / "diagnostic" / f"fig{SNUM[args.lead]}_systems_precip_L{args.lead}{suffix}.png"

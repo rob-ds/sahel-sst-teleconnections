@@ -73,7 +73,7 @@ def main() -> int:
     p = cax.get_position(); w = p.width * 0.5
     cax.set_position([p.x0 + (p.width - w) / 2, p.y0 + p.height * 0.2, w, p.height * 0.5])
     cb = fig.colorbar(m, cax=cax, orientation="horizontal", ticks=[-1, -0.5, 0, 0.5, 1])
-    cb.set_label("SST anomaly  (°C per σ of U)  —  stippling: per-system significance (perm.+FDR)",
+    cb.set_label("SST anomaly  (°C per σ of U);  stippling: per-system significance (perm.+FDR)",
                  fontsize=10)
     cb.ax.tick_params(labelsize=9)
 

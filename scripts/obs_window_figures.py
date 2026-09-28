@@ -84,7 +84,7 @@ def figure_sliding(cfg, rows, out_path):
     """
     fig, axes = plt.subplots(len(BASINS), 1, figsize=(12, 11.5), sharex=True)
     handles = None
-    for ax, basin in zip(axes, BASINS):
+    for i, (ax, basin) in enumerate(zip(axes, BASINS)):
         rain = _series(rows, basin, "rain", "sahel")
         struct = _series(rows, basin, "rain", "west_africa", metric="pattern_corr")
         sst = _series(rows, basin, "sst", "mca_box")
@@ -98,17 +98,20 @@ def figure_sliding(cfg, rows, out_path):
         ax.axhline(0, color="0.5", lw=0.8)
 
         ax.fill_between(x, rain["p10"], rain["p90"], color=COL[basin], alpha=0.18, lw=0,
-                        label=f"rain response @ Sahel: p10-p90 across {rain['n_cells']} cells")
+                        label=f"10th-90th percentile across the {rain['n_cells']} cells")
         ax.plot(x, rain["median"], color=COL[basin], lw=2.4,
-                label="rain response @ Sahel (congruence), median")
+                label="rainfall footprint at the Sahel box")
         ax.plot(x, struct["median"], color=COL[basin], lw=1.5, ls=(0, (4, 1.5)),
-                label="rain structure @ West Africa (pattern corr), median")
+                label="footprint structure over West Africa")
         ax.plot(x, sst["median"], color="0.15", lw=1.4, ls=(0, (1, 1.2)),
-                label="SST map @ basin MCA box (congruence), median")
+                label="SST map over the MCA domain")
         ax.set_ylim(-1.05, 1.05)
         ax.set_ylabel("similarity to the observed mode\nof that window", fontsize=9)
-        ax.text(0.012, 0.955, basin, transform=ax.transAxes, fontsize=15, fontweight="bold",
-                color=COL[basin], va="top")
+        # letra de panel en el estilo de las demás suplementarias; el nombre de la cuenca va
+        # justo a su derecha, en el mismo renglón.
+        MP.panel_label(ax, "abc"[i])
+        ax.text(0.062, 0.95, basin, transform=ax.transAxes, fontsize=14, fontweight="bold",
+                color=COL[basin], va="top", ha="left")
 
         ax2 = ax.twinx()
         ax2.plot(x, rain["ruz"], color="#6a1b9a", lw=1.5, ls="-", alpha=0.85,
@@ -131,14 +134,12 @@ def figure_sliding(cfg, rows, out_path):
 
     hs = sum((h for h, _ in handles), [])
     labs = sum((lb for _, lb in handles), [])
-    fig.legend(hs, labs, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, 0.945),
+    fig.legend(hs, labs, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, 0.995),
                ncol=3, framealpha=0.95)
     axes[-1].set_xlabel("window centre year  (24-year windows: 1921-1944 ... 1993-2016)")
-    fig.suptitle("Forecast systems' 1993-2016 mode vs the OBSERVED mode of each window\n"
-                 "HadISST1 + GPCC v2022; shading = the two fixed windows 1942-1964 and "
-                 "1965-1987, dashed = their centres",
-                 fontsize=11.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.905))
+    # sin suptitle: qué se compara, las observaciones usadas y el significado del sombreado
+    # viven solo en el caption del manuscrito.
+    fig.tight_layout(rect=(0, 0, 1, 0.945))
     fig.savefig(out_path, dpi=140, bbox_inches="tight")
     plt.close(fig)
     print(f"OK -> {out_path}")
@@ -188,7 +189,7 @@ def figure_atl_maps(cfg, fields, sysmaps, args, out_path):
         MP.region_box(ax1, cfg["regions"]["ATL"]["box"], ec="k", lw=1.6, ls="--")
         MP.make_map_ax(ax1, extent=sst_dom, labels_bottom=(i == 2), label_size=9)
         MP.panel_label(ax1, letters[i * 2])
-        ax1.set_title(f"{title} — homogeneous SST", fontsize=10)
+        ax1.set_title(f"{title}, homogeneous SST", fontsize=10)
 
         ax2 = fig.add_subplot(gs[i, 1], projection=MP.PROJ)
         m_p = MP.plot_field(ax2, p["rain"], kind="precip", vmax=vmax_p)
@@ -198,15 +199,16 @@ def figure_atl_maps(cfg, fields, sysmaps, args, out_path):
         MP.make_map_ax(ax2, extent=pcp_dom, labels_bottom=(i == 2), labels_left=False,
                        label_size=9, land=True)
         MP.panel_label(ax2, letters[i * 2 + 1])
-        note = "" if not np.isfinite(p["scf"]) else f"  (SCF {p['scf']:.2f}, rUZ {p['ruz']:+.2f})"
-        ax2.set_title(f"{title} — rainfall footprint{note}", fontsize=10)
+        # SCF en porcentaje, como en la Fig. 1 ("SCF = 97%"); rUZ se deja como estaba.
+        note = ("" if not np.isfinite(p["scf"])
+                else f"  (SCF {100 * p['scf']:.0f}%, rUZ {p['ruz']:+.2f})")
+        ax2.set_title(f"{title}, rainfall footprint{note}", fontsize=10)
 
     MP.shared_colorbar(fig, m_s, [fig.axes[0], fig.axes[2], fig.axes[4]],
-                       label="SST regressed on U (degC per s.d.)", decimals=2)
+                       label="SST regressed on U (°C per s.d.)", decimals=2)
     MP.shared_colorbar(fig, m_p, [fig.axes[1], fig.axes[3], fig.axes[5]],
                        label="standardised rainfall regressed on U (per s.d.)", decimals=2)
-    fig.suptitle("Observed Atlantic mode of 1942-1987 and 1993-2016 vs the system composite "
-                 "(ATL, mode 1)", fontsize=12)
+    # sin suptitle: el número de figura y qué compara viven solo en el caption.
     fig.savefig(out_path, dpi=140, bbox_inches="tight")
     plt.close(fig)
     print(f"OK -> {out_path}")

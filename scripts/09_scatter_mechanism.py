@@ -173,7 +173,6 @@ def _synthesis(rows, figd, suffix, filt, mlabel, mtag):
     """F7 de DOS paneles: (a) enlace causal mecanismo→footprint; (b) coherencia de firmas."""
     fig, (axA, axB) = plt.subplots(1, 2, figsize=(14.5, 7.0))
     _draw_causal(axA, rows, mlabel, legend=False)         # leyenda compartida fuera
-    axA.set_title("causal link: mechanism → footprint (95% CI)", fontsize=12)
     _plet(axA, "a")
     # fit correlations over gate-passing cells, read from the dump written by `_dump` (not hard-coded)
     stp = C.data_dir("interim", C.load_config()) / "metrics" / f"fig6_stats{mtag}{suffix}.csv"
@@ -184,7 +183,6 @@ def _synthesis(rows, figd, suffix, filt, mlabel, mtag):
              transform=axA.transAxes, ha="right", va="bottom", fontsize=9.5, zorder=10,
              bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="0.5", lw=0.6, alpha=0.92))
     _draw_coherence(axB, rows)
-    axB.set_title("coherence: large-scale vs local", fontsize=12)
     _plet(axB, "b")
 
     # leyenda COMPARTIDA (aplica a ambos paneles), fuera y debajo, en una sola fila;
@@ -202,7 +200,8 @@ def _synthesis(rows, figd, suffix, filt, mlabel, mtag):
                bbox_to_anchor=(0.5, 0.045), frameon=False,
                handletextpad=0.5, columnspacing=1.1, borderpad=0.7)
     fig.subplots_adjust(bottom=0.16)
-    # sin título embebido: el número de figura vive solo en el caption del manuscrito.
+    # sin títulos embebidos (ni de figura ni de panel): lo que muestra cada panel vive solo en
+    # el caption del manuscrito. Vale para las DOS salidas de esta función (F6 y S15).
     # combined = cuerpo (F6); combined+detrend = suplementaria S15 (atribución interanual de F6).
     prefix = "figS15" if (suffix == "_detrend" and mtag == "") else "fig6"
     out = figd / f"{prefix}_mechanism_synthesis{mtag}{suffix}.png"

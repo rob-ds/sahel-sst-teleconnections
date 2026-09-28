@@ -1,6 +1,6 @@
-**Tabla S1 (D-19) — Sensibilidad del gate de SST (señal completa).** Endurecer el gate por amplitud (σ-ratio o MSSS) encoge N pero el veredicto de mecanismo por cuenca es invariante (PAC ~todo robusto; ATL ninguno; MED solo los sistemas hábiles).
+**Table S1 (D-19) — SST gate sensitivity (full signal).** Tightening the gate with an amplitude criterion (σ-ratio or MSSS) shrinks N, but the per-basin mechanism verdict is unchanged (PAC ~all robust; ATL none; MED only the skilful systems).
 
-| cuenca | N pasa (ACC / σ / MSSS) | mecanismo robusto (ACC / σ / MSSS) |
+| basin | N passing (ACC / σ / MSSS) | robust mechanism (ACC / σ / MSSS) |
 |---|---|---|
 | PAC | 45/45/44 | 100%/100%/100% |
 | ATL | 43/43/22 | 0%/0%/0% |

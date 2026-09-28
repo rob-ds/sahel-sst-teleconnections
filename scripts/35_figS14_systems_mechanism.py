@@ -145,7 +145,6 @@ def main() -> int:
     mP = MP.plot_field(axP, chi_m * 1e-6, kind="msl", cmap=CHI_CMAP, vmax=chi_vmax)
     _stipple_agree(axP, chi_m * 1e-6, chi_a)
     MP.make_map_ax(axP, extent=box("PAC", False), label_size=11)
-    axP.set_title(rf"PAC $\cdot$ large-scale: $\chi_{{200}}$ (Walker)  —  {n_chi}-system mean", fontsize=13)
     MP.panel_label(axP, "a")
     caxP = fig.add_subplot(gtop[1]); MP._noop = None
     p = caxP.get_position(); caxP.set_position([p.x0 + p.width * 0.275, p.y0, p.width * 0.45, p.height])
@@ -153,11 +152,10 @@ def main() -> int:
     cbP.set_label(CHI_LAB, fontsize=11); cbP.ax.tick_params(labelsize=10); MP.fmt_cbar(cbP, decimals=1)
 
     # (b) PAC local | (c) ATL | (d) MED — −∇·(qV)₈₅₀ + quiver del flujo en ATL/MED
-    titles = [rf"PAC $\cdot$ local: $-\nabla\!\cdot(q\mathbf{{V}})_{{850}}$  ({n_mfcP} sys)",
-              rf"ATL $\cdot$ $q\mathbf{{V}}_{{850}}$ flux + convergence  ({wet['ATL']['n']} sys)",
-              rf"MED $\cdot$ $q\mathbf{{V}}_{{850}}$ flux + convergence  ({wet['MED']['n']} sys)"]
+    # sin títulos embebidos: qué muestra cada panel y con cuántos sistemas vive en el caption
+    # (los n van al stdout de abajo, que es de donde se copian).
     mM = None
-    for c, (b, bx, ttl) in enumerate(zip(("PAC", "ATL", "MED"), bxs, titles)):
+    for c, (b, bx) in enumerate(zip(("PAC", "ATL", "MED"), bxs)):
         ax = fig.add_subplot(gbot[0, c], projection=MP.PROJ)
         mean = (mfcP_m if b == "PAC" else wet[b]["m"]) * 1e8
         agr = mfcP_a if b == "PAC" else wet[b]["a"]
@@ -168,12 +166,14 @@ def main() -> int:
             MP.quiver_key(ax, Q, QREF, QLAB, scale=QSCALE, loc=QLOC[b])
             MP.region_box(ax, box(b, True), ec="k", lw=1.4, ls="--")
         MP.make_map_ax(ax, extent=bx, labels_left=(c == 0), label_size=11, coast_lw=1.1)
-        ax.set_title(ttl, fontsize=12)
         MP.panel_label(ax, "bcd"[c])
     caxM = fig.add_subplot(gbot[1, :])
     p = caxM.get_position(); caxM.set_position([p.x0 + p.width * 0.275, p.y0, p.width * 0.45, p.height])
     cbM = fig.colorbar(mM, cax=caxM, orientation="horizontal", ticks=[-1, -0.5, 0, 0.5, 1])
     cbM.set_label(MFC_LAB, fontsize=11); cbM.ax.tick_params(labelsize=10)
+
+    print(f"systems averaged per panel (for the caption): (a) chi200 PAC n={n_chi}, "
+          f"(b) mfc850 PAC local n={n_mfcP}, (c) ATL n={wet['ATL']['n']}, (d) MED n={wet['MED']['n']}")
 
     out = C.repo_root() / "figures" / "diagnostic" / f"figS14_systems_mechanism{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)

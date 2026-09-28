@@ -129,11 +129,12 @@ def main() -> int:
                             f"{robust[b][g]:.3f}"])
     md_out = C.repo_root() / "docs" / f"table_S1_gate_sensitivity{suffix}.md"
     with open(md_out, "w") as fh:
-        filt = "detrend" if args.detrend else "señal completa"
-        fh.write(f"**Tabla S1 (D-19) — Sensibilidad del gate de SST ({filt}).** Endurecer el gate "
-                 f"por amplitud (σ-ratio o MSSS) encoge N pero el veredicto de mecanismo por cuenca "
-                 f"es invariante (PAC ~todo robusto; ATL ninguno; MED solo los sistemas hábiles).\n\n")
-        fh.write("| cuenca | N pasa (ACC / σ / MSSS) | mecanismo robusto (ACC / σ / MSSS) |\n")
+        filt = "detrended" if args.detrend else "full signal"
+        fh.write(f"**Table S1 (D-19) — SST gate sensitivity ({filt}).** Tightening the gate with "
+                 f"an amplitude criterion (σ-ratio or MSSS) shrinks N, but the per-basin mechanism "
+                 f"verdict is unchanged (PAC ~all robust; ATL none; MED only the skilful "
+                 f"systems).\n\n")
+        fh.write("| basin | N passing (ACC / σ / MSSS) | robust mechanism (ACC / σ / MSSS) |\n")
         fh.write("|---|---|---|\n")
         for b in BASINS:
             nn = "/".join(str(len([r for r in rec if r["basin"] == b and gate(r, g)])) for g in GATES)

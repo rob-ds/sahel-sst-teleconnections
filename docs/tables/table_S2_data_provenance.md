@@ -1,0 +1,9 @@
+**Table S2.** Data provenance. The datasets covered by the reproducible download manifest `data_provenance.json` carry their version / DOI / access date from it (sha256 in the repo); the reanalysis and the forecasts come from the Copernicus Climate Data Store. The main analysis is cropped to the common JAS window 1993–2016 and regridded to a 1° grid; the non-stationarity analysis (Section 4.4) is the only part that reaches back to 1921, with HadISST1 and the full GPCC record. An empty cell means the manifest does not carry that field.
+
+| Dataset | Variable / use | Version | Native resolution | Record | Period used | Source · DOI / URL | Accessed |
+|---|---|---|---|---|---|---|---|
+| GPCC Full Data Monthly | Rainfall → Sahel footprint (Z response coefficient) | v2022 1.0deg | 1.0° | 1921–2020 | 1993–2016 (main analysis); 1921–2016 (non-stationarity analysis) | DWD · DOI [10.5676/DWD_GPCC/FD_M_V2022_100](https://doi.org/10.5676/DWD_GPCC/FD_M_V2022_100) | 2026-06-15 – 2026-09-21 |
+| NOAA OISST | SST → predictor (basin indices, homogeneous maps) | v2.1 highres | 0.25° | 1981–present | 1993–2016 (main analysis) | NOAA PSL · psl.noaa.gov (THREDDS) | 2026-06-15 |
+| HadISST1 | SST → observed mode of each sliding window (non-stationarity analysis) |  | 1.0° | 1870–present | 1921–2016 (non-stationarity analysis) | Met Office Hadley Centre · Rayner et al. (2003) |  |
+| ERA5 reanalysis | u, v and q at 850 hPa; χ₂₀₀ → mechanism diagnostics | ERA5 | ~0.25° (regridded to 1°) | 1940–present | 1993–2016 | Copernicus C3S/CDS · Hersbach et al. (2020), DOI [10.24381/cds.6860a573](https://doi.org/10.24381/cds.6860a573) | — |
+| C3S seasonal multi-system | SST / rainfall / wind reforecasts of the 16 systems (Table 1) | C3S seasonal (CDS) | native → regridded to 1° | system-dependent | common reforecast window 1993–2016 | Copernicus CDS · *Description of the C3S seasonal multi-system* | — |
