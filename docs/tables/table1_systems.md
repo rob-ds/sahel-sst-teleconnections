@@ -5,19 +5,19 @@
 | ECMWF — SEAS5.1 | operativa | 1981–2016 | 1 de cada mes | 25 | IFS Cy43r1 — TCO319 (~36 km), 91 niveles | NEMO v3.4 — ORCA 0.25°, 75 niveles | Johnson et al. (2019) |
 | ECMWF — SEAS5 | generación previa | 1981–2016 | 1 de cada mes | 25 | IFS Cy43r1 — TCO319 (~36 km), 91 niveles | NEMO v3.4 — ORCA 0.25°, 75 niveles | Johnson et al. (2019) |
 | UKMO — GloSea6-GC3.2 | generación previa | 1993–2016 | 1, 9, 17, 25 de cada mes | 28 (7/inicio) | UM GA7.2 — N216 (~60 km), 85 niveles | NEMO v3.6 GO6 — ORCA 0.25°, 75 niveles | MacLachlan et al. (2015); Williams et al. (2018) |
-| Météo-France — System 9 | operativa | 1993–2018 | último y penúltimo jueves del mes previo | 31† (config; confluence: 15 hindcast) | ARPEGE 6.5 — TL359 (~0.5°), 137 niveles | NEMO 4.2 — ORCA 0.25°, 75 niveles | Specq et al. (2025) |
+| Météo-France — System 9 | operativa | 1993–2024 | último y penúltimo jueves del mes previo | 31† (config; confluence: 15 hindcast) | ARPEGE 6.5 — TL359 (~0.5°), 137 niveles | NEMO 4.2 — ORCA 0.25°, 75 niveles | Specq et al. (2025) |
 | Météo-France — System 8 | generación previa | 1993–2018 | último y penúltimo jueves del mes previo | 25† (12 c/u / 1) | ARPEGE 6.4 — TL359 (~0.5°), 137 niveles | NEMO 3.6 — ORCA 0.25°, 75 niveles | Batté et al. (2021) |
-| DWD — GCFS2.2 | operativa | 1993–2016† (C3S confluence: hasta 2023) | 1 de cada mes | 30 | ECHAM6.3 — T127 (~100 km), 95 niveles | MPIOM — TP04 0.4°, 40 niveles | Fröhlich et al. (2021) |
-| DWD — GCFS2.1 | generación previa | 1993–2016† (draft: hasta 2019) | 1 de cada mes | 30 | ECHAM6.3.05 — T127 (~100 km), 95 niveles | MPIOM 1.6.3 — 0.4°, 40 niveles | Fröhlich et al. (2021) |
-| CMCC — SPS4 (CMCC-CM3) | operativa | 1993–2016† (confluence: hasta 2022) | 1 de cada mes | 30 | CAM — ~0.5°, 83 niveles | NEMO v3.6 — ORCA 0.25°, 75 niveles | Sanna et al. (2025) |
+| DWD — GCFS2.2 | operativa | 1993–2023 | 1 de cada mes | 30 | ECHAM6.3 — T127 (~100 km), 95 niveles | MPIOM — TP04 0.4°, 40 niveles | Fröhlich et al. (2021) |
+| DWD — GCFS2.1 | generación previa | 1993–2019 | 1 de cada mes | 30 | ECHAM6.3.05 — T127 (~100 km), 95 niveles | MPIOM 1.6.3 — 0.4°, 40 niveles | Fröhlich et al. (2021) |
+| CMCC — SPS4 (CMCC-CM3) | operativa | 1993–2022 | 1 de cada mes | 30 | CAM — ~0.5°, 83 niveles | NEMO v3.6 — ORCA 0.25°, 75 niveles | Sanna et al. (2025) |
 | CMCC — SPS3.5 (CMCC-CM2) | generación previa | 1993–2016 | 1 de cada mes | 40 | CAM 5.3 — 0.5°, 46 niveles | NEMO v3.4 — ORCA 0.25°, 75 niveles | Gualdi et al. (2020) |
-| JMA — CPS4 | operativa | 1993–2016† (confluence: hasta 2020) | 2 inicios desfasados 15 días | 10 (5/inicio) | JMA-GSM — TL319 (~55 km), 128 niveles | MRI.COM — tripolar 0.25°, 60 niveles | Kubo et al. (2025) |
-| JMA — CPS3 | generación previa | 1993–2016 | 2 inicios desfasados 15 días | 10 (5/inicio) | JMA-GSM — TL319 (~55 km), 100 niveles | MRI.COM v4.6 — 0.25°, 60 niveles | Hirahara et al. (2023) |
+| JMA — CPS4 | operativa | 1991–2020 | 2 inicios desfasados 15 días | 10 (5/inicio) | JMA-GSM — TL319 (~55 km), 128 niveles | MRI.COM — tripolar 0.25°, 60 niveles | Kubo et al. (2025) |
+| JMA — CPS3 | generación previa | 1991–2020 | 2 inicios desfasados 15 días | 10 (5/inicio) | JMA-GSM — TL319 (~55 km), 100 niveles | MRI.COM v4.6 — 0.25°, 60 niveles | Hirahara et al. (2023) |
 | ECCC — CanSIPSv3 (CanESM5.1 + GEM5.2-NEMO) | operativa | 1980–2023 | último y 5º-último día del mes previo | 20 + 20 (combinados) | CanESM5.1: T63 (~2.8°), 49 niv / GEM5.2: ~1.1°, 85 niv | ORCA 1°, 45 / 50 niveles | Lin et al. (2020); Sigmond et al. (2023) |
-| ECCC — CanSIPSv2 (CanCM4i + GEM-NEMO) | generación previa | 1980–2020† | último día del mes previo | 10 + 10 (combinados) | CanCM4i: T63 / GEM-NEMO: ~1.4°† | ORCA 1°† | Lin et al. (2020) |
-| NCEP — CFSv2 | operativa | 1993–2016 | cada 5 días, 4/día | 24 (4/inicio) | NCEP GFS — T126 (~1°), 64 niveles | GFDL MOM4 — 0.25–0.5°, 40 niveles | Saha et al. (2014) |
-| BoM — ACCESS-S2 | operativa | 1993–2018 | 1 + 10 últimos días del mes previo | 27 | UM GA7.2 — N216 (~60 km), 85 niveles | NEMO v3.6 GO6 — ORCA 0.25°, 75 niveles | Wedd et al. (2022) |
-| NorCPM1 (BCCR) — NorCPM1 (i2) | operativa | ~1985–2016 | 1 de cada mes | ~30 | CAM4-Oslo — 1.9°×2.5°, 26 niveles | BLOM — 1°, 53 niveles | Bethke et al. (2021) |
+| ECCC — CanSIPSv2 (CanCM4i + GEM-NEMO) | generación previa | 1980–2010 | último día del mes previo | 10 + 10 (combinados) | CanCM4i: T63 / GEM-NEMO: ~1.4°† | ORCA 1°† | Lin et al. (2020) |
+| NCEP — CFSv2 | operativa | 1981–2010 | cada 5 días, 4/día | 24 (4/inicio) | NCEP GFS — T126 (~1°), 64 niveles | GFDL MOM4 — 0.25–0.5°, 40 niveles | Saha et al. (2014) |
+| BoM — ACCESS-S2 | operativa | 1981–2018 | 1 + 10 últimos días del mes previo | 27 | UM GA7.2 — N216 (~60 km), 85 niveles | NEMO v3.6 GO6 — ORCA 0.25°, 75 niveles | Wedd et al. (2022) |
+| NorCPM1 (BCCR) — NorCPM1 (i2) | operativa | 1993–2020 | 1 de cada mes | ~30 | CAM4-Oslo — 1.9°×2.5°, 26 niveles | BLOM — 1°, 53 niveles | Bethke et al. (2021) |
 
 Notas:
 - *ECCC CanSIPSv3 (CanESM5.1 + GEM5.2-NEMO)*: 2 componentes combinados (D-11)

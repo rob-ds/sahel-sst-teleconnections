@@ -4,6 +4,18 @@
 # † = VERIFICAR (desajuste de fuentes o dato no confirmado). El generador es scripts/21_table1_systems.py.
 # Campos: key, centre, system, period, init, ensemble, atm (modelo — resolución, niveles),
 #         ocean (modelo — resolución, niveles), reference, note.
+# `period` = the hindcast (reforecast) period as each centre documents it in the C3S
+# Copernicus Knowledge Base catalogue, read 2026-09-28: the per-system
+# "Description of ... C3S contribution" pages listed at
+# https://confluence.ecmwf.int/display/CKB/C3S+Seasonal+Forecasts
+# No dagger is left on this field; every value is sourced from that page set.
+#   - The CKB OVERVIEW page (Description of the C3S seasonal multi-system) DISAGREES with the
+#     per-system pages for three systems: NCEP (overview 1993-2016), BoM (1993-2018) and JMA
+#     (1993-2020). We follow the per-system pages, which are the centre's own description.
+#   - ECMWF SEAS5 and SEAS5.1 share one page: system=5 and system=51 are two encodings of the
+#     same hindcast, so they carry the same period.
+#   - NorCPM1 is not a C3S system and has no CKB page: its period is the span of the files we
+#     hold on disk (Apr/May/Jun starts, verified 2026-09-28).
 # `key` is the internal system key and the JOIN with src/sahelsst/systems.py: that module
 # decides WHICH systems reach Table 1 and in what order (the 16 of the analysis cube); this
 # file only carries each system's metadata. The generator aborts if a key of TABLE1_ORDER is
@@ -17,17 +29,17 @@ primary:
      ensemble: "28 (7/inicio)", atm: "UM GA7.2 — N216 (~60 km), 85 niveles",
      ocean: "NEMO v3.6 GO6 — ORCA 0.25°, 75 niveles", reference: "Williams et al. (2017)",
      note: "EXCLUIDO del cubo (no forma JAS a leads 1–3); UKMO se analiza con GC3.2"}
-  - {key: meteo_france_s9, centre: "Météo-France", system: "System 9", period: "1993–2018",
+  - {key: meteo_france_s9, centre: "Météo-France", system: "System 9", period: "1993–2024",
      init: "último y penúltimo jueves del mes previo", ensemble: "31† (config; confluence: 15 hindcast)",
      atm: "ARPEGE 6.5 — TL359 (~0.5°), 137 niveles", ocean: "NEMO 4.2 — ORCA 0.25°, 75 niveles",
      reference: "Specq et al. (2025)", note: ""}
-  - {key: dwd_s22, centre: DWD, system: "GCFS2.2", period: "1993–2016† (C3S confluence: hasta 2023)",
+  - {key: dwd_s22, centre: DWD, system: "GCFS2.2", period: "1993–2023",
      init: "1 de cada mes", ensemble: "30", atm: "ECHAM6.3 — T127 (~100 km), 95 niveles",
      ocean: "MPIOM — TP04 0.4°, 40 niveles", reference: "Fröhlich et al. (2021)", note: ""}
-  - {key: cmcc_s4, centre: CMCC, system: "SPS4 (CMCC-CM3)", period: "1993–2016† (confluence: hasta 2022)",
+  - {key: cmcc_s4, centre: CMCC, system: "SPS4 (CMCC-CM3)", period: "1993–2022",
      init: "1 de cada mes", ensemble: "30", atm: "CAM — ~0.5°, 83 niveles",
      ocean: "NEMO v3.6 — ORCA 0.25°, 75 niveles", reference: "Sanna et al. (2025)", note: ""}
-  - {key: jma_s4, centre: JMA, system: "CPS4", period: "1993–2016† (confluence: hasta 2020)",
+  - {key: jma_s4, centre: JMA, system: "CPS4", period: "1991–2020",
      init: "2 inicios desfasados 15 días", ensemble: "10 (5/inicio)",
      atm: "JMA-GSM — TL319 (~55 km), 128 niveles", ocean: "MRI.COM — tripolar 0.25°, 60 niveles",
      reference: "Kubo et al. (2025)", note: ""}
@@ -36,15 +48,15 @@ primary:
      atm: "CanESM5.1: T63 (~2.8°), 49 niv / GEM5.2: ~1.1°, 85 niv",
      ocean: "ORCA 1°, 45 / 50 niveles", reference: "Lin et al. (2020); Sigmond et al. (2023)",
      note: "2 componentes combinados (D-11)"}
-  - {key: ncep_s2, centre: NCEP, system: "CFSv2", period: "1993–2016", init: "cada 5 días, 4/día",
+  - {key: ncep_s2, centre: NCEP, system: "CFSv2", period: "1981–2010", init: "cada 5 días, 4/día",
      ensemble: "24 (4/inicio)", atm: "NCEP GFS — T126 (~1°), 64 niveles",
      ocean: "GFDL MOM4 — 0.25–0.5°, 40 niveles", reference: "Saha et al. (2014)",
      note: "sin q850 → mecanismo de humedad no evaluable; sin versión de sensibilidad"}
-  - {key: bom_s2, centre: BoM, system: "ACCESS-S2", period: "1993–2018", init: "1 + 10 últimos días del mes previo",
+  - {key: bom_s2, centre: BoM, system: "ACCESS-S2", period: "1981–2018", init: "1 + 10 últimos días del mes previo",
      ensemble: "27", atm: "UM GA7.2 — N216 (~60 km), 85 niveles",
      ocean: "NEMO v3.6 GO6 — ORCA 0.25°, 75 niveles", reference: "Wedd et al. (2022)",
      note: "sin versión de sensibilidad"}
-  - {key: norcpm1, centre: "NorCPM1 (BCCR)", system: "NorCPM1 (i2)", period: "~1985–2016", init: "1 de cada mes",
+  - {key: norcpm1, centre: "NorCPM1 (BCCR)", system: "NorCPM1 (i2)", period: "1993–2020", init: "1 de cada mes",
      ensemble: "~30", atm: "CAM4-Oslo — 1.9°×2.5°, 26 niveles", ocean: "BLOM — 1°, 53 niveles",
      reference: "Bethke et al. (2021)", note: "sistema de investigación (no C3S)"}
 
@@ -60,16 +72,16 @@ sensitivity:
      init: "último y penúltimo jueves del mes previo", ensemble: "25† (12 c/u / 1)",
      atm: "ARPEGE 6.4 — TL359 (~0.5°), 137 niveles", ocean: "NEMO 3.6 — ORCA 0.25°, 75 niveles",
      reference: "Batté et al. (2021)", note: ""}
-  - {key: dwd_s21, centre: DWD, system: "GCFS2.1", period: "1993–2016† (draft: hasta 2019)", init: "1 de cada mes",
+  - {key: dwd_s21, centre: DWD, system: "GCFS2.1", period: "1993–2019", init: "1 de cada mes",
      ensemble: "30", atm: "ECHAM6.3.05 — T127 (~100 km), 95 niveles",
      ocean: "MPIOM 1.6.3 — 0.4°, 40 niveles", reference: "Fröhlich et al. (2021)", note: ""}
   - {key: cmcc_s35, centre: CMCC, system: "SPS3.5 (CMCC-CM2)", period: "1993–2016", init: "1 de cada mes",
      ensemble: "40", atm: "CAM 5.3 — 0.5°, 46 niveles", ocean: "NEMO v3.4 — ORCA 0.25°, 75 niveles",
      reference: "Gualdi et al. (2020)", note: ""}
-  - {key: jma_s3, centre: JMA, system: "CPS3", period: "1993–2016", init: "2 inicios desfasados 15 días",
+  - {key: jma_s3, centre: JMA, system: "CPS3", period: "1991–2020", init: "2 inicios desfasados 15 días",
      ensemble: "10 (5/inicio)", atm: "JMA-GSM — TL319 (~55 km), 100 niveles",
      ocean: "MRI.COM v4.6 — 0.25°, 60 niveles", reference: "Hirahara et al. (2023)", note: ""}
-  - {key: eccc_cansipsv2, centre: ECCC, system: "CanSIPSv2 (CanCM4i + GEM-NEMO)", period: "1980–2020†",
+  - {key: eccc_cansipsv2, centre: ECCC, system: "CanSIPSv2 (CanCM4i + GEM-NEMO)", period: "1980–2010",
      init: "último día del mes previo", ensemble: "10 + 10 (combinados)",
      atm: "CanCM4i: T63 / GEM-NEMO: ~1.4°†", ocean: "ORCA 1°†",
      reference: "Lin et al. (2020)", note: "2 componentes combinados (D-11)"}

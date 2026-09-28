@@ -274,7 +274,12 @@ forecast:
     - {centre: eccc,         system: "5",   model: "GEM5.2-NEMO (CanSIPSv3)", ensemble: 20, role: primary,     group: CanSIPSv3}
     - {centre: eccc,         system: "2",   model: "CanCM4i (CanSIPSv2)",     ensemble: 10, role: sensitivity, group: CanSIPSv2}
     - {centre: eccc,         system: "3",   model: "GEM-NEMO (CanSIPSv2)",    ensemble: 10, role: sensitivity, group: CanSIPSv2}
-    - {centre: ncep,         system: "2",   model: CFSv2,                  ensemble: 24, role: primary,
+    # NCEP ensemble is NOT a verified total. The C3S CKB catalogue states no total, only
+    # "Four/start date", and the number of members the CDS actually serves depends on the start
+    # month. Counted in data/raw/c3s/ncep_s2_sst.nc (2026-09-28), identical in all 24 years:
+    # Mar 20, Apr 28, May 24, Jun 24 -> 24 members at leads 1-2 and 28 at lead 3. This field is
+    # documentation only; no code reads it.
+    - {centre: ncep,         system: "2",   model: CFSv2,                  ensemble: "4 per start date", role: primary,
        missing: [specific_humidity],
        caveat: "reforecast dedicado 1993-2010; 2011-2016 = forecasts en tiempo real reutilizados"}
     - {centre: bom,          system: "2",   model: ACCESS-S2,              ensemble: 27, role: primary}
