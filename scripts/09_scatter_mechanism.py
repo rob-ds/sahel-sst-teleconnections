@@ -200,8 +200,8 @@ def _synthesis(rows, figd, suffix, filt, mlabel, mtag):
                bbox_to_anchor=(0.5, 0.045), frameon=False,
                handletextpad=0.5, columnspacing=1.1, borderpad=0.7)
     fig.subplots_adjust(bottom=0.16)
-    # sin títulos embebidos (ni de figura ni de panel): lo que muestra cada panel vive solo en
-    # el caption del manuscrito. Vale para las DOS salidas de esta función (F6 y S15).
+    # No in-image text (neither a figure title nor panel titles): what each panel shows lives
+    # only in the manuscript caption. This holds for BOTH outputs of this function (F6 and S15).
     # combined = cuerpo (F6); combined+detrend = suplementaria S15 (atribución interanual de F6).
     prefix = "figS15" if (suffix == "_detrend" and mtag == "") else "fig6"
     out = figd / f"{prefix}_mechanism_synthesis{mtag}{suffix}.png"

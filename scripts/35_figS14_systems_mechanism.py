@@ -152,8 +152,8 @@ def main() -> int:
     cbP.set_label(CHI_LAB, fontsize=11); cbP.ax.tick_params(labelsize=10); MP.fmt_cbar(cbP, decimals=1)
 
     # (b) PAC local | (c) ATL | (d) MED — −∇·(qV)₈₅₀ + quiver del flujo en ATL/MED
-    # sin títulos embebidos: qué muestra cada panel y con cuántos sistemas vive en el caption
-    # (los n van al stdout de abajo, que es de donde se copian).
+    # No in-image titles: what each panel shows, and over how many systems, lives in the
+    # caption (the counts are printed below, which is where they are copied from).
     mM = None
     for c, (b, bx) in enumerate(zip(("PAC", "ATL", "MED"), bxs)):
         ax = fig.add_subplot(gbot[0, c], projection=MP.PROJ)

@@ -118,6 +118,8 @@ def main() -> int:
 
     # ---- TABLA suplementaria S1 (secuencia de tablas; sin figura, decisión 2026-06-24): CSV + markdown ----
     gn = {"G_ACC": "ACC", "G_σ": "ACC∧σ∈[0.5,1.5]", "G_MSSS": "ACC∧MSSS>0"}
+    # Full basin names as the manuscript spells them; the supplement carries no internal codes.
+    bn = {"PAC": "tropical Pacific", "ATL": "tropical Atlantic", "MED": "Mediterranean"}
     csv_out = C.data_dir("interim", cfg) / "metrics" / f"gate_sensitivity{suffix}.csv"
     with open(csv_out, "w", newline="") as fh:
         w = csv.writer(fh)
@@ -130,7 +132,7 @@ def main() -> int:
     md_out = C.repo_root() / "docs" / f"table_S1_gate_sensitivity{suffix}.md"
     with open(md_out, "w") as fh:
         filt = "detrended" if args.detrend else "full signal"
-        fh.write(f"**Table S1 (D-19) — SST gate sensitivity ({filt}).** Tightening the gate with "
+        fh.write(f"**Table S1 — SST gate sensitivity ({filt}).** Tightening the gate with "
                  f"an amplitude criterion (σ-ratio or MSSS) shrinks N, but the per-basin mechanism "
                  f"verdict is unchanged (PAC ~all robust; ATL none; MED only the skilful "
                  f"systems).\n\n")
@@ -139,7 +141,7 @@ def main() -> int:
         for b in BASINS:
             nn = "/".join(str(len([r for r in rec if r["basin"] == b and gate(r, g)])) for g in GATES)
             ff = "/".join(f"{robust[b][g]:.0%}" for g in GATES)
-            fh.write(f"| {b} | {nn} | {ff} |\n")
+            fh.write(f"| {bn[b]} | {nn} | {ff} |\n")
     print(f"OK -> {csv_out}")
     print(f"OK -> {md_out}  (Table S1 del suplementario; figura retirada)")
     return 0

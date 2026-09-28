@@ -7,8 +7,8 @@ in the PNG filename and in the caption, never inside the image:
   figS19_footprint_similarity_sliding.png -- per basin, the median rainfall-footprint
       similarity of the system x lead cells against each observed window, with the
       10th-90th percentile band across cells, the SST-map similarity as a second line, the
-      observed rUZ of the window and the GPCC gauge density on secondary axes, and the two
-      fixed windows shaded.
+      observed rUZ of the window and the GPCC gauge density on secondary axes, and the
+      centre of each of the two fixed stages marked with a dashed vertical.
 
   figS20_atl_mode_windows_maps.png -- the observed ATL homogeneous SST map and rainfall
       footprint for 1942-1987 and for 1993-2016, next to the multi-model composite at
@@ -30,8 +30,12 @@ from sahelsst.analysis import obs_windows as OW
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
-SHADED = ((1942, 1964), (1965, 1987))
+# The two fixed stages of the experiment. Their CENTRE is marked with a dashed vertical; the
+# spans themselves are NOT shaded, because this axis runs on the window centre year and a
+# calendar-year span would cover every window centred inside it, not the stage itself.
+STAGES = ((1942, 1964), (1965, 1987))
 MAP_WINDOWS = ((1942, 1987), (1993, 2016))
+TICK_STEP = 8               # label every 8th window: 10 ticks, both ends included
 
 
 # --------------------------------------------------------------------------- #
@@ -64,6 +68,8 @@ def _series(rows, basin, field, domain, metric="congruence"):
     vals = [np.asarray(by[s], float) for s in starts]
     return dict(
         centre=centre,
+        start=np.array([meta[s]["window_start"] for s in starts]),
+        end=np.array([meta[s]["window_end"] for s in starts]),
         median=np.array([np.nanmedian(v) for v in vals]),
         p10=np.array([np.nanpercentile(v, 10) for v in vals]),
         p90=np.array([np.nanpercentile(v, 90) for v in vals]),
@@ -90,15 +96,19 @@ def figure_sliding(cfg, rows, out_path):
         sst = _series(rows, basin, "sst", "mca_box")
         x = rain["centre"]
 
-        # Shade the years each fixed window spans; the dashed line is that window's own
-        # centre, i.e. where it sits on this axis.
-        for y0, y1 in SHADED:
-            ax.axvspan(y0, y1, color="0.91", zorder=0)
-            ax.axvline((y0 + y1) / 2, color="0.45", lw=1.0, ls=(0, (6, 3)), zorder=1)
+        # Each fixed stage sits on this axis at its own centre year. Only the top panel
+        # carries the text, so the two lines are not read as two more sliding windows.
+        for y0, y1 in STAGES:
+            xc = (y0 + y1) / 2
+            ax.axvline(xc, color="0.45", lw=1.0, ls=(0, (6, 3)), zorder=1)
+            if i == 0:
+                ax.text(xc - 0.7, 0.02, f"stage {y0}\u2013{y1}",
+                        transform=ax.get_xaxis_transform(), rotation=90, rotation_mode="anchor",
+                        ha="left", va="bottom", fontsize=7.5, color="0.35", zorder=4)
         ax.axhline(0, color="0.5", lw=0.8)
 
         ax.fill_between(x, rain["p10"], rain["p90"], color=COL[basin], alpha=0.18, lw=0,
-                        label=f"10th-90th percentile across the {rain['n_cells']} cells")
+                        label=f"10th\u201390th percentile across the {rain['n_cells']} cells")
         ax.plot(x, rain["median"], color=COL[basin], lw=2.4,
                 label="rainfall footprint at the Sahel box")
         ax.plot(x, struct["median"], color=COL[basin], lw=1.5, ls=(0, (4, 1.5)),
@@ -107,8 +117,8 @@ def figure_sliding(cfg, rows, out_path):
                 label="SST map over the MCA domain")
         ax.set_ylim(-1.05, 1.05)
         ax.set_ylabel("similarity to the observed mode\nof that window", fontsize=9)
-        # letra de panel en el estilo de las demás suplementarias; el nombre de la cuenca va
-        # justo a su derecha, en el mismo renglón.
+        # Panel letter in the style of the other supplementary figures, with the basin name
+        # immediately to its right on the same line.
         MP.panel_label(ax, "abc"[i])
         ax.text(0.062, 0.95, basin, transform=ax.transAxes, fontsize=14, fontweight="bold",
                 color=COL[basin], va="top", ha="left")
@@ -136,9 +146,17 @@ def figure_sliding(cfg, rows, out_path):
     labs = sum((lb for _, lb in handles), [])
     fig.legend(hs, labs, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, 0.995),
                ncol=3, framealpha=0.95)
-    axes[-1].set_xlabel("window centre year  (24-year windows: 1921-1944 ... 1993-2016)")
-    # sin suptitle: qué se compara, las observaciones usadas y el significado del sombreado
-    # viven solo en el caption del manuscrito.
+    # The coordinate stays the window CENTRE (a half-integer: 1921-1944 is centred at 1932.5);
+    # only the labels change, and they sit on real windows, every TICK_STEP-th one from the
+    # first, so both ends of the record are labelled.
+    ref = _series(rows, BASINS[0], "rain", "sahel")
+    idx = range(0, len(ref["centre"]), TICK_STEP)
+    axes[-1].set_xticks([ref["centre"][k] for k in idx])
+    axes[-1].set_xticklabels([f"{ref['start'][k]}\u2013{ref['end'][k]}" for k in idx],
+                             rotation=45, ha="right", rotation_mode="anchor")
+    axes[-1].set_xlabel("24-year window")
+    # No suptitle: what is compared, which observations are used and what the dashed lines
+    # mark live only in the manuscript caption.
     fig.tight_layout(rect=(0, 0, 1, 0.945))
     fig.savefig(out_path, dpi=140, bbox_inches="tight")
     plt.close(fig)
@@ -162,7 +180,7 @@ def figure_atl_maps(cfg, fields, sysmaps, args, out_path):
                          "scf": float(cell.scf[0]), "ruz": float(cell.r_uv[0])}
 
     comp = mod._composites(cfg, sysmaps, "ATL", [1], args.suffix, args.keep)[1]
-    panels = [(f"observed {y0}-{y1}", obs[(y0, y1)]) for y0, y1 in MAP_WINDOWS]
+    panels = [(f"observed {y0}\u2013{y1}", obs[(y0, y1)]) for y0, y1 in MAP_WINDOWS]
     panels.append((f"system composite, lead 1 (n={comp['n']})",
                    {"sst": comp["sst"], "rain": comp["rain"], "sst_sig": None,
                     "rain_sig": None, "scf": np.nan, "ruz": np.nan}))
@@ -199,7 +217,7 @@ def figure_atl_maps(cfg, fields, sysmaps, args, out_path):
         MP.make_map_ax(ax2, extent=pcp_dom, labels_bottom=(i == 2), labels_left=False,
                        label_size=9, land=True)
         MP.panel_label(ax2, letters[i * 2 + 1])
-        # SCF en porcentaje, como en la Fig. 1 ("SCF = 97%"); rUZ se deja como estaba.
+        # SCF as a percentage, as in Fig. 1 ("SCF = 97%"); rUZ is left as it was.
         note = ("" if not np.isfinite(p["scf"])
                 else f"  (SCF {100 * p['scf']:.0f}%, rUZ {p['ruz']:+.2f})")
         ax2.set_title(f"{title}, rainfall footprint{note}", fontsize=10)
@@ -208,7 +226,7 @@ def figure_atl_maps(cfg, fields, sysmaps, args, out_path):
                        label="SST regressed on U (°C per s.d.)", decimals=2)
     MP.shared_colorbar(fig, m_p, [fig.axes[1], fig.axes[3], fig.axes[5]],
                        label="standardised rainfall regressed on U (per s.d.)", decimals=2)
-    # sin suptitle: el número de figura y qué compara viven solo en el caption.
+    # No suptitle: the figure number and what it compares live only in the caption.
     fig.savefig(out_path, dpi=140, bbox_inches="tight")
     plt.close(fig)
     print(f"OK -> {out_path}")

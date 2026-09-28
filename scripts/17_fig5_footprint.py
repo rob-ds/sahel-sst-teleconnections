@@ -163,7 +163,7 @@ def main() -> int:
     cb1.set_label("SST anomaly  (°C per σ of U)", fontsize=12)
     cb1.ax.tick_params(labelsize=11)
     cb2 = fig.colorbar(m2, cax=cax2, orientation="horizontal", ticks=[-0.8, -0.4, 0, 0.4, 0.8])
-    cb2.set_label("rainfall anomaly  (normalized, per σ of U)", fontsize=12)
+    cb2.set_label("rainfall anomaly  (normalised, per σ of U)", fontsize=12)
     cb2.ax.tick_params(labelsize=11)
 
     out = C.repo_root() / "figures" / "diagnostic" / f"fig4_system_teleconnections_L{args.lead}{suffix}.png"
