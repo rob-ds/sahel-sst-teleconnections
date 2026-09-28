@@ -1,4 +1,4 @@
-**Table S1 — SST gate sensitivity (full signal).** Tightening the gate with an amplitude criterion (σ-ratio or MSSS) shrinks N, but the per-basin mechanism verdict is unchanged (PAC ~all robust; ATL none; MED only the skilful systems).
+**Table S1 — SST gate sensitivity (full signal).** Tightening the gate with an amplitude criterion (σ-ratio or MSSS) shrinks N, but the per-basin mechanism verdict is unchanged (tropical Pacific ~all robust; tropical Atlantic none; Mediterranean only the skilful systems).
 
 | basin | N passing (ACC / σ / MSSS) | robust mechanism (ACC / σ / MSSS) |
 |---|---|---|

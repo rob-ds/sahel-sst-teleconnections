@@ -134,8 +134,8 @@ def main() -> int:
         filt = "detrended" if args.detrend else "full signal"
         fh.write(f"**Table S1 — SST gate sensitivity ({filt}).** Tightening the gate with "
                  f"an amplitude criterion (σ-ratio or MSSS) shrinks N, but the per-basin mechanism "
-                 f"verdict is unchanged (PAC ~all robust; ATL none; MED only the skilful "
-                 f"systems).\n\n")
+                 f"verdict is unchanged ({bn['PAC']} ~all robust; {bn['ATL']} none; "
+                 f"{bn['MED']} only the skilful systems).\n\n")
         fh.write("| basin | N passing (ACC / σ / MSSS) | robust mechanism (ACC / σ / MSSS) |\n")
         fh.write("|---|---|---|\n")
         for b in BASINS:

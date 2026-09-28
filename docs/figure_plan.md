@@ -164,15 +164,22 @@ de circulación) en F7/Taylor; los **mapas** completos van al suplementario (**S
 > decadal)"* y evitar atribución a forzamiento. La atribución forzado-vs-interno es de **Paper 2 (en
 > preparación)** que cita éste. Aplica también a S15 (réplica detrend de F6, lenguaje suavizado).
 
-**Tablas suplementarias (secuencia propia Table Sx; emitidas 2026-06-30).** Cuerpo = **Tabla 1**
-(sistemas, versiones primarias; `21_table1_systems.py` → `table1_systems.md`).
+**Tablas suplementarias (secuencia propia Table Sx; renumeradas 2026-09-28).** Cuerpo = **Tabla 1**
+(los 16 sistemas analizados, una fila por sistema y versión; `21_table1_systems.py` →
+`table1_systems.md`).
 - **Table S1** — **Gate-sensitivity** (`scripts/27_gate_sensitivity.py` → `docs/table_S1_gate_sensitivity.md`
-  + CSV; ↔F3): ACC vs ACC+σ-ratio vs ACC+MSSS → veredicto por cuenca invariante (PAC 100/100/100% ·
-  ATL 0/0/0% · MED 21/30/21% robusto). *Renombrada desde la antigua "table_S16" al pasar a secuencia de tablas.*
-- **Table S2** — **Sistemas, versiones de sensibilidad** (segunda versión por centro, D-11;
-  `21_table1_systems.py` → `table_S2_systems_sensitivity.md`). Sale de la Tabla 1 (antes "S1b"); complementa Tabla 1.
-- **Table S3** — **Procedencia de datos** (`scripts/34_table_S3_provenance.py` → `table_S3_data_provenance.md`):
-  GPCC v2022, NOAA OISST, ERA5, C3S multi-sistema; versión/DOI/resolución/acceso (obs desde `data_provenance.json`).
+  + CSV; ↔F3): ACC vs ACC+σ-ratio vs ACC+MSSS → veredicto por cuenca invariante (Pacífico tropical
+  100/100/100% · Atlántico tropical 0/0/0% · Mediterráneo 19/26/19% robusto). *Renombrada desde la
+  antigua "table_S16" al pasar a secuencia de tablas.*
+- **Table S2** — **Procedencia de datos** (`scripts/table_provenance.py` → `table_S2_data_provenance.md`):
+  GPCC v2022, NOAA OISST, HadISST1, ERA5, C3S multi-sistema; versión/DOI/resolución/acceso (obs desde
+  `data_provenance.json`; celda vacía = el manifiesto no lo lleva). *Era la S3 hasta 2026-09-28.*
+- **Table S3** — **Dominios de análisis** (`scripts/table_domains.py` → `table_S3_domains.md`): una fila
+  por uso (predictor MCA, predictando Sahel, estructura del footprint, mecanismo de gran escala y local
+  —también sesgo de estado medio—, dominio de display) × una columna por cuenca, leídos de
+  `config/config.yaml`.
+- *La antigua **Table S2, "Sistemas, versiones de sensibilidad"** se retiró (2026-09-28): las segundas
+  versiones por centro están ahora en la propia Tabla 1, que pasó de 10 a 16 filas.*
 
 **Legacy / planificadas (figuras S19+, orden propuesto · reordenable):**
 - *(El **toggle uvq850↔uv850** (`13_toggle_moisture.py`, pre-fix) se **retira**: S16-budget ya da la
