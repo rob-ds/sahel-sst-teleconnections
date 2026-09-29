@@ -56,7 +56,7 @@ ORDER = ("PAC", "ATL", "MED")
 INFO = {
     "PAC": ("Tropical Pacific", "Walker circulation (ENSO)"),
     "ATL": ("Tropical Atlantic", "Atlantic equatorial mode"),
-    "MED": ("Mediterranean", "Mediterranean SST"),
+    "MED": ("Mediterranean", "Mediterranean mode"),
 }
 RAD = {"PAC": 0.38, "ATL": 0.32, "MED": 0.26}   # curvatura de cada vía (+ = arquea al norte)
 
