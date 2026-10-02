@@ -25,7 +25,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-plt.rcParams["hatch.linewidth"] = 0.35      # diagonales finas (gate ACC)
+plt.rcParams["hatch.linewidth"] = 0.6       # diagonales finas (gate ACC)
 plt.rcParams["axes.linewidth"] = 0.6        # recuadros de panel finos
 
 from sahelsst import config as C

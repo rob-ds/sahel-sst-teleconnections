@@ -32,7 +32,7 @@ from sahelsst import systems as SY
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 CMAP = "RdBu_r"; VMIN, VMAX = -1.0, 1.0
-plt.rcParams["hatch.linewidth"] = 0.35       # diagonales finas (gate ACC), igual que F5
+plt.rcParams["hatch.linewidth"] = 0.6        # diagonales finas (gate ACC), igual que F5
 
 
 def main() -> int:

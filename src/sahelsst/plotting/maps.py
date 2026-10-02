@@ -49,7 +49,7 @@ def make_map_ax(ax, extent=None, *, coast_lw=0.6, land=False, gridlines=True,
     if extent is not None:
         ax.set_extent(extent, crs=PROJ)
     if gridlines:
-        gl = ax.gridlines(draw_labels=True, linewidth=0.3, color="0.6", alpha=0.5)
+        gl = ax.gridlines(draw_labels=True, linewidth=0.6, color="0.6", alpha=0.5)
         gl.top_labels = False
         gl.right_labels = False
         gl.left_labels = labels_left
