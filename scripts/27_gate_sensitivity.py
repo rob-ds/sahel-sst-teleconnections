@@ -43,6 +43,8 @@ GATES = ("G_ACC", "G_σ", "G_MSSS")
 GATE_LABEL = {"G_ACC": "ACC", "G_σ": "ACC∧σ∈[0.5,1.5]", "G_MSSS": "ACC∧MSSS>0"}
 # Full basin names as the manuscript spells them; the supplement carries no internal codes.
 BASIN_NAME = {"PAC": "tropical Pacific", "ATL": "tropical Atlantic", "MED": "Mediterranean"}
+# The same names as table labels (row headers), capitalised as in Table S3; prose keeps BASIN_NAME.
+BASIN_LABEL = {"PAC": "Tropical Pacific", "ATL": "Tropical Atlantic", "MED": "Mediterranean"}
 
 
 def write_table_s1(csv_path: Path, md_path: Path, detrend: bool) -> None:
@@ -68,7 +70,7 @@ def write_table_s1(csv_path: Path, md_path: Path, detrend: bool) -> None:
             cnt = [cells[(b, GATE_LABEL[g])] for g in GATES]
             nn = "/".join(str(n) for n, _ in cnt)
             ff = "/".join(f"{k / n:.0%}" if n else "—" for n, k in cnt)
-            fh.write(f"| {bn[b]} | {nn} | {ff} |\n")
+            fh.write(f"| {BASIN_LABEL[b]} | {nn} | {ff} |\n")
 
 
 def _decomp(cfg, basin, system, lead, o_idx):

@@ -2,6 +2,6 @@
 
 | Basin | Cells passing (ACC / ACC + σ / ACC + MSSS) | Robust mechanism (ACC / ACC + σ / ACC + MSSS) |
 |---|---|---|
-| tropical Pacific | 45/45/44 | 100%/100%/100% |
-| tropical Atlantic | 43/43/22 | 0%/0%/0% |
+| Tropical Pacific | 45/45/44 | 100%/100%/100% |
+| Tropical Atlantic | 43/43/22 | 0%/0%/0% |
 | Mediterranean | 42/27/42 | 19%/26%/19% |

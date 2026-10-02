@@ -111,7 +111,7 @@ def main() -> int:
          "SST / rainfall / wind reforecasts of the 15 C3S systems of Table 1",
          "C3S seasonal (CDS)", "native → regridded to 1°", "system-dependent",
          "common reforecast window 1993–2016",
-         "Copernicus CDS · *Description of the C3S seasonal multi-system*", MISSING],
+         "Copernicus CDS · per-system documentation pages of the C3S catalogue", MISSING],
         ["NorCPM1",
          "SST / rainfall / wind reforecasts of NorCPM1 (Table 1)",
          "NorCPM1 (i2)", "native → regridded to 1°", "1993–2020",
