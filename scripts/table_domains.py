@@ -1,10 +1,14 @@
 #!/usr/bin/env python
 """Table S3 (supplement) — the analysis domains, straight from `config/config.yaml`.
 
-One row per USE (predictor, predictand, footprint structure, mechanism, mean-state bias,
-display), one column per basin. Every box is READ from the config, which is the single source
+One row per USE (predictor, predictand, footprint structure, mechanism, mean-state bias), one
+column per basin. Every box is READ from the config, which is the single source
 of truth the pipeline itself uses: nothing here is hard-coded, so the table cannot drift from
-what the code runs. The only curated part is the prose in the first column.
+what the code runs. The only curated part is the prose in the first column and the caption.
+
+The SST display domains (`regression_domains.sst`) are NOT listed: the maps crop them to a fixed
+aspect ratio (`MP.crop_aspect`), so the configured boxes are not the plotted extents. The caption
+says so instead.
 
 Writes Markdown to `docs/tables/table_S3_domains.md`.
 
@@ -21,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from sahelsst import config as C
 
 BASINS = ("PAC", "ATL", "MED")
+BASIN_NAME = {"PAC": "Tropical Pacific", "ATL": "Tropical Atlantic", "MED": "Mediterranean"}
 
 # Config field names -> the symbols the manuscript uses. Unknown names fall through
 # unchanged rather than being silently renamed.
@@ -87,8 +92,6 @@ def main() -> int:
         ("**Local mechanism domain** — field (also the mean-state bias domain)",
          {b: (f"{fmt_box(tm['mechanism_sectors_local'][b]['box'])}<br>"
               f"{_fields(tm['mechanism_sectors_local'][b]['fields'])}") for b in BASINS}),
-        ("**SST regression display domain** (maps only; the metrics stay on the MCA box)",
-         {b: fmt_box(rd["sst"][b]) for b in BASINS}),
     ]
 
     hdr = (f"**Table S3.** Analysis domains, one row per use and one column per basin, as "
@@ -96,8 +99,10 @@ def main() -> int:
            f"The MCA SST domain and the Sahel rainfall domain are the two sides of each "
            f"decomposition; the mechanism domains were pre-registered (results-blind) from the "
            f"physical pathway of each teleconnection. Everything is evaluated over the common "
-           f"JAS window {per['year_start']}–{per['year_end']} on a 1° grid.")
-    cols = ["Use"] + list(BASINS)
+           f"JAS window {per['year_start']}–{per['year_end']} on a 1° grid. The maps of Figs. 1, 4, "
+           f"S3, S6 and S9 are drawn over a fixed aspect ratio and their extent can therefore be "
+           f"slightly smaller than the domains listed here.")
+    cols = ["Use"] + [BASIN_NAME[b] for b in BASINS]
     out = [hdr, "", "| " + " | ".join(cols) + " |", "|" + "|".join(["---"] * len(cols)) + "|"]
     out += ["| " + " | ".join([use] + [vals[b] for b in BASINS]) + " |" for use, vals in rows]
     doc = "\n".join(out) + "\n"

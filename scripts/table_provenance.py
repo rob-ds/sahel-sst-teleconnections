@@ -3,9 +3,10 @@
 
 The observations that the reproducible download manifest covers (GPCC, OISST, and HadISST1 if
 it is ever added to the manifest) take their version / DOI / access date from it (source of
-truth; sha256 lives in the repo). The reanalysis (ERA5) and the forecasts (C3S multi-system)
-are curated here, since they come from the CDS and not from that manifest. Anything the
-manifest does not carry is left EMPTY and warned about on stdout — never invented.
+truth; sha256 lives in the repo). The reanalysis (ERA5) and the reforecasts (the C3S systems and
+NorCPM1) are curated here, since they come from the CDS or the NorCPM team and not from that
+manifest. Anything the manifest does not carry is left EMPTY and warned about on stdout — never
+invented.
 
 Writes Markdown to `docs/tables/table_S2_data_provenance.md`.
 
@@ -27,6 +28,12 @@ COLS = ["Dataset", "Variable / use", "Version", "Native resolution", "Record",
         "Period used", "Source · DOI / URL", "Accessed"]
 
 MISSING = ""            # a cell the manifest cannot fill; never guessed
+
+# HadISST is read from paths.local.yaml and was never downloaded by 02_download_obs.py, so the
+# manifest carries no entry for it. It cannot be added there by hand either: 02_download_obs.py
+# rewrites docs/data_provenance.json wholesale from the raw manifest on every download. Hence a
+# hardcoded version, used ONLY when the manifest carries none (a future manifest entry wins).
+HADISST_VERSION = "HadISST 1.1"
 
 
 DECADE_RE = re.compile(r"_(\d{4})_(\d{4})_\d+\.nc$")     # ..._1921_1930_10.nc; NOT the v2022 tag
@@ -64,7 +71,7 @@ def main() -> int:
     if not oisst:
         missing.append("OISST (version, access date)")
     if not had:
-        missing.append("HadISST1 (version, DOI, access date)")
+        missing.append(f"HadISST1 (DOI, access date; version falls back to {HADISST_VERSION})")
 
     g = gpcc[0] if gpcc else {}
     o = oisst[0] if oisst else {}
@@ -91,7 +98,7 @@ def main() -> int:
          "NOAA PSL · psl.noaa.gov (THREDDS)", _accessed(oisst)],
         ["HadISST1",
          "SST → observed mode of each sliding window (non-stationarity analysis)",
-         h.get("version", MISSING), "1.0°",
+         h.get("version") or HADISST_VERSION, "1.0°",
          "1870–present",
          "1921–2016 (non-stationarity analysis)",
          had_doi, _accessed(had)],
@@ -99,19 +106,31 @@ def main() -> int:
          "u, v and q at 850 hPa; χ₂₀₀ → mechanism diagnostics",
          "ERA5", "~0.25° (regridded to 1°)", "1940–present", "1993–2016",
          "Copernicus C3S/CDS · Hersbach et al. (2020), "
-         "DOI [10.24381/cds.6860a573](https://doi.org/10.24381/cds.6860a573)", "—"],
+         "DOI [10.24381/cds.6860a573](https://doi.org/10.24381/cds.6860a573)", MISSING],
         ["C3S seasonal multi-system",
-         "SST / rainfall / wind reforecasts of the 16 systems (Table 1)",
+         "SST / rainfall / wind reforecasts of the 15 C3S systems of Table 1",
          "C3S seasonal (CDS)", "native → regridded to 1°", "system-dependent",
          "common reforecast window 1993–2016",
-         "Copernicus CDS · *Description of the C3S seasonal multi-system*", "—"],
+         "Copernicus CDS · *Description of the C3S seasonal multi-system*", MISSING],
+        ["NorCPM1",
+         "SST / rainfall / wind reforecasts of NorCPM1 (Table 1)",
+         "NorCPM1 (i2)", "native → regridded to 1°", "1993–2020",
+         "common reforecast window 1993–2016",
+         "BCCR · provided by the NorCPM team, Bethke et al. (2021)", MISSING],
     ]
 
-    hdr = ("**Table S2.** Data provenance. The datasets covered by the reproducible download "
-           "manifest `data_provenance.json` carry their version / DOI / access date from it "
-           "(sha256 in the repo); the reanalysis and the forecasts come from the Copernicus "
-           "Climate Data Store. The main analysis is cropped to the common JAS window "
-           "1993–2016 and regridded to a 1° grid; the non-stationarity analysis (Section 4.4) "
+    hdr = ("**Table S2.** Data sets used in the analysis: observations, reanalysis and the "
+           "seasonal reforecasts, with variable and use, version, native resolution, record, "
+           "period used, source and access date, and a DOI where the provider issues one. "
+           "The datasets covered by the reproducible download manifest "
+           "`data_provenance.json` carry their version / DOI / access date from it "
+           "(sha256 in the repo); the reanalysis and the C3S reforecasts come from the Copernicus "
+           "Climate Data Store, and the NorCPM1 reforecasts were provided by the NorCPM team. "
+           "The C3S reforecast entry follows the per-system documentation pages of the C3S "
+           "catalogue, accessed 28 September 2026, as the Period column of Table 1 does; the "
+           "overview page of the same catalogue documents different reforecast periods for "
+           "NCEP CFSv2, BoM ACCESS-S2 and JMA CPS4 and CPS3. The main analysis is cropped to "
+           "the common JAS window 1993–2016 and regridded to a 1° grid; the non-stationarity analysis (Section 4.4) "
            "is the only part that reaches back to 1921, with HadISST1 and the full GPCC record. "
            "An empty cell means the manifest does not carry that field.")
     out = [hdr, "", "| " + " | ".join(COLS) + " |", "|" + "|".join(["---"] * len(COLS)) + "|"]

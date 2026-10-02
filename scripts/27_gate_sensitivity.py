@@ -17,6 +17,7 @@ lo que BORRARÍA el contraste central "skill sin mecanismo" → confirma que ACC
 (no circular). σ-ratio recomputado como en el Taylor (script 20); MSSS_index del cribado.
 
 Uso:  conda run -n sahelsst python scripts/27_gate_sensitivity.py
+      conda run -n sahelsst python scripts/27_gate_sensitivity.py --table-only   # .md from the CSV
 """
 from __future__ import annotations
 
@@ -38,6 +39,36 @@ from sahelsst.preprocess import pipeline as P
 
 BASINS = ("PAC", "ATL", "MED")
 GATES = ("G_ACC", "G_σ", "G_MSSS")
+# Gate labels as written to gate_sensitivity.csv (the join key between the CSV and Table S1).
+GATE_LABEL = {"G_ACC": "ACC", "G_σ": "ACC∧σ∈[0.5,1.5]", "G_MSSS": "ACC∧MSSS>0"}
+# Full basin names as the manuscript spells them; the supplement carries no internal codes.
+BASIN_NAME = {"PAC": "tropical Pacific", "ATL": "tropical Atlantic", "MED": "Mediterranean"}
+
+
+def write_table_s1(csv_path: Path, md_path: Path, detrend: bool) -> None:
+    """Table S1 Markdown, read from gate_sensitivity.csv and nothing else.
+
+    The robust fraction is n_robust / n_pass from the integer counts, never the 3-decimal
+    `robust_frac` column, so the percentage is rounded once.
+    """
+    with open(csv_path, newline="") as fh:
+        cells = {(r["basin"], r["gate"]): (int(r["n_pass"]), int(r["n_robust"]))
+                 for r in csv.DictReader(fh)}
+    bn = BASIN_NAME
+    with open(md_path, "w") as fh:
+        filt = "detrended" if detrend else "full signal"
+        fh.write(f"**Table S1 — SST gate sensitivity ({filt}).** Tightening the gate with "
+                 f"an amplitude criterion (σ-ratio or MSSS) shrinks N, but the per-basin mechanism "
+                 f"verdict is unchanged ({bn['PAC']} ~all robust; {bn['ATL']} none; "
+                 f"{bn['MED']} only the skilful systems).\n\n")
+        fh.write("| Basin | Cells passing (ACC / ACC + σ / ACC + MSSS) "
+                 "| Robust mechanism (ACC / ACC + σ / ACC + MSSS) |\n")
+        fh.write("|---|---|---|\n")
+        for b in BASINS:
+            cnt = [cells[(b, GATE_LABEL[g])] for g in GATES]
+            nn = "/".join(str(n) for n, _ in cnt)
+            ff = "/".join(f"{k / n:.0%}" if n else "—" for n, k in cnt)
+            fh.write(f"| {bn[b]} | {nn} | {ff} |\n")
 
 
 def _decomp(cfg, basin, system, lead, o_idx):
@@ -51,10 +82,18 @@ def _decomp(cfg, basin, system, lead, o_idx):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
+    ap.add_argument("--table-only", action="store_true",
+                    help="rewrite Table S1 from the existing gate_sensitivity CSV; recompute nothing")
     args = ap.parse_args()
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
     idir = C.data_dir("interim", cfg)
+    csv_out = idir / "metrics" / f"gate_sensitivity{suffix}.csv"
+    md_out = C.repo_root() / "docs" / f"table_S1_gate_sensitivity{suffix}.md"
+    if args.table_only:
+        write_table_s1(csv_out, md_out, args.detrend)
+        print(f"OK -> {md_out}  (from {csv_out})")
+        return 0
     scr = {(r["system"], r["basin"], r["lead"]): r for r in csv.DictReader(
         open(idir / "screening" / f"sst_screening{suffix}.csv"))}
     comb = ME.combined_mechanism(cfg, detrend=args.detrend)
@@ -117,31 +156,15 @@ def main() -> int:
         print()
 
     # ---- TABLA suplementaria S1 (secuencia de tablas; sin figura, decisión 2026-06-24): CSV + markdown ----
-    gn = {"G_ACC": "ACC", "G_σ": "ACC∧σ∈[0.5,1.5]", "G_MSSS": "ACC∧MSSS>0"}
-    # Full basin names as the manuscript spells them; the supplement carries no internal codes.
-    bn = {"PAC": "tropical Pacific", "ATL": "tropical Atlantic", "MED": "Mediterranean"}
-    csv_out = C.data_dir("interim", cfg) / "metrics" / f"gate_sensitivity{suffix}.csv"
     with open(csv_out, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["basin", "gate", "n_pass", "n_robust", "robust_frac"])
         for b in BASINS:
             for g in GATES:
                 sub = [r for r in rec if r["basin"] == b and gate(r, g)]
-                w.writerow([b, gn[g], len(sub), sum(r["mech_robust"] for r in sub),
+                w.writerow([b, GATE_LABEL[g], len(sub), sum(r["mech_robust"] for r in sub),
                             f"{robust[b][g]:.3f}"])
-    md_out = C.repo_root() / "docs" / f"table_S1_gate_sensitivity{suffix}.md"
-    with open(md_out, "w") as fh:
-        filt = "detrended" if args.detrend else "full signal"
-        fh.write(f"**Table S1 — SST gate sensitivity ({filt}).** Tightening the gate with "
-                 f"an amplitude criterion (σ-ratio or MSSS) shrinks N, but the per-basin mechanism "
-                 f"verdict is unchanged ({bn['PAC']} ~all robust; {bn['ATL']} none; "
-                 f"{bn['MED']} only the skilful systems).\n\n")
-        fh.write("| basin | N passing (ACC / σ / MSSS) | robust mechanism (ACC / σ / MSSS) |\n")
-        fh.write("|---|---|---|\n")
-        for b in BASINS:
-            nn = "/".join(str(len([r for r in rec if r["basin"] == b and gate(r, g)])) for g in GATES)
-            ff = "/".join(f"{robust[b][g]:.0%}" for g in GATES)
-            fh.write(f"| {bn[b]} | {nn} | {ff} |\n")
+    write_table_s1(csv_out, md_out, args.detrend)
     print(f"OK -> {csv_out}")
     print(f"OK -> {md_out}  (Table S1 del suplementario; figura retirada)")
     return 0
