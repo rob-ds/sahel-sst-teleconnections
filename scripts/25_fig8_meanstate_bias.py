@@ -38,6 +38,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 from sahelsst import config as C
+from sahelsst.plotting import maps as MP
 from sahelsst.analysis import mechanism as ME
 from sahelsst.core import stats as ST
 
@@ -85,6 +86,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--bias", choices=list(BIAS), default="mfc")
     ap.add_argument("--fidelity", choices=list(FID), default="mech")
+    MP.add_output_args(ap, 600)
     args = ap.parse_args()
     cfg = C.load_config()
     bcol, blab = BIAS[args.bias]
@@ -180,9 +182,9 @@ def main() -> int:
                bbox_to_anchor=(0.5, -0.04), frameon=False, handletextpad=0.5, columnspacing=1.4)
     fig.subplots_adjust(bottom=0.20)
     # sin título embebido: el número de figura vive solo en el caption del manuscrito
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig7_meanstate_bias_{args.bias}_{args.fidelity}.png"
+    out = MP.figure_dir(args) / f"fig7_meanstate_bias_{args.bias}_{args.fidelity}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=600, bbox_inches="tight")
+    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

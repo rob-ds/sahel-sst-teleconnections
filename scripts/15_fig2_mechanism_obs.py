@@ -74,6 +74,7 @@ def main() -> int:
     ap.add_argument("--detrend", action="store_true")
     ap.add_argument("--no-sig", action="store_true", help="sin significación (rápido)")
     ap.add_argument("--n-permutations", type=int, default=1000)   # uniforme con la vía ciencia
+    MP.add_output_args(ap, 300)
     args = ap.parse_args()
     sig = not args.no_sig
 
@@ -156,9 +157,9 @@ def main() -> int:
     cbM.set_label(MFC_LAB, fontsize=11); cbM.ax.tick_params(labelsize=10)
 
     suffix = "_detrend" if args.detrend else ""
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig2_mechanism_obs{suffix}.png"
+    out = MP.figure_dir(args) / f"fig2_mechanism_obs{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=300, bbox_inches="tight")
+    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

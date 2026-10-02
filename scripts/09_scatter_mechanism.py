@@ -35,6 +35,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 from sahelsst import config as C
+from sahelsst.plotting import maps as MP
 from sahelsst.analysis import mechanism as ME
 
 BASINS = ("PAC", "ATL", "MED")
@@ -169,7 +170,7 @@ def _causal(rows, figd, suffix, filt, mlabel, mtag):
     return 0
 
 
-def _synthesis(rows, figd, suffix, filt, mlabel, mtag):
+def _synthesis(rows, figd, suffix, filt, mlabel, mtag, dpi):
     """F7 de DOS paneles: (a) enlace causal mecanismo→footprint; (b) coherencia de firmas."""
     fig, (axA, axB) = plt.subplots(1, 2, figsize=(14.5, 7.0))
     _draw_causal(axA, rows, mlabel, legend=False)         # leyenda compartida fuera
@@ -205,7 +206,7 @@ def _synthesis(rows, figd, suffix, filt, mlabel, mtag):
     # combined = cuerpo (F6); combined+detrend = suplementaria S15 (atribución interanual de F6).
     prefix = "figS15" if (suffix == "_detrend" and mtag == "") else "fig6"
     out = figd / f"{prefix}_mechanism_synthesis{mtag}{suffix}.png"
-    fig.savefig(out, dpi=600, bbox_inches="tight")
+    fig.savefig(out, dpi=dpi, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 
@@ -290,6 +291,7 @@ def main() -> int:
                          "synthesis=F7 manuscrito 2 paneles (causal + coherencia)")
     ap.add_argument("--metric", choices=["combined", "min", "large", "local"], default="combined",
                     help="combined=media; min=mínimo (titular candidato); large/local=cada firma")
+    MP.add_output_args(ap, 600)
     args = ap.parse_args()
 
     cfg = C.load_config()
@@ -341,7 +343,7 @@ def main() -> int:
             ME.check_coverage(cells, lut, label=f"09 CI lookup{suffix}", name=name)
     _dump(rows, mdir, suffix, mtag, pref)      # tagged by metric: other metrics never overwrite F6
 
-    figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
+    figd = MP.figure_dir(args)
     filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
 
     if args.layout == "faceted":
@@ -349,7 +351,7 @@ def main() -> int:
     if args.layout == "causal":
         return _causal(rows, figd, suffix, filt, mlabel, mtag)
     if args.layout == "synthesis":
-        return _synthesis(rows, figd, suffix, filt, mlabel, mtag)
+        return _synthesis(rows, figd, suffix, filt, mlabel, mtag, args.dpi)
 
     fig, (axA, axB) = plt.subplots(1, 2, figsize=(15, 6.5))
 

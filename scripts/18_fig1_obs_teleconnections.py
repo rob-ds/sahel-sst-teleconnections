@@ -47,6 +47,7 @@ def _obs_uv(cfg, basin, sst, pcp, detrend):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
+    MP.add_output_args(ap, 300)
     args = ap.parse_args()
 
     cfg = C.load_config()
@@ -124,9 +125,9 @@ def main() -> int:
     cb2.set_label("rainfall anomaly  (normalised, per σ of U)", fontsize=12)
     cb2.ax.tick_params(labelsize=11)
 
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig1_obs_teleconnections{suffix}.png"
+    out = MP.figure_dir(args) / f"fig1_obs_teleconnections{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=300, bbox_inches="tight")
+    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

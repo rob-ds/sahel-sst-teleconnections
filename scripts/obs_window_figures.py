@@ -80,7 +80,7 @@ def _series(rows, basin, field, domain, metric="congruence"):
     )
 
 
-def figure_sliding(cfg, rows, out_path):
+def figure_sliding(cfg, rows, out_path, dpi):
     """Three panels, one per basin, against the window centre year.
 
     The rainfall footprint carries the manuscript's two facets: the RESPONSE (congruence over
@@ -158,13 +158,13 @@ def figure_sliding(cfg, rows, out_path):
     # No suptitle: what is compared, which observations are used and what the dashed lines
     # mark live only in the manuscript caption.
     fig.tight_layout(rect=(0, 0, 1, 0.945))
-    fig.savefig(out_path, dpi=140, bbox_inches="tight")
+    fig.savefig(out_path, dpi=dpi, bbox_inches="tight")
     plt.close(fig)
     print(f"OK -> {out_path}")
 
 
 # --------------------------------------------------------------------------- #
-def figure_atl_maps(cfg, fields, sysmaps, args, out_path):
+def figure_atl_maps(cfg, fields, sysmaps, args, out_path, dpi):
     """Observed ATL mode of 1942-1987 and 1993-2016 next to the lead-1 system composite."""
     import obs_window_similarity as mod
 
@@ -227,15 +227,15 @@ def figure_atl_maps(cfg, fields, sysmaps, args, out_path):
     MP.shared_colorbar(fig, m_p, [fig.axes[1], fig.axes[3], fig.axes[5]],
                        label="standardised rainfall regressed on U (per s.d.)", decimals=2)
     # No suptitle: the figure number and what it compares live only in the caption.
-    fig.savefig(out_path, dpi=140, bbox_inches="tight")
+    fig.savefig(out_path, dpi=dpi, bbox_inches="tight")
     plt.close(fig)
     print(f"OK -> {out_path}")
 
 
 # --------------------------------------------------------------------------- #
 def make_figures(cfg, fields, sysmaps, args) -> None:
-    out_dir = C.data_dir("figures", cfg) / "diagnostic"
-    out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = MP.figure_dir(args)
     rows = _read_windows(cfg)
-    figure_sliding(cfg, rows, out_dir / "figS19_footprint_similarity_sliding.png")
-    figure_atl_maps(cfg, fields, sysmaps, args, out_dir / "figS20_atl_mode_windows_maps.png")
+    figure_sliding(cfg, rows, out_dir / "figS19_footprint_similarity_sliding.png", args.dpi)
+    figure_atl_maps(cfg, fields, sysmaps, args, out_dir / "figS20_atl_mode_windows_maps.png",
+                    args.dpi)

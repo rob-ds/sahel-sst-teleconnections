@@ -34,6 +34,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 from sahelsst import config as C
+from sahelsst.plotting import maps as MP
 from sahelsst import systems as SY
 from sahelsst.analysis import screening as SC
 from sahelsst.preprocess import pipeline as P
@@ -123,6 +124,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--supp", action="store_true",
                     help="figura suplementaria S16: descomposición ACC/PC + RPC corregido por ensemble")
+    MP.add_output_args(ap, 600)
     args = ap.parse_args()
     cfg = C.load_config()
     proc = C.data_dir("processed", cfg)
@@ -324,9 +326,9 @@ def main() -> int:
         fig.legend(handles=leg, loc="lower center", ncol=len(leg), fontsize=9,
                    bbox_to_anchor=(0.5, -0.02), frameon=False, handletextpad=0.5, columnspacing=1.4)
         fig.subplots_adjust(bottom=0.16, wspace=0.22)
-        fout = C.repo_root() / "figures" / "diagnostic" / "figS17_rpc_decomp.png"
+        fout = MP.figure_dir(args) / "figS17_rpc_decomp.png"
         fout.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(fout, dpi=600, bbox_inches="tight")
+        fig.savefig(fout, dpi=args.dpi, bbox_inches="tight")
         print(f"OK -> {fout}")
         return 0
 
@@ -406,9 +408,9 @@ def main() -> int:
     fig.legend(handles=leg, loc="lower center", ncol=6, fontsize=9,
                bbox_to_anchor=(0.5, -0.07), frameon=False, handletextpad=0.5, columnspacing=1.4)
     # sin título embebido: ese texto abre el caption de la figura en el manuscrito
-    fout = C.repo_root() / "figures" / "diagnostic" / "fig8_rpc_amplitude.png"
+    fout = MP.figure_dir(args) / "fig8_rpc_amplitude.png"
     fout.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(fout, dpi=600, bbox_inches="tight")
+    fig.savefig(fout, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {fout}")
     return 0
 

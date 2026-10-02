@@ -36,6 +36,7 @@ import numpy as np
 import xarray as xr
 
 from sahelsst import config as C
+from sahelsst.plotting import maps as MP
 from sahelsst.analysis import metrics as M
 from sahelsst.analysis import obs_windows as OW
 
@@ -444,6 +445,7 @@ def main() -> int:
                     help="use the manuscript's detrended supplement instead of the primary")
     ap.add_argument("--all-systems", action="store_true",
                     help="score the 16 systems instead of the 15 behind Fig. 5 / Fig. 9")
+    MP.add_output_args(ap, 140)
     args = ap.parse_args()
     args.suffix = "_detrend" if args.detrend else ""
 

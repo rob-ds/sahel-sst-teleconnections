@@ -26,6 +26,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 from sahelsst import config as C
+from sahelsst.plotting import maps as MP
 from sahelsst import systems as SY
 from sahelsst.analysis import screening as SC
 
@@ -38,6 +39,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--lead", type=int, default=1)
     ap.add_argument("--detrend", action="store_true")
+    MP.add_output_args(ap, 300)
     args = ap.parse_args()
 
     cfg = C.load_config()
@@ -99,9 +101,9 @@ def main() -> int:
                plt.Rectangle((0, 0), 1, 1, fc="0.92", ec="0.6", label="fails SST gate")]
     lax.legend(handles=handles, loc="center", ncol=5, fontsize=9, frameon=False)
 
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig{SNUM[args.lead]}_systems_series_L{args.lead}{suffix}.png"
+    out = MP.figure_dir(args) / f"fig{SNUM[args.lead]}_systems_series_L{args.lead}{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=300, bbox_inches="tight")
+    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}  ({n} systems × 3 basins, lead {args.lead})")
     return 0
 

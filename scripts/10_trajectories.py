@@ -29,6 +29,7 @@ plt.rcParams["hatch.linewidth"] = 0.35      # diagonales finas (gate ACC)
 plt.rcParams["axes.linewidth"] = 0.6        # recuadros de panel finos
 
 from sahelsst import config as C
+from sahelsst.plotting import maps as MP
 from sahelsst import systems as SY
 from sahelsst.analysis import mechanism as ME
 
@@ -228,6 +229,7 @@ def main() -> int:
     ap.add_argument("--ic-mark", choices=["desat", "border", "hatch", "asterisk", "greynum", "none"],
                     default="desat", help="encoding de ROBUSTEZ (IC del mecanismo no cruza 0); "
                     "desat=agrisa las no robustas (canónico), border=borde en robustas")
+    MP.add_output_args(ap, 600)
     args = ap.parse_args()
 
     cfg = C.load_config()
@@ -360,7 +362,7 @@ def main() -> int:
                            [len(rows)] + ps)
     print(f"OK -> {mdir / f'fig5_multimodel{suffix}.csv'}")
 
-    figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
+    figd = MP.figure_dir(args)
     filt = "detrended (attribution)" if args.detrend else "full signal (primary)"
     cmap = plt.get_cmap(args.cmap); norm = plt.Normalize(MECH_VMIN, MECH_VMAX)
     ctag = "" if args.cmap == MECH_CMAP else f"_{args.cmap}"   # tag de prueba de estilo
@@ -403,7 +405,7 @@ def main() -> int:
         # sin título embebido
         out = figd / f"fig5_trajectories{mtag}{suffix}.png"
 
-    fig.savefig(out, dpi=600, bbox_inches="tight")
+    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

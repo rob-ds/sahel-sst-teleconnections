@@ -8,10 +8,32 @@ pan-tropical de PAC usará extent ancho).
 """
 from __future__ import annotations
 
+import argparse
+from pathlib import Path
+
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 import numpy as np
 import xarray as xr
+
+FIGURE_DIR = Path(__file__).resolve().parents[3] / "figures" / "diagnostic"
+
+
+def add_output_args(ap: argparse.ArgumentParser, dpi: float) -> None:
+    """--dpi / --out-dir for a figure script. The defaults reproduce the existing output
+    (`dpi` as the script always saved it, into figures/diagnostic/)."""
+    ap.add_argument("--dpi", type=float, default=dpi,
+                    help=f"savefig resolution of the manuscript figure (default {dpi})")
+    ap.add_argument("--out-dir", type=Path, default=None,
+                    help="write every figure of this run here instead of figures/diagnostic/")
+
+
+def figure_dir(args: argparse.Namespace) -> Path:
+    """Output directory chosen by add_output_args, created if needed."""
+    d = args.out_dir if args.out_dir is not None else FIGURE_DIR
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
 
 # paletas por tipo de campo
 CMAP = {"precip": "BrBG", "sst": "RdBu_r", "msl": "RdBu_r", "wind": "RdBu_r"}

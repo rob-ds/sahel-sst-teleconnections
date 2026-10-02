@@ -17,6 +17,7 @@ Uso:
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -33,6 +34,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch
 
 from sahelsst import config as C
+from sahelsst.plotting import maps as MP
 
 PROJ = ccrs.PlateCarree()
 # Mercator acotada a la banda tropical (±40°): conforme, distorsión modesta a 40°, sin el
@@ -180,6 +182,9 @@ def panel_c(ax):
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    MP.add_output_args(ap, 300)
+    args = ap.parse_args()
     cfg = C.load_config()
     reg = cfg["regions"]
     gs_sec = cfg["teleconnection_metrics"]["mechanism_sectors"]
@@ -192,9 +197,9 @@ def main() -> int:
     panel_c(fig.add_subplot(gs[2]))
 
     # sin título embebido: el número de figura va solo en el caption del manuscrito
-    out = C.repo_root() / "figures" / "diagnostic" / "figS1_regions.png"
+    out = MP.figure_dir(args) / "figS1_regions.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=300, bbox_inches="tight")
+    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

@@ -31,6 +31,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 from sahelsst import config as C
+from sahelsst.plotting import maps as MP
 from sahelsst.analysis import mechanism as ME
 
 BAS = ("PAC", "ATL", "MED")
@@ -50,6 +51,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true",
                     help="S17: réplica detrend de F9 (cierre interanual; partición detrend-45)")
+    MP.add_output_args(ap, 600)
     args = ap.parse_args()
     sfx = "_detrend" if args.detrend else ""
     part = "detrend-45" if args.detrend else "primary-45"
@@ -161,9 +163,9 @@ def main() -> int:
 
     # nota de notación Z → al caption del manuscrito, no embebida en la figura
     fname = "figS18_rain_skill_detrend" if args.detrend else "fig9_rain_skill_closure"
-    out = C.repo_root() / "figures" / "diagnostic" / f"{fname}.png"
+    out = MP.figure_dir(args) / f"{fname}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=600, bbox_inches="tight")
+    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

@@ -27,6 +27,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 from sahelsst import config as C
+from sahelsst.plotting import maps as MP
 from sahelsst.analysis import screening as SC
 from sahelsst.analysis import sst_skill as S
 from sahelsst.preprocess import pipeline as P
@@ -49,6 +50,7 @@ def _decomp(cfg, basin, system, lead, o_idx):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
+    MP.add_output_args(ap, 600)
     args = ap.parse_args()
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
@@ -136,9 +138,9 @@ def main() -> int:
     fig.legend(handles=leg, fontsize=11, loc="lower center", ncol=9, frameon=False,
                columnspacing=1.4, handletextpad=0.4, bbox_to_anchor=(0.5, 0.03))
     # nota de método (shading=MSSS, arcos=RMSE, ángulo=correlación, radio=σ-ratio) → va al CAPTION
-    out = C.repo_root() / "figures" / "diagnostic" / f"fig3_taylor_msss{suffix}.png"
+    out = MP.figure_dir(args) / f"fig3_taylor_msss{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=600, bbox_inches="tight")
+    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

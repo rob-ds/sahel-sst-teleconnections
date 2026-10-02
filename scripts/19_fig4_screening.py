@@ -26,6 +26,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from sahelsst import config as C
+from sahelsst.plotting import maps as MP
 from sahelsst import systems as SY
 
 BASINS = ("PAC", "ATL", "MED")
@@ -37,6 +38,7 @@ plt.rcParams["hatch.linewidth"] = 0.35       # diagonales finas (gate ACC), igua
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
+    MP.add_output_args(ap, 600)
     args = ap.parse_args()
 
     cfg = C.load_config()
@@ -105,9 +107,9 @@ def main() -> int:
     cb.set_label("SST-index skill (ACC / MSSS; 1 = perfect, 0 = climatology)", size=12)
     cb.ax.tick_params(labelsize=10)
     # sin título embebido: número de figura, "grey = fails gate" y señal/detrend → al caption
-    out = C.repo_root() / "figures" / "diagnostic" / f"figS2_screening{suffix}.png"
+    out = MP.figure_dir(args) / f"figS2_screening{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=600, bbox_inches="tight")
+    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 

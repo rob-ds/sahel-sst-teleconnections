@@ -63,6 +63,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--lead", type=int, default=1)
     ap.add_argument("--detrend", action="store_true")
+    MP.add_output_args(ap, 300)
     args = ap.parse_args()
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
@@ -175,9 +176,9 @@ def main() -> int:
     print(f"systems averaged per panel (for the caption): (a) chi200 PAC n={n_chi}, "
           f"(b) mfc850 PAC local n={n_mfcP}, (c) ATL n={wet['ATL']['n']}, (d) MED n={wet['MED']['n']}")
 
-    out = C.repo_root() / "figures" / "diagnostic" / f"figS14_systems_mechanism{suffix}.png"
+    out = MP.figure_dir(args) / f"figS14_systems_mechanism{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=300, bbox_inches="tight")
+    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")
     return 0
 
