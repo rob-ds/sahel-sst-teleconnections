@@ -49,6 +49,12 @@ def test_compare_reports_added_and_removed_numbers():
     assert len(MN.compare([_row("a", "1")], [_row("b", "1")])) == 2
 
 
+def test_a_median_over_cells_is_not_a_count():
+    assert not MN._is_count("sst_acc_median_all_cells")
+    assert MN._is_count("mechanism_combined_robust_cells")
+    assert MN._is_count("footprint_composite_n_systems_lead1")
+
+
 @pytest.mark.requires_interim
 @requires_interim
 @pytest.mark.parametrize("group", list(MN.GROUPS))

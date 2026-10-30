@@ -5,10 +5,10 @@ summary:obs_r_UZ:MED:value,"obs_r_UZ, MED, value",0.64,0.005
 summary:obs_SCF:PAC:value,"obs_SCF, PAC, value",0.88,0.005
 summary:obs_SCF:ATL:value,"obs_SCF, ATL, value",0.56,0.005
 summary:obs_SCF:MED:value,"obs_SCF, MED, value",0.87,0.005
-summary:sst_acc_median_all_cells:PAC:value,"sst_acc_median_all_cells, PAC, value",1,0
-summary:sst_acc_median_all_cells:ATL:value,"sst_acc_median_all_cells, ATL, value",0,0
-summary:sst_acc_median_all_cells:MED:value,"sst_acc_median_all_cells, MED, value",1,0
-summary:sst_acc_median_all_cells:POOLED:value,"sst_acc_median_all_cells, POOLED, value",1,0
+summary:sst_acc_median_all_cells:PAC:value,"sst_acc_median_all_cells, PAC, value",0.86,0.005
+summary:sst_acc_median_all_cells:ATL:value,"sst_acc_median_all_cells, ATL, value",0.45,0.005
+summary:sst_acc_median_all_cells:MED:value,"sst_acc_median_all_cells, MED, value",0.61,0.005
+summary:sst_acc_median_all_cells:POOLED:value,"sst_acc_median_all_cells, POOLED, value",0.62,0.005
 summary:sst_acc_median_lead1:PAC:value,"sst_acc_median_lead1, PAC, value",0.93,0.005
 summary:sst_acc_median_lead1:ATL:value,"sst_acc_median_lead1, ATL, value",0.61,0.005
 summary:sst_acc_median_lead1:MED:value,"sst_acc_median_lead1, MED, value",0.69,0.005
@@ -179,6 +179,187 @@ summary:partial_r_rainfall_skill_sst_given_fidelity:POOLED:upper,"partial_r_rain
 summary:partial_r_rainfall_skill_sst_given_fidelity_basin_means_removed:POOLED:value,"partial_r_rainfall_skill_sst_given_fidelity_basin_means_removed, POOLED, value",0.03,0.005
 summary:partial_r_rainfall_skill_sst_given_fidelity_basin_means_removed:POOLED:lower,"partial_r_rainfall_skill_sst_given_fidelity_basin_means_removed, POOLED, 95% lower",-0.13,0.005
 summary:partial_r_rainfall_skill_sst_given_fidelity_basin_means_removed:POOLED:upper,"partial_r_rainfall_skill_sst_given_fidelity_basin_means_removed, POOLED, 95% upper",0.23,0.005
+table2:obs_r_UZ:PAC:value,"Table 2, obs_r_UZ, PAC, value",0.55,0.005
+table2:obs_r_UZ:ATL:value,"Table 2, obs_r_UZ, ATL, value",0.51,0.005
+table2:obs_r_UZ:MED:value,"Table 2, obs_r_UZ, MED, value",0.64,0.005
+table2:obs_scf_pct:PAC:value,"Table 2, obs_scf_pct, PAC",88,0
+table2:obs_scf_pct:ATL:value,"Table 2, obs_scf_pct, ATL",56,0
+table2:obs_scf_pct:MED:value,"Table 2, obs_scf_pct, MED",87,0
+table2:sst_acc_median_all_cells:PAC:value,"Table 2, sst_acc_median_all_cells, PAC, value",0.86,0.005
+table2:sst_acc_median_all_cells:ATL:value,"Table 2, sst_acc_median_all_cells, ATL, value",0.45,0.005
+table2:sst_acc_median_all_cells:MED:value,"Table 2, sst_acc_median_all_cells, MED, value",0.61,0.005
+table2:sst_acc_median_lead1:PAC:value,"Table 2, sst_acc_median_lead1, PAC, value",0.93,0.005
+table2:sst_acc_median_lead3:PAC:value,"Table 2, sst_acc_median_lead3, PAC, value",0.82,0.005
+table2:sst_acc_median_lead1:ATL:value,"Table 2, sst_acc_median_lead1, ATL, value",0.61,0.005
+table2:sst_acc_median_lead3:ATL:value,"Table 2, sst_acc_median_lead3, ATL, value",0.36,0.005
+table2:sst_acc_median_lead1:MED:value,"Table 2, sst_acc_median_lead1, MED, value",0.69,0.005
+table2:sst_acc_median_lead3:MED:value,"Table 2, sst_acc_median_lead3, MED, value",0.52,0.005
+table2:sst_acc_median_lead1:POOLED:value,"Table 2, sst_acc_median_lead1, POOLED, value",0.69,0.005
+table2:sst_acc_median_lead3:POOLED:value,"Table 2, sst_acc_median_lead3, POOLED, value",0.50,0.005
+table2:sst_gate_pass_cells:PAC:value,"Table 2, sst_gate_pass_cells, PAC, value",48,0
+table2:sst_gate_pass_cells:ATL:value,"Table 2, sst_gate_pass_cells, ATL, value",46,0
+table2:sst_gate_pass_cells:MED:value,"Table 2, sst_gate_pass_cells, MED, value",44,0
+table2:sst_gate_pass_cells:POOLED:value,"Table 2, sst_gate_pass_cells, POOLED, value",138,0
+table2:amplitude_ratio_median_ensmean:PAC:value,"Table 2, amplitude_ratio_median_ensmean, PAC, value",1.16,0.005
+table2:amplitude_ratio_median_ensmean:ATL:value,"Table 2, amplitude_ratio_median_ensmean, ATL, value",0.95,0.005
+table2:amplitude_ratio_median_ensmean:MED:value,"Table 2, amplitude_ratio_median_ensmean, MED, value",0.53,0.005
+table2:amplitude_ratio_median_ensmean:POOLED:value,"Table 2, amplitude_ratio_median_ensmean, POOLED, value",0.90,0.005
+table2:median_scf_lead1_pct:PAC:value,"Table 2, median_scf_lead1_pct, PAC",98,0
+table2:median_scf_lead1_pct:ATL:value,"Table 2, median_scf_lead1_pct, ATL",84,0
+table2:median_scf_lead1_pct:MED:value,"Table 2, median_scf_lead1_pct, MED",94,0
+table2:median_r_uz_lead1:PAC:value,"Table 2, median_r_uz_lead1, PAC",0.64,0.005
+table2:median_r_uz_lead1:ATL:value,"Table 2, median_r_uz_lead1, ATL",0.56,0.005
+table2:median_r_uz_lead1:MED:value,"Table 2, median_r_uz_lead1, MED",0.59,0.005
+table2:footprint_composite_congruence_sahel_lead1:PAC:value,"Table 2, footprint_composite_congruence_sahel_lead1, PAC, value",0.84,0.005
+table2:footprint_composite_congruence_sahel_lead3:PAC:value,"Table 2, footprint_composite_congruence_sahel_lead3, PAC, value",0.82,0.005
+table2:footprint_composite_congruence_sahel_lead1:ATL:value,"Table 2, footprint_composite_congruence_sahel_lead1, ATL, value",0.15,0.005
+table2:footprint_composite_congruence_sahel_lead3:ATL:value,"Table 2, footprint_composite_congruence_sahel_lead3, ATL, value",-0.32,0.005
+table2:footprint_composite_congruence_sahel_lead1:MED:value,"Table 2, footprint_composite_congruence_sahel_lead1, MED, value",0.69,0.005
+table2:footprint_composite_congruence_sahel_lead3:MED:value,"Table 2, footprint_composite_congruence_sahel_lead3, MED, value",0.51,0.005
+table2:mechanism_combined_median:PAC:value,"Table 2, mechanism_combined_median, PAC, value",0.66,0.005
+table2:mechanism_combined_median:ATL:value,"Table 2, mechanism_combined_median, ATL, value",0.49,0.005
+table2:mechanism_combined_median:MED:value,"Table 2, mechanism_combined_median, MED, value",0.32,0.005
+table2:mechanism_combined_median:POOLED:value,"Table 2, mechanism_combined_median, POOLED, value",0.55,0.005
+table2:mechanism_combined_robust_cells:PAC:value,"Table 2, mechanism_combined_robust_cells, PAC, value",45,0
+table2:mechanism_combined_robust_cells:ATL:value,"Table 2, mechanism_combined_robust_cells, ATL, value",0,0
+table2:mechanism_combined_robust_cells:MED:value,"Table 2, mechanism_combined_robust_cells, MED, value",9,0
+table2:mechanism_combined_robust_cells:POOLED:value,"Table 2, mechanism_combined_robust_cells, POOLED, value",54,0
+table2:mechanism_large_median:PAC:value,"Table 2, mechanism_large_median, PAC, value",0.98,0.005
+table2:mechanism_local_median:PAC:value,"Table 2, mechanism_local_median, PAC, value",0.35,0.005
+table2:mechanism_large_median:ATL:value,"Table 2, mechanism_large_median, ATL, value",0.60,0.005
+table2:mechanism_local_median:ATL:value,"Table 2, mechanism_local_median, ATL, value",0.51,0.005
+table2:mechanism_large_median:MED:value,"Table 2, mechanism_large_median, MED, value",0.32,0.005
+table2:mechanism_local_median:MED:value,"Table 2, mechanism_local_median, MED, value",0.48,0.005
+table2:mechanism_large_median:POOLED:value,"Table 2, mechanism_large_median, POOLED, value",0.74,0.005
+table2:mechanism_local_median:POOLED:value,"Table 2, mechanism_local_median, POOLED, value",0.42,0.005
+table2:mechanism_large_robust_cells:PAC:value,"Table 2, mechanism_large_robust_cells, PAC, value",45,0
+table2:mechanism_local_robust_cells:PAC:value,"Table 2, mechanism_local_robust_cells, PAC, value",11,0
+table2:mechanism_large_robust_cells:ATL:value,"Table 2, mechanism_large_robust_cells, ATL, value",0,0
+table2:mechanism_local_robust_cells:ATL:value,"Table 2, mechanism_local_robust_cells, ATL, value",2,0
+table2:mechanism_large_robust_cells:MED:value,"Table 2, mechanism_large_robust_cells, MED, value",7,0
+table2:mechanism_local_robust_cells:MED:value,"Table 2, mechanism_local_robust_cells, MED, value",12,0
+table2:mechanism_large_robust_cells:POOLED:value,"Table 2, mechanism_large_robust_cells, POOLED, value",52,0
+table2:mechanism_local_robust_cells:POOLED:value,"Table 2, mechanism_local_robust_cells, POOLED, value",25,0
+table2:footprint_structure_median:PAC:value,"Table 2, footprint_structure_median, PAC, value",0.50,0.005
+table2:footprint_structure_median:ATL:value,"Table 2, footprint_structure_median, ATL, value",0.24,0.005
+table2:footprint_structure_median:MED:value,"Table 2, footprint_structure_median, MED, value",0.22,0.005
+table2:footprint_structure_median:POOLED:value,"Table 2, footprint_structure_median, POOLED, value",0.31,0.005
+table2:structure_vs_fidelity_r:PAC:value,"Table 2, structure_vs_fidelity_r, PAC",0.30,0.005
+table2:structure_vs_fidelity_r:ATL:value,"Table 2, structure_vs_fidelity_r, ATL",0.83,0.005
+table2:structure_vs_fidelity_r:MED:value,"Table 2, structure_vs_fidelity_r, MED",0.69,0.005
+table2:structure_vs_fidelity_r:POOLED:value,"Table 2, structure_vs_fidelity_r, POOLED",0.76,0.005
+table2:partial_r_bias_total_vs_fidelity_given_sst:PAC:value,"Table 2, partial_r_bias_total_vs_fidelity_given_sst, PAC, value",-0.64,0.005
+table2:partial_r_bias_total_vs_fidelity_given_sst:PAC:lower,"Table 2, partial_r_bias_total_vs_fidelity_given_sst, PAC, lower",-0.90,0.005
+table2:partial_r_bias_total_vs_fidelity_given_sst:PAC:upper,"Table 2, partial_r_bias_total_vs_fidelity_given_sst, PAC, upper",-0.25,0.005
+table2:partial_r_bias_total_vs_fidelity_given_sst:ATL:value,"Table 2, partial_r_bias_total_vs_fidelity_given_sst, ATL, value",-0.71,0.005
+table2:partial_r_bias_total_vs_fidelity_given_sst:ATL:lower,"Table 2, partial_r_bias_total_vs_fidelity_given_sst, ATL, lower",-0.88,0.005
+table2:partial_r_bias_total_vs_fidelity_given_sst:ATL:upper,"Table 2, partial_r_bias_total_vs_fidelity_given_sst, ATL, upper",-0.29,0.005
+table2:partial_r_bias_total_vs_fidelity_given_sst:MED:value,"Table 2, partial_r_bias_total_vs_fidelity_given_sst, MED, value",-0.68,0.005
+table2:partial_r_bias_total_vs_fidelity_given_sst:MED:lower,"Table 2, partial_r_bias_total_vs_fidelity_given_sst, MED, lower",-0.83,0.005
+table2:partial_r_bias_total_vs_fidelity_given_sst:MED:upper,"Table 2, partial_r_bias_total_vs_fidelity_given_sst, MED, upper",-0.40,0.005
+table2:partial_r_bias_total_vs_fidelity_given_sst:POOLED:value,"Table 2, partial_r_bias_total_vs_fidelity_given_sst, POOLED, value",-0.48,0.005
+table2:partial_r_bias_total_vs_fidelity_given_sst:POOLED:lower,"Table 2, partial_r_bias_total_vs_fidelity_given_sst, POOLED, lower",-0.64,0.005
+table2:partial_r_bias_total_vs_fidelity_given_sst:POOLED:upper,"Table 2, partial_r_bias_total_vs_fidelity_given_sst, POOLED, upper",-0.15,0.005
+table2:partial_r_bias_dynamic_vs_fidelity_given_sst:PAC:value,"Table 2, partial_r_bias_dynamic_vs_fidelity_given_sst, PAC, value",-0.62,0.005
+table2:partial_r_bias_dynamic_vs_fidelity_given_sst:PAC:lower,"Table 2, partial_r_bias_dynamic_vs_fidelity_given_sst, PAC, lower",-0.90,0.005
+table2:partial_r_bias_dynamic_vs_fidelity_given_sst:PAC:upper,"Table 2, partial_r_bias_dynamic_vs_fidelity_given_sst, PAC, upper",-0.23,0.005
+table2:partial_r_bias_dynamic_vs_fidelity_given_sst:ATL:value,"Table 2, partial_r_bias_dynamic_vs_fidelity_given_sst, ATL, value",-0.73,0.005
+table2:partial_r_bias_dynamic_vs_fidelity_given_sst:ATL:lower,"Table 2, partial_r_bias_dynamic_vs_fidelity_given_sst, ATL, lower",-0.91,0.005
+table2:partial_r_bias_dynamic_vs_fidelity_given_sst:ATL:upper,"Table 2, partial_r_bias_dynamic_vs_fidelity_given_sst, ATL, upper",-0.29,0.005
+table2:partial_r_bias_dynamic_vs_fidelity_given_sst:MED:value,"Table 2, partial_r_bias_dynamic_vs_fidelity_given_sst, MED, value",-0.64,0.005
+table2:partial_r_bias_dynamic_vs_fidelity_given_sst:MED:lower,"Table 2, partial_r_bias_dynamic_vs_fidelity_given_sst, MED, lower",-0.84,0.005
+table2:partial_r_bias_dynamic_vs_fidelity_given_sst:MED:upper,"Table 2, partial_r_bias_dynamic_vs_fidelity_given_sst, MED, upper",-0.35,0.005
+table2:partial_r_bias_dynamic_vs_fidelity_given_sst:POOLED:value,"Table 2, partial_r_bias_dynamic_vs_fidelity_given_sst, POOLED, value",-0.51,0.005
+table2:partial_r_bias_dynamic_vs_fidelity_given_sst:POOLED:lower,"Table 2, partial_r_bias_dynamic_vs_fidelity_given_sst, POOLED, lower",-0.67,0.005
+table2:partial_r_bias_dynamic_vs_fidelity_given_sst:POOLED:upper,"Table 2, partial_r_bias_dynamic_vs_fidelity_given_sst, POOLED, upper",-0.17,0.005
+table2:partial_r_bias_thermodynamic_vs_fidelity_given_sst:PAC:value,"Table 2, partial_r_bias_thermodynamic_vs_fidelity_given_sst, PAC, value",-0.48,0.005
+table2:partial_r_bias_thermodynamic_vs_fidelity_given_sst:PAC:lower,"Table 2, partial_r_bias_thermodynamic_vs_fidelity_given_sst, PAC, lower",-0.78,0.005
+table2:partial_r_bias_thermodynamic_vs_fidelity_given_sst:PAC:upper,"Table 2, partial_r_bias_thermodynamic_vs_fidelity_given_sst, PAC, upper",-0.01,0.005
+table2:partial_r_bias_thermodynamic_vs_fidelity_given_sst:ATL:value,"Table 2, partial_r_bias_thermodynamic_vs_fidelity_given_sst, ATL, value",0.08,0.005
+table2:partial_r_bias_thermodynamic_vs_fidelity_given_sst:ATL:lower,"Table 2, partial_r_bias_thermodynamic_vs_fidelity_given_sst, ATL, lower",-0.36,0.005
+table2:partial_r_bias_thermodynamic_vs_fidelity_given_sst:ATL:upper,"Table 2, partial_r_bias_thermodynamic_vs_fidelity_given_sst, ATL, upper",0.55,0.005
+table2:partial_r_bias_thermodynamic_vs_fidelity_given_sst:MED:value,"Table 2, partial_r_bias_thermodynamic_vs_fidelity_given_sst, MED, value",-0.25,0.005
+table2:partial_r_bias_thermodynamic_vs_fidelity_given_sst:MED:lower,"Table 2, partial_r_bias_thermodynamic_vs_fidelity_given_sst, MED, lower",-0.65,0.005
+table2:partial_r_bias_thermodynamic_vs_fidelity_given_sst:MED:upper,"Table 2, partial_r_bias_thermodynamic_vs_fidelity_given_sst, MED, upper",0.15,0.005
+table2:partial_r_bias_thermodynamic_vs_fidelity_given_sst:POOLED:value,"Table 2, partial_r_bias_thermodynamic_vs_fidelity_given_sst, POOLED, value",-0.24,0.005
+table2:partial_r_bias_thermodynamic_vs_fidelity_given_sst:POOLED:lower,"Table 2, partial_r_bias_thermodynamic_vs_fidelity_given_sst, POOLED, lower",-0.48,0.005
+table2:partial_r_bias_thermodynamic_vs_fidelity_given_sst:POOLED:upper,"Table 2, partial_r_bias_thermodynamic_vs_fidelity_given_sst, POOLED, upper",-0.00,0.005
+table2:partial_r_bias_cross_vs_fidelity_given_sst:PAC:value,"Table 2, partial_r_bias_cross_vs_fidelity_given_sst, PAC, value",-0.75,0.005
+table2:partial_r_bias_cross_vs_fidelity_given_sst:PAC:lower,"Table 2, partial_r_bias_cross_vs_fidelity_given_sst, PAC, lower",-0.90,0.005
+table2:partial_r_bias_cross_vs_fidelity_given_sst:PAC:upper,"Table 2, partial_r_bias_cross_vs_fidelity_given_sst, PAC, upper",-0.51,0.005
+table2:partial_r_bias_cross_vs_fidelity_given_sst:ATL:value,"Table 2, partial_r_bias_cross_vs_fidelity_given_sst, ATL, value",-0.27,0.005
+table2:partial_r_bias_cross_vs_fidelity_given_sst:ATL:lower,"Table 2, partial_r_bias_cross_vs_fidelity_given_sst, ATL, lower",-0.65,0.005
+table2:partial_r_bias_cross_vs_fidelity_given_sst:ATL:upper,"Table 2, partial_r_bias_cross_vs_fidelity_given_sst, ATL, upper",0.21,0.005
+table2:partial_r_bias_cross_vs_fidelity_given_sst:MED:value,"Table 2, partial_r_bias_cross_vs_fidelity_given_sst, MED, value",-0.39,0.005
+table2:partial_r_bias_cross_vs_fidelity_given_sst:MED:lower,"Table 2, partial_r_bias_cross_vs_fidelity_given_sst, MED, lower",-0.71,0.005
+table2:partial_r_bias_cross_vs_fidelity_given_sst:MED:upper,"Table 2, partial_r_bias_cross_vs_fidelity_given_sst, MED, upper",-0.04,0.005
+table2:partial_r_bias_cross_vs_fidelity_given_sst:POOLED:value,"Table 2, partial_r_bias_cross_vs_fidelity_given_sst, POOLED, value",-0.41,0.005
+table2:partial_r_bias_cross_vs_fidelity_given_sst:POOLED:lower,"Table 2, partial_r_bias_cross_vs_fidelity_given_sst, POOLED, lower",-0.63,0.005
+table2:partial_r_bias_cross_vs_fidelity_given_sst:POOLED:upper,"Table 2, partial_r_bias_cross_vs_fidelity_given_sst, POOLED, upper",-0.20,0.005
+table2:partial_slope_per_1e-8:PAC:value,"Table 2, partial_slope_per_1e-8, PAC",-0.09,0.005
+table2:partial_slope_per_1e-8:ATL:value,"Table 2, partial_slope_per_1e-8, ATL",-0.43,0.005
+table2:partial_slope_per_1e-8:MED:value,"Table 2, partial_slope_per_1e-8, MED",-0.36,0.005
+table2:amplitude_ratio_median_members:PAC:value,"Table 2, amplitude_ratio_median_members, PAC, value",1.15,0.005
+table2:amplitude_ratio_median_members:PAC:lower,"Table 2, amplitude_ratio_median_members, PAC, lower",0.98,0.005
+table2:amplitude_ratio_median_members:PAC:upper,"Table 2, amplitude_ratio_median_members, PAC, upper",1.40,0.005
+table2:amplitude_ratio_median_members:ATL:value,"Table 2, amplitude_ratio_median_members, ATL, value",0.94,0.005
+table2:amplitude_ratio_median_members:ATL:lower,"Table 2, amplitude_ratio_median_members, ATL, lower",0.68,0.005
+table2:amplitude_ratio_median_members:ATL:upper,"Table 2, amplitude_ratio_median_members, ATL, upper",1.23,0.005
+table2:amplitude_ratio_median_members:MED:value,"Table 2, amplitude_ratio_median_members, MED, value",0.53,0.005
+table2:amplitude_ratio_median_members:MED:lower,"Table 2, amplitude_ratio_median_members, MED, lower",0.39,0.005
+table2:amplitude_ratio_median_members:MED:upper,"Table 2, amplitude_ratio_median_members, MED, upper",0.72,0.005
+table2:rpc_median:PAC:value,"Table 2, rpc_median, PAC, value",0.93,0.005
+table2:rpc_median:PAC:lower,"Table 2, rpc_median, PAC, lower",0.75,0.005
+table2:rpc_median:PAC:upper,"Table 2, rpc_median, PAC, upper",0.99,0.005
+table2:rpc_median:ATL:value,"Table 2, rpc_median, ATL, value",0.60,0.005
+table2:rpc_median:ATL:lower,"Table 2, rpc_median, ATL, lower",0.23,0.005
+table2:rpc_median:ATL:upper,"Table 2, rpc_median, ATL, upper",0.86,0.005
+table2:rpc_median:MED:value,"Table 2, rpc_median, MED, value",1.02,0.005
+table2:rpc_median:MED:lower,"Table 2, rpc_median, MED, lower",0.56,0.005
+table2:rpc_median:MED:upper,"Table 2, rpc_median, MED, upper",1.33,0.005
+table2:median_predictable_component:PAC:value,"Table 2, median_predictable_component, PAC",0.94,0.005
+table2:median_predictable_component:ATL:value,"Table 2, median_predictable_component, ATL",0.76,0.005
+table2:median_predictable_component:MED:value,"Table 2, median_predictable_component, MED",0.63,0.005
+table2:robustly_overconfident_cells:PAC:value,"Table 2, robustly_overconfident_cells, PAC, value",22,0
+table2:robustly_underconfident_cells:PAC:value,"Table 2, robustly_underconfident_cells, PAC, value",0,0
+table2:robustly_overconfident_cells:ATL:value,"Table 2, robustly_overconfident_cells, ATL, value",36,0
+table2:robustly_underconfident_cells:ATL:value,"Table 2, robustly_underconfident_cells, ATL, value",0,0
+table2:robustly_overconfident_cells:MED:value,"Table 2, robustly_overconfident_cells, MED, value",0,0
+table2:robustly_underconfident_cells:MED:value,"Table 2, robustly_underconfident_cells, MED, value",1,0
+table2:robustly_overconfident_cells:POOLED:value,"Table 2, robustly_overconfident_cells, POOLED, value",58,0
+table2:robustly_underconfident_cells:POOLED:value,"Table 2, robustly_underconfident_cells, POOLED, value",1,0
+table2:rainfall_skill_median:PAC:value,"Table 2, rainfall_skill_median, PAC, value",0.31,0.005
+table2:rainfall_skill_median:ATL:value,"Table 2, rainfall_skill_median, ATL, value",0.25,0.005
+table2:rainfall_skill_median:MED:value,"Table 2, rainfall_skill_median, MED, value",0.15,0.005
+table2:rainfall_skill_median:POOLED:value,"Table 2, rainfall_skill_median, POOLED, value",0.25,0.005
+table2:positive_rainfall_skill_cells:PAC:value,"Table 2, positive_rainfall_skill_cells, PAC",42,0
+table2:positive_rainfall_skill_cells:ATL:value,"Table 2, positive_rainfall_skill_cells, ATL",42,0
+table2:positive_rainfall_skill_cells:MED:value,"Table 2, positive_rainfall_skill_cells, MED",39,0
+table2:positive_rainfall_skill_cells:POOLED:value,"Table 2, positive_rainfall_skill_cells, POOLED",123,0
+table2:partial_r_rainfall_skill_fidelity_given_sst:PAC:value,"Table 2, partial_r_rainfall_skill_fidelity_given_sst, PAC, value",0.78,0.005
+table2:partial_r_rainfall_skill_fidelity_given_sst:PAC:lower,"Table 2, partial_r_rainfall_skill_fidelity_given_sst, PAC, lower",0.49,0.005
+table2:partial_r_rainfall_skill_fidelity_given_sst:PAC:upper,"Table 2, partial_r_rainfall_skill_fidelity_given_sst, PAC, upper",0.92,0.005
+table2:partial_r_rainfall_skill_fidelity_given_sst:ATL:value,"Table 2, partial_r_rainfall_skill_fidelity_given_sst, ATL, value",0.35,0.005
+table2:partial_r_rainfall_skill_fidelity_given_sst:ATL:lower,"Table 2, partial_r_rainfall_skill_fidelity_given_sst, ATL, lower",0.09,0.005
+table2:partial_r_rainfall_skill_fidelity_given_sst:ATL:upper,"Table 2, partial_r_rainfall_skill_fidelity_given_sst, ATL, upper",0.57,0.005
+table2:partial_r_rainfall_skill_fidelity_given_sst:MED:value,"Table 2, partial_r_rainfall_skill_fidelity_given_sst, MED, value",0.42,0.005
+table2:partial_r_rainfall_skill_fidelity_given_sst:MED:lower,"Table 2, partial_r_rainfall_skill_fidelity_given_sst, MED, lower",0.15,0.005
+table2:partial_r_rainfall_skill_fidelity_given_sst:MED:upper,"Table 2, partial_r_rainfall_skill_fidelity_given_sst, MED, upper",0.60,0.005
+table2:partial_r_rainfall_skill_fidelity_given_sst:POOLED:value,"Table 2, partial_r_rainfall_skill_fidelity_given_sst, POOLED, value",0.44,0.005
+table2:partial_r_rainfall_skill_fidelity_given_sst:POOLED:lower,"Table 2, partial_r_rainfall_skill_fidelity_given_sst, POOLED, lower",0.28,0.005
+table2:partial_r_rainfall_skill_fidelity_given_sst:POOLED:upper,"Table 2, partial_r_rainfall_skill_fidelity_given_sst, POOLED, upper",0.57,0.005
+table2:partial_r_rainfall_skill_sst_given_fidelity:PAC:value,"Table 2, partial_r_rainfall_skill_sst_given_fidelity, PAC, value",0.04,0.005
+table2:partial_r_rainfall_skill_sst_given_fidelity:PAC:lower,"Table 2, partial_r_rainfall_skill_sst_given_fidelity, PAC, lower",-0.30,0.005
+table2:partial_r_rainfall_skill_sst_given_fidelity:PAC:upper,"Table 2, partial_r_rainfall_skill_sst_given_fidelity, PAC, upper",0.29,0.005
+table2:partial_r_rainfall_skill_sst_given_fidelity:ATL:value,"Table 2, partial_r_rainfall_skill_sst_given_fidelity, ATL, value",-0.09,0.005
+table2:partial_r_rainfall_skill_sst_given_fidelity:ATL:lower,"Table 2, partial_r_rainfall_skill_sst_given_fidelity, ATL, lower",-0.37,0.005
+table2:partial_r_rainfall_skill_sst_given_fidelity:ATL:upper,"Table 2, partial_r_rainfall_skill_sst_given_fidelity, ATL, upper",0.20,0.005
+table2:partial_r_rainfall_skill_sst_given_fidelity:MED:value,"Table 2, partial_r_rainfall_skill_sst_given_fidelity, MED, value",0.13,0.005
+table2:partial_r_rainfall_skill_sst_given_fidelity:MED:lower,"Table 2, partial_r_rainfall_skill_sst_given_fidelity, MED, lower",-0.13,0.005
+table2:partial_r_rainfall_skill_sst_given_fidelity:MED:upper,"Table 2, partial_r_rainfall_skill_sst_given_fidelity, MED, upper",0.46,0.005
+table2:partial_r_rainfall_skill_sst_given_fidelity:POOLED:value,"Table 2, partial_r_rainfall_skill_sst_given_fidelity, POOLED, value",0.00,0.005
+table2:partial_r_rainfall_skill_sst_given_fidelity:POOLED:lower,"Table 2, partial_r_rainfall_skill_sst_given_fidelity, POOLED, lower",-0.14,0.005
+table2:partial_r_rainfall_skill_sst_given_fidelity:POOLED:upper,"Table 2, partial_r_rainfall_skill_sst_given_fidelity, POOLED, upper",0.17,0.005
 predictor_independence:U:full:PAC-ATL:r,"Observed U full PAC-ATL, r",-0.34,0.005
 predictor_independence:U:full:PAC-ATL:n_eff,"Observed U full PAC-ATL, n_eff",24.0,0.05
 predictor_independence:U:full:PAC-ATL:p_neff,"Observed U full PAC-ATL, p_neff",0.108,0.0005

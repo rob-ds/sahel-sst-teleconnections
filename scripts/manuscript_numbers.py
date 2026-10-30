@@ -6,9 +6,9 @@ writes nothing there. Each number is rounded to the decimals the manuscript or t
 quotes, and the reference keeps that rounded value with a tolerance of half a unit of the last
 decimal (zero for counts), so a number passes exactly when it would be quoted unchanged.
 
-Groups: the per-basin summary, predictor independence, stippling fraction, undefined precipitation
-points (the only group that also needs raw GPCC) and NorCPM1 against the C3S systems, which holds
-ranks and in-range flags, never NorCPM1's own values.
+Groups: the per-basin summary, Table 2 of the manuscript, predictor independence, stippling
+fraction, undefined precipitation points (the only group that also needs raw GPCC) and NorCPM1
+against the C3S systems, which holds ranks and in-range flags, never NorCPM1's own values.
 
 Reference: tests/reference/manuscript_numbers.csv (id, description, value, tolerance), checked by
 tests/test_manuscript_numbers.py.
@@ -44,17 +44,95 @@ def _entry(number_id, description, value, decimals):
     return dict(id=number_id, description=description, value=text, tolerance=tolerance)
 
 
+def _is_count(metric):
+    """A median over cells is named `..._median_all_cells` but is not a count of them."""
+    return (metric.endswith("_cells") and "_median_" not in metric) or "_n_systems_" in metric
+
+
 def _summary(cfg):
     table = importlib.import_module("summary_by_basin").build_table(cfg)
     out = []
     for _, r in table.iterrows():
-        counts = r.metric.endswith("_cells") or "_n_systems_" in r.metric
+        counts = _is_count(r.metric)
         for scope in SCOPES:
             for suffix, label in (("", "value"), ("_lo", "95% lower"), ("_hi", "95% upper")):
                 v = r[f"{scope}{suffix}"]
                 if pd.notna(v):
                     out.append(_entry(f"summary:{r.metric}:{scope}:{label.split()[-1]}",
                                            f"{r.metric}, {scope}, {label}", v, 0 if counts else 2))
+    return out
+
+
+def _lead1_medians(cfg, basin):
+    """Median SCF and rUZ of mode 1 over gate-passing systems at lead 1, as the Fig. 5 panels."""
+    idir = C.data_dir("interim", cfg)
+    met = pd.read_csv(idir / "metrics" / "metrics.csv")
+    gate = met[(met.basin == basin) & (met.lead == 1) & met.acc_passes].system
+    sc = pd.read_csv(idir / "mca" / "mca_scalars.csv")
+    sc = sc[(sc.basin == basin) & (sc.lead == 1) & (sc["mode"] == 1) & sc.system.isin(gate)]
+    return float(sc.scf.median()), float(sc.r_uv.median())
+
+
+def _table2(cfg):
+    """Table 2 in reading order: row by row, then scope, then the metrics sharing a cell."""
+    M = C.data_dir("interim", cfg) / "metrics"
+    table = importlib.import_module("summary_by_basin").build_table(cfg).set_index("metric")
+    f6 = pd.read_csv(M / "fig6_stats.csv")
+    f7 = pd.read_csv(M / "fig7_stats.csv").set_index("basin")
+    f8 = pd.read_csv(M / "fig8_stats.csv").set_index("basin")
+    f9 = pd.read_csv(M / "fig9_stats.csv").set_index("basin")
+    lead1 = {b: _lead1_medians(cfg, b) for b in SCOPES[:3]}
+    extra = {
+        "median_scf_lead1_pct": ({b: 100 * lead1[b][0] for b in SCOPES[:3]}, 0),
+        "median_r_uz_lead1": ({b: lead1[b][1] for b in SCOPES[:3]}, 2),
+        "structure_vs_fidelity_r": (
+            {s: float(f6[(f6.panel == "a") & (f6.basin == s.replace("POOLED", "ALL"))
+                         & (f6.statistic == "fit_gate_r")].value.iloc[0]) for s in SCOPES}, 2),
+        "partial_slope_per_1e-8": ({b: f7.loc[b, "slope"] * 1e-8 for b in SCOPES[:3]}, 2),
+        "median_predictable_component": ({b: f8.loc[b, "median_pc"] for b in SCOPES[:3]}, 2),
+        "positive_rainfall_skill_cells": ({s: f9.loc[s, "n_acc_a2_gt_0"] for s in SCOPES}, 0),
+        "obs_scf_pct": ({b: 100 * table.loc["obs_SCF", b] for b in SCOPES[:3]}, 0),
+    }
+    three, four = SCOPES[:3], SCOPES
+    rows = [
+        (["obs_r_UZ"], three), (["obs_scf_pct"], three),
+        (["sst_acc_median_all_cells"], three),
+        (["sst_acc_median_lead1", "sst_acc_median_lead3"], four),
+        (["sst_gate_pass_cells"], four), (["amplitude_ratio_median_ensmean"], four),
+        (["median_scf_lead1_pct"], three), (["median_r_uz_lead1"], three),
+        (["footprint_composite_congruence_sahel_lead1",
+          "footprint_composite_congruence_sahel_lead3"], three),
+        (["mechanism_combined_median"], four), (["mechanism_combined_robust_cells"], four),
+        (["mechanism_large_median", "mechanism_local_median"], four),
+        (["mechanism_large_robust_cells", "mechanism_local_robust_cells"], four),
+        (["footprint_structure_median"], four), (["structure_vs_fidelity_r"], four),
+        (["partial_r_bias_total_vs_fidelity_given_sst"], four),
+        (["partial_r_bias_dynamic_vs_fidelity_given_sst"], four),
+        (["partial_r_bias_thermodynamic_vs_fidelity_given_sst"], four),
+        (["partial_r_bias_cross_vs_fidelity_given_sst"], four),
+        (["partial_slope_per_1e-8"], three),
+        (["amplitude_ratio_median_members"], three), (["rpc_median"], three),
+        (["median_predictable_component"], three),
+        (["robustly_overconfident_cells", "robustly_underconfident_cells"], four),
+        (["rainfall_skill_median"], four), (["positive_rainfall_skill_cells"], four),
+        (["partial_r_rainfall_skill_fidelity_given_sst"], four),
+        (["partial_r_rainfall_skill_sst_given_fidelity"], four),
+    ]
+    out = []
+    for metrics, scopes in rows:
+        for scope in scopes:
+            for metric in metrics:
+                if metric in extra:
+                    values, decimals = extra[metric]
+                    out.append(_entry(f"table2:{metric}:{scope}:value",
+                                      f"Table 2, {metric}, {scope}", values[scope], decimals))
+                    continue
+                decimals = 0 if _is_count(metric) else 2
+                for suffix, label in (("", "value"), ("_lo", "lower"), ("_hi", "upper")):
+                    v = table.loc[metric, f"{scope}{suffix}"]
+                    if pd.notna(v):
+                        out.append(_entry(f"table2:{metric}:{scope}:{label}",
+                                          f"Table 2, {metric}, {scope}, {label}", v, decimals))
     return out
 
 
@@ -142,6 +220,7 @@ def _partial_r_without_norcpm1(cfg):
 
 GROUPS = {
     "summary": _summary,
+    "table2": _table2,
     "predictor_independence": _predictor_independence,
     "stippling_fraction": _stippling_fraction,
     "undefined_precip": _undefined_precip,
