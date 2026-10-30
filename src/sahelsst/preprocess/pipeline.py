@@ -1,12 +1,12 @@
-"""Etapas uniformes del preprocesado (D-16), aplicadas igual a toda fuente adaptada.
+"""Uniform preprocessing stages (D-16), applied identically to every adapted source.
 
-Orden (por campo): media de ensemble → extracción JAS por lead → (derivar χ/ψ/flujo) →
-anomalía con deriva corregida → regrid 1°. Los `processed` resultantes son NEUTROS.
-`linear_detrend` y `standardize_precip` pertenecen a la CAPA DE ANÁLISIS (no a `processed`),
-pero viven aquí como utilidades para reutilizarlas.
+Order (per field): ensemble mean → JAS extraction by lead → (derive χ/ψ/flux) →
+drift-corrected anomaly → 1° regrid. The resulting `processed` files are NEUTRAL.
+`linear_detrend` and `standardize_precip` belong to the ANALYSIS LAYER (not to `processed`),
+but live here as utilities for reuse.
 
-Deterministas implementadas; regrid (xesmf) y derivados (windspharm) usan import perezoso
-y requieren el env `sahelsst`.
+Deterministic stages implemented; regrid (xesmf) and derived fields (windspharm) use lazy import
+and require the `sahelsst` env.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import xarray as xr
 
 from . import model as M
 
-# lead → start month (D-13): lead 1=Jun, 2=May, 3=Abr (JAS completo con fM C3S 1-6)
+# lead → start month (D-13): lead 1=Jun, 2=May, 3=Apr (complete JAS with C3S fM 1-6)
 LEAD_TO_START = {1: 6, 2: 5, 3: 4}
 
 
@@ -23,30 +23,30 @@ LEAD_TO_START = {1: 6, 2: 5, 3: 4}
 # Ensemble
 # --------------------------------------------------------------------------- #
 def ensemble_mean(da: xr.DataArray) -> tuple[xr.DataArray, xr.DataArray]:
-    """Devuelve (media, spread=std) sobre la dim de miembros si existe; si no, (da, None)."""
+    """Returns (mean, spread=std) over the member dim if present; otherwise (da, None)."""
     if M.DIM_MEMBER not in da.dims:
         return da, None
     return da.mean(M.DIM_MEMBER, keep_attrs=True), da.std(M.DIM_MEMBER, keep_attrs=True)
 
 
 # --------------------------------------------------------------------------- #
-# Extracción estacional / lead
+# Seasonal / lead extraction
 # --------------------------------------------------------------------------- #
 def extract_jas_by_lead(da: xr.DataArray, leads=M.ANALYSIS_LEADS) -> xr.DataArray:
     """Forecast (forecast_reference_time, forecastMonth, lat, lon) → (year, lead, lat, lon) JAS.
 
-    Para cada lead se toma su start month (LEAD_TO_START), los forecastMonth cuyo mes válido
-    (`start + fM − 1`) ∈ {7,8,9}, y se promedia JAS. Requiere coords `start_month`, `year`.
+    For each lead, takes its start month (LEAD_TO_START), the forecastMonth whose valid month
+    (`start + fM − 1`) ∈ {7,8,9}, and averages JAS. Requires coords `start_month`, `year`.
     """
     frt = "forecast_reference_time"
     present = set(np.unique(da["start_month"].values).tolist())
     out = []
     for lead in leads:
         sm = LEAD_TO_START[lead]
-        if sm not in present:          # start month ausente (p.ej. UKMO 605 solo marzo) → omitir lead
+        if sm not in present:          # start month absent (e.g. UKMO 605 March only) → skip lead
             continue
         sub = da.where(da["start_month"] == sm, drop=True)
-        fmonths = [m - sm + 1 for m in M.SEASON_MONTHS]      # fM que caen en JAS
+        fmonths = [m - sm + 1 for m in M.SEASON_MONTHS]      # fM falling in JAS
         sub = sub.sel(forecastMonth=fmonths).mean("forecastMonth", keep_attrs=True)
         sub = sub.swap_dims({frt: "year"}).reset_coords(drop=True)
         out.append(sub.assign_coords(lead=lead))
@@ -54,16 +54,16 @@ def extract_jas_by_lead(da: xr.DataArray, leads=M.ANALYSIS_LEADS) -> xr.DataArra
 
 
 def extract_jas_obs(da: xr.DataArray) -> xr.DataArray:
-    """Obs/reanálisis mensual (time, lat, lon) → (year, lat, lon) media JAS por año."""
+    """Monthly obs/reanalysis (time, lat, lon) → (year, lat, lon) JAS mean per year."""
     jas = da.sel(time=da["time"].dt.month.isin(M.SEASON_MONTHS))
     return jas.groupby("time.year").mean("time", keep_attrs=True)
 
 
 # --------------------------------------------------------------------------- #
-# Índices por miembro (M4): per-miembro SOLO para los índices clave (D-16)
+# Per-member indices (M4): per-member ONLY for the key indices (D-16)
 # --------------------------------------------------------------------------- #
 def region_mean(da: xr.DataArray, box, excludes=None) -> xr.DataArray:
-    """Media de área (cos-lat) en una caja [lon0,lon1,lat0,lat1], excluyendo sub-cajas."""
+    """Area mean (cos-lat) in a box [lon0,lon1,lat0,lat1], excluding sub-boxes."""
     lon0, lon1, lat0, lat1 = box
     sub = da.sel(lat=slice(lat0, lat1), lon=slice(lon0, lon1))
     for ex in (excludes or []):
@@ -75,10 +75,10 @@ def region_mean(da: xr.DataArray, box, excludes=None) -> xr.DataArray:
 
 
 def member_indices(jas_members: xr.DataArray, regions: dict, baseline=M.BASELINE) -> xr.DataArray:
-    """Índice por miembro y región (anomalía con deriva corregida) → (member, lead, year, region).
+    """Index per member and region (drift-corrected anomaly) → (member, lead, year, region).
 
-    `regions` = {nombre: {"box":[...], "excludes":[...]}}. La climatología (deriva) usa la
-    media de ENSEMBLE por (lead, región) sobre el baseline, restada a cada miembro.
+    `regions` = {name: {"box":[...], "excludes":[...]}}. The climatology (drift) uses the
+    ENSEMBLE mean per (lead, region) over the baseline, subtracted from each member.
     """
     series = []
     for name, spec in regions.items():
@@ -89,13 +89,13 @@ def member_indices(jas_members: xr.DataArray, regions: dict, baseline=M.BASELINE
 
 
 # --------------------------------------------------------------------------- #
-# Anomalías con deriva corregida (D-16)
+# Drift-corrected anomalies (D-16)
 # --------------------------------------------------------------------------- #
 def anomaly_drift(da: xr.DataArray, baseline=M.BASELINE) -> xr.DataArray:
-    """Anomalía vs climatología PROPIA por (lead, punto) [forecast] o por punto [obs].
+    """Anomaly vs OWN climatology per (lead, point) [forecast] or per point [obs].
 
-    Para forecasts la dim `lead` ya separa cada start → la media climatológica por (lead, punto)
-    sobre el baseline elimina la deriva dependiente del lead.
+    For forecasts the `lead` dim already separates each start → the climatological mean per
+    (lead, point) over the baseline removes the lead-dependent drift.
     """
     y = da["year"]
     clim = da.sel(year=slice(baseline[0], baseline[1])).mean("year", keep_attrs=True)
@@ -103,14 +103,14 @@ def anomaly_drift(da: xr.DataArray, baseline=M.BASELINE) -> xr.DataArray:
 
 
 # --------------------------------------------------------------------------- #
-# Derivados (windspharm) — malla GLOBAL; import perezoso (env sahelsst)
+# Derived fields (windspharm) — GLOBAL grid; lazy import (env sahelsst)
 # --------------------------------------------------------------------------- #
 def derive_circulation(u: xr.DataArray, v: xr.DataArray) -> dict[str, xr.DataArray]:
-    """χ (velocity potential), ψ (streamfunction) y viento divergente desde (u, v) GLOBALES.
+    """χ (velocity potential), ψ (streamfunction) and divergent wind from GLOBAL (u, v).
 
-    Operaciones LINEALES → conmutan con el detrend (D-16). Requiere `windspharm`.
+    LINEAR operations → they commute with the detrend (D-16). Requires `windspharm`.
     """
-    from windspharm.xarray import VectorWind  # perezoso
+    from windspharm.xarray import VectorWind  # lazy
     w = VectorWind(u, v)
     chi = w.velocitypotential()
     psi = w.streamfunction()
@@ -119,54 +119,54 @@ def derive_circulation(u: xr.DataArray, v: xr.DataArray) -> dict[str, xr.DataArr
 
 
 def moisture_flux(q: xr.DataArray, u: xr.DataArray, v: xr.DataArray) -> dict[str, xr.DataArray]:
-    """Flujo de humedad q·u, q·v (NO lineal → calcular aquí y luego anomalía/detrend)."""
+    """Moisture flux q·u, q·v (NOT linear → compute here, then anomaly/detrend)."""
     return {"qu": (q * u).rename("qu"), "qv": (q * v).rename("qv")}
 
 
 # --------------------------------------------------------------------------- #
-# Regrid a 1° (xesmf) — import perezoso (env sahelsst)
+# Regrid to 1° (xesmf) — lazy import (env sahelsst)
 # --------------------------------------------------------------------------- #
 def _add_bounds(ds: xr.Dataset) -> xr.Dataset:
-    """Añade aristas de celda lat_b/lon_b (n+1) a una malla rectilínea, para conservative."""
+    """Adds cell edges lat_b/lon_b (n+1) to a rectilinear grid, for conservative."""
     def edges(c):
         c = np.asarray(c, dtype=float)
         mid = (c[:-1] + c[1:]) / 2.0
         return np.concatenate([[c[0] - (c[1] - c[0]) / 2.0], mid,
                                [c[-1] + (c[-1] - c[-2]) / 2.0]])
-    lat_b = np.clip(edges(ds[M.DIM_LAT].values), -90.0, 90.0)   # las celdas no pasan del polo
+    lat_b = np.clip(edges(ds[M.DIM_LAT].values), -90.0, 90.0)   # cells do not go past the pole
     return ds.assign_coords(lat_b=("lat_b", lat_b),
                             lon_b=("lon_b", edges(ds[M.DIM_LON].values)))
 
 
 def regrid_to_1deg(da: xr.DataArray, method: str = "bilinear") -> xr.DataArray:
-    """Regrid a la malla común 1° (D-16). `method`: 'bilinear' (suaves) | 'conservative' (precip).
+    """Regrid to the common 1° grid (D-16). `method`: 'bilinear' (smooth) | 'conservative' (precip).
 
-    Regrid ENMASCARADO recomendado para SST/precip (no contaminar costas) — TODO: pasar máscara.
+    MASKED regrid recommended for SST/precip (avoid contaminating coasts) — TODO: pass mask.
     """
     target = M.target_grid_1deg()
-    # Atajo: si ya está EN la malla común (p.ej. GPCC 1°), evitar xesmf (sería identidad).
+    # Shortcut: if already ON the common grid (e.g. GPCC 1°), avoid xesmf (would be identity).
     if (da.sizes.get(M.DIM_LAT) == target[M.DIM_LAT].size
             and da.sizes.get(M.DIM_LON) == target[M.DIM_LON].size
             and np.allclose(da[M.DIM_LAT].values, target[M.DIM_LAT].values)
             and np.allclose(da[M.DIM_LON].values, target[M.DIM_LON].values)):
         return da
-    import xesmf as xe  # perezoso
+    import xesmf as xe  # lazy
     if method == "conservative":
-        # conservative requiere bounds (lat_b/lon_b = aristas de celda) en origen y destino
+        # conservative requires bounds (lat_b/lon_b = cell edges) on source and target
         src = _add_bounds(da.to_dataset(name=da.name))
         tgt = _add_bounds(target)
         regridder = xe.Regridder(src, tgt, "conservative", periodic=True)
         return regridder(da, keep_attrs=True)
     regridder = xe.Regridder(da.to_dataset(name=da.name), target, method, periodic=True)
-    # skipna: no contaminar con NaN de costa/tierra (SST) los puntos casi-completos
+    # skipna: do not contaminate near-complete points with coast/land NaN (SST)
     return regridder(da, keep_attrs=True, skipna=True, na_thres=0.5)
 
 
 # --------------------------------------------------------------------------- #
-# CAPA DE ANÁLISIS (no se hornea en processed): detrend + estandarización
+# ANALYSIS LAYER (not baked into processed): detrend + standardization
 # --------------------------------------------------------------------------- #
 def linear_detrend(da: xr.DataArray, dim: str = "year") -> xr.DataArray:
-    """Quita la tendencia lineal por punto a lo largo de `dim` (D-16). Switch de análisis."""
+    """Removes the linear trend per point along `dim` (D-16). Analysis switch."""
     coef = da.polyfit(dim=dim, deg=1)
     trend = xr.polyval(da[dim], coef.polyfit_coefficients)
     return da - trend
@@ -174,6 +174,6 @@ def linear_detrend(da: xr.DataArray, dim: str = "year") -> xr.DataArray:
 
 def standardize_precip(da: xr.DataArray, dim: str = "year"
                        ) -> tuple[xr.DataArray, xr.DataArray]:
-    """z-score por punto a lo largo de `dim` (solo precip, D-16). Devuelve (z, std)."""
+    """z-score per point along `dim` (precip only, D-16). Returns (z, std)."""
     std = da.std(dim, keep_attrs=False)
     return da / std, std

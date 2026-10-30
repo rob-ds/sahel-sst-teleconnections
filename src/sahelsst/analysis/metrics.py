@@ -1,13 +1,14 @@
-"""Métricas objetivas de teleconexión (D-12): M1 fidelidad de patrón, M2 acoplamiento.
+"""Objective teleconnection metrics (D-12): M1 pattern fidelity, M2 coupling.
 
-M1 (faro): similitud del footprint de precip de un sistema vs OBS, medida con el **coeficiente
-de congruencia** (correlación de patrón SIN centrar — capta forma y signo) como primaria y la
-correlación de patrón CENTRADA como secundaria. Pesos `w = cos(lat)·|Rg_obs|` (D-12): el
-`|Rg_obs|` actúa de máscara SUAVE (se mide donde la teleconexión observada actúa, sin borde de
-caja ajustable) y cos(lat) pondera área. Dominio = caja SAHEL ∩ puntos válidos en OBS.
+M1 (beacon): similarity of a system's precip footprint vs OBS, measured with the **congruence
+coefficient** (UNCENTRED pattern correlation — captures shape and sign) as primary and the
+CENTRED pattern correlation as secondary. Weights `w = cos(lat)·|Rg_obs|` (D-12): `|Rg_obs|`
+acts as a SOFT mask (measures where the observed teleconnection acts, with no tunable box
+edge) and cos(lat) weights area. Domain = SAHEL box ∩ valid points in OBS.
 
-M2 (acoplamiento) = rUV (=corr U,V) + SCF; ya salen del MCA (`mca_scalars*.csv`), aquí solo se
-ensamblan. El scatter central (M3) cruza la fidelidad (M1) con el skill de SST (ACC del cribado).
+M2 (coupling) = rUV (=corr U,V) + SCF; they already come from the MCA (`mca_scalars*.csv`), here
+they are only assembled. The central scatter (M3) crosses fidelity (M1) with SST skill (screening
+ACC).
 """
 from __future__ import annotations
 
@@ -16,10 +17,10 @@ import xarray as xr
 
 
 # --------------------------------------------------------------------------- #
-# Núcleo numérico: congruencia y correlación de patrón, ponderadas
+# Numerical core: weighted congruence and pattern correlation
 # --------------------------------------------------------------------------- #
 def weighted_congruence(a: np.ndarray, b: np.ndarray, w: np.ndarray) -> float:
-    """Coeficiente de congruencia ponderado (sin centrar): Σwab / sqrt(Σwa²·Σwb²)."""
+    """Weighted congruence coefficient (uncentred): Σwab / sqrt(Σwa²·Σwb²)."""
     a = np.asarray(a, float); b = np.asarray(b, float); w = np.asarray(w, float)
     num = np.sum(w * a * b)
     den = np.sqrt(np.sum(w * a * a) * np.sum(w * b * b))
@@ -27,7 +28,7 @@ def weighted_congruence(a: np.ndarray, b: np.ndarray, w: np.ndarray) -> float:
 
 
 def weighted_pattern_corr(a: np.ndarray, b: np.ndarray, w: np.ndarray) -> float:
-    """Correlación de patrón ponderada (centrada con la media ponderada)."""
+    """Weighted pattern correlation (centred with the weighted mean)."""
     a = np.asarray(a, float); b = np.asarray(b, float); w = np.asarray(w, float)
     sw = np.sum(w)
     if sw <= 0:
@@ -40,7 +41,7 @@ def weighted_pattern_corr(a: np.ndarray, b: np.ndarray, w: np.ndarray) -> float:
 
 
 # --------------------------------------------------------------------------- #
-# M1: fidelidad del footprint sobre un dominio (caja)
+# M1: footprint fidelity over a domain (box)
 # --------------------------------------------------------------------------- #
 def footprint_fidelity(
     obs_fp: xr.DataArray,
@@ -50,20 +51,20 @@ def footprint_fidelity(
     weighting: str = "obs_magnitude",
     obs_sig: xr.DataArray | None = None,
 ) -> dict:
-    """Fidelidad (congruencia + pattern-corr) del footprint `sys` vs `obs` (2-D lat,lon).
+    """Fidelity (congruence + pattern-corr) of footprint `sys` vs `obs` (2-D lat,lon).
 
     Parameters
     ----------
     obs_fp, sys_fp
-        Mapas de regresión de precip (lat, lon), misma malla.
+        Precip regression maps (lat, lon), same grid.
     domain_box
-        [lon0, lon1, lat0, lat1] para recortar (p.ej. caja SAHEL). None = todo el dominio.
+        [lon0, lon1, lat0, lat1] to crop (e.g. SAHEL box). None = whole domain.
     weighting
-        'obs_magnitude' (primaria, w=cos·|Rg_obs|) o 'obs_significance' (sensibilidad, w=cos
-        solo en puntos significativos de obs; requiere `obs_sig`).
+        'obs_magnitude' (primary, w=cos·|Rg_obs|) or 'obs_significance' (sensitivity, w=cos
+        only at significant obs points; requires `obs_sig`).
     obs_sig
-        Mapa de obs enmascarado por significación (finito donde significativo), para la
-        sensibilidad 'obs_significance'.
+        Obs map masked by significance (finite where significant), for the
+        'obs_significance' sensitivity.
     """
     a = obs_fp
     b = sys_fp
@@ -82,13 +83,13 @@ def footprint_fidelity(
         wv = wv * np.abs(av)
     elif weighting == "obs_significance":
         if obs_sig is None:
-            raise ValueError("weighting='obs_significance' requiere obs_sig")
+            raise ValueError("weighting='obs_significance' requires obs_sig")
         sig = np.isfinite(obs_sig.values.ravel())
         wv = np.where(sig, wv, 0.0)
     else:
-        raise ValueError(f"weighting desconocido: {weighting}")
+        raise ValueError(f"unknown weighting: {weighting}")
 
-    # puntos válidos: obs y sys finitos y peso > 0
+    # valid points: finite obs and sys and weight > 0
     ok = np.isfinite(av) & np.isfinite(bv) & np.isfinite(wv) & (wv > 0)
     av, bv, wv = av[ok], bv[ok], wv[ok]
     return {

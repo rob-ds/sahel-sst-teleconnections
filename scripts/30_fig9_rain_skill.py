@@ -1,19 +1,20 @@
 #!/usr/bin/env python
-"""F10 (manuscrito) — cierre del lazo: la fidelidad del mecanismo gobierna la SKILL DE LLUVIA (D-25).
+"""F10 (manuscript) — closing the loop: mechanism fidelity governs RAINFALL SKILL (D-25).
 
-Figura propia de la closure (Results 3.7), dos paneles, sin número embebido (el nº va solo en el
-caption). NO recomputa nada: lee los productos de `scripts/29_rain_skill_a2.py`.
+Own figure of the closure (Results 3.7), two panels, no embedded number (the no. goes only in the
+caption). Recomputes NOTHING: reads the products of `scripts/29_rain_skill_a2.py`.
 
-  (a) scatter  fidelity → rainfall skill ACC(Z):  135 celdas sistema×cuenca×lead coloreadas por
-      cuenca; recta por cuenca; caja con r parcial|ACC-SST e IC95 (cuenca + pooled).
-  (b) barras de contribución única  fid|sst  vs  sst|fid  (PAC/ATL/MED/POOLED) con IC95 — el
-      colapso de sst|fid pooled (~0, IC cruza 0) debe leerse a la primera.
+  (a) scatter  fidelity → rainfall skill ACC(Z):  135 system×basin×lead cells coloured by
+      basin; line per basin; box with partial r|ACC-SST and CI95 (basin + pooled).
+  (b) unique-contribution bars  fid|sst  vs  sst|fid  (PAC/ATL/MED/POOLED) with CI95 — the
+      collapse of pooled sst|fid (~0, CI crosses 0) must be read at first sight.
 
-NOTACIÓN: el coeficiente de expansión de RESPUESTA es **Z** (la literatura suele denotarlo V; aquí
-Z para no confundir con el viento V). acc_a2 = corr_t(Z_sys proyectada sobre el faro obs, Z_obs).
+NOTATION: the RESPONSE expansion coefficient is **Z** (the literature usually denotes it V; here
+Z so as not to confuse it with the wind V). acc_a2 = corr_t(Z_sys projected on the obs beacon,
+Z_obs).
 
-Datos: data/interim/metrics/{acc_a2.csv, a2_skill_link.csv, mechanism.csv, mechanism_local.csv,
-metrics.csv}.  Uso:  conda run -n sahelsst python scripts/30_fig9_rain_skill.py
+Data: data/interim/metrics/{acc_a2.csv, a2_skill_link.csv, mechanism.csv, mechanism_local.csv,
+metrics.csv}.  Usage:  conda run -n sahelsst python scripts/30_fig9_rain_skill.py
 """
 from __future__ import annotations
 
@@ -37,11 +38,11 @@ from sahelsst.analysis import mechanism as ME
 BAS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"PAC": "o", "ATL": "s", "MED": "^"}
-LSZ = {1: 130, 2: 80, 3: 45}                       # tamaño = lead (+ grande = - lag), como F6/F7/F9
+LSZ = {1: 130, 2: 80, 3: 45}                       # size = lead (+ large = - lag), as F6/F7/F9
 
 
 def _plet(ax, lab):
-    """Letra de panel (formato estándar F6–F9): caja blanca en la esquina superior izquierda."""
+    """Panel letter (standard format F6–F9): white box in the upper-left corner."""
     ax.text(0.025, 0.975, f"({lab})", transform=ax.transAxes, va="top", ha="left", fontsize=13,
             fontweight="bold", zorder=10,
             bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
@@ -50,7 +51,7 @@ def _plet(ax, lab):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true",
-                    help="S17: réplica detrend de F10 (cierre interanual; partición detrend-45)")
+                    help="S17: detrend replica of F10 (interannual closure; detrend-45 partition)")
     MP.add_output_args(ap, 600)
     args = ap.parse_args()
     sfx = "_detrend" if args.detrend else ""
@@ -100,20 +101,20 @@ def main() -> int:
                                    gridspec_kw=dict(width_ratios=[1.05, 1.0], wspace=0.18))
     fig.subplots_adjust(left=0.065, right=0.99, top=0.95, bottom=0.24)
 
-    # (a) scatter fidelity -> rainfall skill (marcador = cuenca, tamaño = lead, estilo F7/F9;
-    #     relleno = fidelidad combinada robusta (IC95 ∌ 0) / hueco = cruza 0)
+    # (a) scatter fidelity -> rainfall skill (marker = basin, size = lead, F7/F9 style;
+    #     fill = robust combined fidelity (CI95 ∌ 0) / open = crosses 0)
     axS.grid(True, color="0.88", lw=0.6); axS.set_axisbelow(True)
     axS.axhline(0, color="0.55", lw=0.8, zorder=1)
     for b in BAS:
         d = df[df.basin == b]
         rob = d.robust.values
-        # robusto = relleno color + borde oscuro; no robusto = relleno BLANCO opaco + borde de color
-        # (blanco, no "none": a esta densidad un centro transparente deja ver lo de debajo = sucio)
+        # robust = colour fill + dark edge; not robust = opaque WHITE fill + colour edge
+        # (white, not "none": at this density a transparent centre shows what is below = dirty)
         axS.scatter(d.fidelity, d.acc_a2, marker=BMK[b], s=[LSZ[l] for l in d.lead],
                     facecolor=[COL[b] if r else "white" for r in rob],
                     edgecolors=["0.25" if r else COL[b] for r in rob],
                     linewidths=[0.5 if r else 1.5 for r in rob], alpha=0.9, zorder=3)
-        sl, ic = np.polyfit(d.fidelity, d.acc_a2, 1)     # recta a TODAS (universo del partial-r)
+        sl, ic = np.polyfit(d.fidelity, d.acc_a2, 1)     # line through ALL (the partial-r universe)
         xx = np.linspace(d.fidelity.min(), d.fidelity.max(), 30)
         axS.plot(xx, sl * xx + ic, color=COL[b], lw=2.4, zorder=4)
     axS.set_xlabel("mechanism fidelity  (congruence)", fontsize=12)
@@ -127,7 +128,7 @@ def main() -> int:
              bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="0.6", alpha=.93))
     axS.tick_params(labelsize=11)
     _plet(axS, "a")
-    # leyenda BAJO el panel (a), como F7/F8/F9: cuenca + lead + relleno/hueco
+    # legend BELOW panel (a), as F7/F8/F9: basin + lead + filled/open
     handles_a = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=8, label=b) for b in BAS] +
                  [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]) * 0.7,
                          label=f"lead {l}") for l in (1, 2, 3)] +
@@ -158,10 +159,10 @@ def main() -> int:
     axB.set_ylabel("unique partial $r$", fontsize=12); axB.tick_params(labelsize=11)
     axB.legend(fontsize=9.5, loc="upper center", bbox_to_anchor=(0.5, -0.10), ncol=2,
                frameon=False, handletextpad=.4, columnspacing=1.4)
-    # interpretación ("el aporte único del predictor colapsa a ~0") → caption / texto principal
+    # interpretation ("the predictor's unique contribution collapses to ~0") → caption / main text
     _plet(axB, "b")
 
-    # nota de notación Z → al caption del manuscrito, no embebida en la figura
+    # Z notation note → to the manuscript caption, not embedded in the figure
     fname = "figS17_rain_skill_detrend" if args.detrend else "fig10_rain_skill_closure"
     out = MP.figure_dir(args) / f"{fname}.png"
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -1,22 +1,23 @@
 #!/usr/bin/env python
-"""Table S1 (D-19) — sensibilidad del GATE de SST: ¿cambia la conclusión de fidelidad si el gate
-exige también amplitud (σ-ratio / MSSS) además de la fase (ACC)?  (Decisión 2026-06-24: SALIDA =
-TABLA, no figura — el resultado son 18 números; la figura de barras se retiró.)
+"""Table S1 (D-19) — sensitivity of the SST GATE: does the fidelity conclusion change if the gate
+also requires amplitude (σ-ratio / MSSS) besides phase (ACC)?  (Decision 2026-06-24: OUTPUT =
+TABLE, not figure — the result is 18 numbers; the bar figure was retired.)
 
-D-19 fija el gate = **ACC sola** (predictibilidad del forzamiento; la amplitud es calibrable y la
-fidelidad U,V es insensible a amplitud). Test de robustez: re-aplicar tres gates y comprobar que el
-**veredicto por cuenca no cambia** (PAC reproduce el mecanismo; ATL/MED no), de modo que la elección
-ACC-sola no es la que sostiene el resultado:
-    G_ACC   = ACC significativo (gate actual)
-    G_σ     = G_ACC  ∧  σ-ratio ∈ [0.5, 1.5]   (amplitud "razonable")
-    G_MSSS  = G_ACC  ∧  MSSS_index > 0          (bate a la climatología)
+D-19 sets the gate = **ACC alone** (predictability of the forcing; amplitude is calibratable and
+U,V fidelity is insensitive to amplitude). Robustness test: re-apply three gates and check that the
+**per-basin verdict does not change** (PAC reproduces the mechanism; ATL/MED do not), so that the
+ACC-alone choice is not what sustains the result:
+    G_ACC   = significant ACC (current gate)
+    G_σ     = G_ACC  ∧  σ-ratio ∈ [0.5, 1.5]   ("reasonable" amplitude)
+    G_MSSS  = G_ACC  ∧  MSSS_index > 0          (beats climatology)
 
-Para cada gate: nº de celdas que pasan, fracción con MECANISMO robusto (IC95 ∌ 0) y corr(ACC, fid)
-— por cuenca y pooled. La tesis: endurecer por amplitud sobre todo **vacía MED** (su σ-ratio es bajo),
-lo que BORRARÍA el contraste central "skill sin mecanismo" → confirma que ACC-sola es lo principista
-(no circular). σ-ratio recomputado como en el Taylor (script 20); MSSS_index del cribado.
+For each gate: no. of cells passing, fraction with robust MECHANISM (CI95 ∌ 0) and corr(ACC, fid)
+— per basin and pooled. The thesis: tightening by amplitude above all **empties MED** (its σ-ratio
+is low), which WOULD ERASE the central "skill without mechanism" contrast → confirms that ACC-alone
+is the principled choice (not circular). σ-ratio recomputed as in the Taylor (script 20); MSSS_index
+from the screening.
 
-Uso:  conda run -n sahelsst python scripts/27_gate_sensitivity.py
+Usage:  conda run -n sahelsst python scripts/27_gate_sensitivity.py
       conda run -n sahelsst python scripts/27_gate_sensitivity.py --table-only   # .md from the CSV
 """
 from __future__ import annotations
@@ -108,7 +109,7 @@ def main() -> int:
 
     systems = SC.list_systems(cfg)
     rec = []
-    for b in BASINS:                                    # obs por cuenca (cache) para σ-ratio
+    for b in BASINS:                                    # obs per basin (cache) for σ-ratio
         spec = SC.basin_spec(cfg, b)
         o = SC.crop_basin(SC.load_obs_sst(cfg), spec)
         o_idx = P.region_mean(o, spec["box"], spec.get("excludes"))
@@ -137,8 +138,8 @@ def main() -> int:
             return r["msss"] > 0
         return True
 
-    # ---- tabla de sensibilidad ----
-    print(f"\n=== Sensibilidad del gate (señal {'detrend' if args.detrend else 'completa'}) ===")
+    # ---- sensitivity table ----
+    print(f"\n=== Gate sensitivity (signal {'detrend' if args.detrend else 'full'}) ===")
     print(f"{'scope':7s} {'gate':10s}  {'N pass':>7s}  {'mech-robust':>12s}  {'corr(ACC,mech)':>15s}")
     counts = {b: {} for b in BASINS}; robust = {b: {} for b in BASINS}
     for scope in ("PAC", "ATL", "MED", "POOLED"):
@@ -157,7 +158,8 @@ def main() -> int:
                 counts[scope][g] = n; robust[scope][g] = frac
         print()
 
-    # ---- TABLA suplementaria S1 (secuencia de tablas; sin figura, decisión 2026-06-24): CSV + markdown ----
+    # ---- supplementary TABLE S1 (table sequence; no figure, decision 2026-06-24): CSV + markdown
+    # ----
     with open(csv_out, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["basin", "gate", "n_pass", "n_robust", "robust_frac"])
@@ -168,7 +170,7 @@ def main() -> int:
                             f"{robust[b][g]:.3f}"])
     write_table_s1(csv_out, md_out, args.detrend)
     print(f"OK -> {csv_out}")
-    print(f"OK -> {md_out}  (Table S1 del suplementario; figura retirada)")
+    print(f"OK -> {md_out}  (Table S1 of the supplement; figure retired)")
     return 0
 
 

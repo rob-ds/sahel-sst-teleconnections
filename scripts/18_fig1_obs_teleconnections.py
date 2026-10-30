@@ -1,12 +1,12 @@
 #!/usr/bin/env python
-"""F2 (manuscrito) — teleconexiones OBSERVADAS (benchmark), una fila por cuenca.
+"""F2 (manuscript) — OBSERVED teleconnections (benchmark), one row per basin.
 
-Por cuenca (PAC/ATL/MED): (1) patrón SST homogéneo (SST regresada sobre su propio U); (2) footprint
-de precip (precip regresada sobre U = faro); (3) series de los coeficientes de expansión U (SST) y
-Z (precip; =V de la literatura, renombrado para no chocar con el viento V) del modo 1, con rUZ y SCF
-anotados. Solo observación (OISST/GPCC + MCA).
+Per basin (PAC/ATL/MED): (1) homogeneous SST pattern (SST regressed on its own U); (2) precip
+footprint (precip regressed on U = beacon); (3) series of the expansion coefficients U (SST) and
+Z (precip; =V in the literature, renamed to avoid clashing with the wind V) of mode 1, with rUZ and
+SCF annotated. Observation only (OISST/GPCC + MCA).
 
-Uso:
+Usage:
     python scripts/18_fig1_obs_teleconnections.py
     python scripts/18_fig1_obs_teleconnections.py --detrend
 """
@@ -61,11 +61,11 @@ def main() -> int:
     sst_dom = cfg["regression_domains"]["sst"]
     pcp_dom = cfg["regression_domains"]["precip"]["box"]
 
-    # extents SST RECORTADOS al aspect COMÚN de precip -> misma proporción, alturas iguales,
-    # sin distorsión y SIN huecos (los SST están limitados a su caja; expandir dejaría blanco)
+    # SST extents CROPPED to the COMMON precip aspect -> same proportion, equal heights,
+    # no distortion and NO gaps (SSTs are limited to their box; expanding would leave white)
     aspect = (pcp_dom[1] - pcp_dom[0]) / (pcp_dom[3] - pcp_dom[2])
     sst_ext = {b: MP.crop_aspect(sst_dom[b], aspect) for b in BASINS}
-    VMAX_S, VMAX_P = 1.0, 0.8                       # rangos de color COMUNES a las tres cuencas
+    VMAX_S, VMAX_P = 1.0, 0.8                       # colour ranges COMMON to the three basins
 
     fig = plt.figure(figsize=(18, 9))
     gs = fig.add_gridspec(4, 3, width_ratios=[1, 1, 0.8],
@@ -80,7 +80,7 @@ def main() -> int:
         sc = scal[f"obs_{b}"]
         yrs, u, v = _obs_uv(cfg, b, sst, pcp, args.detrend)
 
-        # (1) SST homogénea — rango común -1..1
+        # (1) homogeneous SST — common range -1..1
         ax1 = fig.add_subplot(gs[i, 0], projection=MP.PROJ)
         m1 = MP.plot_field(ax1, sst_h, kind="sst", vmax=VMAX_S)
         MP.stipple(ax1, sst_sig, size=6, step=2)
@@ -90,14 +90,14 @@ def main() -> int:
         ax1.text(-0.20, 0.5, b, transform=ax1.transAxes, rotation=90, va="center", ha="center",
                  color=COL[b], fontweight="bold", fontsize=16)
 
-        # (2) footprint de precip — rango común -0.8..0.8
+        # (2) precip footprint — common range -0.8..0.8
         ax2 = fig.add_subplot(gs[i, 1], projection=MP.PROJ)
         m2 = MP.plot_field(ax2, pcp_h, kind="precip", vmax=VMAX_P)
         MP.region_box(ax2, sahel, ec="k", lw=1.6, ls="-")
         MP.make_map_ax(ax2, extent=pcp_dom, labels_bottom=(i == 2), labels_left=False, label_size=11)
         MP.panel_label(ax2, letters[i * 3 + 1])
 
-        # (3) series U (SST) y Z (precip)
+        # (3) series U (SST) and Z (precip)
         ax3 = fig.add_subplot(gs[i, 2])
         ax3.axhline(0, color="0.7", lw=0.6)
         ax3.grid(axis="x", color="0.85", lw=0.6, zorder=0)
@@ -114,9 +114,9 @@ def main() -> int:
             ax3.set_xlabel("year", fontsize=12)
         ax3.tick_params(labelsize=11, labelbottom=(i == 2))
 
-    # barras de color HORIZONTALES, una por columna, bajo los paneles
+    # HORIZONTAL colour bars, one per column, below the panels
     cax1 = fig.add_subplot(gs[3, 0]); cax2 = fig.add_subplot(gs[3, 1])
-    for cax in (cax1, cax2):                        # bajar ligeramente las barras
+    for cax in (cax1, cax2):                        # lower the bars slightly
         p = cax.get_position(); cax.set_position([p.x0, p.y0 - 0.03, p.width, p.height])
     cb1 = fig.colorbar(m1, cax=cax1, orientation="horizontal", ticks=[-1, -0.5, 0, 0.5, 1])
     cb1.set_label("SST anomaly  (°C per σ of U)", fontsize=12)

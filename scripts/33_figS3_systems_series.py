@@ -1,13 +1,13 @@
 #!/usr/bin/env python
-"""S4 (suplementaria de F5) — series de expansión U,Z por SISTEMA: matriz 16 sistemas × 3 cuencas.
+"""S4 (supplementary to F5) — expansion series U,Z per SYSTEM: 16 systems × 3 basins matrix.
 
-Tercera compañera de `31_/32_figS3_systems_*` (S2, S3): una fila por sistema, una columna por cuenca, las
-series de los coef. de expansión U (SST) y Z (precip; =V de la literatura, renombrado para no chocar
-con el viento V) del modo 1 de ESE sistema, con el **obs
-superpuesto** (negro) como benchmark. Las celdas que **no pasan el gate** de skill SST (al lead) van
-con fondo gris. Lead representativo.
+Third companion of `31_/32_figS3_systems_*` (S2, S3): one row per system, one column per basin, the
+series of the expansion coef. U (SST) and Z (precip; =V in the literature, renamed to avoid clashing
+with the wind V) of mode 1 of THAT system, with the **obs
+overlaid** (black) as benchmark. Cells that **do not pass the SST skill gate** (at the lead) have
+a grey background. Representative lead.
 
-Uso:  conda run -n sahelsst python scripts/33_figS3_systems_series.py --lead 1
+Usage:  conda run -n sahelsst python scripts/33_figS3_systems_series.py --lead 1
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ from sahelsst.analysis import screening as SC
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
-SNUM = {1: "S4", 2: "S7", 3: "S10"}    # nº de supplementary por lead (series)
+SNUM = {1: "S4", 2: "S7", 3: "S10"}    # no. of supplementary per lead (series)
 
 
 def main() -> int:
@@ -64,17 +64,17 @@ def main() -> int:
             cell = f"{s}_{b}_lead{args.lead}"
             gated = passes.get((s, b, args.lead), False)
             if not gated:
-                ax.set_facecolor("0.92")                  # gris = no pasa gate
+                ax.set_facecolor("0.92")                  # grey = does not pass gate
             ax.axhline(0, color="0.7", lw=0.4)
             uo = exp["u"].sel(cell=f"obs_{b}").values
             vo = exp["v"].sel(cell=f"obs_{b}").values
-            # color = fuente (cuenca = sistema, negro = obs); estilo = variable (sólido U, discont. Z)
+            # colour = source (basin = system, black = obs); style = variable (solid U, dashed Z)
             if cell in cells:
                 us = exp["u"].sel(cell=cell).values
                 vs = exp["v"].sel(cell=cell).values
                 ax.plot(yrs, us, color=COL[b], lw=1.3)
                 ax.plot(yrs, vs, color=COL[b], lw=1.0, ls="--")
-                # fidelidad temporal sistema↔obs: predictor (rU) y respuesta (rZ), en una línea
+                # temporal system↔obs fidelity: predictor (rU) and response (rZ), on one line
                 ru = float(np.corrcoef(us, uo)[0, 1])
                 rv = float(np.corrcoef(vs, vo)[0, 1])
                 ax.text(0.985, 0.03, f"rU {ru:+.2f}   rZ {rv:+.2f}", transform=ax.transAxes,
@@ -91,9 +91,9 @@ def main() -> int:
                 ax.text(-0.16, 0.5, SY.display_name(s), transform=ax.transAxes,
                         va="center", ha="right", fontsize=7)
 
-    # leyenda compartida abajo
+    # shared legend below
     lax = fig.add_subplot(gs[n, :]); lax.axis("off")
-    # leyenda factorizada: estilo = variable (sólido/discont.), color = fuente (cuenca/negro)
+    # factorised legend: style = variable (solid/dashed), colour = source (basin/black)
     handles = [Line2D([], [], color="0.35", lw=1.6, ls="-", label="U (SST)"),
                Line2D([], [], color="0.35", lw=1.6, ls="--", label="Z (rainfall)"),
                Line2D([], [], color=COL["ATL"], lw=2.4, ls="-", label="system (basin colour)"),

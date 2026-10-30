@@ -1,7 +1,7 @@
-# --- Datos (NUNCA al repo: ~25 GB de .mat originales + NetCDF regenerables) ---
-# data/{raw,interim,processed} son machine-local: symlinks a discos externos
-# creados por scripts/setup_storage.py (o dirs locales). Se ignoran por completo
-# (entrada incluida), sean symlink o directorio. `data/` se conserva via .gitkeep.
+# --- Data (NEVER in the repo: ~25 GB of original .mat + regenerable NetCDF) ---
+# data/{raw,interim,processed} are machine-local: symlinks to external disks
+# created by scripts/setup_storage.py (or local dirs). They are ignored entirely
+# (entry included), whether symlink or directory. `data/` is kept via .gitkeep.
 /data/raw
 /data/interim
 /data/processed
@@ -11,16 +11,16 @@
 *.grib
 *.grb
 
-# --- Salidas generadas ---
+# --- Generated outputs ---
 figures/*
 !figures/.gitkeep
-!figures/thumbnails/        # miniaturas ligeras para el README (si las hay)
+!figures/thumbnails/        # lightweight thumbnails for the README (if any)
 
-# --- Credenciales del Climate Data Store ---
+# --- Climate Data Store credentials ---
 .cdsapirc
 *.cdsapirc
 
-# --- Rutas de almacenamiento locales de la máquina ---
+# --- Machine-local storage paths ---
 paths.local.yaml
 
 # --- Python ---
@@ -35,7 +35,7 @@ dist/
 # --- Snakemake ---
 .snakemake/
 
-# --- IDE / SO ---
+# --- IDE / OS ---
 .idea/
 .vscode/
 .DS_Store
@@ -45,17 +45,17 @@ dist/
 .coverage
 htmlcov/
 
-# --- Logs de ejecución (descarga/preprocesado/entorno) ---
+# --- Run logs (download/preprocessing/environment) ---
 *.log
 *.log.prev
 *.log.prev2
 
-# --- Nota personal de trabajo (no versionar) ---
+# --- Personal working note (do not version) ---
 retomar.md
 docs/title_abstract.md
 docs/private_note.md
 docs/results_draft.md
 docs/results_numbers.md
 
-# --- Borrador del manuscrito (no se publica hasta la aceptación) ---
+# --- Manuscript draft (not published until acceptance) ---
 manuscript/

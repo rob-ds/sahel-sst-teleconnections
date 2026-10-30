@@ -1,4 +1,4 @@
-"""Tests del armado de peticiones CDS (funciones puras, sin red)."""
+"""Tests of the CDS request assembly (pure functions, no network)."""
 import sys
 from pathlib import Path
 
@@ -23,13 +23,13 @@ def test_c3s_request_structure():
     )
     assert req["originating_centre"] == "ecmwf"
     assert req["system"] == "51"
-    assert req["variable"] == ["sea_surface_temperature"]      # una variable
-    assert req["year"][0] == "1993" and req["year"][-1] == "2016"  # todos los años
+    assert req["variable"] == ["sea_surface_temperature"]      # one variable
+    assert req["year"][0] == "1993" and req["year"][-1] == "2016"  # all years
     assert req["month"] == ["03", "04", "05", "06"]            # zero-padded
     assert req["leadtime_month"] == ["1", "2", "3", "4", "5", "6"]
     assert req["product_type"] == ["ensemble_mean"]
     assert "pressure_level" not in req                          # single-level
-    # variante pressure lleva UN nivel
+    # pressure variant carries ONE level
     reqp = cds.build_c3s_request(
         "ecmwf", "51", "u_component_of_wind", years, [6], [1],
         "ensemble_mean", "netcdf", pressure_level=850,
@@ -40,13 +40,13 @@ def test_c3s_request_structure():
 def test_c3s_jobs_one_file_per_variable_level():
     cfg = load_config()
     jobs = cds.c3s_jobs(cfg)
-    # por sistema: 3 single (sst,tp,msl) + 5 pressure (u/v@200,850 ; q@850) = 8; NCEP sin q = 7.
+    # per system: 3 single (sst,tp,msl) + 5 pressure (u/v@200,850 ; q@850) = 8; NCEP without q = 7.
     n_ncep = sum(1 for e in cfg["forecast"]["pool"] if e["centre"] == "ncep")
     n_other = len(cfg["forecast"]["pool"]) - n_ncep
     assert len(jobs) == n_other * 8 + n_ncep * 7
     assert all(j.source == "c3s" for j in jobs)
     assert all(j.out_path.suffix == ".nc" for j in jobs)
-    # cada job describe UNA variable
+    # each job describes ONE variable
     assert all(len(j.request["variable"]) == 1 for j in jobs)
 
 
@@ -54,10 +54,10 @@ def test_ncep_drops_specific_humidity():
     cfg = load_config()
     jobs = cds.c3s_jobs(cfg)
     ncep = [j for j in jobs if "ncep" in j.label]
-    assert ncep, "debería haber jobs de NCEP"
+    assert ncep, "there should be NCEP jobs"
     assert not any("specific_humidity" in j.request["variable"] for j in ncep)
     assert not any(j.out_path.name.endswith("_q_850.nc") for j in ncep)
-    # otros sistemas SÍ tienen q@850 (p.ej. ECMWF s51)
+    # other systems DO have q@850 (e.g. ECMWF s51)
     ecmwf_q = [j for j in jobs if "ecmwf s51" in j.label and "q@850" in j.label]
     assert len(ecmwf_q) == 1
 
@@ -75,7 +75,7 @@ def test_c3s_filenames():
 def test_era5_jobs_levels_and_names():
     cfg = load_config()
     jobs = cds.era5_jobs(cfg)
-    # core: msl(single) + u/v@{200,850} + q@850 = 6 ficheros, todos los años en cada uno
+    # core: msl(single) + u/v@{200,850} + q@850 = 6 files, all years in each one
     assert len(jobs) == 6
     q = [j for j in jobs if "specific_humidity" in j.request["variable"]]
     u = [j for j in jobs if "u_component_of_wind" in j.request["variable"]]

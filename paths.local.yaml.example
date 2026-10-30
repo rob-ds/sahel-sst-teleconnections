@@ -1,27 +1,27 @@
 # ---------------------------------------------------------------------------
-# Rutas de almacenamiento LOCALES de la máquina (NO se versiona; este es solo
-# el ejemplo). Copia este fichero a `paths.local.yaml` y pon tus rutas.
+# Machine-LOCAL storage paths (NOT version-controlled; this is only the
+# example). Copy this file to `paths.local.yaml` and set your paths.
 #
-#   cp paths.local.yaml.example paths.local.yaml   # y edítalo
-#   python scripts/setup_storage.py                # crea árboles + symlinks
+#   cp paths.local.yaml.example paths.local.yaml   # and edit it
+#   python scripts/setup_storage.py                # creates trees + symlinks
 #
-# `setup_storage.py` crea symlinks desde el repo a estas rutas:
+# `setup_storage.py` creates symlinks from the repo to these paths:
 #   data/raw       -> raw
 #   data/interim   -> interim
 #   data/processed -> processed
 #
-# Deja un campo vacío (o borra la línea) para mantener ese directorio DENTRO
-# del repo (data/<nombre>), sin symlink — útil si no tienes discos externos.
+# Leave a field empty (or delete the line) to keep that directory INSIDE
+# the repo (data/<name>), without a symlink — useful if you have no external disks.
 #
-# Las rutas pueden llevar espacios; entrecomíllalas. Usa rutas absolutas.
+# Paths may contain spaces; quote them. Use absolute paths.
 # ---------------------------------------------------------------------------
-raw:       "/ruta/a/disco/datos-crudos"
-interim:   "/ruta/a/disco/datos-intermedios"
-processed: "/ruta/a/disco/datos-procesados"
+raw:       "/path/to/disk/raw-data"
+interim:   "/path/to/disk/interim-data"
+processed: "/path/to/disk/processed-data"
 
-# Dataset externo NorCPM1 (no se descarga del CDS; se obtiene aparte). Apunta a la raíz
-# que contiene monthly/{netcdf,netcdf_derived}. Déjalo vacío si no usas NorCPM1.
-norcpm1_raw: "/ruta/a/NorCPM_NorESM1_ME"
+# External NorCPM1 dataset (not downloaded from the CDS; obtained separately). Point to the root
+# containing monthly/{netcdf,netcdf_derived}. Leave it empty if you do not use NorCPM1.
+norcpm1_raw: "/path/to/NorCPM_NorESM1_ME"
 
 # Long SST product (HadISST1 monthly, 1deg) for the sliding-window observed reference
 # (scripts/obs_window_similarity.py). Needed to regenerate Figs. S18-S19; the rest of the

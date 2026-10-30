@@ -1,26 +1,29 @@
 #!/usr/bin/env python
-"""F8 (manuscrito) — el sesgo de estado medio degrada la teleconexión MÁS ALLÁ del skill SST.
+"""F8 (manuscript) — the mean-state bias degrades the teleconnection BEYOND SST skill.
 
-Added-variable plot (partial-regression) por cuenca: x = residuo del SESGO de estado medio tras
-regresar el skill SST (ACC); y = residuo de la fidelidad tras regresar ACC. La pendiente/correlación
-de los residuos = aporte del sesgo CONTROLANDO por el skill SST. La variable estrella es el sesgo de
-la convergencia climatológica del flujo de humedad (`mfc`); q̄ y |V̄| → suplementario (--bias).
+Added-variable plot (partial regression) per basin: x = residual of the mean-state BIAS after
+regressing out SST skill (ACC); y = residual of fidelity after regressing out ACC. The slope/
+correlation of the residuals = contribution of the bias CONTROLLING for SST skill. The star
+variable is the bias of the climatological moisture-flux convergence (`mfc`); q̄ and |V̄| →
+supplement (--bias).
 
-Habla el mismo lenguaje visual que la Fig 7: tamaño de marcador = lead (1>2>3), marcador = cuenca
-(o/s/^), relleno = mecanismo robusto (IC95 ∌ 0) vs hueco, reborde gris en robustos, barras 95% CI
-de la fidelidad propagadas al espacio de residuos, recta de ajuste parcial.
+Speaks the same visual language as Fig 7: marker size = lead (1>2>3), marker = basin
+(o/s/^), fill = robust mechanism (CI95 ∌ 0) vs open, grey edge on robust ones, 95% CI bars
+of fidelity propagated to residual space, partial fit line.
 
-Lee interim/metrics/meanstate_bias.csv (scripts/24_meanstate_bias.py).
+Reads interim/metrics/meanstate_bias.csv (scripts/24_meanstate_bias.py).
 
-Uso:
-    python scripts/25_fig8_meanstate_bias.py                      # mfc, mecanismo (F8 principal)
-    python scripts/25_fig8_meanstate_bias.py --bias q --fidelity fp     # suplementario
+Usage:
+    python scripts/25_fig8_meanstate_bias.py                      # mfc, mechanism (main F8)
+    python scripts/25_fig8_meanstate_bias.py --bias q --fidelity fp     # supplement
 
-NOTA: en figures/diagnostic/ solo se mantiene la F8 del manuscrito principal (mfc · mecanismo).
-Las variantes SUPLEMENTARIAS están borradas a propósito; regenerarlas más adelante (al montar el
-material suplementario) con:
-    for B in q wind; do for F in mech fp; do python scripts/25_fig8_meanstate_bias.py --bias $B --fidelity $F; done; done
-    python scripts/25_fig8_meanstate_bias.py --bias mfc --fidelity fp   # endpoint lluvia (matiz PAC)
+NOTE: figures/diagnostic/ keeps only the F8 of the main manuscript (mfc · mechanism).
+The SUPPLEMENTARY variants are deleted on purpose; regenerate them later (when assembling the
+supplementary material) with:
+    for B in q wind; do for F in mech fp; do
+        python scripts/25_fig8_meanstate_bias.py --bias $B --fidelity $F
+    done; done
+    python scripts/25_fig8_meanstate_bias.py --bias mfc --fidelity fp   # rainfall endpoint
 """
 from __future__ import annotations
 
@@ -44,10 +47,10 @@ from sahelsst.core import stats as ST
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
-BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca (concordancia F7/F8)
-LSZ = {1: 130, 2: 80, 3: 45}                       # tamaño = lead (+ grande = - lag)
+BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marker = basin (consistent with F7/F8)
+LSZ = {1: 130, 2: 80, 3: 45}                       # size = lead (+ large = - lag)
 N_BOOT, SEED = 1000, 0            # cluster bootstrap over systems, as scripts/29_rain_skill_a2.py
-# término explícito por eje = LHS de la Eq (3), forma-δ (idéntico a la fila 'total' de S15)
+# explicit term per axis = LHS of Eq (3), δ-form (identical to the 'total' row of S15)
 XTERM = {"mfc": r"$\delta(-\nabla\!\cdot\bar{q}\bar{V})$",
          "q": r"$\delta(\bar{q}_{850})$", "wind": r"$\delta(|\bar{V}_{850}|)$"}
 BIAS = {"mfc": ("b_mfc", "climatological moisture-flux convergence bias  −∇·(q̄V̄)"),
@@ -58,14 +61,14 @@ FID = {"mech": ("mech", "MECHANISM fidelity", ("mech_lo", "mech_hi")),
 
 
 def _plet(ax, letter):
-    """Letra de panel (formato estándar): caja blanca en la esquina superior izquierda."""
+    """Panel letter (standard format): white box in the upper-left corner."""
     ax.text(0.025, 0.975, f"({letter})", transform=ax.transAxes, va="top", ha="left",
             fontsize=13, fontweight="bold", zorder=10,
             bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
 
 
 def _resid(y, x):
-    """Residuos de y tras regresar sobre x (con intercepto)."""
+    """Residuals of y after regressing on x (with intercept)."""
     x = np.asarray(x, float); y = np.asarray(y, float)
     A = np.vstack([x, np.ones_like(x)]).T
     coef, *_ = np.linalg.lstsq(A, y, rcond=None)
@@ -104,14 +107,14 @@ def main() -> int:
         acc = [float(r["acc"]) for r in sub]
         x = [float(r[bcol]) for r in sub]
         y = [float(r[fcol]) for r in sub]
-        ex = _resid(x, acc)            # sesgo | ACC
-        ey = _resid(y, acc)            # fidelidad | ACC
-        pred = np.asarray(y, float) - ey   # parte de la fidelidad explicada por ACC
+        ex = _resid(x, acc)            # bias | ACC
+        ey = _resid(y, acc)            # fidelity | ACC
+        pred = np.asarray(y, float) - ey   # part of fidelity explained by ACC
         c = COL[b]
         ax.axhline(0, color="0.8", lw=.6); ax.axvline(0, color="0.8", lw=.6)
         for i, r in enumerate(sub):
             lead = int(r["lead"])
-            # barra 95% CI de la fidelidad, propagada al espacio de residuos (resta de `pred`)
+            # 95% CI bar of fidelity, propagated to residual space (subtract `pred`)
             if r.get(lo_k) not in (None, ""):
                 ax.plot([ex[i]] * 2, [float(r[lo_k]) - pred[i], float(r[hi_k]) - pred[i]],
                         color=c, lw=0.5, alpha=0.22, zorder=2)
@@ -120,7 +123,7 @@ def main() -> int:
                        facecolor=c if robust else "none",
                        edgecolors="0.25" if robust else c,
                        linewidths=0.8 if robust else 2.0, alpha=0.9, zorder=3)
-        # recta de ajuste parcial (todos los puntos) + r parcial | ACC
+        # partial fit line (all points) + partial r | ACC
         sl, ic = np.polyfit(ex, ey, 1)
         xx = np.linspace(ex.min(), ex.max(), 50)
         ax.plot(xx, sl * xx + ic, color="0.3", lw=1.5, ls="--", zorder=2)
@@ -133,14 +136,14 @@ def main() -> int:
         for i, r in enumerate(sub):
             points.append([r["system"], b, int(r["lead"]), acc[i], x[i], y[i], r.get(lo_k), r.get(hi_k),
                            robust_of(r), float(ex[i]), float(ey[i])])
-        # caja "partial r" movida a la esquina superior DERECHA; letra de panel en la sup-izq
+        # "partial r" box moved to the upper RIGHT corner; panel letter upper left
         ax.text(0.96, 0.96, f"partial r | ACC = {pr:+.2f}\n95% CI [{lo:+.2f}, {hi:+.2f}]\n"
                             f"(n={len(sub)}, leads 1–3)",
                 transform=ax.transAxes, va="top", ha="right", fontsize=9.5,
                 bbox=dict(boxstyle="round", fc="white", ec=c, alpha=0.9))
         _plet(ax, "abc"[pi])
         ax.set_title(b, fontsize=12, color=c, fontweight="bold")
-        # término explícito = LHS de la Eq (3): δ(−∇·q̄V̄), idéntico a la fila 'total' de S15
+        # explicit term = LHS of Eq (3): δ(−∇·q̄V̄), identical to the 'total' row of S15
         ax.set_xlabel(f"{XTERM[args.bias]}\n(residual | ACC)", fontsize=12)
     axes[0].set_ylabel(f"{flab}\n(residual | ACC)")
 
@@ -170,7 +173,7 @@ def main() -> int:
         loso += [[scope, d, n, ns, r_, lo_, hi_, r_ - full[scope]] for d, n, ns, r_, lo_, hi_ in res]
     _write(mdir / f"fig7_loso{tag}.csv",
            ["basin", "dropped_system", "n", "n_systems", "partial_r", "ci_lo", "ci_hi", "delta_r"], loso)
-    # leyenda COMPARTIDA fuera, una fila debajo de los tres paneles (sin recuadro), ítems mejorados
+    # SHARED legend outside, one row below the three panels (no frame), improved items
     handles = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
                 for l in (1, 2, 3)] +
                [Line2D([], [], marker="o", mfc="0.35", mec="k", mew=1.0, ls="", ms=10,
@@ -181,7 +184,7 @@ def main() -> int:
     fig.legend(handles=handles, loc="lower center", ncol=len(handles), fontsize=9,
                bbox_to_anchor=(0.5, -0.04), frameon=False, handletextpad=0.5, columnspacing=1.4)
     fig.subplots_adjust(bottom=0.20)
-    # sin título embebido: el número de figura vive solo en el caption del manuscrito
+    # no embedded title: the figure number lives only in the manuscript caption
     out = MP.figure_dir(args) / f"fig8_meanstate_bias_{args.bias}_{args.fidelity}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")

@@ -31,17 +31,17 @@ import yaml
 from sahelsst import config as C
 from sahelsst import systems as SY
 
-COLS = [("system", "Centro — sistema"), ("role", "Versión"), ("period", "Periodo"),
-        ("init", "Inicialización"), ("ensemble", "Ensemble (hindcast)"),
-        ("atm", "Atmósfera (modelo — resolución)"), ("ocean", "Océano (modelo — resolución)"),
-        ("reference", "Referencia")]
+COLS = [("system", "Centre — system"), ("role", "Version"), ("period", "Period"),
+        ("init", "Initialisation"), ("ensemble", "Ensemble (hindcast)"),
+        ("atm", "Atmosphere (model — resolution)"), ("ocean", "Ocean (model — resolution)"),
+        ("reference", "Reference")]
 
-ROLE = {"primary": "operativa", "sensitivity": "generación previa"}
+ROLE = {"primary": "operational", "sensitivity": "previous generation"}
 
 # YAML entries that are NOT in the analysis cube, with the reason as a table footnote.
 EXCLUDED = {
-    "ukmo_s605": "*UKMO*: se analiza con GloSea6-GC3.2; la versión operativa GC5.1 solo tiene "
-                 "inicios de marzo en el CDS y no forma JAS a leads 1–3 "
+    "ukmo_s605": "*UKMO*: analysed with GloSea6-GC3.2; the operational GC5.1 version only has "
+                 "March starts in the CDS and does not form JAS at leads 1–3 "
                  "(`forecast.analysis_exclude`).",
 }
 
@@ -61,7 +61,7 @@ def _table(rows, extra_notes=()):
     notes = [f"- *{r['centre']} {r['system']}*: {r['note']}" for r in rows if r.get("note")]
     notes += [f"- {n}" for n in extra_notes]
     if notes:
-        out += ["", "Notas:"] + notes
+        out += ["", "Notes:"] + notes
     return "\n".join(out)
 
 
@@ -99,19 +99,19 @@ def main() -> int:
     rows = [by_key[k] for k in SY.TABLE1_ORDER]
     notes = [EXCLUDED[k] for k in by_key if k in EXCLUDED]
 
-    hdr = (f"**Tabla 1.** Sistemas de predicción estacional analizados (reforecast común "
-           f"{ys}–{ye}, estación JAS): las dos versiones de cada centro cuando ambas entran, "
-           f"{len(rows)} sistemas en total. *Versión* = operativa en el snapshot del catálogo "
-           f"CDS ({snap}) o generación previa del mismo centro. Todos se analizan sobre la "
-           f"ventana común {ys}–{ye} (24 años, verificado en el cubo); *Periodo* = "
-           f"disponibilidad nativa cuando excede esa ventana. † = dato pendiente de verificar "
-           f"contra literatura.")
+    hdr = (f"**Table 1.** Seasonal forecast systems analysed (common reforecast "
+           f"{ys}–{ye}, JAS season): both versions of each centre when both are in, "
+           f"{len(rows)} systems in total. *Version* = operational at the snapshot of the "
+           f"CDS catalogue ({snap}) or previous generation of the same centre. All analysed over "
+           f"the common window {ys}–{ye} (24 years, verified in the cube); *Period* = "
+           f"native availability when it exceeds that window. † = value pending verification "
+           f"against the literature.")
     doc = hdr + "\n\n" + _table(rows, notes) + "\n"
     out = tdir / "table1_systems.md"
     out.write_text(doc)
 
     print(doc)
-    print(f"\nOK -> {out}  ({len(rows)} sistemas, orden de systems.TABLE1_ORDER)")
+    print(f"\nOK -> {out}  ({len(rows)} systems, order of systems.TABLE1_ORDER)")
     return 0
 
 

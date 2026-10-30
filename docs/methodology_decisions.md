@@ -1,290 +1,290 @@
-# Registro de decisiones metodológicas (ADR)
+# Methodological decisions log (ADR)
 
 > **Note (2026-10-30).** This is a dated log: each entry keeps the figure numbers of its date, and
 > those numbers changed several times. Current numbers and the mapping are in `docs/figure_plan.md`.
 
-> **Objetivo:** mismo enfoque científico que el código MATLAB original, pero mejorando
-> la metodología donde esté justificado. Cada divergencia respecto a MATLAB se registra
-> aquí con su antes/después y su razón, para alimentar la sección *Methods* del artículo
-> y las respuestas a revisores.
+> **Goal:** same scientific approach as the original MATLAB code, but improving the
+> methodology where justified. Each divergence from MATLAB is recorded
+> here with its before/after and its reason, to feed the *Methods* section of the paper
+> and the replies to reviewers.
 >
-> **Estado de cada decisión:** `propuesta` → `aprobada` → `implementada`.
-> Esta es la **entrega (A): auditoría del core** sobre las 10 funciones de
+> **Status of each decision:** `propuesta` → `aprobada` → `implementada`.
+> This is **deliverable (A): core audit** of the 10 functions in
 > `MCA_sst_pcp_SAHEL_JAS/MCA_sst_pcp/MCA_functions/`.
 >
-> **2026-06-03 — D-1 … D-9 APROBADAS** por el autor. **D-10 DECIDIDA** (criterio):
-> reemplazar Cochran por **significancia de campo Monte Carlo** (opción A + DOF efectivos C);
-> FDR (B) en los mapas; análisis de sensibilidad (D) → **ubicación pendiente** (cuerpo vs
-> suplementario; decidir al ver resultados). Licencia: MIT (confirmada). Handle de GitHub:
-> pendiente (TODO en CITATION.cff/README). El core ya está listo para implementarse.
+> **2026-06-03 — D-1 … D-9 APPROVED** by the author. **D-10 DECIDED** (criterion):
+> replace Cochran with **Monte Carlo field significance** (option A + effective DOF C);
+> FDR (B) on the maps; sensitivity analysis (D) → **location pending** (body vs
+> supplementary; decide on seeing results). License: MIT (confirmed). GitHub handle:
+> pending (TODO in CITATION.cff/README). The core is now ready to be implemented.
 >
-> **2026-06-04 — D-1 … D-8 IMPLEMENTADAS** en `src/sahelsst/core/` (`mca.py`, `regression.py`,
-> `filtering.py`, `masking.py`, `stats.py`, `surrogates.py`). Pendiente: baselines numéricos
-> contra MATLAB en `tests/reference/` (cuando haya datos), recálculo de SCF (D-1) sobre datos
-> reales, y D-9 (I/O xarray/NetCDF) que se materializa en la fase de preprocesado.
+> **2026-06-04 — D-1 … D-8 IMPLEMENTED** in `src/sahelsst/core/` (`mca.py`, `regression.py`,
+> `filtering.py`, `masking.py`, `stats.py`, `surrogates.py`). Pending: numerical baselines
+> against MATLAB in `tests/reference/` (when data are available), recalculation of SCF (D-1) on real
+> data, and D-9 (xarray/NetCDF I/O), which materialises in the preprocessing phase.
 >
-> **2026-06-04 — D-10 IMPLEMENTADA** en `src/sahelsst/analysis/sst_skill.py`: significancia de
-> campo Monte Carlo (Ebisuzaki acoplado, `core/surrogates.py`) + DOF efectivos (Bretherton 1999)
-> + FDR (Wilks 2016) como **puerta primaria de ACC**, y **MSSS/Murphy (1988)** como segunda
-> métrica. Diseño acordado: MSSS como **diagnóstico (opción C)** con interruptor `msss_gate=True`
-> para subirlo a **puerta dura (opción B)** sin tocar más código. 46 tests en verde (incl. la
-> propiedad clave: el test de campo controla los falsos positivos donde el conteo+Cochran
-> sobre-rechaza). **Pendiente:** correr sobre datos reales y verificar si los 5 sistemas a lead 1
-> se mantienen; ubicación del análisis de sensibilidad (cuerpo vs suplementario).
+> **2026-06-04 — D-10 IMPLEMENTED** in `src/sahelsst/analysis/sst_skill.py`: Monte Carlo field
+> significance (coupled Ebisuzaki, `core/surrogates.py`) + effective DOF (Bretherton 1999)
+> + FDR (Wilks 2016) as **primary ACC gate**, and **MSSS/Murphy (1988)** as second
+> metric. Agreed design: MSSS as **diagnostic (option C)** with switch `msss_gate=True`
+> to raise it to **hard gate (option B)** without touching more code. 46 tests green (incl. the
+> key property: the field test controls false positives where the count+Cochran
+> over-rejects). **Pending:** run on real data and verify whether the 5 systems at lead 1
+> hold; location of the sensitivity analysis (body vs supplementary).
 >
-> **2026-06-15 — D-12 y D-13 APROBADAS** (discusión metodológica de la 2ª parte: análisis de
-> teleconexiones tras el cribado SST). **D-12:** métricas objetivas de comparación + **opción A
-> unificada** (todo el bloque de teleconexión con el coeficiente de expansión **propio** de cada
-> caso, `U_sist`; se corrige el `U_obs` impuesto sobre campos de modelo del borrador). **D-13:**
-> cribado **per-cuenca** (no AND de las tres) + **conjunto amplio** para el scatter fidelidad↔skill
-> + **eje lead** (cubo sistemas × cuencas × leads). Figura síntesis "mapa de
-> predecibilidad" queda **abierta** (decidir al ver resultados).
+> **2026-06-15 — D-12 and D-13 APPROVED** (methodological discussion of part 2: teleconnection
+> analysis after the SST screening). **D-12:** objective comparison metrics + **unified option A**
+> (the whole teleconnection block with the **own** expansion coefficient of each
+> case, `U_sist`; the `U_obs` imposed on model fields in the draft is corrected). **D-13:**
+> **per-basin** screening (not AND of the three) + **broad set** for the fidelity↔skill scatter
+> + **lead axis** (cube systems × basins × leads). Synthesis figure "predictability
+> map" remains **open** (decide on seeing results).
 >
-> **2026-06-16 — D-16 APROBADA + leads revisados.** Cubo a **leads 1–3** (JAS completo; C3S solo da
-> leadtime 1–6, verificado contra CDS) — D-13 actualizada. **D-16** (preprocesado D-9 + convenciones):
-> `processed` neutro (anomalías físicas con deriva corregida); **detrend lineal** a todo como switch
-> de análisis (primario on, **suplemento = estudio completo off**); precip estandarizada por punto;
-> regresión sobre campo-como-entra; baseline 1993–2016. Observaciones primarias (OISST/GPCC) ya en disco.
+> **2026-06-16 — D-16 APPROVED + leads revised.** Cube to **leads 1–3** (full JAS; C3S only gives
+> leadtime 1–6, verified against CDS) — D-13 updated. **D-16** (D-9 preprocessing + conventions):
+> neutral `processed` (physical anomalies with drift corrected); **linear detrend** of everything as
+> an analysis switch (primary on, **supplement = full study off**); precip standardised per point;
+> regression on field-as-it-enters; baseline 1993–2016. Primary observations (OISST/GPCC) already on disk.
 >
-> **2026-06-17 — D-10 EJECUTADA sobre datos reales.** Cableado en `src/sahelsst/analysis/screening.py`
-> (puente `processed`→ciencia) + `scripts/04_screen_sst.py`. Cubo **18 sistemas × 3 cuencas × 3 leads
-> = 162** combinaciones; gate **por cuenca** (no AND, D-13), 1000 surrogates. **Primario (detrend ON):
-> 143/162 pasan** — PAC 18/18/18 (ACC del índice .90→.76), ATL 18/18/12 (.51→.24, barrera de
-> primavera), MED 17/13/11 (.33→.05, marginal/persistencia); único fallo en lead 1 = `cmcc_s4` MED.
-> **Suplemento (detrend OFF): 156/162** — los pases extra se concentran en ATL-L3 y MED-L2/3 (skill
-> aliaseado por **baja frecuencia compartida modelo↔obs** —tendencia + decadal/AMV, no separables en
-> 1993–2016—; PAC inmune) → **valida detrend ON como primario**
-> (aísla el skill interanual de teleconexión, foco del paper). Skill escalar continuo `acc_index`/`msss_index`
-> (índice de área cos-lat) emitido para el scatter de D-13. Salidas: `data/interim/screening/sst_screening{,_nodetrend}.csv`
-> + `sst_masks{,_nodetrend}.nc` (FDR→F4). Diagnósticas en `figures/diagnostic/`. **Fleco abierto:** ubicación
-> del análisis de sensibilidad (sin cambios).
+> **2026-06-17 — D-10 EXECUTED on real data.** Wired in `src/sahelsst/analysis/screening.py`
+> (`processed`→science bridge) + `scripts/04_screen_sst.py`. Cube **18 systems × 3 basins × 3 leads
+> = 162** combinations; gate **per basin** (not AND, D-13), 1000 surrogates. **Primary (detrend ON):
+> 143/162 pass** — PAC 18/18/18 (index ACC .90→.76), ATL 18/18/12 (.51→.24, spring
+> barrier), MED 17/13/11 (.33→.05, marginal/persistence); only failure at lead 1 = `cmcc_s4` MED.
+> **Supplement (detrend OFF): 156/162** — the extra passes concentrate in ATL-L3 and MED-L2/3 (skill
+> aliased by **shared low frequency model↔obs** —trend + decadal/AMV, not separable in
+> 1993–2016—; PAC immune) → **validates detrend ON as primary**
+> (isolates the interannual teleconnection skill, focus of the paper). Continuous scalar skill `acc_index`/`msss_index`
+> (cos-lat area index) emitted for the D-13 scatter. Outputs: `data/interim/screening/sst_screening{,_nodetrend}.csv`
+> + `sst_masks{,_nodetrend}.nc` (FDR→F4). Diagnostics in `figures/diagnostic/`. **Open loose end:** location
+> of the sensitivity analysis (no change).
 >
-> **2026-06-17 — D-16 REVISADA: filtrado y primario (tras revisar Suárez-Moreno et al. 2018, JClim).**
-> El MATLAB MO2DAP y el paper de 2018 aíslan lo interanual con un **high-pass Butterworth (8-yr MO2DAP /
-> 7-yr paper, `filtfilt`)**. **Se DESCARTA ese filtrado para este estudio** (no como suplemento, fuera) por
-> tres razones, dominando la pregunta de **predecibilidad operativa de sistemas dinámicos**: (1) `filtfilt`
-> es **acausal** (usa el futuro) → ningún forecast operativo puede realizarlo, así que medir skill sobre la
-> serie filtrada mide algo irrealizable; (2) borra la **predecibilidad real** ligada a la componente
-> decadal/tendencia que un modelo sí puede acertar; (3) sobre **24 años** un high-pass de 8-yr deja ~3 ciclos
-> y hunde los DOF. El high-pass tenía sentido en el paper (1921–2010, 90 yr) porque la pregunta era
-> diagnosticar el mecanismo/(no)estacionariedad interanual frente al fondo multidecadal — **pregunta distinta**.
-> **Consecuencia (cambia el primario de D-16):** el detrend lineal es igualmente *in-sample*/acausal y
-> también elimina predecibilidad por tendencia → **PRIMARIO = señal completa (sin filtrar, sin detrend)** en
-> TODO (ACC D-10 y MCA), lectura única coherente para el scatter central. **Detrend lineal ON pasa a
-> SUPLEMENTO de atribución** (cuánto del skill/teleconexión es interanual vs tendencia; D-10 ya lo dio:
-> 156 señal completa vs 143 detrended). **Salvaguarda en el MCA:** diagnóstico de contaminación por tendencia
-> — se correla `U`/`V` del modo líder con una rampa lineal; si el modo 1 sobre señal completa es esencialmente
-> la tendencia en alguna cuenca, se reporta y para esa cuenca se usa el suplemento detrend. La validación
-> física del cableado MCA (2026-06-17) reproduce la (no)estacionariedad del paper: tPAC y eMED en fase SC
-> (significativa) en 1993–2016 → fuertes y con signo correcto (El Niño→Sahel seco; Med cálido→Sahel húmedo;
-> `rUV` tPAC 0.54 = idéntico al paper); tATL en fase **NSC** (rota tras ~1990, Fig 2b) → modo líder débil
-> (SCF 0.54), footprint no significativo y signo ambiguo = la teleconexión rota, no un error.
+> **2026-06-17 — D-16 REVISED: filtering and primary (after reviewing Suárez-Moreno et al. 2018, JClim).**
+> The MO2DAP MATLAB and the 2018 paper isolate the interannual band with a **Butterworth high-pass (8-yr MO2DAP /
+> 7-yr paper, `filtfilt`)**. **That filtering is DISCARDED for this study** (not as supplement, out) for
+> three reasons, dominated by the question of **operational predictability of dynamical systems**: (1) `filtfilt`
+> is **acausal** (uses the future) → no operational forecast can realise it, so measuring skill on the
+> filtered series measures something unrealisable; (2) it erases the **real predictability** tied to the
+> decadal/trend component that a model can indeed get right; (3) over **24 years** an 8-yr high-pass leaves ~3 cycles
+> and sinks the DOF. The high-pass made sense in the paper (1921–2010, 90 yr) because the question was
+> to diagnose the interannual mechanism/(non-)stationarity against the multidecadal background — **a different question**.
+> **Consequence (changes the D-16 primary):** the linear detrend is equally *in-sample*/acausal and
+> also removes predictability from the trend → **PRIMARY = full signal (unfiltered, no detrend)** in
+> EVERYTHING (ACC D-10 and MCA), single coherent reading for the central scatter. **Linear detrend ON becomes
+> an attribution SUPPLEMENT** (how much of the skill/teleconnection is interannual vs trend; D-10 already gave it:
+> 156 full signal vs 143 detrended). **Safeguard in the MCA:** trend-contamination diagnostic
+> — `U`/`V` of the leading mode are correlated with a linear ramp; if mode 1 on the full signal is essentially
+> the trend in some basin, it is reported and for that basin the detrend supplement is used. The physical
+> validation of the MCA wiring (2026-06-17) reproduces the (non-)stationarity of the paper: tPAC and eMED in SC phase
+> (significant) in 1993–2016 → strong and with correct sign (El Niño→dry Sahel; warm Med→wet Sahel;
+> `rUV` tPAC 0.54 = identical to the paper); tATL in **NSC** phase (broken after ~1990, Fig 2b) → weak leading mode
+> (SCF 0.54), non-significant footprint and ambiguous sign = the broken teleconnection, not an error.
 >
-> **2026-06-17 — D-12 REFINADA: M1 de DOS FACETAS + dominios de regresión + huella system-specific.**
-> Al cablear M1 sobre datos reales se constató que **sobre la caja Sahel el footprint es casi uniforme**
-> (todo el Sahel se seca/humedece a la vez) → la **congruencia** (sin centrar) capta signo+amplitud de la
-> RESPUESTA media, pero la **pattern-corr centrada ≈ 0** (no hay estructura espacial intra-caja que casar;
-> verificado: pcorr@Sahel 0.03/0.07/−0.09 vs pcorr@ÁfrOcc 0.42/0.19/0.16). Por eso **M1 reporta dos facetas
-> complementarias** (validado por el autor): `m1_response` = **congruencia @ SAHEL** (fidelidad de respuesta,
-> PRIMARIA, pre-registrada, operativamente relevante) y `m1_structure` = **pattern-corr @ África Occidental**
-> (fidelidad de la estructura espacial, p.ej. el dipolo Guinea–Sahel). Pesos `w = cos(lat)·|Rg_obs|` (máscara
-> SUAVE, sin borde de caja ajustable); sensibilidad = peso por significación obs. Esto **no altera la
-> pre-registración** (Sahel sigue siendo el dominio de la respuesta). **Convenio de regresión** (config
-> `regression_domains`): U/V se calculan en la caja del MCA pero los mapas se regresan sobre un **dominio
-> mayor** (caja MCA dotted): SST por cuenca (ENSO/Atlántico/Med, escala de color POR CUENCA para que MED no
-> sea una mota), precip África Occidental. **Interpretación del scatter central (M3):** X = ACC (skill de
-> SST), Y = `m1_response` (fidelidad). Si skill≡fidelidad caerían en una diagonal; **NO lo hacen** → skill de
-> SST es **necesario pero no suficiente** (cuadrante "SST correcta, teleconexión equivocada": p.ej. eccc_s3/s5,
-> meteo_france_s9, ncep_s2 en PAC). **Caveat:** donde el footprint obs no es significativo (tATL/NSC) la
-> congruencia está **mal condicionada** → la dispersión ahí es ruido; lo cuantificará M4. Vista
-> **system-specific** = matriz huella (sistemas × cuenca·lead, color=fidelidad, rayado=no pasa gate; embrión F7).
-> Implementado en `analysis/metrics.py` + `scripts/06_metrics.py`. **Pendiente: M4** (bootstrap → barras de
-> error + marcar fidelidad no evaluable donde obs no significativa).
+> **2026-06-17 — D-12 REFINED: TWO-FACET M1 + regression domains + system-specific footprint.**
+> On wiring M1 on real data it was found that **over the Sahel box the footprint is almost uniform**
+> (the whole Sahel dries/wets at once) → the (uncentred) **congruence** captures sign+amplitude of the
+> mean RESPONSE, but the **centred pattern-corr ≈ 0** (there is no intra-box spatial structure to match;
+> verified: pcorr@Sahel 0.03/0.07/−0.09 vs pcorr@WAfr 0.42/0.19/0.16). Therefore **M1 reports two complementary
+> facets** (validated by the author): `m1_response` = **congruence @ SAHEL** (response fidelity,
+> PRIMARY, pre-registered, operationally relevant) and `m1_structure` = **pattern-corr @ West Africa**
+> (fidelity of the spatial structure, e.g. the Guinea–Sahel dipole). Weights `w = cos(lat)·|Rg_obs|` (SOFT
+> mask, no adjustable box edge); sensitivity = weight by obs significance. This **does not alter the
+> pre-registration** (the Sahel remains the response domain). **Regression convention** (config
+> `regression_domains`): U/V are calculated in the MCA box but the maps are regressed over a **larger
+> domain** (dotted MCA box): SST by basin (ENSO/Atlantic/Med, colour scale PER BASIN so that MED is not
+> a speck), precip West Africa. **Interpretation of the central scatter (M3):** X = ACC (SST
+> skill), Y = `m1_response` (fidelity). If skill≡fidelity they would fall on a diagonal; **they do NOT** → SST
+> skill is **necessary but not sufficient** ("right SST, wrong teleconnection" quadrant: e.g. eccc_s3/s5,
+> meteo_france_s9, ncep_s2 in PAC). **Caveat:** where the obs footprint is not significant (tATL/NSC) the
+> congruence is **ill-conditioned** → the scatter there is noise; M4 will quantify it.
+> **System-specific** view = footprint matrix (systems × basin·lead, colour=fidelity, hatching=does not pass gate; embryo of F7).
+> Implemented in `analysis/metrics.py` + `scripts/06_metrics.py`. **Pending: M4** (bootstrap → error
+> bars + flag fidelity as non-evaluable where obs not significant).
 >
-> **2026-06-17 — M4 IMPLEMENTADA (bootstrap de años) + reordenación de facetas.** Bootstrap de AÑOS
-> **uniforme obs↔sistema** (remuestreo emparejado de los 24 años, 1000 réplicas; `bootstrap_fidelity` en
-> `analysis/mca_teleconnection.py`, `scripts/07_bootstrap.py`). Es la incertidumbre **consistente** (todas
-> las celdas y ambos lados comparten 1993–2016). **Hallazgo que reordena D-12:** (1) el footprint OBSERVADO
-> @Sahel apenas es significativo (FDR: PAC 0/240, ATL 0/240, MED 4/240) → el TARGET es ruidoso a n=24;
-> (2) por eso `m1_response` (congruencia @Sahel) tiene **IC enormes** (ancho ~1.4 incluso en ENSO), mientras
-> que `m1_structure` (pattern-corr @ÁfrOcc, ~1400 puntos) es **robusta** (IC ~0.5–0.7, acotada lejos de 0).
-> **Decisión (A, validada):** el **scatter central usa `m1_structure` como Y primario** (robusto, con IC) y
-> `m1_response` como **complemento honesto** (con su IC ancho a la vista); se mantiene "skill ≠ fidelidad"
-> pero la fidelidad robusta es la **estructural**. **Flag de no-evaluable** anclado a la **robustez del modo
-> observado** = SCF de obs < 0.70 (marca ATL: SCF_obs 0.56; PAC/MED ~0.88) — más defendible que la FDR
-> del footprint (que, sobre el dominio grande, era demasiado estricta y marcaba todo). En el scatter de
-> estructura emerge una **relación positiva** skill↔fidelidad (PAC arriba-dcha), con dispersión real.
-> **MIEMBROS = limitación documentada:** D-16 solo persistió per-miembro los ÍNDICES clave (no los mapas),
-> así que el bootstrap de miembros del *footprint* exigiría re-leer crudo y N varía (10–60) y obs no tiene
-> miembros → el bootstrap de años (dominante, uniforme) es el primario; el complemento de spread de miembros
-> a nivel de índice (opción 3) queda disponible pero no implementado.
+> **2026-06-17 — M4 IMPLEMENTED (year bootstrap) + reordering of facets.** Year bootstrap
+> **uniform obs↔system** (paired resampling of the 24 years, 1000 replicates; `bootstrap_fidelity` in
+> `analysis/mca_teleconnection.py`, `scripts/07_bootstrap.py`). It is the **consistent** uncertainty (all
+> cells and both sides share 1993–2016). **Finding that reorders D-12:** (1) the OBSERVED footprint
+> @Sahel is barely significant (FDR: PAC 0/240, ATL 0/240, MED 4/240) → the TARGET is noisy at n=24;
+> (2) hence `m1_response` (congruence @Sahel) has **huge CIs** (width ~1.4 even in ENSO), whereas
+> `m1_structure` (pattern-corr @WAfr, ~1400 points) is **robust** (CI ~0.5–0.7, bounded away from 0).
+> **Decision (A, validated):** the **central scatter uses `m1_structure` as primary Y** (robust, with CI) and
+> `m1_response` as **honest complement** (with its wide CI in view); "skill ≠ fidelity" is kept
+> but the robust fidelity is the **structural** one. **Non-evaluable flag** anchored to the **robustness of the
+> observed mode** = obs SCF < 0.70 (flags ATL: SCF_obs 0.56; PAC/MED ~0.88) — more defensible than the FDR
+> of the footprint (which, over the large domain, was too strict and flagged everything). In the structure
+> scatter a **positive relationship** skill↔fidelity emerges (PAC upper right), with real spread.
+> **MEMBERS = documented limitation:** D-16 only persisted per-member the key INDICES (not the maps),
+> so the member bootstrap of the *footprint* would require re-reading raw data, N varies (10–60) and obs has no
+> members → the year bootstrap (dominant, uniform) is primary; the member-spread complement
+> at index level (option 3) remains available but not implemented.
 
-> **2026-06-18 — PASO B: faceta MECANÍSTICA de M1 implementada.** Cierra el dictamen físico de la
-> teleconexión por el lado de la CIRCULACIÓN (`analysis/mechanism.py`, `scripts/08_mechanism.py`).
-> Por celda (sistema, cuenca, lead) se regresan los campos del sector pre-registrado
-> (`config.teleconnection_metrics.mechanism_sectors`) sobre **U del modo 1** (opción A: cada fuente con su
-> propio U; obs de circulación = **ERA5**, sistemas = su campo al lead) y se compara obs↔sistema con
-> **congruencia ponderada** (signo+amplitud, primaria) y **corr de patrón** (estructura), con peso
-> w=cos(lat)·|patrón_obs|. Campos derivados con **`windspharm`** (χ/ψ/viento divergente, armónicos esféricos)
-> sobre el campo **global** y recortados al sector (windspharm devuelve lat N→S → `sortby('lat')`); flujo de
-> humedad = producto u·q, v·q. Vectores → congruencia sobre las dos componentes concatenadas. **Robustez:**
-> algunos sistemas enmascaran 850 hPa bajo superficie (p.ej. BoM ~11% NaN sobre terreno alto) → se compara
-> solo en puntos finitos comunes obs∩sistema; `ncep_s2` carece de `q_850` → ATL/MED no evaluables (PAC
-> sí) → **156/162 celdas**. Faro diagnóstico: `scripts/diag_mecanismo.py` (`--layout {grid,stacked}`).
-> Salida: `data/interim/metrics/mechanism{,_detrend}.csv`.
+> **2026-06-18 — STEP B: MECHANISTIC facet of M1 implemented.** Closes the physical verdict on the
+> teleconnection on the CIRCULATION side (`analysis/mechanism.py`, `scripts/08_mechanism.py`).
+> Per cell (system, basin, lead) the fields of the pre-registered sector
+> (`config.teleconnection_metrics.mechanism_sectors`) are regressed on **U of mode 1** (option A: each source with its
+> own U; circulation obs = **ERA5**, systems = their field at the lead) and obs↔system are compared with
+> **weighted congruence** (sign+amplitude, primary) and **pattern corr** (structure), with weight
+> w=cos(lat)·|obs_pattern|. Fields derived with **`windspharm`** (χ/ψ/divergent wind, spherical harmonics)
+> on the **global** field and cropped to the sector (windspharm returns lat N→S → `sortby('lat')`); moisture
+> flux = product u·q, v·q. Vectors → congruence on the two concatenated components. **Robustness:**
+> some systems mask 850 hPa below the surface (e.g. BoM ~11% NaN over high terrain) → comparison is
+> only at common finite points obs∩system; `ncep_s2` lacks `q_850` → ATL/MED not evaluable (PAC
+> yes) → **156/162 cells**. Diagnostic beacon: `scripts/diag_mecanismo.py` (`--layout {grid,stacked}`).
+> Output: `data/interim/metrics/mechanism{,_detrend}.csv`.
 >
-> *(2026-06-18, refinamiento)* Sector PAC simetrizado a **30S–30N** (`[-180,180,-30,30]`, antes −20..30):
-> χ₂₀₀ es planetario y el overturning de Walker es simétrico respecto al ecuador → se incluye su rama del
-> HS. **Convención del faro de mecanismo: display == sector métrico** para las 3 cuencas (a diferencia de
-> SST/precip, donde display ⊇ caja MCA con caja dashed, porque allí la caja MCA es la región del
-> *predictor*; aquí el sector ES la región de diagnóstico, no hay nada que expandir → sin caja dashed).
-> Efecto numérico nulo: PAC +0.93 → +0.938 (los modelos también reproducen la rama del HS).
+> *(2026-06-18, refinement)* PAC sector symmetrised to **30S–30N** (`[-180,180,-30,30]`, formerly −20..30):
+> χ₂₀₀ is planetary and the Walker overturning is symmetric about the equator → its SH branch is
+> included. **Mechanism beacon convention: display == metric sector** for the 3 basins (unlike
+> SST/precip, where display ⊇ MCA box with dashed box, because there the MCA box is the *predictor*
+> region; here the sector IS the diagnostic region, there is nothing to expand → no dashed box).
+> Null numerical effect: PAC +0.93 → +0.938 (the models also reproduce the SH branch).
 >
-> *(2026-06-18, decisión PRINCIPISTA — variables del mecanismo)* Debilidad detectada: las variables del
-> mecanismo venían del draft sin criterio explícito (un revisor preguntaría "¿por qué estas y no otras?").
-> **Decisión:** la MÉTRICA usa **UNA variable primaria por cuenca**, anclada al mecanismo físico establecido:
-> **PAC = χ₂₀₀** (circulación divergente de altura = célula de **Walker**, teleconexión remota);
-> **ATL = uvq₈₅₀** y **MED = uvq₈₅₀** (**transporte de humedad de capas bajas** hacia el Sahel — mismo
-> diagnóstico para las dos cuencas de humedad). Se **descartan del titular**: `divwind200` (=∇χ, redundante
-> con χ₂₀₀, no información nueva), `mslp` y `q850` (secundarias), `ψ₂₀₀` (parte rotacional, faceta distinta).
-> Las secundarias quedan disponibles para **figuras** (escalar de fondo + quiver del vector, D-14), no para
-> la métrica. Frase de defensa: *"ENSO actúa por la circulación divergente de altura (Walker); Atlántico y
-> Mediterráneo por el transporte de humedad de capas bajas a 850 hPa."*
-> **Números recomputados (más honestos y discriminantes):** mech_congruence mediana **PAC +0.97**
-> [+0.72,+0.99] (Walker casi perfecto) ≫ **ATL +0.22** [−0.12,+0.56] (flujo monzónico apenas reproducido;
-> el +0.51 anterior estaba inflado por mslp) > **MED −0.06** [−0.56,+0.53] (transporte mediterráneo **ni se
-> reproduce**: mediana negativa). El gradiente Walker≫monzón>Med se agudiza. **Cadena causal pooled** (scatter
-> `scripts/09_scatter_mechanism.py`): r(mecanismo,footprint)=+0.48, r(skill,footprint)=+0.44, r(skill,
-> mecanismo)=+0.63; el argumento NO vive en el r pooled (mezcla cuencas) sino en el **contraste por cuenca**:
-> MED tiene skill SST decente pero mecanismo ~0 → es el contraejemplo nítido de "skill ≠ fidelidad".
+> *(2026-06-18, PRINCIPLED decision — mechanism variables)* Weakness detected: the mechanism
+> variables came from the draft without an explicit criterion (a reviewer would ask "why these and not others?").
+> **Decision:** the METRIC uses **ONE primary variable per basin**, anchored to the established physical mechanism:
+> **PAC = χ₂₀₀** (upper-level divergent circulation = **Walker** cell, remote teleconnection);
+> **ATL = uvq₈₅₀** and **MED = uvq₈₅₀** (**low-level moisture transport** towards the Sahel — same
+> diagnostic for the two moisture basins). **Dropped from the headline**: `divwind200` (=∇χ, redundant
+> with χ₂₀₀, no new information), `mslp` and `q850` (secondary), `ψ₂₀₀` (rotational part, different facet).
+> The secondary ones remain available for **figures** (background scalar + vector quiver, D-14), not for
+> the metric. Defence sentence: *"ENSO acts through the upper-level divergent circulation (Walker); Atlantic and
+> Mediterranean through low-level moisture transport at 850 hPa."*
+> **Recomputed numbers (more honest and discriminating):** mech_congruence median **PAC +0.97**
+> [+0.72,+0.99] (near-perfect Walker) ≫ **ATL +0.22** [−0.12,+0.56] (monsoon flow barely reproduced;
+> the earlier +0.51 was inflated by mslp) > **MED −0.06** [−0.56,+0.53] (Mediterranean transport **not even
+> reproduced**: negative median). The Walker≫monsoon>Med gradient sharpens. **Pooled causal chain** (scatter
+> `scripts/09_scatter_mechanism.py`): r(mechanism,footprint)=+0.48, r(skill,footprint)=+0.44, r(skill,
+> mechanism)=+0.63; the argument does NOT live in the pooled r (it mixes basins) but in the **per-basin contrast**:
+> MED has decent SST skill but mechanism ~0 → it is the sharp counterexample of "skill ≠ fidelity".
 >
-> *(2026-06-18, INCERTIDUMBRE del mecanismo)* M4 (`07_bootstrap.py`) cubría footprint/skill/rUV pero NO el
-> mecanismo. Se añade `mechanism.bootstrap_mechanism` + `scripts/11_bootstrap_mechanism.py`: bootstrap de
-> años uniforme obs↔sistema (300 réplicas; windspharm/derivados se calculan UNA vez, el bucle solo
-> re-regresa sobre el U remuestreado) → IC95 de mech_congruence por celda + flag `crosses_zero`. **Resultado
-> que blinda la tesis:** fracción de celdas con mecanismo **significativo** (IC95 no cruza 0) —
-> **PAC 51/54** (señal completa) / 52/54 (detrend); **ATL 0/51 y MED 0/51** (señal completa), MED 2/51
-> (detrend). Es decir: la teleconexión de humedad (Atlántico, Mediterráneo) **no la reproduce
-> significativamente NINGÚN sistema** a n=24, mientras el Walker (PAC) es robusto en casi todos.
-> Salida: `data/interim/metrics/mechanism_boot{,_detrend}.csv`. **Nota de rendimiento:** el bucle de SVD/
-> regresión va con **BLAS de un solo hilo** (`OMP_NUM_THREADS=1`); en multihilo (y peor, dos procesos en
-> paralelo) se sobre-suscriben los núcleos y se arrastra (de minutos a horas). PENDIENTE: mostrar el IC en
-> las figuras (marcar en el fingerprint de F6 las celdas con IC que cruza 0).
+> *(2026-06-18, mechanism UNCERTAINTY)* M4 (`07_bootstrap.py`) covered footprint/skill/rUV but NOT the
+> mechanism. Added `mechanism.bootstrap_mechanism` + `scripts/11_bootstrap_mechanism.py`: year bootstrap
+> uniform obs↔system (300 replicates; windspharm/derived fields are calculated ONCE, the loop only
+> re-regresses on the resampled U) → IC95 of mech_congruence per cell + flag `crosses_zero`. **Result
+> that shields the thesis:** fraction of cells with **significant** mechanism (IC95 does not cross 0) —
+> **PAC 51/54** (full signal) / 52/54 (detrend); **ATL 0/51 and MED 0/51** (full signal), MED 2/51
+> (detrend). That is: the moisture teleconnection (Atlantic, Mediterranean) **is not significantly
+> reproduced by ANY system** at n=24, while the Walker (PAC) is robust in almost all.
+> Output: `data/interim/metrics/mechanism_boot{,_detrend}.csv`. **Performance note:** the SVD/regression
+> loop runs with **single-threaded BLAS** (`OMP_NUM_THREADS=1`); multithreaded (and worse, two processes in
+> parallel) the cores are oversubscribed and it crawls (from minutes to hours). PENDING: show the CI in
+> the figures (mark in the F6 fingerprint the cells with CI crossing 0).
 >
-> *(2026-06-18, estilo de figuras de síntesis)* Color del mecanismo en F6/F7 = **`Spectral_r`** (divergente
-> SIN blanco: azul=−, verde-amarillo≈0, rojo=+ → todo coloreado, evita que ATL/MED ≈0 se "descoloren" como
-> con RdBu_r); números del fingerprint en negro. **F7 aislado** = panel (b) (enlace causal mecanismo→footprint),
-> `scripts/09_scatter_mechanism.py --layout causal` → `scatter_F7_causal.png`. Convención de tamaño global:
-> marcador más grande = menos lag.
+> *(2026-06-18, style of synthesis figures)* Mechanism colour in F6/F7 = **`Spectral_r`** (diverging
+> WITHOUT white: blue=−, green-yellow≈0, red=+ → everything coloured, prevents ATL/MED ≈0 from "fading" as
+> with RdBu_r); fingerprint numbers in black. **Isolated F7** = panel (b) (causal link mechanism→footprint),
+> `scripts/09_scatter_mechanism.py --layout causal` → `scatter_F7_causal.png`. Global size convention:
+> larger marker = shorter lag.
 >
-> **2026-06-22/24 — D-18, D-20 … D-23 documentadas (lote de implementación + figura de apoyo).**
-> **D-18:** corregido el **bug del flujo de humedad no lineal** (`u'·q'`, solo el eddy de 2º orden,
-> subestimaba ATL/MED) → `q·u`/`q·v` sobre el campo pleno y luego anomalía (`scripts/03b_moisture_flux.py`);
-> la conclusión cualitativa (ATL/MED no reproducen la humedad) no cambia, pero los números honestos de
-> uvq₈₅₀/mfc₈₅₀ salen de aquí y alimentan D-17/D-21/D-23. **D-20:** **combinación de los componentes
-> ECCC/CanSIPS** (s4+s5=v3, s2+s3=v2) en un sistema operativo (lineales=media; flujo no lineal=campo pleno
-> combinado desde crudo; idx por miembro=concatenación; `scripts/03c_eccc_combine.py`) → **cubo principal =
-> 16 sistemas**, componentes sueltos al suplementario. **D-21:** **descomposición del moisture budget** de la
-> firma local `−∇·(qV)′` en termodinámico + dinámico + transitorio (Held&Soden06/Seager10), con el estado
-> medio en `scripts/03d_mean_state.py` y la figura `22_moisture_budget.py` (suplementario). **D-22:**
-> consolidado el **lenguaje visual común** de las figuras de síntesis (F4/F6/F7/F8): marcador=cuenca,
-> tamaño=lead, relleno+reborde gris=robusto/hueco=no, barras IC95, mecanismo `Spectral_r`. **D-23:** **F8 de
-> apoyo** — added-variable plot que muestra que el **sesgo de estado medio (mfc_clim=−∇·(q̄V̄)) degrada la
-> teleconexión MÁS ALLÁ del skill SST** (r parcial|ACC: PAC −0.60, ATL −0.69, MED −0.70; n=42/cuenca, leads
-> 1–3); explica el "skill ≠ fidelidad" (MED) y ancla D-19. **Pendiente** (no bloquea): test de sensibilidad
-> del gate σ-ratio/MSSS (D-19, suplementario).
+> **2026-06-22/24 — D-18, D-20 … D-23 documented (implementation batch + supporting figure).**
+> **D-18:** fixed the **nonlinear moisture flux bug** (`u'·q'`, only the 2nd-order eddy,
+> underestimated ATL/MED) → `q·u`/`q·v` on the full field and then anomaly (`scripts/03b_moisture_flux.py`);
+> the qualitative conclusion (ATL/MED do not reproduce the moisture) does not change, but the honest numbers of
+> uvq₈₅₀/mfc₈₅₀ come from here and feed D-17/D-21/D-23. **D-20:** **combination of the
+> ECCC/CanSIPS components** (s4+s5=v3, s2+s3=v2) into one operational system (linear=mean; nonlinear flux=combined full
+> field from raw; per-member idx=concatenation; `scripts/03c_eccc_combine.py`) → **main cube =
+> 16 systems**, loose components to the supplementary. **D-21:** **moisture budget decomposition** of the
+> local signature `−∇·(qV)′` into thermodynamic + dynamic + transient (Held&Soden06/Seager10), with the mean
+> state in `scripts/03d_mean_state.py` and the figure `22_moisture_budget.py` (supplementary). **D-22:**
+> consolidated the **common visual language** of the synthesis figures (F4/F6/F7/F8): marker=basin,
+> size=lead, fill+grey edge=robust/hollow=not, IC95 bars, mechanism `Spectral_r`. **D-23:** **supporting
+> F8** — added-variable plot showing that the **mean state bias (mfc_clim=−∇·(q̄V̄)) degrades the
+> teleconnection BEYOND SST skill** (partial r|ACC: PAC −0.60, ATL −0.69, MED −0.70; n=42/basin, leads
+> 1–3); explains the "skill ≠ fidelity" (MED) and anchors D-19. **Pending** (not blocking): sensitivity test
+> of the σ-ratio/MSSS gate (D-19, supplementary).
 
-Leyenda de impacto:
-- 🟥 **alto** — puede cambiar resultados/figuras o afirmaciones del paper.
-- 🟧 **medio** — mejora rigor/robustez; cambios numéricos menores.
-- 🟩 **bajo** — limpieza/reproducibilidad; sin efecto científico.
+Impact legend:
+- 🟥 **high** — may change results/figures or claims of the paper.
+- 🟧 **medium** — improves rigour/robustness; minor numerical changes.
+- 🟩 **low** — cleanup/reproducibility; no scientific effect.
 
 ---
 
-## D-1 · Squared covariance fraction (SCF) mal definida — `MCA.m`  🟥
+## D-1 · Ill-defined squared covariance fraction (SCF) — `MCA.m`  🟥
 
-**MATLAB actual**
+**Current MATLAB**
 ```matlab
 diagD = diag(D);            % valores singulares σ_i
 Dns   = diagD / sum(diagD); % σ_k / Σσ_i
 Dn    = Dns(n);
 ```
-El comentario lo llama *squared covariance fraction (scf)*, pero calcula la
-**fracción de valor singular**, no la SCF.
+The comment calls it *squared covariance fraction (scf)*, but it calculates the
+**singular value fraction**, not the SCF.
 
-**Problema.** La SCF canónica (Bretherton et al. 1992; Wallace et al. 1992) es
-`SCF_k = σ_k² / Σ_i σ_i²`. La cantidad reportada (`σ_k / Σσ_i`) es distinta numéricamente
-y está mal etiquetada. Además `C = Y*Z'` no se divide por `nt` (es matriz de scatter, no
-de covarianza); esto no afecta a patrones ni a ratios, pero conviene fijarlo por claridad.
+**Problem.** The canonical SCF (Bretherton et al. 1992; Wallace et al. 1992) is
+`SCF_k = σ_k² / Σ_i σ_i²`. The reported quantity (`σ_k / Σσ_i`) is numerically different
+and mislabelled. Moreover `C = Y*Z'` is not divided by `nt` (it is a scatter matrix, not a
+covariance matrix); this does not affect patterns or ratios, but it is worth fixing for clarity.
 
-**Propuesta.** Calcular `scf = s**2 / np.sum(s**2)` y, opcionalmente, también la covarianza
-cuadrada total (SC) y el ratio NC para tablas. Mantener `C = Y@Z.T / (nt-1)` para que los
-valores singulares sean covarianzas interpretables.
+**Proposal.** Calculate `scf = s**2 / np.sum(s**2)` and, optionally, also the total squared
+covariance (SC) and the NC ratio for tables. Keep `C = Y@Z.T / (nt-1)` so that the
+singular values are interpretable covariances.
 
-**Impacto.** 🟥 **APROBADA — y confirmada contra el draft.** El manuscrito
-(§ *Maximum covariance analysis*) **define la SCF correctamente**: "*proportion of the total
-squared covariance*", con `SCF_k = λ_k / Σλ_i` donde `λ` es el **autovalor** del modo. Como
-en la SVD `λ = σ²`, la definición del paper es `σ²/Σσ²` (la canónica). **`MCA.m` calculó
-`σ/Σσ`, que NO coincide con la ecuación del propio paper.** Por tanto no es reetiquetado: el
-port implementa la definición del paper (`s**2/sum(s**2)`) y **hay que recalcular los valores
-de SCF**; los números que aparezcan en el draft / pie de Fig. 1 (si salieron de `MCA.m`)
-deben actualizarse. Acción al implementar: localizar los valores SCF citados en el texto y
-las figuras y regenerarlos.
+**Impact.** 🟥 **APPROVED — and confirmed against the draft.** The manuscript
+(§ *Maximum covariance analysis*) **defines the SCF correctly**: "*proportion of the total
+squared covariance*", with `SCF_k = λ_k / Σλ_i` where `λ` is the **eigenvalue** of the mode. Since
+in the SVD `λ = σ²`, the paper's definition is `σ²/Σσ²` (the canonical one). **`MCA.m` calculated
+`σ/Σσ`, which does NOT match the paper's own equation.** Therefore this is not a relabelling: the
+port implements the paper's definition (`s**2/sum(s**2)`) and **the SCF values
+must be recalculated**; the numbers appearing in the draft / Fig. 1 caption (if they came from `MCA.m`)
+must be updated. Action on implementing: locate the SCF values quoted in the text and
+the figures and regenerate them.
 
 ---
 
-## D-2 · Test de significancia de la regresión es un t-test pareado — `RGttest.m`  🟥
+## D-2 · Regression significance test is a paired t-test — `RGttest.m`  🟥
 
-**MATLAB actual**
+**Current MATLAB**
 ```matlab
 Rg    = (U * var_seasonal) / nt;
 sig_i = ttest(U, var_seasonal_i, 'Tail','both', 'alpha',alpha);  % t-test PAREADO
 ```
 
-**Problema.** `ttest(a,b)` con dos vectores de igual longitud contrasta
-`H0: media(U − x_i) = 0`. Eso **no** evalúa si la regresión/correlación en el punto `i`
-es significativa: compara las medias de dos series, no la pendiente. Como `U` está
-estandarizada y `x_i` es anomalía (media ≈ 0), el test acaba dependiendo sobre todo de
-si `media(U) ≈ 0`, no de la fuerza de la relación espacial. Es estadísticamente incorrecto
-para un mapa de regresión.
+**Problem.** `ttest(a,b)` with two vectors of equal length tests
+`H0: media(U − x_i) = 0`. That does **not** assess whether the regression/correlation at point `i`
+is significant: it compares the means of two series, not the slope. Since `U` is
+standardised and `x_i` is an anomaly (mean ≈ 0), the test ends up depending mainly on
+whether `media(U) ≈ 0`, not on the strength of the spatial relationship. It is statistically incorrect
+for a regression map.
 
-**Propuesta.** Significancia del coeficiente vía test sobre la correlación:
-`t = r * sqrt((n−2)/(1−r²))`, `df = n−2`; **o** test de permutación (coherente con
-`RgMontecarlo2.m`, que ya se usa en otra rama del código). Recomiendo **unificar todo en
-permutación** (ver D-4) para tener un único criterio defendible en todo el paper.
+**Proposal.** Significance of the coefficient via a test on the correlation:
+`t = r * sqrt((n−2)/(1−r²))`, `df = n−2`; **or** a permutation test (consistent with
+`RgMontecarlo2.m`, already used in another branch of the code). I recommend **unifying everything on
+permutation** (see D-4) to have a single defensible criterion throughout the paper.
 
-**Impacto.** Cambia qué puntos aparecen como significativos (sombreado/puntitos) en las
-figuras de regresión. 🟥
+**Impact.** Changes which points appear as significant (shading/dots) in the
+regression figures. 🟥
 
 ---
 
-## D-3 · Significancia de *diferencias* vía `ttest2` sobre productos — `difRGttest1.m`, `difRGttest2.m`  🟥
+## D-3 · Significance of *differences* via `ttest2` on products — `difRGttest1.m`, `difRGttest2.m`  🟥
 
-**MATLAB actual**
+**Current MATLAB**
 ```matlab
 var1_i = U1 .* var_seasonal_i;
 var2_i = U2 .* var_seasonal_i;
 sig_i  = ttest2(var1_i, var2_i, 'Tail','both', 'alpha',alpha);
 ```
 
-**Problema.** `ttest2` (dos muestras, varianzas independientes) contrasta si
-`media(U1·x) = media(U2·x)`. Pero (a) ambas muestras comparten `x` y `U1,U2` están
-correlacionadas → se viola la independencia, varianza mal estimada; (b) la media del
-producto no es el coeficiente de regresión cuya diferencia se quiere testar. Es un proxy
-frágil de "¿es significativa `Rg1 − Rg2`?".
+**Problem.** `ttest2` (two samples, independent variances) tests whether
+`media(U1·x) = media(U2·x)`. But (a) both samples share `x` and `U1,U2` are
+correlated → independence is violated, variance is badly estimated; (b) the mean of the
+product is not the regression coefficient whose difference is to be tested. It is a fragile
+proxy for "is `Rg1 − Rg2` significant?".
 
-**Propuesta.** Sustituir por el test de permutación de diferencias ya presente
-(`difRgMontecarlo.m` → `RgMontecarlo.m`), que es el enfoque correcto. Es decir:
-**deprecar `difRGttest1/2` en favor del Monte Carlo** y dejar un único método de
-diferencias.
+**Proposal.** Replace with the difference permutation test already present
+(`difRgMontecarlo.m` → `RgMontecarlo.m`), which is the correct approach. That is:
+**deprecate `difRGttest1/2` in favour of Monte Carlo** and keep a single
+difference method.
 
-**Impacto.** Afecta a los mapas de *diferencia* de regresión (obs − modelo, lead1 − lead4…). 🟥
+**Impact.** Affects the regression *difference* maps (obs − model, lead1 − lead4…). 🟥
 
 ---
 
-## D-4 · Monte Carlo: pocas permutaciones, sin semilla, no reproducible — `RgMontecarlo.m`, `RgMontecarlo2.m`  🟧
+## D-4 · Monte Carlo: few permutations, no seed, not reproducible — `RgMontecarlo.m`, `RgMontecarlo2.m`  🟧
 
-**MATLAB actual**
+**Current MATLAB**
 ```matlab
 np = 300;
 ... Nu = randperm(nt); ...        % RNG sin semilla
@@ -292,820 +292,820 @@ if abs(m(j)) < abs(sigM(j)); sig(j)=sig(j)+1; end
 sig = sig/p*100;                  % percentil empírico (mayor = más significativo)
 ```
 
-**Problema.**
-1. **`np = 300`** da p-values inestables cerca del 95 % (resolución ~0.33 %). Estándar
-   moderno: ≥ 1000 (mejor 5000–10000) — barato en NumPy vectorizado.
-2. **RNG sin semilla** ⇒ resultados no reproducibles entre ejecuciones (crítico para un
-   paper). Fijar `numpy.random.default_rng(seed)` desde `config.yaml`.
-3. Se permutan **`u` y `c` independientemente**; permutar uno basta para romper el
-   emparejamiento (el doble es redundante, no incorrecto).
+**Problem.**
+1. **`np = 300`** gives unstable p-values near 95 % (resolution ~0.33 %). Modern
+   standard: ≥ 1000 (better 5000–10000) — cheap in vectorised NumPy.
+2. **Unseeded RNG** ⇒ results not reproducible between runs (critical for a
+   paper). Fix `numpy.random.default_rng(seed)` from `config.yaml`.
+3. **`u` and `c` are permuted independently**; permuting one suffices to break the
+   pairing (doing both is redundant, not incorrect).
 
-**Propuesta.** Implementación vectorizada con semilla fija, `n_permutations` configurable
-(default 1000), test de dos colas explícito. Conservar exactamente la lógica del
-estadístico (diferencia de regresiones, |perm| < |obs|).
+**Proposal.** Vectorised implementation with fixed seed, configurable `n_permutations`
+(default 1000), explicit two-tailed test. Keep exactly the logic of the
+statistic (difference of regressions, |perm| < |obs|).
 
-**Impacto.** Estabiliza y hace reproducibles los contornos de significancia. Cambios
-numéricos pequeños respecto a una corrida concreta de MATLAB. 🟧
-
----
-
-## D-5 · Convención de signo del modo MCA hecha a mano — `MCA.m` (+ scripts `set_U_signs`, `A1_2/A1_3`)  🟧
-
-**MATLAB actual.** El signo de los vectores singulares de la SVD es arbitrario; en el
-código original se corrige **manualmente** por modelo/región con scripts dedicados.
-
-**Problema.** El ajuste manual de signos es propenso a error, no reproducible y difícil de
-auditar para un revisor.
-
-**Propuesta.** Convención de signo **determinista**: fijar el signo de modo que la
-expansión `U` (o el patrón espacial sobre una caja de referencia, p. ej. SST del
-Mediterráneo o precipitación del Sahel) tenga correlación positiva con un índice de
-referencia. Documentar la regla. Elimina por completo el paso manual.
-
-**Impacto.** Mismos patrones, signos consistentes y automáticos. 🟧 (Decisión: ¿qué
-referencia usar para fijar el signo? — a acordar.)
+**Impact.** Stabilises the significance contours and makes them reproducible. Small numerical
+changes relative to a given MATLAB run. 🟧
 
 ---
 
-## D-6 · Dos criterios de significancia coexisten (t-test vs Monte Carlo)  🟧
+## D-5 · Hand-made MCA mode sign convention — `MCA.m` (+ scripts `set_U_signs`, `A1_2/A1_3`)  🟧
 
-**Observación.** El código tiene dos vías paralelas: `RGttest`/`difRGttest*` (t-test) y
-`RGvarsig`/`RgMontecarlo*`/`difRgMontecarlo` (permutación). Distintas figuras podrían
-haberse generado con criterios distintos.
+**Current MATLAB.** The sign of the SVD singular vectors is arbitrary; in the
+original code it is corrected **manually** per model/region with dedicated scripts.
 
-**Propuesta.** Unificar en **un único método de significancia** para todo el estudio
-(recomendado: permutación, D-2+D-3+D-4), y opcionalmente añadir **control de tasa de
-falsos descubrimientos / significancia de campo** (Wilks 2016, FDR) dado que un mapa
-realiza miles de tests simultáneos. Esto último es una mejora moderna bien vista por
-revisores.
+**Problem.** Manual sign adjustment is error-prone, not reproducible and hard for a
+reviewer to audit.
 
-**Impacto.** Coherencia metodológica en todo el paper; el FDR suele *reducir* el área
-sombreada (más conservador, más defendible). 🟧
+**Proposal.** **Deterministic** sign convention: fix the sign so that the
+expansion `U` (or the spatial pattern over a reference box, e.g. Mediterranean
+SST or Sahel precipitation) has positive correlation with a reference
+index. Document the rule. Removes the manual step entirely.
+
+**Impact.** Same patterns, consistent and automatic signs. 🟧 (Decision: which
+reference to use to fix the sign? — to be agreed.)
 
 ---
 
-## D-7 · Filtro Butterworth interanual — `lowButter.m`  🟩
+## D-6 · Two significance criteria coexist (t-test vs Monte Carlo)  🟧
 
-**MATLAB actual**
+**Observation.** The code has two parallel routes: `RGttest`/`difRGttest*` (t-test) and
+`RGvarsig`/`RgMontecarlo*`/`difRgMontecarlo` (permutation). Different figures may
+have been generated with different criteria.
+
+**Proposal.** Unify on **a single significance method** for the whole study
+(recommended: permutation, D-2+D-3+D-4), and optionally add **false discovery
+rate control / field significance** (Wilks 2016, FDR) given that a map
+performs thousands of simultaneous tests. The latter is a modern improvement well regarded by
+reviewers.
+
+**Impact.** Methodological coherence throughout the paper; FDR usually *reduces* the shaded
+area (more conservative, more defensible). 🟧
+
+---
+
+## D-7 · Interannual Butterworth filter — `lowButter.m`  🟩
+
+**Current MATLAB**
 ```matlab
 [c12,d12] = butter(4, 2/cutoffper, 'low');   % cutoff = cutoffper años
 % padding por reflexión (Mann 2004, "minimum slope") + filtfilt (zero-phase)
 ```
 
-**Valoración.** Está **bien planteado**: 4º orden, `filtfilt` (fase cero) y padding por
-reflexión en los bordes. Se traslada casi 1:1 a `scipy.signal.butter` + `filtfilt`.
+**Assessment.** It is **well designed**: 4th order, `filtfilt` (zero phase) and reflection
+padding at the edges. It carries over almost 1:1 to `scipy.signal.butter` + `filtfilt`.
 
-**Propuesta.** Port fiel; exponer `order`, `cutoff_years` y `boundary` por `config.yaml`;
-documentar que el "interanual" es `total − low-pass`. Verificar que el padding por
-reflexión reproduce el de MATLAB (test unitario). 🟩
-
----
-
-## D-8 · Enmascarado de NaN con bucle — `removeNaN2.m`  🟩
-
-**MATLAB actual.** Bucle sobre `ns` para detectar columnas (puntos de malla) sin NaN.
-
-**Propuesta.** Vectorizar: `valid = ~np.isnan(field).any(axis=0)`. Idéntico resultado,
-trivial. Devolver máscara booleana + plantilla para reinsertar a malla completa. 🟩
+**Proposal.** Faithful port; expose `order`, `cutoff_years` and `boundary` through `config.yaml`;
+document that "interannual" is `total − low-pass`. Verify that the reflection padding
+reproduces MATLAB's (unit test). 🟩
 
 ---
 
-## D-9 · I/O, estructura de datos y reproducibilidad (transversal)  🟧
+## D-8 · NaN masking with a loop — `removeNaN2.m`  🟩
 
-**MATLAB actual.** ~300 ficheros `.mat` (24.6 GB), uno por modelo/variable/lead; metadatos
-(lat/lon/tiempo/unidades) implícitos en el nombre del fichero y el orden de los arrays.
+**Current MATLAB.** Loop over `ns` to detect columns (grid points) without NaN.
 
-**Propuesta.**
-- Migrar a **`xarray` + NetCDF** con coordenadas y unidades explícitas (CF-conventions).
-  Campos en `(time, lat, lon)` con nombres y atributos, en vez de matrices `(nt, ns)` mudas.
-- El array `(nt, ns)` que consumen las funciones core se obtiene como **vista** (stack
-  `lat,lon → space`) justo antes del SVD; el remapeo a malla usa la máscara de D-8.
-- Datos **regenerables desde la fuente** (scripts de descarga) → el repo no versiona datos;
-  snapshot archivado en Zenodo al publicar.
-
-**Impacto.** No cambia la ciencia; mejora enormemente la legibilidad, la robustez y la
-reproducibilidad. 🟧
+**Proposal.** Vectorise: `valid = ~np.isnan(field).any(axis=0)`. Identical result,
+trivial. Return boolean mask + template to reinsert into the full grid. 🟩
 
 ---
 
-## D-10 · Robustez del método de selección de modelos por skill de SST  🟥  *(pendiente de dirección)*
+## D-9 · I/O, data structure and reproducibility (cross-cutting)  🟧
 
-**Método actual (draft, § "SST prediction skill", párr. 234-236).**
-1. Hipótesis de trabajo: el skill de las teleconexiones forzadas por SST depende del skill de
-   la propia SST predicha.
-2. Por región oceánica (Pacífico trop., Atlántico trop., Mediterráneo): ACC punto-a-punto
-   entre SST del hindcast (media de ensemble) y SST observada.
-3. Se cuenta el nº de puntos con **ACC positivo significativo**.
-4. **Fórmula de tamaño muestral de Cochran (1977)** → nº mínimo de puntos significativos para
-   considerar la muestra "representativa" (umbral de extensión espacial).
-5. Un sistema se **selecciona** si supera el umbral en **las tres regiones** a un lead dado.
-   → Resultan **CMCC, DWD, ECMWF, UKMO, NorCPM** a lead 1.
-6. Taylor diagrams (Fig. 2) para los sistemas seleccionados.
+**Current MATLAB.** ~300 `.mat` files (24.6 GB), one per model/variable/lead; metadata
+(lat/lon/time/units) implicit in the file name and the order of the arrays.
 
-**Problemas de robustez.**
-- **(P1) Uso de Cochran fuera de su dominio.** La fórmula de Cochran dimensiona el tamaño de
-  *muestra* para estimar una proporción en un muestreo aleatorio. Los puntos de malla **no son
-  independientes** (fuerte autocorrelación espacial): el "tamaño muestral" efectivo es mucho
-  menor que el nº de puntos, así que el umbral derivado de Cochran está **sesgado** y es
-  difícil de justificar ante un revisor.
-- **(P2) Multiplicidad espacial / significancia de campo.** Contar puntos significativos sin
-  corregir por test múltiple ni por correlación espacial **infla** el área aparentemente
-  significativa (problema clásico; Livezey & Chen 1983; Wilks 2016). Conecta con D-6.
-- **(P3) Bajos grados de libertad temporales.** n = 24 años (1993-2016); además el filtrado
-  Butterworth de 8 años altera el espectro → los DOF efectivos para el test de ACC punto-a-punto
-  son aún menores. El test de significancia del ACC debe tenerlo en cuenta.
-- **(P4) Umbral binario frágil.** Pasa/no-pasa sobre un umbral duro: pequeños cambios pueden
-  cambiar qué sistemas entran. Falta análisis de sensibilidad.
+**Proposal.**
+- Migrate to **`xarray` + NetCDF** with explicit coordinates and units (CF-conventions).
+  Fields in `(time, lat, lon)` with names and attributes, instead of mute `(nt, ns)` matrices.
+- The `(nt, ns)` array consumed by the core functions is obtained as a **view** (stack
+  `lat,lon → space`) just before the SVD; remapping to the grid uses the D-8 mask.
+- Data **regenerable from source** (download scripts) → the repo does not version data;
+  snapshot archived on Zenodo at publication.
 
-**Opciones de mejora (a elegir/combinar).**
-- **A — Significancia de campo por Monte Carlo (recomendada).** Sustituir Cochran por un test
-  de **significancia de campo** (Livezey & Chen 1983): con surrogates de **fases aleatorizadas
-  (Ebisuzaki 1997)** — método que ya usas para series — se construye la distribución nula del
-  *área fracción de puntos significativos* esperable por azar bajo autocorrelación espacial;
-  una región "pasa" si el área significativa observada excede el percentil 95 de esa nula.
-  Atiende P1, P2 y P3 a la vez y es coherente con el resto de la metodología.
-- **B — Control de FDR (Wilks 2016).** Aplicar control de la *false discovery rate* a los
-  p-valores del ACC punto-a-punto antes de contar. Sencillo, estándar, conservador; complementa
-  o sustituye a A para los mapas de Fig. 1.
-- **C — DOF efectivos.** Calcular el tamaño muestral efectivo (autocorrelación de lag-1) o usar
-  el test de Ebisuzaki **también punto-a-punto** para la significancia del ACC. Atiende P3.
-- **D — Análisis de sensibilidad / selección continua.** Mostrar que el conjunto seleccionado
-  es **estable** ante: nivel de significancia (0.01/0.05/0.10), umbral de área, datos crudos
-  vs filtrados, y métrica (ACC vs MSSS). Opcional: **ranking continuo** por un índice de skill
-  combinado entre regiones que confirme el clúster seleccionado. Atiende P4 y refuerza el paper.
+**Impact.** Does not change the science; greatly improves readability, robustness and
+reproducibility. 🟧
 
-**Recomendación.** **A + C** como núcleo metodológico (reemplazan Cochran con una base
-defendible), **B** para los mapas, y **D** como tabla/figura suplementaria de robustez. Hay
-que verificar que el resultado (los 5 sistemas a lead 1) se mantiene; si cambia, es un
-hallazgo en sí.
+---
 
-**Decisiones (2026-06-03 / 2026-06-04):**
-1. ✅ **Reemplazar Cochran por significancia de campo Monte Carlo (A)** + DOF efectivos (C);
-   FDR (B) en los mapas de Fig. 1. → **IMPLEMENTADO** (`analysis/sst_skill.py`,
+## D-10 · Robustness of the model selection method by SST skill  🟥  *(pending direction)*
+
+**Current method (draft, § "SST prediction skill", paras. 234-236).**
+1. Working hypothesis: the skill of SST-forced teleconnections depends on the skill of
+   the predicted SST itself.
+2. By ocean region (trop. Pacific, trop. Atlantic, Mediterranean): point-to-point ACC
+   between hindcast SST (ensemble mean) and observed SST.
+3. The no. of points with **significant positive ACC** is counted.
+4. **Cochran (1977) sample size formula** → minimum no. of significant points to
+   consider the sample "representative" (spatial extent threshold).
+5. A system is **selected** if it exceeds the threshold in **all three regions** at a given lead.
+   → This yields **CMCC, DWD, ECMWF, UKMO, NorCPM** at lead 1.
+6. Taylor diagrams (Fig. 2) for the selected systems.
+
+**Robustness problems.**
+- **(P1) Use of Cochran outside its domain.** Cochran's formula sizes the *sample*
+  for estimating a proportion in random sampling. Grid points are **not
+  independent** (strong spatial autocorrelation): the effective "sample size" is much
+  smaller than the no. of points, so the Cochran-derived threshold is **biased** and is
+  hard to justify to a reviewer.
+- **(P2) Spatial multiplicity / field significance.** Counting significant points without
+  correcting for multiple testing or spatial correlation **inflates** the apparently
+  significant area (classic problem; Livezey & Chen 1983; Wilks 2016). Connects with D-6.
+- **(P3) Low temporal degrees of freedom.** n = 24 years (1993-2016); moreover the 8-year
+  Butterworth filtering alters the spectrum → the effective DOF for the point-to-point ACC test
+  are even lower. The ACC significance test must account for this.
+- **(P4) Fragile binary threshold.** Pass/fail on a hard threshold: small changes can
+  change which systems get in. Sensitivity analysis is missing.
+
+**Improvement options (to choose/combine).**
+- **A — Monte Carlo field significance (recommended).** Replace Cochran with a
+  **field significance** test (Livezey & Chen 1983): with **phase-randomised surrogates
+  (Ebisuzaki 1997)** — a method you already use for series — the null distribution of the
+  *area fraction of significant points* expected by chance under spatial autocorrelation is built;
+  a region "passes" if the observed significant area exceeds the 95th percentile of that null.
+  Addresses P1, P2 and P3 at once and is consistent with the rest of the methodology.
+- **B — FDR control (Wilks 2016).** Apply *false discovery rate* control to the
+  point-to-point ACC p-values before counting. Simple, standard, conservative; complements
+  or replaces A for the Fig. 1 maps.
+- **C — Effective DOF.** Calculate the effective sample size (lag-1 autocorrelation) or use
+  the Ebisuzaki test **point-to-point as well** for ACC significance. Addresses P3.
+- **D — Sensitivity analysis / continuous selection.** Show that the selected set
+  is **stable** against: significance level (0.01/0.05/0.10), area threshold, raw
+  vs filtered data, and metric (ACC vs MSSS). Optional: **continuous ranking** by a combined
+  skill index across regions confirming the selected cluster. Addresses P4 and strengthens the paper.
+
+**Recommendation.** **A + C** as methodological core (they replace Cochran with a
+defensible basis), **B** for the maps, and **D** as supplementary robustness table/figure. It
+must be verified that the result (the 5 systems at lead 1) holds; if it changes, that is a
+finding in itself.
+
+**Decisions (2026-06-03 / 2026-06-04):**
+1. ✅ **Replace Cochran with Monte Carlo field significance (A)** + effective DOF (C);
+   FDR (B) on the Fig. 1 maps. → **IMPLEMENTED** (`analysis/sst_skill.py`,
    `core/surrogates.py`).
-2. ✅ **Segunda métrica = MSSS con descomposición de Murphy (1988)** (2026-06-04). Motivo: el
-   ACC solo ve la fase/timing; las Taylor diagrams ya muestran infraestimación de amplitud en el
-   Mediterráneo. Sobre anomalías estandarizadas el RMSE es redundante con el ACC (`MSE≈2(1−r)`);
-   el MSSS separa fase (`r²`), sesgo condicional (amplitud) y sesgo medio. **Diseño C-con-opción-B:**
-   MSSS como diagnóstico junto a la puerta ACC; `msss_gate=True` lo convierte en puerta dura.
-   → **IMPLEMENTADO**.
-3. ⏳ Ubicación del análisis de sensibilidad (D): **decidir más adelante** (cuerpo vs
-   suplementario), al ver los resultados.
-4. ⏳ *(tarea de implementación, no decisión)* **localizar el script MATLAB** que hace el
-   conteo + Cochran (probable: `processing_regression_data_MCA/proc_sst_data/` o un script de
-   skill) para reproducir el punto de partida exacto. **Verificar** si los 5 sistemas a lead 1
-   se mantienen con el nuevo criterio; si cambian, es un hallazgo. (Baselines Cochran ya en
+2. ✅ **Second metric = MSSS with Murphy (1988) decomposition** (2026-06-04). Reason: the
+   ACC only sees phase/timing; the Taylor diagrams already show amplitude underestimation in the
+   Mediterranean. On standardised anomalies the RMSE is redundant with the ACC (`MSE≈2(1−r)`);
+   the MSSS separates phase (`r²`), conditional bias (amplitude) and mean bias. **C-with-option-B design:**
+   MSSS as a diagnostic alongside the ACC gate; `msss_gate=True` turns it into a hard gate.
+   → **IMPLEMENTED**.
+3. ⏳ Location of the sensitivity analysis (D): **decide later** (body vs
+   supplementary), on seeing the results.
+4. ⏳ *(implementation task, not a decision)* **locate the MATLAB script** that does the
+   count + Cochran (likely: `processing_regression_data_MCA/proc_sst_data/` or a skill
+   script) to reproduce the exact starting point. **Verify** whether the 5 systems at lead 1
+   hold with the new criterion; if they change, it is a finding. (Cochran baselines already in
    `config.yaml`: PAC=304, ATL=281, MED=145, SAHEL=162.)
 
 ---
 
-## D-11 · Protocolo de inclusión de sistemas estacionales  🟩  *(CERRADO: pool, periodo y 2 decisiones resueltos)*
+## D-11 · Inclusion protocol for seasonal systems  🟩  *(CLOSED: pool, period and 2 decisions resolved)*
 
-**Problema.** El borrador presenta los sistemas analizados como dados ("usamos CMCC, DWD, …"),
-lo que expone al paper a la pregunta de revisor *"¿por qué estos sistemas y no otros?"* y al
-riesgo de *cherry-picking*. Además, varios centros ofrecen **múltiples versiones de sistema** en
-CDS, y un número de sistema distinto **no implica solo "más reciente"**: a menudo cambia el
-modelo océano-atmósfera subyacente, la resolución, el DA o el tamaño de ensemble.
+**Problem.** The draft presents the analysed systems as given ("we use CMCC, DWD, …"),
+which exposes the paper to the reviewer question *"why these systems and not others?"* and to the
+risk of *cherry-picking*. Moreover, several centres offer **multiple system versions** in
+CDS, and a different system number **does not imply merely "more recent"**: often the
+underlying ocean-atmosphere model, the resolution, the DA or the ensemble size changes.
 
-**Decisión (2026-06-04).** Hacer la inclusión **explícita, pre-especificada y reproducible**,
-separando dos capas que antes estaban mezcladas:
+**Decision (2026-06-04).** Make the inclusion **explicit, pre-specified and reproducible**,
+separating two layers that were previously mixed:
 
-1. **Elegibilidad (pool candidato) — criterios objetivos, ciegos a resultados.** Un sistema
-   entra si y solo si: (a) ofrece las variables **core** (`requires_variables_core`: SST,
-   precip, mslp, u, v) a resolución mensual — la **humedad específica es opcional**: si falta,
-   el sistema entra y solo se omiten sus diagnósticos de humedad; (b) su reforecast **cubre
-   1993–2016**; (c) tiene **ensemble**; (d) está en C3S/CDS (+ **NorCPM1**, sistema de
-   investigación externo). Se criba **todo** el catálogo CDS, no una lista preseleccionada.
-2. **Cribado por skill (output) — el gate de D-10.** Único filtro basado en resultados,
-   legítimo porque deriva de una **hipótesis física a priori** (la fidelidad de la teleconexión
-   exige fidelidad en la SST), aplicado uniformemente con significancia de campo + MSSS.
+1. **Eligibility (candidate pool) — objective criteria, blind to results.** A system
+   enters if and only if: (a) it offers the **core** variables (`requires_variables_core`: SST,
+   precip, mslp, u, v) at monthly resolution — **specific humidity is optional**: if missing,
+   the system enters and only its moisture diagnostics are omitted; (b) its reforecast **covers
+   1993–2016**; (c) it has an **ensemble**; (d) it is in C3S/CDS (+ **NorCPM1**, an external research
+   system). The **whole** CDS catalogue is screened, not a preselected list.
+2. **Skill screening (output) — the D-10 gate.** The only results-based filter,
+   legitimate because it derives from an **a priori physical hypothesis** (teleconnection fidelity
+   requires SST fidelity), applied uniformly with field significance + MSSS.
 
-**Política de versiones.** **Dos versiones por centro: una operativa primaria + una de
-sensibilidad** (snapshot CDS fechado; atributos en Tablas 1–2). El **centro es la unidad de
-independencia**: el conteo y cualquier agregación son **por centro, no por versión** (las
-versiones de un mismo centro comparten código/sesgos → no son miembros independientes; tratarlas
-con igual peso sería pseudo-replicación, Knutti et al. 2017). La 2ª versión alimenta el
-**análisis de sensibilidad por versión** (¿cambia la conclusión del centro entre sus versiones?).
+**Version policy.** **Two versions per centre: one primary operational + one for
+sensitivity** (dated CDS snapshot; attributes in Tables 1–2). The **centre is the unit of
+independence**: the count and any aggregation are **per centre, not per version** (versions
+of the same centre share code/biases → they are not independent members; treating them
+with equal weight would be pseudo-replication, Knutti et al. 2017). The 2nd version feeds the
+**per-version sensitivity analysis** (does the centre's conclusion change between its versions?).
 
-**Anti-cherry-picking.** (i) Criterios de elegibilidad fijados **antes** de mirar teleconexiones;
-(ii) el paso de skill de SST se aplica a **todo el pool** (Figs 1–2 con todos); (iii) se **reporta
-el skill de teleconexión del pool completo** (incluidos los que no pasan el gate), de modo que el
-efecto del cribado es visible y comprobable, no asumido.
+**Anti-cherry-picking.** (i) Eligibility criteria fixed **before** looking at teleconnections;
+(ii) the SST skill step is applied to the **whole pool** (Figs 1–2 with all of them); (iii) the
+**teleconnection skill of the full pool is reported** (including those not passing the gate), so that the
+effect of the screening is visible and checkable, not assumed.
 
-**Artefactos de reproducibilidad.** Diagrama de flujo tipo **PRISMA** (N en CDS → −sin variables
-→ −sin cobertura → pool → gate → analizados, cada exclusión con motivo) en el suplemento; snapshot
-CDS fechado; Tablas 1–2 con atributos de cada sistema. En `config.yaml`: `forecast.pool`,
-`forecast.excluded` (con motivo), `forecast.snapshot_date`, `forecast.selected` (output de D-10).
+**Reproducibility artefacts.** **PRISMA**-type flow diagram (N in CDS → −no variables
+→ −no coverage → pool → gate → analysed, each exclusion with its reason) in the supplement; dated CDS
+snapshot; Tables 1–2 with attributes of each system. In `config.yaml`: `forecast.pool`,
+`forecast.excluded` (with reason), `forecast.snapshot_date`, `forecast.selected` (output of D-10).
 
-**Resolución (snapshot CDS 2026-06-04).** Pool en `config.yaml` (`forecast.pool`): **9 centros**,
-primaria + sensibilidad por centro (16 sistemas C3S) + **NorCPM1** externo. Cambios respecto al
-borrador, ambos por criterio objetivo:
-- **NCEP (CFSv2) entra con carencia anotada:** no ofrece `specific_humidity` en niveles de presión
-  → participa en skill SST, MCA y circulación; se omiten sus diagnósticos de humedad (transporte
-  de humedad, regresiones de q). Sin 2ª versión (solo system 2).
-- **BOM (ACCESS-S2) entra:** centro **nuevo** no presente en el borrador, elegible. Sin 2ª versión.
-- Primarias: ecmwf 51, **ukmo 605**, meteo_france 9, dwd 22, cmcc 4, jma 4, **eccc (4+5)**, ncep 2, bom 2.
-- Sensibilidad: ecmwf 5, ukmo 604, meteo_france 8, dwd 21, cmcc 35, jma 3.
+**Resolution (CDS snapshot 2026-06-04).** Pool in `config.yaml` (`forecast.pool`): **9 centres**,
+primary + sensitivity per centre (16 C3S systems) + external **NorCPM1**. Changes relative to the
+draft, both by objective criterion:
+- **NCEP (CFSv2) enters with an annotated gap:** it does not offer `specific_humidity` on pressure levels
+  → it takes part in SST skill, MCA and circulation; its moisture diagnostics are omitted (moisture
+  transport, q regressions). No 2nd version (system 2 only).
+- **BOM (ACCESS-S2) enters:** a **new** centre not present in the draft, eligible. No 2nd version.
+- Primaries: ecmwf 51, **ukmo 605**, meteo_france 9, dwd 22, cmcc 4, jma 4, **eccc (4+5)**, ncep 2, bom 2.
+- Sensitivity: ecmwf 5, ukmo 604, meteo_france 8, dwd 21, cmcc 35, jma 3.
 
-**Correcciones tras verificar las descripciones de sistema (doc C3S de reforecast, 2026-06-04):**
-- **UKMO:** la operativa vigente en el snapshot es **605 (GloSea6-GC5.1**, operativa desde mar-2026),
-  no 604 (GC3.2, hasta feb-2026) → primaria 605, sensibilidad 604 (regla "operativa en el snapshot").
-- **ECCC — CERRADO (2026-06-05):** cada CanSIPS son **dos componentes combinados**, no dos versiones.
-  **Primaria = CanSIPSv3** (CanESM5.1 + GEM5.2-NEMO = `system` 4+5); **sensibilidad = CanSIPSv2**
-  (CanCM4i + GEM-NEMO = `system` 2+3). CanSIPSv2 **entra por elegibilidad, no por juicio**: el browser
-  verificó en el snapshot CDS (2026-06-05) que `system` 2 y 3 están **activos** (sin marca de retirado),
-  cubren **1993–2016**, y exponen **todas las variables core** (SST/precip/mslp en single; u/v/q a
-  200 y 850 hPa en pressure). Coherente con tratar 4+5 como una sola versión. Así ECCC tiene su gemelo
-  de sensibilidad como el resto de centros, sin aplicar ningún criterio post-hoc.
-- **NCEP:** el reforecast *dedicado* de CFSv2 es **1993–2010**; **2011–2016 son forecasts en tiempo
-  real reutilizados** como pseudo-hindcast → caveat anotado (además de la carencia de humedad).
-- Etiquetas/ensembles de hindcast corregidos (CMCC 4 = SPS4/CMCC-CM3, JMA 4 = CPS4, Météo 9 = 31
-  miembros, etc.). UKMO sin enero-1993 en CDS (issue G4).
+**Corrections after verifying the system descriptions (C3S reforecast doc, 2026-06-04):**
+- **UKMO:** the operational one in force at the snapshot is **605 (GloSea6-GC5.1**, operational since Mar-2026),
+  not 604 (GC3.2, until Feb-2026) → primary 605, sensitivity 604 ("operational at the snapshot" rule).
+- **ECCC — CLOSED (2026-06-05):** each CanSIPS is **two combined components**, not two versions.
+  **Primary = CanSIPSv3** (CanESM5.1 + GEM5.2-NEMO = `system` 4+5); **sensitivity = CanSIPSv2**
+  (CanCM4i + GEM-NEMO = `system` 2+3). CanSIPSv2 **enters by eligibility, not by judgement**: the browser
+  verified in the CDS snapshot (2026-06-05) that `system` 2 and 3 are **active** (no retired mark),
+  cover **1993–2016**, and expose **all core variables** (SST/precip/mslp on single; u/v/q at
+  200 and 850 hPa on pressure). Consistent with treating 4+5 as a single version. Thus ECCC has its sensitivity
+  twin like the rest of the centres, without applying any post-hoc criterion.
+- **NCEP:** the *dedicated* CFSv2 reforecast is **1993–2010**; **2011–2016 are reused real-time
+  forecasts** as pseudo-hindcast → caveat annotated (in addition to the moisture gap).
+- Hindcast labels/ensembles corrected (CMCC 4 = SPS4/CMCC-CM3, JMA 4 = CPS4, Météo 9 = 31
+  members, etc.). UKMO without January-1993 in CDS (issue G4).
 
-**Periodo de estudio — CONFIRMADO 1993–2016 (reforecast, no forecast).** El reforecast común está
-**topado en 2016** por ecmwf, ukmo, cmcc35 y ncep (los demás llegan a 2020–2024, pero el común no
-pasa de 2016 sin sacrificar a ECMWF/UKMO). Inicio común 1993 (solo ECMWF llega a 1981). **No se
-incluyen** años de forecast en tiempo real (post-2016): otro producto, distinto ensemble/config →
-cambio de régimen. El bajo nº de años (24) se mitiga con los **DOF efectivos** (D-10), no forzando
-años heterogéneos.
+**Study period — CONFIRMED 1993–2016 (reforecast, not forecast).** The common reforecast is
+**capped at 2016** by ecmwf, ukmo, cmcc35 and ncep (the others reach 2020–2024, but the common one does not
+go past 2016 without sacrificing ECMWF/UKMO). Common start 1993 (only ECMWF reaches 1981). Real-time
+forecast years (post-2016) are **not included**: a different product, different ensemble/config →
+regime change. The low no. of years (24) is mitigated with the **effective DOF** (D-10), not by forcing
+heterogeneous years.
 
-**Descarga.** `product_type: monthly_mean` (**todos los miembros**, dim `number`). Corregido el
-2026-06-05: aunque el formulario del CDS ofrece `ensemble_mean`, ese producto (MARS `type=em`)
-devuelve `MarsNoDataError` para los datasets seasonal-monthly; solo `monthly_mean` trae datos
-(verificado con una matriz de peticiones mínimas sobre system 5/51, variables tp/sst/t2m). La
-**media de ensemble** que usa el paper/MCA se calcula promediando sobre `number` en el preprocesado
-(D-9); de paso queda disponible el spread. Coste: el volumen crudo crece ~25× (p.ej. SEAS5.1 = 25
-miembros), absorbido por el disco externo. Malla servida = 1°×1° (coincide con la del análisis).
-`data_format: netcdf` con **gate de validación** (netcdf4 es Experimental en CDS → validar que un
-fichero decodifica bien todas las dimensiones antes de la descarga masiva; fallback a grib+cfgrib).
+**Download.** `product_type: monthly_mean` (**all members**, dim `number`). Corrected on
+2026-06-05: although the CDS form offers `ensemble_mean`, that product (MARS `type=em`)
+returns `MarsNoDataError` for the seasonal-monthly datasets; only `monthly_mean` brings data
+(verified with a matrix of minimal requests on system 5/51, variables tp/sst/t2m). The
+**ensemble mean** used by the paper/MCA is calculated by averaging over `number` in preprocessing
+(D-9); the spread also becomes available. Cost: the raw volume grows ~25× (e.g. SEAS5.1 = 25
+members), absorbed by the external disk. Served grid = 1°×1° (matches the analysis grid).
+`data_format: netcdf` with a **validation gate** (netcdf4 is Experimental in CDS → validate that a
+file decodes all dimensions properly before the bulk download; fallback to grib+cfgrib).
 
-**NCEP — CERRADO (2026-06-05): se mantiene 1993–2016 con caveat.** Restringir NCEP a 1993–2010 le
-daría una muestra distinta a la del resto y confundiría *skill* con *periodo*; se conserva el rango
-común con el caveat del pseudo-hindcast (2011–2016) documentado en `config.yaml` y aquí.
+**NCEP — CLOSED (2026-06-05): 1993–2016 is kept with a caveat.** Restricting NCEP to 1993–2010 would
+give it a different sample from the rest and would confound *skill* with *period*; the common range is
+kept with the pseudo-hindcast caveat (2011–2016) documented in `config.yaml` and here.
 
-**ECCC — CERRADO (2026-06-05): CanSIPSv2 entra como sensibilidad** (verificada elegible en el
-snapshot; ver nota de ECCC arriba). Con esto, **las dos decisiones de D-11 quedan resueltas** y el
-pool está cerrado: 9 centros, todos con primaria + sensibilidad salvo NCEP y BOM (un solo sistema).
+**ECCC — CLOSED (2026-06-05): CanSIPSv2 enters as sensitivity** (verified eligible in the
+snapshot; see ECCC note above). With this, **the two D-11 decisions are resolved** and the
+pool is closed: 9 centres, all with primary + sensitivity except NCEP and BOM (a single system).
 
-**Fleco no bloqueante.** Ubicación del análisis de sensibilidad por versión (junto al de D-10; cuerpo
-vs material suplementario).
-
----
-
-## D-12 · Comparación objetiva de teleconexiones + convención de proyección (opción A)  🟥  *(APROBADA 2026-06-15)*
-
-**Método actual (borrador).** La comparación modelo-vs-obs de la teleconexión se hace por
-**mapas de diferencia** (obs − modelo) con significancia (MC / t-test, ver D-2/D-3), sin un
-**escalar de fidelidad de patrón** rankeable (no hay pattern-correlation ni congruencia ni
-Taylor sobre los patrones MCA). Los escalares que sí calcula son **SCF** y **rUV** (= `corr(U,V)`,
-fuerza del acoplamiento) del MCA propio, y por otra rama **ACC/RMSE** de skill de lluvia. La
-convención de proyección es **mixta**: el footprint **SST/precip** se calcula imponiendo el EC
-observado `U_obs` sobre los campos del modelo (`A2_proc_regression_dif_MCA.m`, l. 96/132), mientras
-que los **mecanismos de circulación** usan el EC **propio** `U_sist` (árbol
-`Us_sst_pcp_heter_regression/`, l. ~102). Las métricas se calculan solo sobre **media de ensemble**
-y **sin CIs** sobre SCF/rUV/patrón.
-
-**Problemas.**
-- **(P1) Convención mixta = dos preguntas distintas mezcladas.** Imponer `U_obs` mide la *respuesta
-  forzada sincronizada con la observación* (incluye skill de timing); usar `U_sist` mide el
-  *mecanismo intrínseco* del modo propio del modelo. El borrador aplica la primera a SST/precip y la
-  segunda a circulación → no se mide lo mismo en cada campo. El `U_obs` impuesto sobre SST/precip del
-  modelo es, de hecho, una elección de "eje respuesta-forzada" **colada** en un análisis que en
-  circulación es "eje proceso". El autor confirma que **fue un error no intencionado**; la intención
-  siempre fue el camino de proceso (`U_sist`), como en los mecanismos.
-- **(P2) Sin escalar de fidelidad de patrón** → la comparación de patrones queda **visual**, no
-  rankeable ni con incertidumbre.
-- **(P3) No existe el puente fidelidad↔predecibilidad** que promete el título: MCA y skill viven en
-  ramas separadas, sin figura/número que los una.
-- **(P4) Sin incertidumbre en los escalares** y solo media de ensemble (correlaciones de patrón
-  infladas; sin distribución entre miembros).
-
-**Decisión (2026-06-15).**
-1. **Opción A unificada.** **Todo** el bloque de teleconexión (footprint SST, footprint precip,
-   y mecanismos de circulación) se calcula con el coeficiente de expansión **propio** de cada caso:
-   `U_obs` sobre variables observacionales/ERA5, `U_sist` sobre las variables del propio sistema.
-   Se **elimina** el `U_obs` impuesto sobre campos de modelo (divergencia corregida respecto al
-   borrador). Razón: separa limpiamente **proceso** (fidelidad de teleconexión) de **timing**
-   (skill), que son los dos ejes del paper. Válido aun siendo hindcasts; además, como el cribado
-   SST (D-10) ya selecciona sistemas con `U_sist ≈ U_obs`, en SST ambas convenciones casi coinciden
-   (la diferencia se nota en precip y circulación). La ambigüedad de signo de `U_sist` se resuelve
-   con la convención determinista de **D-5**.
-2. **Cuatro métricas objetivas** (calculadas por celda `(cuenca, lead)`; ver cubo en D-13):
-   - **(M1) Fidelidad de patrón** — **coeficiente de congruencia** (robusto al signo) como primaria
-     + **correlación de patrón centrada** como secundaria, entre `Rg_obs(U_obs)` y `Rg_modelo(U_sist)`
-     para cada campo, sobre **dominios fijados a priori** (results-blind). **Faro** para el
-     scatter/mapa = **footprint de precip** (la teleconexión de lluvia); los campos de circulación
-     (u/v/q/mslp) son **diagnóstico de mecanismo**, no entran en el escalar único.
-   - **(M2) Fuerza de acoplamiento** — `rUV = corr(U_sist, V_sist)` (MCA propio) + **SCF**, frente a
-     los valores de obs.
-   - **(M3) Puente fidelidad↔skill** — **scatter** de M1 (fidelidad de precip) vs **ACC** de lluvia
-     JAS (D-10), **resultado central** del paper; alimenta la figura de predecibilidad (D-13).
-   - **(M4) Incertidumbre** — **bootstrap sobre años y sobre miembros** → CIs en cada escalar;
-     reportar **media de ensemble vs distribución entre miembros**; en la estadística, **centro**
-     (D-11) y **lead** (D-13) son **no-independientes** (no pooling ingenuo).
-
-**Dominios y ponderación de las métricas (2026-06-15).** Sobre qué región se calcula cada métrica:
-- **Footprint SST** → caja de la **cuenca predictora** (PAC/ATL/MED, las del MCA) + SST global
-  como diagnóstico de cargas remotas espurias.
-- **Footprint precip (faro M1)** → caja **SAHEL** (solo tierra, GPCC), caja dura.
-- **Mecanismo / circulación** → el "puente" dinámico **no vive en una caja obvia y es distinto por
-  cuenca** (igual que las variables): **sectores pre-registrados** por la vía física fuente→Sahel
-  (PAC = pan-tropical para χ200/Walker; ATL = Atlántico trop.+África O.; MED = Med–Sáhara–Sahel; en
-  `config.yaml: teleconnection_metrics.mechanism_sectors`). La métrica de patrón es **congruencia/
-  pattern-corr ponderada por `|Rg_obs|`** (se mide donde la dinámica **observada** actúa → results-
-  blind y sin borde de caja ajustable, evita dilución del lejano-campo), con **peso de área
-  `cos(lat)`** y máscara mar/tierra. **Sensibilidad:** máscara de **significancia de campo observada**
-  (opción ii). Esto evita el cherry-picking del borde y es coherente con M1 (la fidelidad se evalúa
-  donde existe la teleconexión, no donde se puso una caja).
-
-**Impacto.** 🟥 Define las figuras y los números cuantitativos de la 2ª parte; corrige una
-convención del borrador (P1).
+**Non-blocking loose end.** Location of the per-version sensitivity analysis (together with that of D-10; body
+vs supplementary material).
 
 ---
 
-## D-13 · Diseño del análisis de teleconexión: per-cuenca + cubo de leads + figura síntesis  🟥  *(APROBADA 2026-06-15)*
+## D-12 · Objective comparison of teleconnections + projection convention (option A)  🟥  *(APPROVED 2026-06-15)*
 
-**Método actual (borrador).** El cribado de SST exige que un sistema pase **las tres cuencas**
-(PAC, ATL, MED) a un lead dado (AND global) → resultan ~5 sistemas; el análisis de teleconexión se
-restringe a ese subconjunto y se centra en **lead 1** (aunque el skill se calcula a leads 1–4).
+**Current method (draft).** The model-vs-obs comparison of the teleconnection is done through
+**difference maps** (obs − model) with significance (MC / t-test, see D-2/D-3), without a rankable
+**pattern fidelity scalar** (there is no pattern-correlation, congruence or
+Taylor on the MCA patterns). The scalars it does calculate are **SCF** and **rUV** (= `corr(U,V)`,
+coupling strength) of the own MCA, and in another branch rainfall skill **ACC/RMSE**. The
+projection convention is **mixed**: the **SST/precip** footprint is calculated by imposing the observed
+EC `U_obs` on the model fields (`A2_proc_regression_dif_MCA.m`, l. 96/132), whereas
+the **circulation mechanisms** use the **own** EC `U_sist` (tree
+`Us_sst_pcp_heter_regression/`, l. ~102). The metrics are calculated only on the **ensemble mean**
+and **without CIs** on SCF/rUV/pattern.
 
-**Problemas.**
-- **(P1) El AND global condiciona la muestra sobre el propio resultado.** La tesis central es
-  "fidelidad → skill" (M3); filtrar antes por "pasa las 3 cuencas" **restringe el rango del
-  predictor** (range restriction) → **atenúa/sesga** justo esa relación, y convierte una
-  **hipótesis comprobable** en un **filtro impuesto** (petición de principio).
-- **(P2) Confla tres teleconexiones físicamente distintas** (ENSO-Sahel, Atl-Sahel, Med-Sahel): un
-  sistema bueno en MED y malo en PAC se descarta entero.
-- **(P3) Mata el tamaño muestral** justo para la estadística objetiva de la 2ª parte (CIs, ranking).
-- **(P4) Centrar en lead 1** desaprovecha el eje de predecibilidad.
+**Problems.**
+- **(P1) Mixed convention = two different questions mixed up.** Imposing `U_obs` measures the *forced
+  response synchronised with the observation* (includes timing skill); using `U_sist` measures the
+  *intrinsic mechanism* of the model's own mode. The draft applies the former to SST/precip and the
+  latter to circulation → the same thing is not measured in each field. The `U_obs` imposed on model
+  SST/precip is, in fact, a "forced-response axis" choice **slipped** into an analysis that in
+  circulation is "process axis". The author confirms that **it was an unintended error**; the intention
+  was always the process route (`U_sist`), as in the mechanisms.
+- **(P2) No pattern fidelity scalar** → the comparison of patterns remains **visual**, neither
+  rankable nor with uncertainty.
+- **(P3) The fidelity↔predictability bridge promised by the title does not exist**: MCA and skill live in
+  separate branches, with no figure/number joining them.
+- **(P4) No uncertainty on the scalars** and ensemble mean only (inflated pattern
+  correlations; no distribution across members).
 
-**Decisión (2026-06-15).**
-1. **Cribado per-cuenca, no AND global.** Para analizar la teleconexión de la cuenca *b* a un lead
-   solo se exige que el sistema pase el gate de *b* a ese lead (gate mínimo: que exista el modo SST
-   al que responder). Tres análisis paralelos por cuenca.
-2. **Conjunto amplio para el scatter.** El resultado central M3 se reporta sobre el conjunto más
-   amplio defendible (todos, o todos los que pasan el gate por-cuenca), para un test honesto sin
-   restricción de rango. **Centro = unidad de independencia** (D-11) en los estadísticos.
-3. **Eje lead = 1, 2, 3 con JAS COMPLETO** (revisado 2026-06-16; antes "1–4"). El análisis es un
-   **cubo `sistemas × cuencas × leads`**; cada celda lleva un **MCA propio** (→ fidelidad M1/M2) y un
-   **ACC** de lluvia JAS (→ skill). El **gate del cribado es per `(cuenca, lead)`**. El **lead es
-   no-independiente** (autocorrelado dentro de un sistema) → tratarlo como tal (scatter por lead, o
-   lead modelado; nunca pooling `sistema×lead` como puntos independientes). Interpretación física:
-   **lead corto = memoria de SST inicializada** (persistencia); **lead largo = teleconexión generada
-   por la dinámica del modelo** (test más exigente) → la **co-decadencia fidelidad/skill con el
-   lead, por cuenca**, es el argumento mecanicista del paper.
-   - **Por qué 1–3 y no 1–4 (verificado contra CDS, 2026-06-16):** C3S solo ofrece `leadtime_month`
-     1–6 (=lag 0–5; el 7 devuelve **400 Bad Request**, no `MarsNoDataError`). Con `fM1 = mes de init`
-     (mes válido = `start + fM − 1`), **JAS completo (Jul-Ago-Sep) solo se forma para inicios
-     Abr/May/Jun** (leads 3/2/1); el inicio **Marzo (lead 4) no alcanza Septiembre** (necesitaría
-     fM7). Re-descargar no resuelve (el fM7 no existe en C3S). Se elige **leads 1–3 full-JAS** (justo
-     y consistente entre todos los sistemas) frente a un lead-4 incompleto/sesgado. El start de Marzo
-     (ya descargado) queda como posible sensibilidad "JA a lead 4".
-   - **NorCPM1** tiene 7 pasos (lag 0–6); se **alinea a C3S quedándose con lag 0–5**, con extracción
-     de JAS por **mes válido verificado** (su calendario es `months since 1900`). Su lag 6 se descarta.
-4. **Figura síntesis "mapa de predecibilidad" (`cuenca × sistema × lead`) — ABIERTA.** Se decide al
-   ver resultados. Candidatas (evitar **3D literal**, mal visto en revisión): **(a) trayectorias en
-   el plano fidelidad–skill** (cada sistema una polilínea sobre los leads; faro narrativo);
-   **(b) heatmap con colormap bivariado** (color 2D = skill × fidelidad; resumen exhaustivo);
-   **(c) huellas radiales** por sistema. Guardarraíles: escala de color común entre cuencas, orden
-   de filas por centro, stippling de significancia (bootstrap, M4).
+**Decision (2026-06-15).**
+1. **Unified option A.** The **whole** teleconnection block (SST footprint, precip footprint,
+   and circulation mechanisms) is calculated with the **own** expansion coefficient of each case:
+   `U_obs` on observational/ERA5 variables, `U_sist` on the system's own variables.
+   The `U_obs` imposed on model fields is **removed** (divergence corrected relative to the
+   draft). Reason: it cleanly separates **process** (teleconnection fidelity) from **timing**
+   (skill), which are the two axes of the paper. Valid even for hindcasts; moreover, since the SST
+   screening (D-10) already selects systems with `U_sist ≈ U_obs`, in SST both conventions almost coincide
+   (the difference shows in precip and circulation). The sign ambiguity of `U_sist` is resolved
+   with the deterministic convention of **D-5**.
+2. **Four objective metrics** (calculated per cell `(cuenca, lead)`; see cube in D-13):
+   - **(M1) Pattern fidelity** — **congruence coefficient** (robust to sign) as primary
+     + **centred pattern correlation** as secondary, between `Rg_obs(U_obs)` and `Rg_modelo(U_sist)`
+     for each field, over **domains fixed a priori** (results-blind). **Beacon** for the
+     scatter/map = **precip footprint** (the rainfall teleconnection); the circulation fields
+     (u/v/q/mslp) are a **mechanism diagnostic**, they do not enter the single scalar.
+   - **(M2) Coupling strength** — `rUV = corr(U_sist, V_sist)` (own MCA) + **SCF**, against
+     the obs values.
+   - **(M3) Fidelity↔skill bridge** — **scatter** of M1 (precip fidelity) vs JAS rainfall
+     **ACC** (D-10), **central result** of the paper; feeds the predictability figure (D-13).
+   - **(M4) Uncertainty** — **bootstrap over years and over members** → CIs on each scalar;
+     report **ensemble mean vs distribution across members**; in the statistics, **centre**
+     (D-11) and **lead** (D-13) are **non-independent** (no naive pooling).
 
-**Impacto.** 🟥 Cambia qué sistemas entran y sobre qué muestra se hacen las afirmaciones centrales;
-multiplica el análisis por el eje lead.
+**Domains and weighting of the metrics (2026-06-15).** Over which region each metric is calculated:
+- **SST footprint** → box of the **predictor basin** (PAC/ATL/MED, those of the MCA) + global SST
+  as a diagnostic of spurious remote loadings.
+- **Precip footprint (M1 beacon)** → **SAHEL** box (land only, GPCC), hard box.
+- **Mechanism / circulation** → the dynamical "bridge" **does not live in an obvious box and differs by
+  basin** (as do the variables): **pre-registered sectors** along the physical source→Sahel pathway
+  (PAC = pan-tropical for χ200/Walker; ATL = trop. Atlantic+W. Africa; MED = Med–Sahara–Sahel; in
+  `config.yaml: teleconnection_metrics.mechanism_sectors`). The pattern metric is **congruence/
+  pattern-corr weighted by `|Rg_obs|`** (measured where the **observed** dynamics acts → results-
+  blind and with no adjustable box edge, avoids far-field dilution), with **area weight
+  `cos(lat)`** and land/sea mask. **Sensitivity:** **observed field significance** mask
+  (option ii). This avoids edge cherry-picking and is consistent with M1 (fidelity is assessed
+  where the teleconnection exists, not where a box was placed).
+
+**Impact.** 🟥 Defines the figures and quantitative numbers of part 2; corrects a
+draft convention (P1).
 
 ---
 
-## D-15 · Datasets observacionales de referencia (SST y precip)  🟧  *(APROBADA 2026-06-15)*
+## D-13 · Design of the teleconnection analysis: per-basin + lead cube + synthesis figure  🟥  *(APPROVED 2026-06-15)*
 
-**Contexto.** Elección de la "verdad" observacional para el MCA, el cribado de SST (ACC) y la
-verificación de lluvia. **No se exige convergencia con el MATLAB**; se elige por mérito para este
-estudio (periodo 1993–2016, cuencas trop. Pacífico/Atlántico/Mediterráneo, lluvia del Sahel).
+**Current method (draft).** The SST screening requires a system to pass **all three basins**
+(PAC, ATL, MED) at a given lead (global AND) → ~5 systems result; the teleconnection analysis is
+restricted to that subset and focuses on **lead 1** (although skill is calculated at leads 1–4).
 
-**Decisión.**
-- **SST → OISST v2.1 (primario).** 0.25°, satelital: mejor resolución para el **Mediterráneo**
-  (cuenca pequeña/costa compleja, donde HadISST 1° o ERSST 2° pierden detalle); 1993–2016 es plena
-  era satelital. **Twin de SST opcional/diferido** (HadISST o ERSSTv5) para incertidumbre observacional.
-- **Precip → GPCC Full Data Reconstruction (primario).** **Gauge puro** → árbitro
-  **independiente** del skill (CHIRPS mezcla satélite IR + estaciones, es blended) y estándar en la
-  literatura del Sahel; a 1°/mensual/interanual la alta resolución de CHIRPS (0.05°) se pierde al
-  regriddear.
-- **Twins de robustez — OPCIONALES y al mismo nivel para ambas variables** (incertidumbre
-  observacional; se deciden al ver resultados, no entran en el pipeline por defecto):
-  **ERSSTv5/HadISST** para SST y **CHIRPS** para precip. CHIRPS ataca el caveat real de **densidad
-  decreciente de pluviómetros** en el Sahel (cubre 1981–presente, 50°S–50°N → todo 1993–2016): si
-  el resultado se sostiene con un producto de naturaleza distinta, es una robustez potente. En
+**Problems.**
+- **(P1) The global AND conditions the sample on the result itself.** The central thesis is
+  "fidelity → skill" (M3); filtering first by "passes the 3 basins" **restricts the range of the
+  predictor** (range restriction) → it **attenuates/biases** precisely that relationship, and turns a
+  **testable hypothesis** into an **imposed filter** (begging the question).
+- **(P2) It conflates three physically distinct teleconnections** (ENSO-Sahel, Atl-Sahel, Med-Sahel): a
+  system good in MED and bad in PAC is discarded entirely.
+- **(P3) It kills the sample size** precisely for the objective statistics of part 2 (CIs, ranking).
+- **(P4) Focusing on lead 1** wastes the predictability axis.
+
+**Decision (2026-06-15).**
+1. **Per-basin screening, not global AND.** To analyse the teleconnection of basin *b* at a lead
+   it is only required that the system pass the gate of *b* at that lead (minimal gate: that the SST mode
+   to respond to exists). Three parallel analyses per basin.
+2. **Broad set for the scatter.** The central result M3 is reported on the broadest
+   defensible set (all, or all passing the per-basin gate), for an honest test without
+   range restriction. **Centre = unit of independence** (D-11) in the statistics.
+3. **Lead axis = 1, 2, 3 with FULL JAS** (revised 2026-06-16; formerly "1–4"). The analysis is a
+   **cube `sistemas × cuencas × leads`**; each cell carries an **own MCA** (→ fidelity M1/M2) and a
+   JAS rainfall **ACC** (→ skill). The **screening gate is per `(cuenca, lead)`**. The **lead is
+   non-independent** (autocorrelated within a system) → treat it as such (scatter by lead, or
+   modelled lead; never pooling `sistema×lead` as independent points). Physical interpretation:
+   **short lead = initialised SST memory** (persistence); **long lead = teleconnection generated
+   by the model dynamics** (more demanding test) → the **co-decay of fidelity/skill with
+   lead, per basin**, is the mechanistic argument of the paper.
+   - **Why 1–3 and not 1–4 (verified against CDS, 2026-06-16):** C3S only offers `leadtime_month`
+     1–6 (=lag 0–5; 7 returns **400 Bad Request**, not `MarsNoDataError`). With `fM1 = mes de init`
+     (valid month = `start + fM − 1`), **full JAS (Jul-Aug-Sep) only forms for Apr/May/Jun
+     starts** (leads 3/2/1); the **March start (lead 4) does not reach September** (it would need
+     fM7). Re-downloading does not solve it (fM7 does not exist in C3S). **Full-JAS leads 1–3** are chosen (fair
+     and consistent across all systems) over an incomplete/biased lead-4. The March start
+     (already downloaded) remains as a possible "JA at lead 4" sensitivity.
+   - **NorCPM1** has 7 steps (lag 0–6); it is **aligned to C3S by keeping lag 0–5**, with JAS
+     extraction by **verified valid month** (its calendar is `months since 1900`). Its lag 6 is discarded.
+4. **Synthesis figure "predictability map" (`cuenca × sistema × lead`) — OPEN.** To be decided on
+   seeing results. Candidates (avoid **literal 3D**, frowned upon in review): **(a) trajectories in
+   the fidelity–skill plane** (each system a polyline over the leads; narrative beacon);
+   **(b) heatmap with bivariate colormap** (2D colour = skill × fidelity; exhaustive summary);
+   **(c) radial footprints** per system. Guardrails: common colour scale across basins, row order
+   by centre, significance stippling (bootstrap, M4).
+
+**Impact.** 🟥 Changes which systems enter and on which sample the central claims are made;
+multiplies the analysis by the lead axis.
+
+---
+
+## D-15 · Reference observational datasets (SST and precip)  🟧  *(APPROVED 2026-06-15)*
+
+**Context.** Choice of the observational "truth" for the MCA, the SST screening (ACC) and the
+rainfall verification. **Convergence with MATLAB is not required**; the choice is by merit for this
+study (period 1993–2016, trop. Pacific/Atlantic/Mediterranean basins, Sahel rainfall).
+
+**Decision.**
+- **SST → OISST v2.1 (primary).** 0.25°, satellite: better resolution for the **Mediterranean**
+  (small basin/complex coast, where 1° HadISST or 2° ERSST lose detail); 1993–2016 is fully
+  satellite era. **Optional/deferred SST twin** (HadISST or ERSSTv5) for observational uncertainty.
+- **Precip → GPCC Full Data Reconstruction (primary).** **Pure gauge** → an **independent**
+  arbiter of skill (CHIRPS mixes IR satellite + stations, it is blended) and standard in the
+  Sahel literature; at 1°/monthly/interannual the high resolution of CHIRPS (0.05°) is lost on
+  regridding.
+- **Robustness twins — OPTIONAL and at the same level for both variables** (observational
+  uncertainty; decided on seeing results, they do not enter the default pipeline):
+  **ERSSTv5/HadISST** for SST and **CHIRPS** for precip. CHIRPS tackles the real caveat of **decreasing
+  rain-gauge density** in the Sahel (covers 1981–present, 50°S–50°N → all of 1993–2016): if
+  the result holds with a product of a different nature, that is powerful robustness. In
   `config.yaml: observations.*.robustness_optional`.
 
-**Impacto.** 🟧 Mejora robustez/independencia del árbitro; no cambia el método.
+**Impact.** 🟧 Improves robustness/independence of the arbiter; does not change the method.
 
 ---
 
-## D-16 · Preprocesado (D-9) y convenciones de análisis  🟥  *(APROBADA 2026-06-16)*
+## D-16 · Preprocessing (D-9) and analysis conventions  🟥  *(APPROVED 2026-06-16)*
 
-**Contexto.** Cómo se pasa del crudo (C3S, ERA5, NorCPM1, OISST, GPCC) a los campos
-analizables, y qué convenciones de anomalías/detrend/estandarización usa el análisis. Decidido en
-discusión 2026-06-16 (independiente de lo hecho en MATLAB donde proceda).
+**Context.** How to go from raw data (C3S, ERA5, NorCPM1, OISST, GPCC) to analysable fields,
+and which anomaly/detrend/standardisation conventions the analysis uses. Decided in
+discussion 2026-06-16 (independent of what was done in MATLAB where appropriate).
 
-**Arquitectura: adaptadores de fuente → modelo común → pipeline uniforme → `processed` NEUTRO.**
-Toda la heterogeneidad (nombres, lon 0–360→−180..180, calendario, unidades, orientación, concat de
-décadas GPCC, GRIB de NorCPM) vive en **adaptadores por fuente**; a partir de ahí, **un solo
-pipeline** se aplica igual a todos. Los `processed` son **neutros**: media de ensemble, JAS,
-anomalías con deriva corregida, unidades físicas, enmascarado, 1° (+ spread). El **detrend y la
-estandarización de precip son transformaciones de la CAPA DE ANÁLISIS**, no se hornean en disco.
+**Architecture: source adapters → common model → uniform pipeline → NEUTRAL `processed`.**
+All heterogeneity (names, lon 0–360→−180..180, calendar, units, orientation, GPCC decade
+concat, NorCPM GRIB) lives in **per-source adapters**; from there on, **a single
+pipeline** is applied equally to all. The `processed` files are **neutral**: ensemble mean, JAS,
+drift-corrected anomalies, physical units, masking, 1° (+ spread). The **detrend and the
+precip standardisation are ANALYSIS LAYER transformations**, they are not baked to disk.
 
-**Pipeline por campo:** media de ensemble (sobre `number` C3S / `ensemble0` NorCPM, +spread) →
-extracción **JAS por mes válido**, leads 1–3 (D-13) → (derivar χ/ψ/flujo si aplica) → **anomalía
-vs climatología PROPIA `(start, lead, punto)`** (corrige deriva del hindcast) → regrid a **1°**
-(conservativo precip, bilineal resto, enmascarado) → *(capa de análisis: detrend, estandarización)*.
+**Pipeline per field:** ensemble mean (over `number` C3S / `ensemble0` NorCPM, +spread) →
+**JAS extraction by valid month**, leads 1–3 (D-13) → (derive χ/ψ/flux if applicable) → **anomaly
+vs OWN climatology `(start, lead, punto)`** (corrects hindcast drift) → regrid to **1°**
+(conservative precip, bilinear rest, masked) → *(analysis layer: detrend, standardisation)*.
 
-**Decisiones.**
-1. **Anomalías (1a/1b).** Cada modelo vs su climatología propia `(start, lead)` (deriva); obs vs la
-   suya. **Baseline común 1993–2016** (disponibilidad C3S; ERA5/OISST/GPCC igualadas por *match*).
-   **Periodo completo** en MCA y ACC (sin leave-one-year-out, por simplicidad).
-2. **Detrend (6b).** **Lineal, por punto, 1993–2016**, aplicado a **obs y a TODOS los sistemas,
-   cada uno por su propia tendencia**, y a **TODAS las variables** (SST, precip, circulación,
-   derivados) → el estudio entero vive en la **banda interanual** (coherente con el título;
-   evita que el modo líder del MCA sea la tendencia coincidente en 24 años). **NO** Butterworth (el
-   high-pass de 8 años es frágil en 24 años; D-7 queda implementado pero no se usa en el estudio).
-   Es un **switch global de análisis** (`detrend on/off`): **primario = on**; **suplementario =
-   estudio COMPLETO con detrend off** (MCA, homogéneas/heterogéneas, mecanismo, fidelidad, scatter,
-   ACC y figuras) → cuantifica el aporte de la tendencia y prueba robustez.
-3. **Estandarización (6a/6c).** Solo la **precip** se estandariza (**z-score por punto**), como
-   predictando del MCA (→ matriz híbrida: SST en covarianza, precip en correlación; peso uniforme en
-   el Sahel). El resto **no**. Los **coeficientes de expansión** se estandarizan (varianza unidad).
-   **Mapas de regresión = regresar el EC sobre el campo TAL COMO entró**: precip → estandarizada
-   (std/std), SST/circulación → físicas (**unidad/std**). Se **conserva la std de precip por punto**
-   para reconstruir el footprint físico (mm·mes⁻¹/std) como **diagnóstico de amplitud** (suplemento).
-4. **Regrid.** Malla común **1°** (360×180, lon −180..180). Conservativo para precip; bilineal para
-   SST/vientos/mslp/q; regrid **enmascarado** en SST/precip (no contaminar costas).
-5. **Derivados (windspharm).** χ/ψ/viento divergente sobre malla **global** 1° (armónicos esféricos);
-   al ser **lineales conmutan** con el detrend. **Flujo de humedad `q·u` es no lineal** → se calcula
-   sobre medias estacionales y luego pasa por anomalía→detrend como un campo más.
-6. **Unidades.** SST→°C, precip→mm/mes (C3S `tprate` [m/s] requiere conversión), viento m/s, q kg/kg.
-   (Las anomalías hacen las unidades casi irrelevantes para el MCA; se fijan por los mapas.)
-7. **Persistencia.** `interim` (SSD): medias de ensemble estacionales JAS + spread. `processed`
-   (SSD): anomalías físicas con deriva corregida + spread. **Per-miembro solo para los índices
-   clave** (SST de cuenca, precip Sahel) para fiabilidad (M4). NorCPM1 alineado a lag 0–5 (D-13).
-8. **Orquestación.** Empezar con **`scripts/03_preprocess.py`** config-driven y resumible
-   (skip-existing), al estilo de los de descarga; Snakemake opcional si el DAG crece.
+**Decisions.**
+1. **Anomalies (1a/1b).** Each model vs its own climatology `(start, lead)` (drift); obs vs
+   theirs. **Common baseline 1993–2016** (C3S availability; ERA5/OISST/GPCC matched by *match*).
+   **Full period** in MCA and ACC (no leave-one-year-out, for simplicity).
+2. **Detrend (6b).** **Linear, per point, 1993–2016**, applied to **obs and to ALL systems,
+   each by its own trend**, and to **ALL variables** (SST, precip, circulation,
+   derived) → the whole study lives in the **interannual band** (consistent with the title;
+   prevents the leading MCA mode from being the coincident trend over 24 years). **NO** Butterworth (the
+   8-year high-pass is fragile over 24 years; D-7 remains implemented but is not used in the study).
+   It is a **global analysis switch** (`detrend on/off`): **primary = on**; **supplementary =
+   FULL study with detrend off** (MCA, homogeneous/heterogeneous, mechanism, fidelity, scatter,
+   ACC and figures) → quantifies the contribution of the trend and tests robustness.
+3. **Standardisation (6a/6c).** Only **precip** is standardised (**z-score per point**), as the
+   MCA predictand (→ hybrid matrix: SST in covariance, precip in correlation; uniform weight over
+   the Sahel). The rest are **not**. The **expansion coefficients** are standardised (unit variance).
+   **Regression maps = regress the EC on the field AS it entered**: precip → standardised
+   (std/std), SST/circulation → physical (**unit/std**). The **per-point precip std is kept**
+   to reconstruct the physical footprint (mm·month⁻¹/std) as an **amplitude diagnostic** (supplement).
+4. **Regrid.** Common **1°** grid (360×180, lon −180..180). Conservative for precip; bilinear for
+   SST/winds/mslp/q; **masked** regrid on SST/precip (do not contaminate coasts).
+5. **Derived fields (windspharm).** χ/ψ/divergent wind on the **global** 1° grid (spherical harmonics);
+   being **linear they commute** with the detrend. **Moisture flux `q·u` is nonlinear** → it is calculated
+   on seasonal means and then goes through anomaly→detrend like any other field.
+6. **Units.** SST→°C, precip→mm/month (C3S `tprate` [m/s] requires conversion), wind m/s, q kg/kg.
+   (Anomalies make units almost irrelevant for the MCA; they are fixed for the maps.)
+7. **Persistence.** `interim` (SSD): JAS seasonal ensemble means + spread. `processed`
+   (SSD): drift-corrected physical anomalies + spread. **Per-member only for the key
+   indices** (basin SST, Sahel precip) for reliability (M4). NorCPM1 aligned to lag 0–5 (D-13).
+8. **Orchestration.** Start with a config-driven, resumable **`scripts/03_preprocess.py`**
+   (skip-existing), in the style of the download ones; Snakemake optional if the DAG grows.
 
-**Impacto.** 🟥 Define todas las entradas numéricas del análisis (modos, mapas, skill) y un
-suplemento completo sin detrend.
+**Impact.** 🟥 Defines all numerical inputs of the analysis (modes, maps, skill) and a
+full supplement without detrend.
 
 ---
 
-## D-17 — Mecanismo de DOS FIRMAS (gran escala + local) y atribución a la humedad (2026-06-19)
+## D-17 — TWO-SIGNATURE mechanism (large scale + local) and attribution to moisture (2026-06-19)
 
-Extiende el Paso B de D-12. Cada teleconexión se diagnostica con **dos firmas de circulación que
-la bibliografía SST-Sahel estacional respalda** — **sin jerarquía** entre ellas. NO se usa el
-lenguaje de "variable secundaria independiente": las firmas son las que son **por fidelidad a la
-física documentada de cada teleconexión**, no por un argumento estadístico de ortogonalidad.
+Extends Step B of D-12. Each teleconnection is diagnosed with **two circulation signatures that
+the seasonal SST-Sahel literature supports** — **with no hierarchy** between them. The language of
+"independent secondary variable" is NOT used: the signatures are what they are **out of fidelity to the
+documented physics of each teleconnection**, not out of a statistical orthogonality argument.
 
-1. **Las dos firmas.** *Gran escala* (`mechanism_sectors`) = el **conducto** que comunica la SST
-   hacia el Sahel. *Local* (`mechanism_sectors_local`) = la **respuesta sobre el Sahel/África
-   Occidental**. Nombres: **"gran escala" / "local"** (en MED ambas son casi locales — su corredor
-   trans-sahariano llega al Sahel —; se hace la nota en el texto, pero la distinción conducto↔respuesta
-   se mantiene).
+1. **The two signatures.** *Large scale* (`mechanism_sectors`) = the **conduit** communicating the SST
+   towards the Sahel. *Local* (`mechanism_sectors_local`) = the **response over the Sahel/West
+   Africa**. Names: **"large scale" / "local"** (in MED both are almost local — its trans-Saharan
+   corridor reaches the Sahel —; a note is made in the text, but the conduit↔response distinction
+   is kept).
 
-2. **Variables = el TIPO de mecanismo** (principio que resuelve la simetría ATL↔MED):
-   - **PAC = dinámico** (Walker → subsidencia): χ₂₀₀ (gran escala) / **conv850 = −∇·v₈₅₀** (local,
-     convergencia de masa). **Sin q**, y con razón (la vía ENSO→Sahel es subsidencia, no humedad).
-   - **ATL = húmedo** (transporte): uvq₈₅₀ / **mfc850 = −∇·(q·v)₈₅₀** (convergencia de humedad).
-   - **MED = húmedo** (Rowell 2003): uvq₈₅₀ / **mfc850**. Misma pareja que ATL → **q en las dos
-     cuencas húmedas, nunca en PAC**.
-   - conv850/mfc850 se calculan por **diferencias finitas** (divergencia esférica), NO con
-     `windspharm`: a 850 hPa el nivel cae **bajo tierra** sobre los macizos saharianos (Aïr, Tibesti,
-     Ahaggar) dentro del sector → la inversión global por armónicos no es viable; el operador local
-     es además robusto a NaN. (χ₂₀₀ sí usa windspharm: 200 hPa nunca está bajo tierra.)
-   - **Descartada MSLP para ATL local**: saturaba (~0.9 en todos los sistemas, campo suave de gran
-     amplitud = baja sahariana) → fidelidad "fácil", no informativa.
+2. **Variables = the mechanism TYPE** (principle resolving the ATL↔MED symmetry):
+   - **PAC = dynamic** (Walker → subsidence): χ₂₀₀ (large scale) / **conv850 = −∇·v₈₅₀** (local,
+     mass convergence). **No q**, and rightly so (the ENSO→Sahel pathway is subsidence, not moisture).
+   - **ATL = moist** (transport): uvq₈₅₀ / **mfc850 = −∇·(q·v)₈₅₀** (moisture convergence).
+   - **MED = moist** (Rowell 2003): uvq₈₅₀ / **mfc850**. Same pair as ATL → **q in the two
+     moist basins, never in PAC**.
+   - conv850/mfc850 are calculated by **finite differences** (spherical divergence), NOT with
+     `windspharm`: at 850 hPa the level falls **below ground** over the Saharan massifs (Aïr, Tibesti,
+     Ahaggar) within the sector → global inversion by harmonics is not viable; the local operator
+     is also robust to NaN. (χ₂₀₀ does use windspharm: 200 hPa is never below ground.)
+   - **MSLP discarded for ATL local**: it saturated (~0.9 in all systems, smooth large-amplitude
+     field = Saharan low) → "easy" fidelity, uninformative.
 
-   > **⚠️ CORRECCIÓN (2026-06-22).** La firma **local** se **unificó a `mfc850 = −∇·(qv)₈₅₀`**
-   > (flujo de humedad propio, D-18) **en las TRES cuencas**, PAC incluido (no `conv850 = −∇·v₈₅₀`
-   > como dice el guion de arriba). Motivo: endpoint **comparable** entre cuencas y **relevante para
-   > lluvia** (P−E ~ convergencia de humedad). **PAC la PASA** (mediana local ≈ +0.33; el sesgo de
-   > estado medio no la tumba) → la teleconexión se reproduce también en el endpoint húmedo local; el
-   > carácter **dinámico** de PAC vive en su **gran escala** (χ₂₀₀ Walker, sin q). `conv850 = −∇·v₈₅₀`
-   > (masa, sin q) queda como **robustez suplementaria**. Implementado en
-   > `config.yaml: mechanism_sectors_local` (las tres = `mfc850`); alimenta los números de D-18/D-23.
+   > **⚠️ CORRECTION (2026-06-22).** The **local** signature was **unified to `mfc850 = −∇·(qv)₈₅₀`**
+   > (own moisture flux, D-18) **in the THREE basins**, PAC included (not `conv850 = −∇·v₈₅₀`
+   > as the bullet above says). Reason: endpoint **comparable** across basins and **relevant for
+   > rainfall** (P−E ~ moisture convergence). **PAC PASSES it** (local median ≈ +0.33; the mean state
+   > bias does not knock it down) → the teleconnection is also reproduced at the local moist endpoint; the
+   > **dynamic** character of PAC lives in its **large scale** (χ₂₀₀ Walker, no q). `conv850 = −∇·v₈₅₀`
+   > (mass, no q) remains as **supplementary robustness**. Implemented in
+   > `config.yaml: mechanism_sectors_local` (all three = `mfc850`); feeds the numbers of D-18/D-23.
 
-3. **Dominios (caja `[lon_min,lon_max,lat_min,lat_max]`).**
-   - Gran escala: PAC `[-180,180,-30,30]`; **ATL `[-40,30,-10,30]`** (oeste 60W→40W: el modo
-     ecuatorial atlántico es del Atl ORIENTAL; 60W metía Caribe = ruido); **MED `[-10,35,12,40]`**
-     (corredor de Rowell 2003 / Gaetani et al. 2011; **sin Golfo de Guinea**, que es territorio ATL).
-   - **EN RECÁMARA**: caja MED vieja `[-20,45,5,47]` (contaminaba con Golfo de Guinea). Se reporta
-     como **sensibilidad** si un revisor pregunta — el nulo de MED es **robusto al dominio**.
-   - Local: PAC/ATL `[-20,30,0,30]` (dominio monzónico WAM); MED `[-10,25,12,25]` (Sahel
-     norte-central + margen sahariano, donde converge la humedad exportada del Med). El ponderado
-     por |Rg_obs| autolocaliza cada cuenca donde tiene señal.
+3. **Domains (box `[lon_min,lon_max,lat_min,lat_max]`).**
+   - Large scale: PAC `[-180,180,-30,30]`; **ATL `[-40,30,-10,30]`** (west 60W→40W: the Atlantic
+     equatorial mode belongs to the EASTERN Atl; 60W brought in the Caribbean = noise); **MED `[-10,35,12,40]`**
+     (Rowell 2003 / Gaetani et al. 2011 corridor; **no Gulf of Guinea**, which is ATL territory).
+   - **IN RESERVE**: old MED box `[-20,45,5,47]` (contaminated by the Gulf of Guinea). Reported
+     as **sensitivity** if a reviewer asks — the MED null is **robust to the domain**.
+   - Local: PAC/ATL `[-20,30,0,30]` (WAM monsoon domain); MED `[-10,25,12,25]` (north-central
+     Sahel + Saharan margin, where the moisture exported from the Med converges). The |Rg_obs|
+     weighting self-localises each basin where it has signal.
 
-4. **Métrica combinada = MEDIA** (titular), mínimo/large/local al suplementario. *El debate
-   media-vs-mínimo se decidió con el bootstrap, no a priori.* El mínimo (conjunción "ambas firmas")
-   parecía más honesto sobre el papel, pero el **bootstrap combinado** (punto 5) lo descarta: el
-   mínimo lo tumba la firma que baje en cada réplica, y la **firma local (convergencia) es un residuo
-   de pequeña escala intrínsecamente ruidoso a n=24** → el mínimo penaliza por **ruido de estimación**,
-   no por fallo del modelo (PAC solo **5/54** robustas bajo mínimo). La **media** está anclada por la
-   gran escala robusta y da el resultado defendible (PAC **51/54**). Matiz para el texto: la robustez
-   de la media en PAC la sostiene la gran escala; la convergencia local es débil/ruidosa (panel propio
-   + toggle). Punto estimado (mediana): media PAC +0.68 ≫ ATL +0.18 > MED −0.06.
+4. **Combined metric = MEAN** (headline), minimum/large/local to the supplementary. *The
+   mean-vs-minimum debate was decided with the bootstrap, not a priori.* The minimum (conjunction "both signatures")
+   seemed more honest on paper, but the **combined bootstrap** (point 5) rules it out: the
+   minimum is knocked down by whichever signature drops in each replicate, and the **local signature (convergence) is a
+   small-scale residual intrinsically noisy at n=24** → the minimum penalises **estimation noise**,
+   not model failure (PAC only **5/54** robust under minimum). The **mean** is anchored by the
+   robust large scale and gives the defensible result (PAC **51/54**). Nuance for the text: the robustness
+   of the mean in PAC is sustained by the large scale; local convergence is weak/noisy (own panel
+   + toggle). Point estimate (median): mean PAC +0.68 ≫ ATL +0.18 > MED −0.06.
 
-5. **Bootstrap de años con remuestreo COMPARTIDO** (`bootstrap_mechanism_combined` + `scripts/14_`,
-   n=300): por réplica remuestrea los años UNA vez y calcula ambas firmas sobre el mismo U → media y
-   mínimo con su IC **propio** (no un proxy "alguna firma cruza 0"). Celdas robustas (IC no cruza 0):
+5. **Year bootstrap with SHARED resampling** (`bootstrap_mechanism_combined` + `scripts/14_`,
+   n=300): per replicate it resamples the years ONCE and calculates both signatures on the same U → mean and
+   minimum with their **own** CI (not a proxy "some signature crosses 0"). Robust cells (CI does not cross 0):
 
-   | | gran escala | local | **media** | mínimo |
+   | | large scale | local | **mean** | minimum |
    |---|---|---|---|---|
    | PAC | 51/54 | 9/54 | **51/54** | 5/54 |
    | ATL | 0/51 | 0/51 | **0/51** | 0/51 |
    | MED | 0/51 | 0/51 | **0/51** | 0/51 |
 
-   Los cambios de dominio de ATL/MED **no rescatan** el nulo (robusto). En F6, las celdas robustas de
-   la métrica titular se **resaltan con borde** (`--ic-mark border`).
+   The ATL/MED domain changes **do not rescue** the null (robust). In F6, the robust cells of
+   the headline metric are **highlighted with a border** (`--ic-mark border`).
 
-   > **⚠️ CORRECCIÓN (2026-06-24).** Esta tabla y la línea de medianas del punto 4 (PAC +0.68 ≫
-   > ATL +0.18 > MED −0.06) son **PRE-fix del flujo de humedad** (bug de D-18, corregido 06-22; este
-   > ADR es del 06-19). El razonamiento media-vs-mínimo **sigue válido**, pero los números de **ATL/MED
-   > cambian**: con el flujo corregido, **MED ya NO es nula** — mediana **+0.27** y **11/45 robustas**
-   > (señal completa), concentradas en 4 centros europeos (DWD/ECMWF/CMCC/UKMO); y **refuerza en
-   > detrend** (mediana **+0.43, 13/45**, n-boot=300, regenerado 06-24) → es **señal interanual**, no
-   > tendencia. ATL sube en mediana (+0.38 full / +0.49 detrend) pero **0/45 robusto** en ambas (el
-   > fallo genuino). PAC intacto (45/45). Tabla vigente y narrativa en **D-18** (corrección de impacto)
-   > y **D-23**; el contraste central pasa a **ATL (fallo real) vs PAC/MED (reproducidas, MED en los
-   > sistemas hábiles)**.
+   > **⚠️ CORRECTION (2026-06-24).** This table and the medians line of point 4 (PAC +0.68 ≫
+   > ATL +0.18 > MED −0.06) are **PRE-fix of the moisture flux** (D-18 bug, fixed 06-22; this
+   > ADR is from 06-19). The mean-vs-minimum reasoning **remains valid**, but the **ATL/MED** numbers
+   > **change**: with the corrected flux, **MED is NO longer null** — median **+0.27** and **11/45 robust**
+   > (full signal), concentrated in 4 European centres (DWD/ECMWF/CMCC/UKMO); and it **strengthens in
+   > detrend** (median **+0.43, 13/45**, n-boot=300, regenerated 06-24) → it is **interannual signal**, not
+   > trend. ATL rises in median (+0.38 full / +0.49 detrend) but **0/45 robust** in both (the
+   > genuine failure). PAC intact (45/45). Current table and narrative in **D-18** (impact correction)
+   > and **D-23**; the central contrast becomes **ATL (real failure) vs PAC/MED (reproduced, MED in the
+   > skilful systems)**.
 
-6. **Toggle de atribución dinámica vs humedad** (`scripts/13_toggle_moisture.py`, suplementario):
-   para ATL y MED, sobre la caja de gran escala, congruencia de **uvq₈₅₀ (flujo, con q)** vs
-   **uv₈₅₀ (viento, sin q)**. Resultado contundente — **el viento se reproduce y la humedad rompe la
-   teleconexión**: ATL viento +0.66 → flujo+q +0.28 (Δq +0.38); MED viento +0.48 → flujo+q −0.20
-   (Δq +0.68, la q invierte el signo). Confirma el skill de MSLP/balance: la **dinámica tiene skill;
-   la termodinámica (humedad) es el eslabón que falla** en las dos cuencas húmedas.
+6. **Dynamics vs moisture attribution toggle** (`scripts/13_toggle_moisture.py`, supplementary):
+   for ATL and MED, over the large-scale box, congruence of **uvq₈₅₀ (flux, with q)** vs
+   **uv₈₅₀ (wind, no q)**. Clear-cut result — **the wind is reproduced and moisture breaks the
+   teleconnection**: ATL wind +0.66 → flux+q +0.28 (Δq +0.38); MED wind +0.48 → flux+q −0.20
+   (Δq +0.68, q inverts the sign). Confirms the MSLP/balance skill: **dynamics has skill;
+   thermodynamics (moisture) is the failing link** in the two moist basins.
 
-   > **⚠️ CORRECCIÓN (2026-06-26).** Estos números del toggle son **PRE-fix del flujo (D-18)** y el
-   > veredicto **se INVIERTE** con el flujo de campo pleno. Toggle vigente (`toggle_moisture.csv`,
-   > post-fix 06-22): **ATL viento +0.58 → flujo+q +0.60 (Δq −0.01); MED viento +0.48 → flujo+q +0.32
-   > (Δq +0.16, NO invierte el signo).** Meter la humedad ya **NO rompe** la teleconexión — el "q
-   > invierte el signo" era **artefacto del bug `u'q'`** (subestimaba el flujo húmedo); con el campo
-   > pleno la congruencia del flujo húmedo se recupera a ≈ la del viento. El fallo es **DINÁMICO, no
-   > termodinámico**: la descomposición del sesgo de estado medio (D-23) muestra que el **término de
-   > viento medio δV̄ domina** (ATL −0.72 vs termo +0.05; MED −0.66 vs −0.26). **Pendiente: regenerar
-   > `toggle_moisture_detrend.csv` (06-19) y la figura S4 del toggle, ambos pre-fix.**
+   > **⚠️ CORRECTION (2026-06-26).** These toggle numbers are **PRE-fix of the flux (D-18)** and the
+   > verdict **is INVERTED** with the full-field flux. Current toggle (`toggle_moisture.csv`,
+   > post-fix 06-22): **ATL wind +0.58 → flux+q +0.60 (Δq −0.01); MED wind +0.48 → flux+q +0.32
+   > (Δq +0.16, does NOT invert the sign).** Adding moisture NO longer **breaks** the teleconnection — the "q
+   > inverts the sign" was an **artefact of the `u'q'` bug** (it underestimated the moist flux); with the full
+   > field the congruence of the moist flux recovers to ≈ that of the wind. The failure is **DYNAMIC, not
+   > thermodynamic**: the decomposition of the mean state bias (D-23) shows that the **mean wind term
+   > δV̄ dominates** (ATL −0.72 vs thermo +0.05; MED −0.66 vs −0.26). **Pending: regenerate
+   > `toggle_moisture_detrend.csv` (06-19) and the toggle figure S4, both pre-fix.**
 
-7. **Figuras.** Nueva **scatter de coherencia** (gran escala vs local, `scripts/12_`): PAC cierra
-   ambas firmas; ATL/MED débiles/fallan con el mismo par de diagnósticos. F6/F7 (`scripts/10_,09_`)
-   pasan a la **métrica combinada** (flag `--metric {combined,min,large,local}`; titular = `min`).
-   Toggle (`scripts/13_`) = suplementario de atribución.
+7. **Figures.** New **coherence scatter** (large scale vs local, `scripts/12_`): PAC closes
+   both signatures; ATL/MED weak/fail with the same pair of diagnostics. F6/F7 (`scripts/10_,09_`)
+   move to the **combined metric** (flag `--metric {combined,min,large,local}`; headline = `min`).
+   Toggle (`scripts/13_`) = attribution supplementary.
 
-**Tabla de regiones (para el manuscrito):**
+**Table of regions (for the manuscript):**
 
-| Cuenca | MCA (SST) | Gran escala (var · dominio) | Local (var · dominio) | Tipo |
+| Basin | MCA (SST) | Large scale (var · domain) | Local (var · domain) | Type |
 |---|---|---|---|---|
-| **PAC** | `[-170,-80,-10,5]` | χ₂₀₀ · `[-180,180,-30,30]` | −∇·(qv)₈₅₀ · `[-20,30,0,30]` † | dinámico |
-| **ATL** | `[-30,10,-20,5]` | uvq₈₅₀ · `[-40,30,-10,30]` | −∇·(qv)₈₅₀ · `[-20,30,0,30]` | húmedo |
-| **MED** | `[-5,37,30,46]` | uvq₈₅₀ · `[-10,35,12,40]` | −∇·(qv)₈₅₀ · `[-10,25,12,25]` | húmedo |
+| **PAC** | `[-170,-80,-10,5]` | χ₂₀₀ · `[-180,180,-30,30]` | −∇·(qv)₈₅₀ · `[-20,30,0,30]` † | dynamic |
+| **ATL** | `[-30,10,-20,5]` | uvq₈₅₀ · `[-40,30,-10,30]` | −∇·(qv)₈₅₀ · `[-20,30,0,30]` | moist |
+| **MED** | `[-5,37,30,46]` | uvq₈₅₀ · `[-10,35,12,40]` | −∇·(qv)₈₅₀ · `[-10,25,12,25]` | moist |
 
-(† local unificada a `mfc850 = −∇·(qv)₈₅₀` el 2026-06-22; `−∇·v₈₅₀` de masa = robustez suplementaria.
-+ faro de precip SAHEL `[-15,15,10,18]`, común.) Refs de defensa: **Suárez-Moreno et al. 2018**
-(paraguas, tres teleconexiones + no-estacionariedad); **Rowell 2003 / Gaetani et al. 2011** (MED);
+(† local unified to `mfc850 = −∇·(qv)₈₅₀` on 2026-06-22; mass `−∇·v₈₅₀` = supplementary robustness.
++ SAHEL precip beacon `[-15,15,10,18]`, common.) Defence refs: **Suárez-Moreno et al. 2018**
+(umbrella, three teleconnections + non-stationarity); **Rowell 2003 / Gaetani et al. 2011** (MED);
 **Mohino et al. 2011** (PAC); **Losada et al. 2010 / Rodríguez-Fonseca et al. 2011** (ATL).
 
-**Impacto.** 🟥 Cierra el lado dinámico de M1 con un esquema principista y una atribución física
-directa del fallo de predecibilidad a la humedad.
+**Impact.** 🟥 Closes the dynamical side of M1 with a principled scheme and a direct physical
+attribution of the predictability failure to moisture.
 
 ---
 
-## D-18 — Bug del flujo de humedad no lineal (corrección 2026-06-22)  🟥
+## D-18 — Nonlinear moisture flux bug (correction 2026-06-22)  🟥
 
-**Antes (bug).** El flujo de humedad lo construía `mechanism.build_field` como **producto de
-anomalías** `u'·q'`. Pero el flujo es **no lineal**: `(uq)' ≈ ū·q' + q̄·u' + u'q'`. El producto de
-anomalías retiene **solo el término eddy de 2º orden** `u'q'` y descarta los dos términos de
-estado medio (`ū·q'`, `q̄·u'`), que son los dominantes → **subestima sistemáticamente la
-teleconexión de humedad** de las cuencas húmedas (ATL/MED), justo donde se juega el argumento.
+**Before (bug).** The moisture flux was built by `mechanism.build_field` as a **product of
+anomalies** `u'·q'`. But the flux is **nonlinear**: `(uq)' ≈ ū·q' + q̄·u' + u'q'`. The product of
+anomalies retains **only the 2nd-order eddy term** `u'q'` and discards the two mean
+state terms (`ū·q'`, `q̄·u'`), which are the dominant ones → it **systematically underestimates the
+moisture teleconnection** of the moist basins (ATL/MED), precisely where the argument is at stake.
 
-**Después (corregido).** `scripts/03b_moisture_flux.py` calcula `q·u` y `q·v` sobre el **campo
-PLENO** (media JAS, media de ensemble en forecasts) y **luego** toma la anomalía con deriva
-corregida + regrid. Persiste `processed/<ds>/<tag>_{qu,qv}_850_lead{L}.nc` (y ERA5), que
-`mechanism` carga para `uvq850` y `mfc850`. Es el endpoint correcto para el balance de humedad
-(P−E ~ convergencia de humedad).
+**After (corrected).** `scripts/03b_moisture_flux.py` calculates `q·u` and `q·v` on the **FULL
+field** (JAS mean, ensemble mean in forecasts) and **then** takes the drift-corrected
+anomaly + regrid. It persists `processed/<ds>/<tag>_{qu,qv}_850_lead{L}.nc` (and ERA5), which
+`mechanism` loads for `uvq850` and `mfc850`. It is the correct endpoint for the moisture budget
+(P−E ~ moisture convergence).
 
-**Impacto.** 🟥 Recalcula todas las firmas de humedad (uvq₈₅₀ gran escala y mfc₈₅₀ local) de ATL/MED
-y PAC-local, y por tanto el toggle de atribución (D-17 pt6) y el sesgo de estado medio (D-23).
-**El efecto fue MAYOR de lo estimado al corregirlo: cambia el veredicto de MED** (la nota previa "la
-conclusión cualitativa no cambia" era incorrecta). Con el flujo completo (señal completa, post-fix
-06-22) la congruencia combinada de MED pasa de mediana **−0.06 → +0.27** y de **0 → 11/45 celdas
-robustamente positivas**, concentradas en **4 centros europeos** (DWD, ECMWF, CMCC, UKMO) a leads 1–3;
-ATL sube en mediana (**+0.18 → +0.38**) pero **sigue 0/45 robusto** (CIs anchos, AEM observado no
-estacionario, D-16); PAC estable (+0.68→+0.60, 45/45). **Confirmado en la rama detrend** (regenerada
-2026-06-24, n-boot=300): MED **mejora** sin tendencia (mediana **+0.43, 13/45** robustas, núcleo
-CMCC/DWD/ECMWF) → reproducción **interanual genuina**, no aliaseada por tendencia; PAC idéntico; ATL
-nulo. **Veredicto corregido:** PAC robusto en todos; **MED reproducido por los sistemas hábiles
-(señal interanual)**; **ATL = el fallo genuino**. Detectado al hacer el test de gate D-19 (2026-06-24).
-
----
-
-## D-20 — Combinación de los componentes ECCC/CanSIPS (D-11, 2026-06-22)  🟧
-
-**Contexto.** CanSIPS es por diseño la **combinación de 2 modelos**; el CDS los expone como sistemas
-separados (`eccc_s4`+`eccc_s5` = CanSIPSv3; `eccc_s2`+`eccc_s3` = CanSIPSv2). El **producto
-operativo es su mezcla**, no cada componente por separado → analizarlos sueltos sería irreal y
-además pseudo-replicaría ECCC (dos "sistemas" del mismo centro).
-
-**Decisión (implementada, `scripts/03c_eccc_combine.py`).** Construir el sistema combinado:
-- **Campos lineales** (anomalías processed: sst, tp, msl, u/v 200/850, q850) = **media de los 2
-  componentes** (la anomalía de la media = media de anomalías).
-- **Flujo de humedad qu/qv** (no lineal, D-18) = flujo del **campo pleno COMBINADO**
-  (`q̄_comb·ū_comb`), recomputado desde crudo (media de las medias de ensemble de los 2
-  componentes) y luego anomalía+regrid — **no** la media de los flujos por componente.
-- **Índices por miembro (M4)** = concatenación de los miembros de los 2 componentes.
-
-Los componentes sueltos quedan **excluidos del cubo principal** (`analysis_exclude`) → reservados al
-suplementario. **Cubo principal = 16 sistemas** con ECCC representado por CanSIPSv3 (primaria) /
-CanSIPSv2 (sensibilidad), coherente con la política de versiones de D-11.
-
-**Impacto.** 🟧 Hace entrar a ECCC en el cubo como producto operativo real; sin efecto sobre el resto
-de centros.
+**Impact.** 🟥 Recalculates all moisture signatures (large-scale uvq₈₅₀ and local mfc₈₅₀) of ATL/MED
+and PAC-local, and hence the attribution toggle (D-17 pt6) and the mean state bias (D-23).
+**The effect was GREATER than estimated when fixing it: it changes the MED verdict** (the previous note "the
+qualitative conclusion does not change" was incorrect). With the full flux (full signal, post-fix
+06-22) the combined congruence of MED goes from median **−0.06 → +0.27** and from **0 → 11/45 robustly
+positive cells**, concentrated in **4 European centres** (DWD, ECMWF, CMCC, UKMO) at leads 1–3;
+ATL rises in median (**+0.18 → +0.38**) but **remains 0/45 robust** (wide CIs, non-stationary observed
+AEM, D-16); PAC stable (+0.68→+0.60, 45/45). **Confirmed in the detrend branch** (regenerated
+2026-06-24, n-boot=300): MED **improves** detrended (median **+0.43, 13/45** robust, core
+CMCC/DWD/ECMWF) → **genuine interannual** reproduction, not aliased by trend; PAC identical; ATL
+null. **Corrected verdict:** PAC robust in all; **MED reproduced by the skilful systems
+(interannual signal)**; **ATL = the genuine failure**. Detected while doing the D-19 gate test (2026-06-24).
 
 ---
 
-## D-21 — Descomposición del moisture budget de la fidelidad local (3 términos)  🟧
+## D-20 — Combination of the ECCC/CanSIPS components (D-11, 2026-06-22)  🟧
 
-**Motivación.** La firma **local** de las cuencas húmedas es `mfc850 = −∇·(qV)′`. Saber *qué término*
-sostiene o rompe esa fidelidad (¿la humedad, el viento, los transitorios?) refuerza la atribución del
-fallo. Descomposición de **Held & Soden 2006 / Seager 2010**:
+**Context.** CanSIPS is by design the **combination of 2 models**; the CDS exposes them as separate
+systems (`eccc_s4`+`eccc_s5` = CanSIPSv3; `eccc_s2`+`eccc_s3` = CanSIPSv2). The **operational
+product is their blend**, not each component separately → analysing them singly would be unrealistic and
+would also pseudo-replicate ECCC (two "systems" from the same centre).
 
-> `−∇·(qV)′ = −∇·(V̄·δq)` [**termodinámico**] `− ∇·(q̄·δV)` [**dinámico**] `− ∇·(δV·δq)` [**transitorio/eddy**]
+**Decision (implemented, `scripts/03c_eccc_combine.py`).** Build the combined system:
+- **Linear fields** (processed anomalies: sst, tp, msl, u/v 200/850, q850) = **mean of the 2
+  components** (the anomaly of the mean = mean of anomalies).
+- **Moisture flux qu/qv** (nonlinear, D-18) = flux of the **COMBINED full field**
+  (`q̄_comb·ū_comb`), recomputed from raw (mean of the ensemble means of the 2
+  components) and then anomaly+regrid — **not** the mean of the per-component fluxes.
+- **Per-member indices (M4)** = concatenation of the members of the 2 components.
 
-**Implementación.** Requiere el **estado medio climatológico** `V̄=(ū,v̄)` y `q̄`, que el preprocesado
-**no persistió** (solo anomalías) → `scripts/03d_mean_state.py` los calcula (campo pleno JAS → media
-de ensemble en forecasts → climatología baseline → regrid 1°; ECCC combinado = media de componentes;
-solo sistemas con q850, NCEP fuera del budget). La figura `scripts/22_moisture_budget.py` regresa cada
-término sobre `U(modo 1)` y mide congruencia obs↔sistema por cuenca/sistema → **4 paneles** (total + 3
-términos). PAC se incluye (su firma local también es mfc₈₅₀).
+The loose components remain **excluded from the main cube** (`analysis_exclude`) → reserved for the
+supplementary. **Main cube = 16 systems** with ECCC represented by CanSIPSv3 (primary) /
+CanSIPSv2 (sensitivity), consistent with the D-11 version policy.
 
-**Impacto.** 🟧 Diagnóstico de atribución (complementa el toggle uvq↔uv de D-17 pt6); **suplementario**.
-
----
-
-## D-22 — Lenguaje visual común de las figuras de síntesis (F4/F6/F7/F8)  🟩
-
-**Decisión (estilo, consolidado 2026-06-18 → 2026-06-24).** Una **gramática visual única** en todas
-las figuras escalares de síntesis, para que se lean entre sí sin releer la leyenda:
-
-- **Marcador = cuenca:** PAC `o`, ATL `s`, MED `^` (`BMK`).
-- **Tamaño = lead** (convención global **más grande = menos lag**): `LSZ = {1:130, 2:80, 3:45}` en
-  F7/F8; `{1:85, 2:45, 3:22}` en el Taylor F4.
-- **Relleno vs hueco = robustez:** **relleno con reborde gris** (`edgecolor "0.25"`, lw 0.8) = robusto
-  (IC95 del mecanismo ∌ 0 / pasa el gate ACC); **hueco** (`facecolor none`, borde = color de cuenca,
-  lw ~2) = no robusto / no pasa.
-- **Barras 95% CI** = segmentos finos (`alpha ~0.22`, color = cuenca); en F8 propagadas al espacio de
-  residuos.
-- **Color del mecanismo = `Spectral_r`** (divergente SIN blanco: ATL/MED ≈0 no se "descoloran");
-  números del fingerprint en negro. Gate por **borde/rayado** (`hatch.linewidth 0.35`).
-
-**Impacto.** 🟩 Coherencia/lectura; sin efecto científico.
+**Impact.** 🟧 Brings ECCC into the cube as a real operational product; no effect on the rest
+of the centres.
 
 ---
 
-## D-23 — F8 (apoyo): el sesgo de estado medio degrada la teleconexión más allá del skill SST  🟥
+## D-21 — Moisture budget decomposition of local fidelity (3 terms)  🟧
 
-**Tesis.** La cadena obvia es `ACC_SST → fidelidad`. La pregunta de apoyo: ¿el **sesgo de estado
-medio** aporta poder explicativo **adicional** tras controlar por el skill SST? Es la pieza que
-**explica el "skill ≠ fidelidad"** (en especial MED: pasa el gate ACC pero falla el mecanismo) y la
-contraparte de D-19 (por qué no se endurece el gate por amplitud).
+**Motivation.** The **local** signature of the moist basins is `mfc850 = −∇·(qV)′`. Knowing *which term*
+sustains or breaks that fidelity (moisture, wind, transients?) strengthens the attribution of the
+failure. Decomposition of **Held & Soden 2006 / Seager 2010**:
 
-**Método (`scripts/24_meanstate_bias.py` → `25_fig8_meanstate_bias.py`).** Por sistema×cuenca×lead
-(1–3): sesgo área-pesado (RMSE vs ERA5) de `q̄₈₅₀`, `|V̄₈₅₀|` y **`mfc_clim = −∇·(q̄V̄)`** sobre la
-caja **local** de la cuenca; se cruza con ACC_SST, fidelidad de mecanismo (combinada) y de footprint
-(`m1_structure`), con sus IC bootstrap y el flag de robustez. **Added-variable plot** (regresión
-parcial) por cuenca: `x` = residuo del sesgo tras regresar ACC, `y` = residuo de la fidelidad tras
-regresar ACC → la pendiente/`r` parcial = aporte del sesgo **controlando** por el skill SST.
+> `−∇·(qV)′ = −∇·(V̄·δq)` [**thermodynamic**] `− ∇·(q̄·δV)` [**dynamic**] `− ∇·(δV·δq)` [**transient/eddy**]
 
-**Resultado.** La **convergencia climatológica del flujo de humedad (mfc)** es la variable estrella;
-`q̄` y `|V̄|` son más débiles → suplementario. **r parcial | ACC (mfc · mecanismo):** PAC **−0.60**,
-ATL **−0.69**, MED **−0.70**; pooled −0.47 (n=42/cuenca, leads 1–3). Signo negativo consistente:
-**a más sesgo de estado medio en la convergencia de humedad, peor la fidelidad de la teleconexión,
-más allá del skill SST.**
+**Implementation.** It requires the **climatological mean state** `V̄=(ū,v̄)` and `q̄`, which the preprocessing
+**did not persist** (anomalies only) → `scripts/03d_mean_state.py` calculates them (full JAS field → ensemble
+mean in forecasts → baseline climatology → regrid 1°; combined ECCC = mean of components;
+only systems with q850, NCEP out of the budget). The figure `scripts/22_moisture_budget.py` regresses each
+term on `U(modo 1)` and measures obs↔system congruence by basin/system → **4 panels** (total + 3
+terms). PAC is included (its local signature is also mfc₈₅₀).
 
-**Descomposición del sesgo (suplementario, `scripts/26_fig8supp_budget.py`).** El sesgo de mfc_clim se
-parte EXACTAMENTE (bilinealidad de q̄V̄; Held&Soden06/Seager10, **análogo de estado medio** del budget
-de anomalía de D-21) en `−∇·(V̄_obs·δq̄)` [termo] + `−∇·(q̄_obs·δV̄)` [dinámico] + `−∇·(δV̄·δq̄)`
-[transitorio] (`scripts/24_` emite `b_mfc_thermo/dyn/trans` + chequeo de cierre: residual 3·10⁻⁷;
-transitorio mediano 16% de δmfc). Matriz **cuenca × término** de added-variable plots. **Hallazgo: el
-término DINÁMICO (sesgo de viento medio δV̄) domina**, el termodinámico (δq̄) es plano — r parcial|ACC
-(mech): ATL **dinám −0.72** vs termo +0.05; MED **dinám −0.66** vs termo −0.26; PAC ambos fuertes
-(−0.59/−0.55). Lectura: **el sesgo de la circulación media estropea el entorno de convergencia** y
-rompe la teleconexión (ATL/MED). **Coherente con el toggle de D-17 corregido** (2026-06-26): post-fix
-D-18 la humedad **ya no rompe** la anomalía (ATL Δq −0.01, MED +0.16), de modo que **ambos análisis
-apuntan a la dinámica (viento)** — ya no hay tensión que reconciliar (el caption no necesita disclaimer
-de "respuesta vs climatología"; si acaso, se refuerzan).
-
-**Alcance.** F8 del **manuscrito principal = `mfc · mecanismo`** (una fila, titular nítido); la matriz
-de descomposición del budget y las variantes (`q`/`wind` × `mech`/`fp` + endpoint lluvia) son
-**suplementarias** (las segundas borradas a propósito de `figures/diagnostic/`, regenerables; nota en
-el docstring de `25_`).
-
-**Impacto.** 🟥 Aporta el mecanismo físico del "skill sin fidelidad" y ancla la defensa de D-19
-(la amplitud/estado medio es el eslabón, no el criterio del gate); la descomposición señala al
-**sesgo de viento medio** como término dominante.
+**Impact.** 🟧 Attribution diagnostic (complements the uvq↔uv toggle of D-17 pt6); **supplementary**.
 
 ---
 
-## D-24 — Amplitud, calibración y paradoja señal-ruido (RPC): la amplitud no es criterio de gate  🟥
+## D-22 — Common visual language of the synthesis figures (F4/F6/F7/F8)  🟩
 
-**Contexto.** El debate del gate (D-19) y el σ-ratio bajo de MED en el Taylor (F4) dejaban abierta la
-pregunta: ¿debería la **amplitud** (σ-ratio / MSSS) entrar en el gate? Se contesta con dos análisis
-nuevos (2026-06-24): **(27)** sensibilidad del gate y **(28)** descomposición amplitud↔calibración.
+**Decision (style, consolidated 2026-06-18 → 2026-06-24).** A **single visual grammar** across all
+the scalar synthesis figures, so that they read across without rereading the legend:
 
-**Análisis.**
-- **`scripts/27_gate_sensitivity.py`** — re-aplica tres gates: `G_ACC` (actual), `G_σ` (ACC ∧ σ-ratio
-  ∈ [0.5,1.5]), `G_MSSS` (ACC ∧ MSSS>0). Endurecer por amplitud **encoge N** (ATL pierde la mitad con
-  MSSS; MED un 36% con σ) **pero el veredicto por cuenca es invariante** (mecanismo robusto: PAC ~100%,
-  ATL 0%, MED ~21–30% en los tres gates) → el resultado **no lo sostiene** el gate ACC-solo.
+- **Marker = basin:** PAC `o`, ATL `s`, MED `^` (`BMK`).
+- **Size = lead** (global convention **larger = shorter lag**): `LSZ = {1:130, 2:80, 3:45}` in
+  F7/F8; `{1:85, 2:45, 3:22}` in the Taylor F4.
+- **Filled vs hollow = robustness:** **filled with grey edge** (`edgecolor "0.25"`, lw 0.8) = robust
+  (mechanism IC95 ∌ 0 / passes the ACC gate); **hollow** (`facecolor none`, edge = basin colour,
+  lw ~2) = not robust / does not pass.
+- **95% CI bars** = thin segments (`alpha ~0.22`, colour = basin); in F8 propagated to residual
+  space.
+- **Mechanism colour = `Spectral_r`** (diverging WITHOUT white: ATL/MED ≈0 do not "fade");
+  fingerprint numbers in black. Gate by **border/hatching** (`hatch.linewidth 0.35`).
+
+**Impact.** 🟩 Coherence/readability; no scientific effect.
+
+---
+
+## D-23 — F8 (supporting): mean state bias degrades the teleconnection beyond SST skill  🟥
+
+**Thesis.** The obvious chain is `ACC_SST → fidelidad`. The supporting question: does the **mean state
+bias** provide **additional** explanatory power after controlling for SST skill? It is the piece that
+**explains the "skill ≠ fidelity"** (especially MED: passes the ACC gate but fails the mechanism) and the
+counterpart of D-19 (why the gate is not tightened on amplitude).
+
+**Method (`scripts/24_meanstate_bias.py` → `25_fig8_meanstate_bias.py`).** Per system×basin×lead
+(1–3): area-weighted bias (RMSE vs ERA5) of `q̄₈₅₀`, `|V̄₈₅₀|` and **`mfc_clim = −∇·(q̄V̄)`** over the
+**local** box of the basin; it is crossed with ACC_SST, mechanism fidelity (combined) and footprint fidelity
+(`m1_structure`), with their bootstrap CIs and the robustness flag. **Added-variable plot** (partial
+regression) per basin: `x` = residual of the bias after regressing ACC, `y` = residual of the fidelity after
+regressing ACC → the slope/partial `r` = contribution of the bias **controlling** for SST skill.
+
+**Result.** The **climatological convergence of the moisture flux (mfc)** is the star variable;
+`q̄` and `|V̄|` are weaker → supplementary. **Partial r | ACC (mfc · mechanism):** PAC **−0.60**,
+ATL **−0.69**, MED **−0.70**; pooled −0.47 (n=42/basin, leads 1–3). Consistent negative sign:
+**the greater the mean state bias in moisture convergence, the worse the teleconnection fidelity,
+beyond SST skill.**
+
+**Bias decomposition (supplementary, `scripts/26_fig8supp_budget.py`).** The mfc_clim bias is
+split EXACTLY (bilinearity of q̄V̄; Held&Soden06/Seager10, **mean state analogue** of the D-21 anomaly
+budget) into `−∇·(V̄_obs·δq̄)` [thermo] + `−∇·(q̄_obs·δV̄)` [dynamic] + `−∇·(δV̄·δq̄)`
+[transient] (`scripts/24_` emits `b_mfc_thermo/dyn/trans` + closure check: residual 3·10⁻⁷;
+median transient 16% of δmfc). **Basin × term** matrix of added-variable plots. **Finding: the
+DYNAMIC term (mean wind bias δV̄) dominates**, the thermodynamic one (δq̄) is flat — partial r|ACC
+(mech): ATL **dyn −0.72** vs thermo +0.05; MED **dyn −0.66** vs thermo −0.26; PAC both strong
+(−0.59/−0.55). Reading: **the mean circulation bias spoils the convergence environment** and
+breaks the teleconnection (ATL/MED). **Consistent with the corrected D-17 toggle** (2026-06-26): post-fix
+D-18 moisture **no longer breaks** the anomaly (ATL Δq −0.01, MED +0.16), so **both analyses
+point to the dynamics (wind)** — there is no longer a tension to reconcile (the caption needs no
+"response vs climatology" disclaimer; if anything, they reinforce each other).
+
+**Scope.** F8 of the **main manuscript = `mfc · mecanismo`** (one row, sharp headline); the budget
+decomposition matrix and the variants (`q`/`wind` × `mech`/`fp` + rainfall endpoint) are
+**supplementary** (the latter deliberately deleted from `figures/diagnostic/`, regenerable; note in
+the docstring of `25_`).
+
+**Impact.** 🟥 Provides the physical mechanism of "skill without fidelity" and anchors the defence of D-19
+(amplitude/mean state is the link, not the gate criterion); the decomposition points to the
+**mean wind bias** as the dominant term.
+
+---
+
+## D-24 — Amplitude, calibration and signal-to-noise paradox (RPC): amplitude is not a gate criterion  🟥
+
+**Context.** The gate debate (D-19) and the low σ-ratio of MED in the Taylor (F4) left open the
+question: should **amplitude** (σ-ratio / MSSS) enter the gate? It is answered with two new
+analyses (2026-06-24): **(27)** gate sensitivity and **(28)** amplitude↔calibration decomposition.
+
+**Analysis.**
+- **`scripts/27_gate_sensitivity.py`** — re-applies three gates: `G_ACC` (current), `G_σ` (ACC ∧ σ-ratio
+  ∈ [0.5,1.5]), `G_MSSS` (ACC ∧ MSSS>0). Tightening on amplitude **shrinks N** (ATL loses half with
+  MSSS; MED 36% with σ) **but the per-basin verdict is invariant** (robust mechanism: PAC ~100%,
+  ATL 0%, MED ~21–30% in the three gates) → the result **is not sustained** by the ACC-only gate.
 - **`scripts/28_rpc_amplitude.py`** — Ratio of Predictable Components (Eade et al. 2014; Scaife &
-  Smith 2018) desde los índices POR MIEMBRO de SST de cuenca: `RPC = ACC / (σ_em/σ_mem)` (>1
-  underconfident, <1 overconfident), con IC bootstrap de años. Y la **penalización de amplitud en
-  MSSS** = `(R−a)²` (a=σ-ratio, R=ACC; MSSS=2aR−a², óptimo en a=R → R²).
+  Smith 2018) from the PER-MEMBER basin SST indices: `RPC = ACC / (σ_em/σ_mem)` (>1
+  underconfident, <1 overconfident), with year bootstrap CI. And the **amplitude penalty in
+  MSSS** = `(R−a)²` (a=σ-ratio, R=ACC; MSSS=2aR−a², optimum at a=R → R²).
 
-**Hallazgos (señal completa, IC95 de la mediana de cuenca con remuestreo de años compartido).**
+**Findings (full signal, IC95 of the basin median with shared year resampling).**
 
-| cuenca | σ-ratio | RPC [IC95] | penaliz. MSSS (R−a)² | lectura |
+| basin | σ-ratio | RPC [IC95] | MSSS penalty (R−a)² | reading |
 |---|---|---|---|---|
-| **PAC** | 1.17 | 0.93 [0.74,0.99] | 0.087 | calibrada, amplitud plena |
-| **ATL** | 0.95 | **0.60 [0.23,0.86]** | **0.268** | **overconfident robusto**: amplitud OK, señal que no verifica |
-| **MED** | **0.53** | 1.01 [0.55,1.34] | **0.011** | RPC≈1, **amplitud baja pero MSSS en el techo** |
+| **PAC** | 1.17 | 0.93 [0.74,0.99] | 0.087 | calibrated, full amplitude |
+| **ATL** | 0.95 | **0.60 [0.23,0.86]** | **0.268** | **robustly overconfident**: amplitude OK, signal that does not verify |
+| **MED** | **0.53** | 1.01 [0.55,1.34] | **0.011** | RPC≈1, **low amplitude but MSSS at the ceiling** |
 
-- **MED: el "problema de amplitud" es cosmético.** Su MSSS (0.352) ya está en el techo R² (0.353);
-  como a≈R, la penalización es **0.011** (≈0). El σ-ratio 0.53 asusta en el Taylor pero **no cuesta
-  skill**, y RPC≈1 dice que está calibrado → meter σ-ratio en el gate expulsaría MED **sin
-  fundamento**. La teleconexión es real (mecanismo reproducido post-fix, D-18) solo amortiguada.
-- **ATL: la mayor penalización (0.268) pero es OVERCONFIDENCE** (a≫R; RPC robusto <1) y aun calibrado
-  el techo es bajísimo (R²=0.20, apenas bate climatología) → su fallo es de **fidelidad**, no de
-  amplitud, y **no es recuperable por calibración** (por eso se descarta el ejercicio MOS).
-- **PAC: calibrada y con amplitud plena.**
+- **MED: the "amplitude problem" is cosmetic.** Its MSSS (0.352) is already at the R² ceiling (0.353);
+  since a≈R, the penalty is **0.011** (≈0). The σ-ratio of 0.53 looks alarming in the Taylor but **costs no
+  skill**, and RPC≈1 says it is calibrated → putting σ-ratio in the gate would expel MED **without
+  grounds**. The teleconnection is real (mechanism reproduced post-fix, D-18), just damped.
+- **ATL: the largest penalty (0.268) but it is OVERCONFIDENCE** (a≫R; RPC robustly <1) and even when calibrated
+  the ceiling is very low (R²=0.20, barely beats climatology) → its failure is one of **fidelity**, not of
+  amplitude, and **cannot be recovered by calibration** (which is why the MOS exercise is discarded).
+- **PAC: calibrated and with full amplitude.**
 
-**Conclusión (cierra D-19).** Amplitud y skill son **ortogonales** donde importa: MED lo prueba
-(σ-ratio bajo, skill intacto, calibrable); donde la amplitud sí penaliza (ATL) es por sobreconfianza
-sin fidelidad, no recuperable. → **El gate = ACC-sola queda plenamente justificado y NO es circular.**
-El **MOS se descarta** (MED no tiene margen que recuperar; ATL no se rescata).
+**Conclusion (closes D-19).** Amplitude and skill are **orthogonal** where it matters: MED proves it
+(low σ-ratio, intact skill, calibratable); where amplitude does penalise (ATL) it is through overconfidence
+without fidelity, not recoverable. → **The gate = ACC-alone is fully justified and is NOT circular.**
+**MOS is discarded** (MED has no margin to recover; ATL cannot be rescued).
 
-**Figuras.** **Cuerpo: nueva F5** (tras el Taylor F4) = `fig_rpc_amplitude.png` (σ-ratio ↔ RPC, tres
-regímenes; script 28). Las F5–F8 actuales **pasan a F6–F9**. **Suplementario = TABLA** (no figura;
-decisión 2026-06-24; S7→S16→**Table S1** el 06-30 al pasar las tablas a secuencia propia):
-sensibilidad del gate (`scripts/27_` → `docs/table_S1_gate_sensitivity.md`). Caveats: n=24 → RPC ruidoso (IC anchos, MED no es
-"robustamente underconfident", solo calibrado); el sesgo de ensemble finito hace el RPC **conservador**.
+**Figures.** **Body: new F5** (after the Taylor F4) = `fig_rpc_amplitude.png` (σ-ratio ↔ RPC, three
+regimes; script 28). The current F5–F8 **become F6–F9**. **Supplementary = TABLE** (not a figure;
+decision 2026-06-24; S7→S16→**Table S1** on 06-30 when tables moved to their own sequence):
+gate sensitivity (`scripts/27_` → `docs/table_S1_gate_sensitivity.md`). Caveats: n=24 → noisy RPC (wide CIs, MED is not
+"robustly underconfident", only calibrated); finite-ensemble bias makes the RPC **conservative**.
 
-**Impacto.** 🟥 Reencuadra el contraste entre cuencas (**ATL = fallo de fidelidad; MED = amplitud
-calibrable; PAC = todo en su sitio**), cierra D-19 con evidencia y conecta el paper con la paradoja
-señal-ruido. Implementado 2026-06-24.
+**Impact.** 🟥 Reframes the contrast between basins (**ATL = fidelity failure; MED = calibratable
+amplitude; PAC = everything in place**), closes D-19 with evidence and connects the paper with the
+signal-to-noise paradox. Implemented 2026-06-24.
 
-**Nota — mecanismo robusto bajo gate marginal (gate ⊥ mecanismo).** En F6/F7 (señal completa) hay
-**2 celdas MED con esquina (mecanismo robusto) y hatching (no pasan gate): dwd_s21 L1 y L3**. No es
-contradicción: las dos marcas son **tests ortogonales**. El gate es **significancia de campo** del
-footprint SST→lluvia (`field_pvalue ≤ 0.05`, fracción de área significativa vía Monte Carlo) — **no**
-es el ACC del índice (por eso dwd_s21 L3, ACC 0.499, *falla* mientras dwd_s22 L3, ACC 0.486, *pasa*:
-decide el p-valor de campo, no la magnitud del ACC). La esquina es el bootstrap de **congruencia del
-puente** (gran escala + humedad). Una celda puede tener el puente reproducible y robusto mientras la
-significancia de campo del footprint completo se queda **marginalmente** corta. Los dos casos son
-**fallos por milésimas**: dwd_s21 **L1 field-p = 0.052** (+0.49 [+0.14,…]) y **L3 = 0.056** (+0.50
-[+0.06,…]); el **mismo sistema pasa holgado en L2** (field-p = 0.008). Lectura: **refuerza MED** —
-incluso en celdas que rozan el gate por abajo el mecanismo está robustamente presente; el límite es la
-significancia de campo, no el mecanismo. (El gate define la **población de los recuentos** "reproduce
-el mecanismo" y ancla el contraste de ATL "skill *con* footprint pero *sin* mecanismo", pero **no
-condiciona el cálculo del bootstrap de mecanismo**, que se computa para todas las celdas — por eso la
-esquina es visible sobre la celda rayada.)
+**Note — robust mechanism under marginal gate (gate ⊥ mechanism).** In F6/F7 (full signal) there are
+**2 MED cells with corner (robust mechanism) and hatching (do not pass gate): dwd_s21 L1 and L3**. This is not a
+contradiction: the two marks are **orthogonal tests**. The gate is **field significance** of the
+SST→rainfall footprint (`field_pvalue ≤ 0.05`, significant area fraction via Monte Carlo) — it is **not**
+the index ACC (hence dwd_s21 L3, ACC 0.499, *fails* while dwd_s22 L3, ACC 0.486, *passes*:
+the field p-value decides, not the ACC magnitude). The corner is the bootstrap of the **congruence of the
+bridge** (large scale + moisture). A cell can have a reproducible and robust bridge while the
+field significance of the full footprint falls **marginally** short. The two cases are
+**failures by thousandths**: dwd_s21 **L1 field-p = 0.052** (+0.49 [+0.14,…]) and **L3 = 0.056** (+0.50
+[+0.06,…]); the **same system passes comfortably at L2** (field-p = 0.008). Reading: **it strengthens MED** —
+even in cells just below the gate the mechanism is robustly present; the limit is the
+field significance, not the mechanism. (The gate defines the **population of the "reproduces
+the mechanism" counts** and anchors the ATL contrast "skill *with* footprint but *without* mechanism", but it **does not
+condition the calculation of the mechanism bootstrap**, which is computed for all cells — hence the
+corner is visible on the hatched cell.)
 
 ---
 
-## D-25 — Cierre del lazo predictor–mecanismo–respuesta: la fidelidad gobierna la skill de lluvia  🟥
+## D-25 — Closure of the predictor–mechanism–response loop: fidelity governs rainfall skill  🟥
 
-**Contexto.** El paper medía skill del **predictor** (ACC del índice SST, D-10), fidelidad del
-**mecanismo** (D-12/D-17) y de la **respuesta espacial** (footprint), pero **nunca la skill temporal de
-la PRECIPITACIÓN del Sahel** como tal. El título promete "prediction skill of seasonal rainfall" y el
-vínculo fidelidad→skill de lluvia estaba **argumentado, no medido**. D-25 cierra el lazo con un cálculo
-que conecta la fidelidad ya existente (D-17) con la predicción intrínseca de lluvia — la **consecuencia**
-del fallo de fidelidad (D-23 da la **causa**: sesgo de viento medio).
+**Context.** The paper measured skill of the **predictor** (SST index ACC, D-10), fidelity of the
+**mechanism** (D-12/D-17) and of the **spatial response** (footprint), but **never the temporal skill of
+Sahel PRECIPITATION** as such. The title promises "prediction skill of seasonal rainfall" and the
+fidelity→rainfall skill link was **argued, not measured**. D-25 closes the loop with a calculation
+connecting the existing fidelity (D-17) with intrinsic rainfall prediction — the **consequence**
+of the fidelity failure (D-23 gives the **cause**: mean wind bias).
 
-**Definición (PRIMARIA = a2, proyección estricta Opción-A).** Por celda `(sistema, cuenca, lead)`:
-se proyecta la precip estandarizada del sistema sobre el **footprint OBSERVADO** (`Rg_obs` = precip-obs
-regresada sobre `U_obs`), restringido a la caja Sahel `[-15,15,10,18]` y ponderado `cos(lat)`, → serie
-de respuesta `S`; `acc_a2 = corr_t(S, V_obs)` sobre los 24 años, con `V_obs` = coef. de expansión de
-precip del modo-1 (GPCC). Condiciona la skill al **patrón observado**, no al modo propio de cada
-sistema (pre-empta la objeción "cada sistema predice SU propia variabilidad"). La referencia es
-irrelevante: `corr(acc_a2[vs V_obs], acc_a2[vs O_obs]) = 1.000` (MAE 0.000), con `O_obs` = precip obs
-proyectada sobre su propio footprint. Misma maquinaria que el MCA/fidelidad (`_cell_fields`,
-`_uv_mode1`, *common mask* obs∩sistema, `in_sahel`). **ROBUSTEZ "(a) own-mode"** = `corr_t(V_sys,
-V_obs)` desde la MCA propia de cada sistema → misma dirección. **Ni el ACC-SST ni la fidelidad se
-redefinen.**
+**Definition (PRIMARY = a2, strict Option-A projection).** Per cell `(sistema, cuenca, lead)`:
+the system's standardised precip is projected on the **OBSERVED footprint** (`Rg_obs` = obs-precip
+regressed on `U_obs`), restricted to the Sahel box `[-15,15,10,18]` and `cos(lat)` weighted, → response
+series `S`; `acc_a2 = corr_t(S, V_obs)` over the 24 years, with `V_obs` = mode-1 precip expansion
+coef. (GPCC). It conditions skill on the **observed pattern**, not on each system's own
+mode (pre-empts the objection "each system predicts ITS own variability"). The reference is
+irrelevant: `corr(acc_a2[vs V_obs], acc_a2[vs O_obs]) = 1.000` (MAE 0.000), with `O_obs` = obs precip
+projected on its own footprint. Same machinery as the MCA/fidelity (`_cell_fields`,
+`_uv_mode1`, *common mask* obs∩system, `in_sahel`). **ROBUSTNESS "(a) own-mode"** = `corr_t(V_sys,
+V_obs)` from each system's own MCA → same direction. **Neither SST-ACC nor fidelity are
+redefined.**
 
-**Puente (análogo a D-23).** Correlación **parcial fidelidad ↔ `acc_a2` controlando por ACC-SST**
-(fidelidad = media large+local, `acc_index` = control), por cuenca y pooled; **pooled-within**
-(demeaned por cuenca) descarta Simpson. **Incertidumbre — eje justificado:** el estimando es una
-correlación **entre celdas** y los 3 leads de un sistema no son independientes → IC95 por
-**cluster-bootstrap sobre SISTEMAS** (remuestreo los 15/14 sistemas, celdas juntas; n=1000, seed 0). El
-bootstrap de años (M4, D-12) da el IC de **una** celda — eje equivocado para una correlación cross-cell.
+**Bridge (analogous to D-23).** **Partial correlation fidelity ↔ `acc_a2` controlling for SST-ACC**
+(fidelity = large+local mean, `acc_index` = control), per basin and pooled; **pooled-within**
+(demeaned by basin) rules out Simpson. **Uncertainty — justified axis:** the estimand is a
+correlation **between cells** and the 3 leads of a system are not independent → IC95 by
+**cluster-bootstrap over SYSTEMS** (resampling the 15/14 systems, cells together; n=1000, seed 0). The
+year bootstrap (M4, D-12) gives the CI of **one** cell — wrong axis for a cross-cell correlation.
 
-**Hallazgos (señal completa = primario, D-16). r parcial fidelidad↔acc_a2 | ACC-SST:**
+**Findings (full signal = primary, D-16). Partial r fidelity↔acc_a2 | SST-ACC:**
 
-| cuenca | n | r parcial | IC95 | p |
+| basin | n | partial r | IC95 | p |
 |---|---|---|---|---|
 | **PAC** | 45 | **+0.78** | [+0.47, +0.92] | <1e-4 |
 | **ATL** | 45 | **+0.35** | [+0.07, +0.59] | 0.019 |
@@ -1113,69 +1113,69 @@ bootstrap de años (M4, D-12) da el IC de **una** celda — eje equivocado para 
 | **POOLED** | 135 | **+0.44** | [+0.27, +0.57] | <1e-4 |
 | pooled-within | 135 | +0.37 | [+0.14, +0.54] | <1e-4 |
 
-- **Resultado fuerte — el predictor solo no basta.** Contribuciones únicas (added-variable): bajo a2
-  la cuota única del predictor **colapsa** — pooled **`sst|fid` = +0.00 [−0.14, +0.18]** (IC cruza 0) —
-  mientras **`fid|sst` = +0.44 [+0.27, +0.57]** es robustamente positiva en las tres cuencas. *Un
-  predictor SST con skill no compra prácticamente nada de skill de lluvia si el mecanismo no se
-  reproduce.* (Bajo own-mode el predictor SÍ leakea — pooled `sst|fid` +0.49 [+0.35, +0.61] — justo el
-  leakage que a2 elimina al proyectar sobre el patrón observado; sin inversión de signo.)
-- **Denominadores (cuadran con D-11/D-20):** `acc_a2` existe para **48/cuenca** (los 16 sistemas; solo
-  precip → CFSv2 y NorCPM1 dentro); la correlación fidelidad↔skill sobre **45/cuenca** (CFSv2/`ncep_s2`
-  fuera — sin q → sin fidelidad; NorCPM1 dentro); **42/cuenca** quitando NorCPM1 (= sample de D-23). El
-  own-mode ATL de CFSv2 es **negativo** (−0.27/−0.35/−0.07).
-- **Detrend (dato, NO interpretado — la interpretación va a Discussion):** en señal completa (primario)
-  el lazo es fuerte en las tres cuencas (IC95 ∌ 0). Bajo **detrend** lo **sostiene PAC** (+0.72 [+0.42,
-  +0.88]); **MED colapsa** (+0.09, p=0.57, IC cruza 0) y **ATL es marginal** (+0.29, p=0.075); el
-  pooled cluster-CI cruza 0 — parte de la señal de las cuencas húmedas es de baja frecuencia.
-- **Ancla narrativa:** apoyar en **PAC (fiel→skill, +0.78)** y en el **colapso de `sst|fid`**, NO en el
-  ranking de medias ATL-vs-MED (la fidelidad media ATL +0.41 es el mismo conjunto **0/45 robusto** de
-  D-17 → ruido). Contraste limpio: el mecanismo fiel de PAC convierte el predictor en lluvia; el roto
-  de ATL no, ni con un predictor SST decente.
+- **Strong result — the predictor alone is not enough.** Unique contributions (added-variable): under a2
+  the unique share of the predictor **collapses** — pooled **`sst|fid` = +0.00 [−0.14, +0.18]** (CI crosses 0) —
+  while **`fid|sst` = +0.44 [+0.27, +0.57]** is robustly positive in the three basins. *A
+  skilful SST predictor buys practically no rainfall skill if the mechanism is not
+  reproduced.* (Under own-mode the predictor DOES leak — pooled `sst|fid` +0.49 [+0.35, +0.61] — precisely the
+  leakage that a2 removes by projecting on the observed pattern; no sign inversion.)
+- **Denominators (they square with D-11/D-20):** `acc_a2` exists for **48/basin** (the 16 systems; precip
+  only → CFSv2 and NorCPM1 in); the fidelity↔skill correlation over **45/basin** (CFSv2/`ncep_s2`
+  out — no q → no fidelity; NorCPM1 in); **42/basin** removing NorCPM1 (= D-23 sample). The
+  CFSv2 own-mode ATL is **negative** (−0.27/−0.35/−0.07).
+- **Detrend (datum, NOT interpreted — interpretation goes to the Discussion):** in full signal (primary)
+  the loop is strong in the three basins (IC95 ∌ 0). Under **detrend** it is **sustained by PAC** (+0.72 [+0.42,
+  +0.88]); **MED collapses** (+0.09, p=0.57, CI crosses 0) and **ATL is marginal** (+0.29, p=0.075); the
+  pooled cluster-CI crosses 0 — part of the signal of the moist basins is low-frequency.
+- **Narrative anchor:** rest on **PAC (faithful→skill, +0.78)** and on the **collapse of `sst|fid`**, NOT on the
+  ATL-vs-MED ranking of means (the ATL mean fidelity +0.41 is the same **0/45 robust** set of
+  D-17 → noise). Clean contrast: PAC's faithful mechanism converts the predictor into rainfall; ATL's
+  broken one does not, even with a decent SST predictor.
 
-**Implementación.** `scripts/29_rain_skill_a2.py` (determinista, seed 0) → `data/interim/metrics/
-{acc_a2,acc_a2_detrend,a2_skill_link}.csv`. Reusa la maquinaria de `mca_teleconnection`; no reinventa
-prep. **Resultado de CIERRE → Results 3.7.** **Figura propia F9** (Ruta C, decidida 2026-06-29;
-`scripts/30_fig9_rain_skill.py`, sin número embebido, 600 DPI): 2 paneles — (a) scatter
-fidelidad→skill de lluvia ACC(Z) con r parciales+IC95; (b) barras `fid|sst` vs `sst|fid` con IC95
-(colapso del predictor). Es el espejo-consecuencia de F7 (mean-state = causa). Cascada C aplicada a
-las figuras: `fig5→F4, fig6→F5, fig7→F6, fig8→F7, fig4→F8`, nueva F9; cuerpo = **9 figs + Tabla 1 =
-10** display items. Notación del eje = **Z** (coef. de expansión de respuesta; V en la literatura, Z
-aquí para no chocar con el viento V).
+**Implementation.** `scripts/29_rain_skill_a2.py` (deterministic, seed 0) → `data/interim/metrics/
+{acc_a2,acc_a2_detrend,a2_skill_link}.csv`. Reuses the `mca_teleconnection` machinery; does not reinvent
+prep. **CLOSURE result → Results 3.7.** **Own figure F9** (Route C, decided 2026-06-29;
+`scripts/30_fig9_rain_skill.py`, no embedded number, 600 DPI): 2 panels — (a) scatter
+fidelity→rainfall skill ACC(Z) with partial r+IC95; (b) bars `fid|sst` vs `sst|fid` with IC95
+(predictor collapse). It is the consequence-mirror of F7 (mean-state = cause). Cascade C applied to
+the figures: `fig5→F4, fig6→F5, fig7→F6, fig8→F7, fig4→F8`, new F9; body = **9 figs + Table 1 =
+10** display items. Axis notation = **Z** (response expansion coef.; V in the literature, Z
+here so as not to clash with wind V).
 
 ---
 
-## Resumen para aprobar
+## Summary for approval
 
-| ID  | Tema | Impacto | Recomendación | Estado |
+| ID  | Topic | Impact | Recommendation | Status |
 |-----|------|---------|---------------|--------|
-| D-1 | SCF mal definida | 🟥 | Corregir a σ²/Σσ² (= def. del paper) | ✅ implementada (`mca.py`) |
-| D-2 | Sig. regresión = t-test pareado | 🟥 | Sustituir por permutación / test de r | ✅ implementada (`regression.py`) |
-| D-3 | Sig. diferencias = ttest2 sobre productos | 🟥 | Deprecar → Monte Carlo de diferencias | ✅ implementada (`regression_diff`) |
-| D-4 | Monte Carlo: 300 perms, sin semilla | 🟧 | ≥1000 perms, semilla fija, vectorizado | ✅ implementada (`montecarlo_significance`) |
-| D-5 | Signo del modo a mano | 🟧 | Convención determinista | ✅ implementada (`mca.py`, `sign_reference`) |
-| D-6 | Dos criterios de sig. coexisten | 🟧 | Unificar (+ opción FDR de campo) | ✅ implementada (`stats.benjamini_hochberg`, flag `fdr`) |
-| D-7 | Butterworth | 🟩 | Port fiel, parametrizado | ✅ implementada (`filtering.py`) |
-| D-8 | NaN con bucle | 🟩 | Vectorizar | ✅ implementada (`masking.py`) |
-| D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrar con metadatos CF | ⏳ aprobada (se materializa en preprocesado) |
-| D-10 | Selección de modelos por skill SST (Cochran) | 🟥 | Sig. de campo Monte Carlo (A) + DOF efectivos (C) + FDR (B) como **puerta ACC**; **MSSS/Murphy** como 2ª métrica (opción C, con interruptor a puerta dura B); sensibilidad (D) | ✅ **EJECUTADA** (2026-06-17) sobre datos reales (`analysis/screening.py` + `scripts/04_screen_sst.py`): cubo 18×3×3. **PRIMARIO = señal completa: 156/162** pasan (D-16 rev. 2026-06-17); detrend ON = suplemento de atribución (143/162). ⏳ ubic. sensibilidad |
-| D-11 | Inclusión de sistemas estacionales (¿por qué estos?) | 🟩 | Pool por **elegibilidad** ciega a resultados; **2 versiones/centro** (primaria+sensibilidad, conteo por centro; ECCC=2 componentes/versión); NCEP entra sin humedad, BOM nuevo entra; periodo = reforecast común **1993–2016** (no forecast); no esconder fallos; flujo PRISMA + snapshot fechado | ✅ **CERRADO** (snapshot 2026-06-04/05): pool + periodo + NCEP (1993–2016+caveat) + ECCC (CanSIPSv2 sensibilidad, elegible) |
-| D-12 | Comparación objetiva de teleconexiones + convención de proyección | 🟥 | **Opción A unificada** (`U_sist` propio en todo el bloque; se corrige el `U_obs` impuesto sobre modelos); 4 métricas: congruencia/pattern-corr de patrón (faro = precip), rUV+SCF, scatter fidelidad↔ACC (central), bootstrap años+miembros con centro/lead no-independientes. **REFINADA 2026-06-17:** M1 de **dos facetas** (`m1_response`=congruencia@Sahel primaria; `m1_structure`=pattern-corr@ÁfrOcc); regresión sobre dominio mayor (config `regression_domains`); huella system-specific. **M4 (2026-06-17):** bootstrap de años uniforme; `m1_structure`@ÁfrOcc = fidelidad primaria robusta (`m1_response`@Sahel complementaria, IC anchos a n=24); flag no-evaluable por SCF_obs<0.70 (ATL); miembros = limitación documentada. **PASO B (2026-06-18):** faceta **mecanística** de M1 (circulación regresada sobre U, obs=ERA5, congruencia+pcorr en sectores pre-registrados, χ/flujo de humedad vía `windspharm`). **Variable PRIMARIA única por cuenca** (principista 2026-06-18): PAC χ₂₀₀ (Walker), ATL/MED uvq₈₅₀ (transporte humedad); gradiente PAC +0.97 ≫ ATL +0.22 > MED −0.06 (skill≠fidelidad, MED el contraejemplo) | ✅ **APROBADA** (2026-06-15) · **M1–M4 + M1-mecanismo IMPLEMENTADAS** (2026-06-17/18, `metrics.py`+`mca_teleconnection.py`+`mechanism.py`+`scripts/06_,07_,08_`) |
-| D-13 | Diseño análisis teleconexión: per-cuenca + cubo de leads + figura | 🟥 | Cribado **per-cuenca** (no AND); **conjunto amplio** para el scatter; **cubo sistemas × cuencas × leads (1–3, JAS completo)** — C3S solo da leadtime 1–6 → lead-4/Marzo no alcanza Sep (verificado 2026-06-16); gate per `(cuenca,lead)`, lead no-independiente; NorCPM1 alineado a lag 0–5; figura "mapa de predecibilidad" **abierta** | ✅ **APROBADA** (2026-06-15; leads revisados 2026-06-16) · ⏳ implementar |
-| D-14 | Plan de figuras (manuscrito + suplementario) | 🟧 | Manuscrito **destilado** (7 figs: regiones, obs benchmark, mecanismo obs por cuenca a–c, cribado, footprint precip, **trayectorias faro F6**, **heatmap bivariado F7**) + suplementario = **cubo completo** + robustez. Mecanismo de sistemas = escalar en manuscrito, mapas en supp. Ver `docs/figure_plan.md` | ✅ **APROBADA** (2026-06-15) · F6/F7 abiertas |
-| D-15 | Datasets observacionales de referencia | 🟧 | Primarios: SST = **OISST v2.1** (mejor para el Med), precip = **GPCC** (gauge puro, árbitro independiente). Twins de robustez **opcionales y al mismo nivel**: ERSSTv5/HadISST (SST) y CHIRPS (precip). No convergencia con MATLAB | ✅ **APROBADA** (2026-06-15) · ✅ primarios descargados |
-| D-16 | Preprocesado (D-9) y convenciones de análisis | 🟥 | Adaptadores→pipeline uniforme→`processed` **neutro** (anomalías físicas con deriva corregida `(start,lead)`+spread, 1°). **REVISADO 2026-06-17 (predecibilidad operativa):** high-pass Butterworth **DESCARTADO** (`filtfilt` acausal → irrealizable operativamente; borra predecibilidad por tendencia; agresivo en 24 yr). **PRIMARIO = señal completa (sin filtrar, sin detrend)** en ACC y MCA; **detrend lineal ON = suplemento de atribución**; salvaguarda de contaminación por tendencia en el MCA. Precip estandarizada (z-score/punto); EC unit-variance; regresión sobre campo-como-entra. Baseline 1993–2016. Regrid conservativo precip/bilineal resto | ✅ **APROBADA** (2026-06-16) · **REVISADA** (2026-06-17) · ⏳ implementar |
-| D-19 | Criterio del gate de SST: ¿solo ACC, o también amplitud (σ-ratio/MSSS)? | 🟧 | **Gate = ACC (fase del forzamiento)**, se mantiene. Razones: (i) la ACC mide la **predictibilidad del forzamiento** (lo no-corregible); la **amplitud (σ-ratio) es calibrable** (MOS/escalado); (ii) la **fidelidad de la teleconexión se mide con coeficientes de expansión U,V normalizados → insensible a amplitud por construcción**, luego meter σ-ratio en el gate sería incoherente con la métrica aguas abajo; (iii) endurecer el gate por amplitud **expulsaría a MED y borraría el contraste central** (MED pasa ACC pero falla el mecanismo → "skill sin mecanismo", explicado por el sesgo de estado medio, F8): sería **circular**. El **σ-ratio bajo de MED es diagnóstico, no criterio** → se reporta en texto; la *predictive skill* de lluvia (amplitud real) penaliza y es **resultado a reportar**, no filtro. Sensibilidad: re-correr con gate alternativo (σ-ratio∈[0.5,1.5] o MSSS>umbral) y mostrar que la fidelidad **no cambia** → **suplementario** | ✅ **DECIDIDA** (2026-06-24) · ✅ **test de sensibilidad HECHO** (`scripts/27_`, Table S1): veredicto por cuenca **invariante al gate** (PAC ~100%/ATL 0%/MED ~21–30% robusto en ACC, ACC+σ, ACC+MSSS). Reforzada por D-24 (amplitud ortogonal al skill) |
-| D-20 | Combinación de los componentes ECCC/CanSIPS | 🟧 | CanSIPS = mezcla de 2 modelos que el CDS expone sueltos (s4+s5=v3, s2+s3=v2); el producto operativo es la combinación. **Lineales** = media de componentes; **flujo de humedad** (no lineal) = campo pleno **combinado** recomputado desde crudo; **idx por miembro** = concatenación. Componentes sueltos → `analysis_exclude` (suplementario). Cubo principal = **16 sistemas** (`scripts/03c_eccc_combine.py`) | ✅ **IMPLEMENTADO** (2026-06-22) |
-| D-21 | Descomposición del moisture budget de la fidelidad local (3 términos) | 🟧 | `−∇·(qV)′ = −∇·(V̄·δq)` [termo] `− ∇·(q̄·δV)` [dinámico] `− ∇·(δV·δq)` [transitorio] (Held&Soden06/Seager10). Necesita el estado medio `V̄,q̄` (no persistido) → `scripts/03d_mean_state.py`; figura `22_moisture_budget.py` (4 paneles, congruencia obs↔sistema por término). Atribución de qué término sostiene/rompe la convergencia local → **suplementario** | ✅ **IMPLEMENTADO** (2026-06-22) |
-| D-22 | Lenguaje visual común de las figuras de síntesis (F4/F6/F7/F8) | 🟩 | Gramática única: **marcador=cuenca** (o/s/^); **tamaño=lead** (+ grande = − lag, `LSZ`); **relleno+reborde gris=robusto / hueco=no** (IC95 ∌ 0 / pasa gate); **barras 95% CI** finas (color cuenca); **mecanismo=`Spectral_r`** (sin blanco), números en negro; gate por borde/rayado | ✅ **CONSOLIDADO** (2026-06-18 → 06-24) |
-| D-23 | F8 (apoyo): el sesgo de estado medio degrada la teleconexión más allá del skill SST | 🟥 | Added-variable plot por cuenca: sesgo de estado medio (`q̄`, `|V̄|`, **`mfc_clim=−∇·(q̄V̄)`**) residualizado vs ACC frente a la fidelidad residualizada vs ACC. **mfc** = variable estrella (q̄/wind → supp). **r parcial \| ACC (mfc·mecanismo): PAC −0.60, ATL −0.69, MED −0.70**, pooled −0.47 (n=42/cuenca, leads 1–3). Explica el "skill ≠ fidelidad" (MED) y ancla D-19. **Descomposición del sesgo** (Held&Soden06, análogo estado medio de D-21; matriz cuenca×término, `scripts/26_`): el término **DINÁMICO (δV̄) domina** (ATL −0.72 vs termo +0.05; MED −0.66 vs −0.26), cierre exacto, transitorio ~16%; no contradice el toggle de D-17 (anomalía vs estado medio). F8 principal = `mfc·mecanismo` (1 fila); descomposición+variantes = supp (`scripts/24_,25_,26_`) | ✅ **IMPLEMENTADO** (2026-06-24) |
-| D-24 | Amplitud, calibración y paradoja señal-ruido (RPC): la amplitud no es criterio de gate | 🟥 | Gate sensitivity (`scripts/27_`): veredicto por cuenca **invariante** a ACC/ACC+σ/ACC+MSSS. RPC (Eade14/Scaife&Smith18, `scripts/28_`, índices por miembro): **ATL overconfident robusto** (RPC 0.60 [0.23,0.86], σ-ratio OK → fallo de fidelidad, no de amplitud); **MED RPC≈1, σ-ratio 0.53 pero MSSS en el techo** (penaliz. (R−a)²=0.011 → amplitud cosmética/calibrable); **PAC calibrada**. Cierra D-19 (amplitud ortogonal al skill, gate ACC-solo justificado, NO circular). **MOS descartado** (MED sin margen, ATL no recuperable). **Cuerpo: nueva F5** (tras Taylor; F5–F8→F6–F9); gate-sensitivity → Table S1 (tabla, renum. 06-30) | ✅ **IMPLEMENTADO** (2026-06-24) |
-| D-25 | Cierre predictor–mecanismo–respuesta: la fidelidad gobierna la skill de lluvia | 🟥 | Se medía skill del predictor (ACC SST), fidelidad del mecanismo y de la respuesta espacial, pero **nunca la skill temporal de la lluvia** del Sahel. **Definición primaria a2** (proyección estricta Opción-A): precip del sistema proyectada sobre el **footprint OBSERVADO** (Sahel `[-15,15,10,18]`, cos-lat), `acc_a2=corr_t(S,V_obs)`; referencia irrelevante (`corr(vs V_obs, vs O_obs)=1.000`). Robustez (a) own-mode `corr_t(V_sys,V_obs)`, misma dirección. **Puente** = r parcial fidelidad↔acc_a2 \| ACC-SST (análogo a D-23); IC95 por **cluster-bootstrap sobre sistemas** (n=1000, seed 0). **r parcial (señal completa): PAC +0.78 [0.47,0.92], ATL +0.35 [0.07,0.59], MED +0.42 [0.11,0.60], pooled +0.44 [0.27,0.57]** (IC95 ∌ 0 las tres). **Resultado fuerte:** la cuota única del predictor colapsa (`sst\|fid` pooled +0.00 [−0.14,0.18]) vs `fid\|sst` +0.44 [0.27,0.57] → *predictor con skill no compra lluvia sin mecanismo fiel*. Denominadores 48/45/42 (CFSv2 fuera sin q; NorCPM1 dentro). Detrend: lo sostiene PAC; MED colapsa, ATL marginal, pooled CI cruza 0 (dato, no interpretado). **Results 3.7**; **figura propia F9** (Ruta C, 2026-06-29; cascada `fig5→F4…fig4→F8`, nueva F9; cuerpo 9 figs + Tabla 1 = 10) | ✅ **IMPLEMENTADO** (2026-06-29; análisis `scripts/29_rain_skill_a2.py`, figura `scripts/30_fig9_rain_skill.py`) |
-| D-17 | Mecanismo de DOS firmas (gran escala + local) y atribución a la humedad | 🟥 | Dos firmas por cuenca respaldadas por bibliografía, **sin jerarquía**; la variable matcha el TIPO: **PAC dinámico** (χ₂₀₀ gran escala sin q; local −∇·(qv)₈₅₀, unif. 2026-06-22); **ATL/MED húmedos** (uvq₈₅₀ / −∇·(qv)₈₅₀, q en ambas). conv850/mfc850 por diferencias finitas (850 cae bajo tierra → no windspharm). Dominios: ATL gran escala −40W (AEM oriental), MED `[-10,35,12,40]` (Rowell/Gaetani; vieja `[-20,45,5,47]` en recámara=sensibilidad). **Métrica combinada = MEDIA titular** (decidido por bootstrap combinado: el mínimo lo tumba la firma local ruidosa, PAC 5/54 vs media 51/54 robustas); mín/large/local al suplementario, borde=robusta. **Toggle uvq850↔uv850** (corregido post-D-18, 2026-06-26): meter q **NO rompe** (ATL Δq −0.01, MED +0.16); el fallo es **DINÁMICO** (sesgo de viento medio δV̄, D-23), no termodinámico. Scatter de coherencia (gran escala vs local) | ✅ **APROBADA** (2026-06-19) · **IMPLEMENTADA** (`config`, `mechanism.py`, `scripts/08_–14_`) |
-| D-18 | Bug del flujo de humedad no lineal | 🟥 | El flujo `(uq)'` se calculaba como producto de anomalías `u'·q'` (solo el eddy de 2º orden) → **subestimaba** la teleconexión de humedad ATL/MED. **Corregido:** `q·u`/`q·v` sobre el **campo pleno** y luego anomalía+deriva+regrid (`scripts/03b_moisture_flux.py`). Conclusión cualitativa intacta; números honestos de uvq₈₅₀/mfc₈₅₀ salen de aquí | ✅ **CORREGIDO** (2026-06-22) · alimenta D-17/D-21/D-23 |
+| D-1 | Ill-defined SCF | 🟥 | Correct to σ²/Σσ² (= paper's def.) | ✅ implemented (`mca.py`) |
+| D-2 | Regression sig. = paired t-test | 🟥 | Replace with permutation / test of r | ✅ implemented (`regression.py`) |
+| D-3 | Differences sig. = ttest2 on products | 🟥 | Deprecate → difference Monte Carlo | ✅ implemented (`regression_diff`) |
+| D-4 | Monte Carlo: 300 perms, no seed | 🟧 | ≥1000 perms, fixed seed, vectorised | ✅ implemented (`montecarlo_significance`) |
+| D-5 | Hand-set mode sign | 🟧 | Deterministic convention | ✅ implemented (`mca.py`, `sign_reference`) |
+| D-6 | Two sig. criteria coexist | 🟧 | Unify (+ field FDR option) | ✅ implemented (`stats.benjamini_hochberg`, flag `fdr`) |
+| D-7 | Butterworth | 🟩 | Faithful port, parametrised | ✅ implemented (`filtering.py`) |
+| D-8 | NaN with loop | 🟩 | Vectorise | ✅ implemented (`masking.py`) |
+| D-9 | I/O `.mat` → xarray/NetCDF | 🟧 | Migrate with CF metadata | ⏳ approved (materialises in preprocessing) |
+| D-10 | Model selection by SST skill (Cochran) | 🟥 | Monte Carlo field sig. (A) + effective DOF (C) + FDR (B) as **ACC gate**; **MSSS/Murphy** as 2nd metric (option C, with switch to hard gate B); sensitivity (D) | ✅ **EXECUTED** (2026-06-17) on real data (`analysis/screening.py` + `scripts/04_screen_sst.py`): cube 18×3×3. **PRIMARY = full signal: 156/162** pass (D-16 rev. 2026-06-17); detrend ON = attribution supplement (143/162). ⏳ sensitivity location |
+| D-11 | Inclusion of seasonal systems (why these?) | 🟩 | Pool by results-blind **eligibility**; **2 versions/centre** (primary+sensitivity, count per centre; ECCC=2 components/version); NCEP enters without moisture, new BOM enters; period = common reforecast **1993–2016** (not forecast); do not hide failures; PRISMA flow + dated snapshot | ✅ **CLOSED** (snapshot 2026-06-04/05): pool + period + NCEP (1993–2016+caveat) + ECCC (CanSIPSv2 sensitivity, eligible) |
+| D-12 | Objective comparison of teleconnections + projection convention | 🟥 | **Unified option A** (own `U_sist` in the whole block; the `U_obs` imposed on models is corrected); 4 metrics: pattern congruence/pattern-corr (beacon = precip), rUV+SCF, fidelity↔ACC scatter (central), years+members bootstrap with non-independent centre/lead. **REFINED 2026-06-17:** **two-facet** M1 (`m1_response`=primary congruence@Sahel; `m1_structure`=pattern-corr@WAfr); regression over larger domain (config `regression_domains`); system-specific footprint. **M4 (2026-06-17):** uniform year bootstrap; `m1_structure`@WAfr = robust primary fidelity (`m1_response`@Sahel complementary, wide CIs at n=24); non-evaluable flag by SCF_obs<0.70 (ATL); members = documented limitation. **STEP B (2026-06-18):** **mechanistic** facet of M1 (circulation regressed on U, obs=ERA5, congruence+pcorr in pre-registered sectors, χ/moisture flux via `windspharm`). **Single PRIMARY variable per basin** (principled 2026-06-18): PAC χ₂₀₀ (Walker), ATL/MED uvq₈₅₀ (moisture transport); gradient PAC +0.97 ≫ ATL +0.22 > MED −0.06 (skill≠fidelity, MED the counterexample) | ✅ **APPROVED** (2026-06-15) · **M1–M4 + M1-mechanism IMPLEMENTED** (2026-06-17/18, `metrics.py`+`mca_teleconnection.py`+`mechanism.py`+`scripts/06_,07_,08_`) |
+| D-13 | Teleconnection analysis design: per-basin + lead cube + figure | 🟥 | **Per-basin** screening (not AND); **broad set** for the scatter; **cube systems × basins × leads (1–3, full JAS)** — C3S only gives leadtime 1–6 → lead-4/March does not reach Sep (verified 2026-06-16); gate per `(cuenca,lead)`, non-independent lead; NorCPM1 aligned to lag 0–5; "predictability map" figure **open** | ✅ **APPROVED** (2026-06-15; leads revised 2026-06-16) · ⏳ implement |
+| D-14 | Figure plan (manuscript + supplementary) | 🟧 | **Distilled** manuscript (7 figs: regions, obs benchmark, obs mechanism per basin a–c, screening, precip footprint, **beacon trajectories F6**, **bivariate heatmap F7**) + supplementary = **full cube** + robustness. Systems' mechanism = scalar in manuscript, maps in supp. See `docs/figure_plan.md` | ✅ **APPROVED** (2026-06-15) · F6/F7 open |
+| D-15 | Reference observational datasets | 🟧 | Primaries: SST = **OISST v2.1** (better for the Med), precip = **GPCC** (pure gauge, independent arbiter). Robustness twins **optional and at the same level**: ERSSTv5/HadISST (SST) and CHIRPS (precip). No convergence with MATLAB | ✅ **APPROVED** (2026-06-15) · ✅ primaries downloaded |
+| D-16 | Preprocessing (D-9) and analysis conventions | 🟥 | Adapters→uniform pipeline→**neutral** `processed` (physical anomalies with drift corrected `(start,lead)`+spread, 1°). **REVISED 2026-06-17 (operational predictability):** Butterworth high-pass **DISCARDED** (acausal `filtfilt` → operationally unrealisable; erases predictability from trend; aggressive at 24 yr). **PRIMARY = full signal (unfiltered, no detrend)** in ACC and MCA; **linear detrend ON = attribution supplement**; trend-contamination safeguard in the MCA. Standardised precip (z-score/point); unit-variance EC; regression on field-as-it-enters. Baseline 1993–2016. Regrid conservative precip/bilinear rest | ✅ **APPROVED** (2026-06-16) · **REVISED** (2026-06-17) · ⏳ implement |
+| D-19 | SST gate criterion: ACC only, or also amplitude (σ-ratio/MSSS)? | 🟧 | **Gate = ACC (phase of the forcing)**, kept. Reasons: (i) ACC measures the **predictability of the forcing** (the non-correctable part); **amplitude (σ-ratio) is calibratable** (MOS/scaling); (ii) **teleconnection fidelity is measured with normalised expansion coefficients U,V → insensitive to amplitude by construction**, so putting σ-ratio in the gate would be inconsistent with the downstream metric; (iii) tightening the gate on amplitude **would expel MED and erase the central contrast** (MED passes ACC but fails the mechanism → "skill without mechanism", explained by the mean state bias, F8): it would be **circular**. The **low σ-ratio of MED is a diagnostic, not a criterion** → reported in text; rainfall *predictive skill* (real amplitude) penalises and is a **result to report**, not a filter. Sensitivity: re-run with alternative gate (σ-ratio∈[0.5,1.5] or MSSS>threshold) and show that fidelity **does not change** → **supplementary** | ✅ **DECIDED** (2026-06-24) · ✅ **sensitivity test DONE** (`scripts/27_`, Table S1): per-basin verdict **invariant to gate** (PAC ~100%/ATL 0%/MED ~21–30% robust in ACC, ACC+σ, ACC+MSSS). Reinforced by D-24 (amplitude orthogonal to skill) |
+| D-20 | Combination of the ECCC/CanSIPS components | 🟧 | CanSIPS = blend of 2 models that the CDS exposes separately (s4+s5=v3, s2+s3=v2); the operational product is the combination. **Linear** = mean of components; **moisture flux** (nonlinear) = **combined** full field recomputed from raw; **per-member idx** = concatenation. Loose components → `analysis_exclude` (supplementary). Main cube = **16 systems** (`scripts/03c_eccc_combine.py`) | ✅ **IMPLEMENTED** (2026-06-22) |
+| D-21 | Moisture budget decomposition of local fidelity (3 terms) | 🟧 | `−∇·(qV)′ = −∇·(V̄·δq)` [thermo] `− ∇·(q̄·δV)` [dynamic] `− ∇·(δV·δq)` [transient] (Held&Soden06/Seager10). Needs the mean state `V̄,q̄` (not persisted) → `scripts/03d_mean_state.py`; figure `22_moisture_budget.py` (4 panels, obs↔system congruence per term). Attribution of which term sustains/breaks local convergence → **supplementary** | ✅ **IMPLEMENTED** (2026-06-22) |
+| D-22 | Common visual language of the synthesis figures (F4/F6/F7/F8) | 🟩 | Single grammar: **marker=basin** (o/s/^); **size=lead** (larger = shorter lag, `LSZ`); **fill+grey edge=robust / hollow=not** (IC95 ∌ 0 / passes gate); thin **95% CI bars** (basin colour); **mechanism=`Spectral_r`** (no white), numbers in black; gate by border/hatching | ✅ **CONSOLIDATED** (2026-06-18 → 06-24) |
+| D-23 | F8 (supporting): mean state bias degrades the teleconnection beyond SST skill | 🟥 | Added-variable plot per basin: mean state bias (`q̄`, `|V̄|`, **`mfc_clim=−∇·(q̄V̄)`**) residualised vs ACC against fidelity residualised vs ACC. **mfc** = star variable (q̄/wind → supp). **Partial r \| ACC (mfc·mechanism): PAC −0.60, ATL −0.69, MED −0.70**, pooled −0.47 (n=42/basin, leads 1–3). Explains the "skill ≠ fidelity" (MED) and anchors D-19. **Bias decomposition** (Held&Soden06, mean state analogue of D-21; basin×term matrix, `scripts/26_`): the **DYNAMIC term (δV̄) dominates** (ATL −0.72 vs thermo +0.05; MED −0.66 vs −0.26), exact closure, transient ~16%; does not contradict the D-17 toggle (anomaly vs mean state). Main F8 = `mfc·mecanismo` (1 row); decomposition+variants = supp (`scripts/24_,25_,26_`) | ✅ **IMPLEMENTED** (2026-06-24) |
+| D-24 | Amplitude, calibration and signal-to-noise paradox (RPC): amplitude is not a gate criterion | 🟥 | Gate sensitivity (`scripts/27_`): per-basin verdict **invariant** to ACC/ACC+σ/ACC+MSSS. RPC (Eade14/Scaife&Smith18, `scripts/28_`, per-member indices): **ATL robustly overconfident** (RPC 0.60 [0.23,0.86], σ-ratio OK → fidelity failure, not amplitude); **MED RPC≈1, σ-ratio 0.53 but MSSS at the ceiling** (penalty (R−a)²=0.011 → cosmetic/calibratable amplitude); **PAC calibrated**. Closes D-19 (amplitude orthogonal to skill, ACC-only gate justified, NOT circular). **MOS discarded** (MED no margin, ATL not recoverable). **Body: new F5** (after Taylor; F5–F8→F6–F9); gate-sensitivity → Table S1 (table, renum. 06-30) | ✅ **IMPLEMENTED** (2026-06-24) |
+| D-25 | Predictor–mechanism–response closure: fidelity governs rainfall skill | 🟥 | Skill of the predictor (SST ACC) and fidelity of the mechanism and spatial response were measured, but **never the temporal skill of Sahel rainfall**. **Primary definition a2** (strict Option-A projection): system precip projected on the **OBSERVED footprint** (Sahel `[-15,15,10,18]`, cos-lat), `acc_a2=corr_t(S,V_obs)`; irrelevant reference (`corr(vs V_obs, vs O_obs)=1.000`). Robustness (a) own-mode `corr_t(V_sys,V_obs)`, same direction. **Bridge** = partial r fidelity↔acc_a2 \| SST-ACC (analogous to D-23); IC95 by **cluster-bootstrap over systems** (n=1000, seed 0). **Partial r (full signal): PAC +0.78 [0.47,0.92], ATL +0.35 [0.07,0.59], MED +0.42 [0.11,0.60], pooled +0.44 [0.27,0.57]** (IC95 ∌ 0 all three). **Strong result:** the predictor's unique share collapses (`sst\|fid` pooled +0.00 [−0.14,0.18]) vs `fid\|sst` +0.44 [0.27,0.57] → *skilful predictor buys no rainfall without faithful mechanism*. Denominators 48/45/42 (CFSv2 out with no q; NorCPM1 in). Detrend: sustained by PAC; MED collapses, ATL marginal, pooled CI crosses 0 (datum, not interpreted). **Results 3.7**; **own figure F9** (Route C, 2026-06-29; cascade `fig5→F4…fig4→F8`, new F9; body 9 figs + Table 1 = 10) | ✅ **IMPLEMENTED** (2026-06-29; analysis `scripts/29_rain_skill_a2.py`, figure `scripts/30_fig9_rain_skill.py`) |
+| D-17 | TWO-signature mechanism (large scale + local) and attribution to moisture | 🟥 | Two literature-backed signatures per basin, **no hierarchy**; the variable matches the TYPE: **dynamic PAC** (χ₂₀₀ large scale no q; local −∇·(qv)₈₅₀, unif. 2026-06-22); **moist ATL/MED** (uvq₈₅₀ / −∇·(qv)₈₅₀, q in both). conv850/mfc850 by finite differences (850 falls below ground → no windspharm). Domains: ATL large scale −40W (eastern AEM), MED `[-10,35,12,40]` (Rowell/Gaetani; old `[-20,45,5,47]` in reserve=sensitivity). **Combined metric = MEAN headline** (decided by combined bootstrap: the minimum is knocked down by the noisy local signature, PAC 5/54 vs mean 51/54 robust); min/large/local to the supplementary, border=robust. **Toggle uvq850↔uv850** (corrected post-D-18, 2026-06-26): adding q does **NOT break** (ATL Δq −0.01, MED +0.16); the failure is **DYNAMIC** (mean wind bias δV̄, D-23), not thermodynamic. Coherence scatter (large scale vs local) | ✅ **APPROVED** (2026-06-19) · **IMPLEMENTED** (`config`, `mechanism.py`, `scripts/08_–14_`) |
+| D-18 | Nonlinear moisture flux bug | 🟥 | The flux `(uq)'` was calculated as product of anomalies `u'·q'` (only the 2nd-order eddy) → **underestimated** the ATL/MED moisture teleconnection. **Corrected:** `q·u`/`q·v` on the **full field** and then anomaly+drift+regrid (`scripts/03b_moisture_flux.py`). Qualitative conclusion intact; honest uvq₈₅₀/mfc₈₅₀ numbers come from here | ✅ **CORRECTED** (2026-06-22) · feeds D-17/D-21/D-23 |
 
-**Cómo proceder.** D-1 … D-10 con criterio **decidido** (2026-06-03). Implementación lista para
-empezar: el core (`src/sahelsst/core/`) con tests contra referencias MATLAB —documentando las
-divergencias deliberadas (D-1, D-2, D-3, D-4, D-6)— y después el módulo de selección de modelos
-según D-10 (significancia de campo Monte Carlo). Único fleco abierto: dónde ubicar el análisis
-de sensibilidad (no bloquea).
+**How to proceed.** D-1 … D-10 with criterion **decided** (2026-06-03). Implementation ready to
+start: the core (`src/sahelsst/core/`) with tests against MATLAB references —documenting the
+deliberate divergences (D-1, D-2, D-3, D-4, D-6)— and then the model selection module
+according to D-10 (Monte Carlo field significance). Only open loose end: where to place the sensitivity
+analysis (not blocking).

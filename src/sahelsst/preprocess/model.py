@@ -1,19 +1,19 @@
-"""Modelo de datos COMÚN del preprocesado (D-16) y constantes de convención.
+"""COMMON data model of the preprocessing (D-16) and convention constants.
 
-Todo adaptador de fuente (`adapters.py`) devuelve campos en este modelo; el pipeline
-uniforme (`pipeline.py`) opera sobre él. Convenciones (D-16):
+Every source adapter (`adapters.py`) returns fields in this model; the uniform pipeline
+(`pipeline.py`) operates on it. Conventions (D-16):
 
-- malla 1° (lon −180..180, lat ascendente), nombres canónicos de variable, unidades físicas;
-- `processed` = NEUTRO: media de ensemble, JAS por lead, anomalías con **deriva corregida**
-  `(start, lead, punto)`, enmascarado. El **detrend** y la **estandarización de precip** son de
-  la CAPA DE ANÁLISIS, NO se hornean aquí.
+- 1° grid (lon −180..180, ascending lat), canonical variable names, physical units;
+- `processed` = NEUTRAL: ensemble mean, JAS by lead, **drift-corrected** anomalies
+  `(start, lead, point)`, masked. **Detrend** and **precip standardization** belong to the
+  ANALYSIS LAYER, they are NOT baked in here.
 """
 from __future__ import annotations
 
 import numpy as np
 import xarray as xr
 
-# --- Nombres canónicos de variable (cortos) usados en todo el pipeline/processed --------
+# --- Canonical (short) variable names used across the pipeline/processed ----------------
 CANON = {
     "sst": {"long": "sea_surface_temperature",      "units": "degC"},
     "tp":  {"long": "total_precipitation",          "units": "mm day-1"},
@@ -24,7 +24,7 @@ CANON = {
     "olr": {"long": "outgoing_longwave_radiation",  "units": "W m-2"},
 }
 
-# --- Mapa nombres LARGOS de descarga (config) → canónicos cortos ------------------------
+# --- Map of LONG download names (config) → short canonical ones --------------------------
 CANON_FROM_DOWNLOAD = {
     "mean_sea_level_pressure": "msl",
     "sea_surface_temperature": "sst",
@@ -34,30 +34,30 @@ CANON_FROM_DOWNLOAD = {
     "specific_humidity": "q",
 }
 
-# --- Campos DERIVADOS (D-16): se calculan en malla GLOBAL con windspharm ----------------
+# --- DERIVED fields (D-16): computed on the GLOBAL grid with windspharm -----------------
 DERIVED = {
     "chi":   "velocity_potential",
     "psi":   "atmosphere_horizontal_streamfunction",
     "uchi":  "divergent_eastward_wind",
     "vchi":  "divergent_northward_wind",
-    "qu":    "eastward_moisture_flux",          # q*u (no lineal: calcular y luego anomalía/detrend)
+    "qu":    "eastward_moisture_flux",          # q*u (non-linear: compute, then anomaly/detrend)
     "qv":    "northward_moisture_flux",
     "qfdiv": "moisture_flux_divergence",
 }
 
-# --- Dimensiones canónicas -------------------------------------------------------------
+# --- Canonical dimensions --------------------------------------------------------------
 DIM_TIME, DIM_LEAD, DIM_LAT, DIM_LON, DIM_MEMBER = "year", "lead", "lat", "lon", "member"
 
-# --- Periodo / climatología común (D-16) -----------------------------------------------
-BASELINE = (1993, 2016)        # años para climatología y estudio
+# --- Common period / climatology (D-16) ------------------------------------------------
+BASELINE = (1993, 2016)        # years for climatology and study
 SEASON_MONTHS = (7, 8, 9)      # JAS
-ANALYSIS_LEADS = (1, 2, 3)     # D-13 (JAS completo con leadtime C3S 1-6)
+ANALYSIS_LEADS = (1, 2, 3)     # D-13 (complete JAS with C3S leadtime 1-6)
 
 
 def target_grid_1deg() -> xr.Dataset:
-    """Malla objetivo 1° (centros de celda): lon −179.5..179.5, lat −89.5..89.5 ascendente.
+    """1° target grid (cell centres): lon −179.5..179.5, ascending lat −89.5..89.5.
 
-    Formato que consume `xesmf.Regridder` (variables `lat`, `lon`).
+    Format consumed by `xesmf.Regridder` (variables `lat`, `lon`).
     """
     lon = np.arange(-179.5, 180.0, 1.0)
     lat = np.arange(-89.5, 90.0, 1.0)
@@ -65,7 +65,7 @@ def target_grid_1deg() -> xr.Dataset:
 
 
 def wrap_lon_180(ds: xr.Dataset, lon: str = DIM_LON) -> xr.Dataset:
-    """Pasa longitudes 0..360 → −180..180 y ordena ascendente. Idempotente."""
+    """Converts longitudes 0..360 → −180..180 and sorts ascending. Idempotent."""
     ds = ds.assign_coords({lon: (((ds[lon] + 180) % 360) - 180)})
     return ds.sortby(lon)
 

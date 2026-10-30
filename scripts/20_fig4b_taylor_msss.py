@@ -1,13 +1,15 @@
 #!/usr/bin/env python
-"""F4 — Taylor SST con MSSS integrado (iso-contornos) por cuenca.
+"""F4 — SST Taylor with integrated MSSS (iso-contours) per basin.
 
-Recomputa el índice de SST (área-media de la caja) por (sistema, cuenca, lead) y obs; de una llamada
-`sst_skill.msss` saca correlación R y σ-ratio a (coords del Taylor) y el MSSS-Murphy. El **MSSS se
-integra como iso-contornos** en el Taylor, porque MSSS_centrado = 2·a·R − a² es función de (R, a)
-(techo MSSS = R² en a = R). Cada punto = sistema×lead (tamaño = lead; relleno = pasa gate, hueco =
-no). ★ = obs (R=1, a=1). Una sola figura reúne correlación, amplitud, RMSE (distancia), MSSS y gate.
+Recomputes the SST index (area mean of the box) per (system, basin, lead) and obs; a single
+`sst_skill.msss` call yields correlation R and σ-ratio a (Taylor coords) and the Murphy MSSS. The
+**MSSS is integrated as iso-contours** in the Taylor, because MSSS_centred = 2·a·R − a² is a
+function of (R, a) (MSSS ceiling = R² at a = R).
+Each point = system×lead (size = lead; filled = passes gate,
+open = not). ★ = obs (R=1, a=1). A single figure gathers correlation, amplitude, RMSE (distance),
+MSSS and gate.
 
-Uso:
+Usage:
     python scripts/20_fig4b_taylor_msss.py
 """
 from __future__ import annotations
@@ -34,9 +36,9 @@ from sahelsst.preprocess import pipeline as P
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
-BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca (concordancia F6/F7/F8)
+BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marker = basin (consistent with F6/F7/F8)
 LEADS = (1, 2, 3)
-SZ = {1: 85, 2: 45, 3: 22}      # tamaño = lead (convención: + grande = - lag)
+SZ = {1: 85, 2: 45, 3: 22}      # size = lead (convention: + large = - lag)
 
 
 def _decomp(cfg, basin, system, lead, o_idx):
@@ -71,7 +73,7 @@ def main() -> int:
                 except Exception as e:
                     print(f"  [skip] {s} {b} L{ld}: {e}")
 
-    # volcado de las coordenadas del Taylor (chequeo cruzado vs acc_index de sst_screening.csv)
+    # dump of the Taylor coordinates (cross-check vs acc_index of sst_screening.csv)
     tp = C.data_dir("interim", cfg) / "screening" / f"taylor_points{suffix}.csv"
     tp.parent.mkdir(parents=True, exist_ok=True)
     with open(tp, "w", newline="") as fh:
@@ -85,8 +87,8 @@ def main() -> int:
     rmax = 1.65
     TH = np.linspace(0, np.pi / 2, 120); RR = np.linspace(0.001, rmax, 120)
     TG, RG = np.meshgrid(TH, RR)
-    MS = 2 * RG * np.cos(TG) - RG ** 2          # MSSS centrado = 2aR - a^2 (sombreado de color)
-    RMSE = np.sqrt(RG ** 2 + 1 - 2 * RG * np.cos(TG))   # RMSE normalizada (arcos centrados en obs)
+    MS = 2 * RG * np.cos(TG) - RG ** 2          # centred MSSS = 2aR - a^2 (colour shading)
+    RMSE = np.sqrt(RG ** 2 + 1 - 2 * RG * np.cos(TG))   # normalised RMSE (arcs centred on obs)
 
     fig = plt.figure(figsize=(15.5, 5.8))
     cs = None
@@ -95,22 +97,22 @@ def main() -> int:
         ax.set_thetamin(0); ax.set_thetamax(90)
         ax.set_theta_zero_location("E"); ax.set_theta_direction(1)
         ax.set_rlim(0, rmax)
-        ax.set_xticks([])                        # fuera las marcas/líneas de grados (0–90°)
-        ax.tick_params(axis="y", labelsize=10, pad=7)   # σ-ratio (radial): + grande y separada
-        ax.yaxis.grid(True, color="0.55", linewidth=0.7, alpha=0.9)   # círculos de σ más oscuros
-        # MSSS como sombreado de color (fondo)
+        ax.set_xticks([])                        # remove the degree ticks/lines (0–90°)
+        ax.tick_params(axis="y", labelsize=10, pad=7)   # σ-ratio (radial): + large and separated
+        ax.yaxis.grid(True, color="0.55", linewidth=0.7, alpha=0.9)   # darker σ circles
+        # MSSS as colour shading (background)
         cs = ax.contourf(TG, RG, MS, levels=np.linspace(-0.4, 1.0, 15), cmap="BrBG", alpha=0.45,
                          zorder=0, extend="min")
-        # contornos = RMSE (arcos centrados en ★ obs)
+        # contours = RMSE (arcs centred on ★ obs)
         cl = ax.contour(TG, RG, RMSE, levels=[0.25, 0.5, 0.75, 1.0, 1.25, 1.5], colors="0.35",
                         linewidths=0.6, zorder=1)
         ax.clabel(cl, fontsize=8.5, fmt="RMSE=%.2f")
-        # rejilla de correlación (radios a R constante): líneas tenues, valores en NEGRO
+        # correlation grid (radii at constant R): faint lines, values in BLACK
         for R in (0.2, 0.4, 0.6, 0.8, 0.9, 0.95):
             th = np.arccos(R)
             ax.plot([th, th], [0, rmax], color="0.55", lw=0.7, zorder=0.5)
             ax.text(th, rmax * 1.06, f"{R}", fontsize=10, color="k", ha="center", va="center")
-        ax.plot(0, 1.0, marker="*", color="k", ms=16, zorder=6, clip_on=False)   # ★ obs (completa)
+        ax.plot(0, 1.0, marker="*", color="k", ms=16, zorder=6, clip_on=False)   # ★ obs (full)
         for (s, ld), d in D[b].items():
             R = float(np.clip(d.correlation, 0, 1)); a = float(d.sigma_ratio)
             passes = gate.get((s, b, ld), False)
@@ -137,7 +139,7 @@ def main() -> int:
             Line2D([], [], marker="*", color="k", ls="", ms=14, label="obs")])
     fig.legend(handles=leg, fontsize=11, loc="lower center", ncol=9, frameon=False,
                columnspacing=1.4, handletextpad=0.4, bbox_to_anchor=(0.5, 0.03))
-    # nota de método (shading=MSSS, arcos=RMSE, ángulo=correlación, radio=σ-ratio) → va al CAPTION
+    # method note (shading=MSSS, arcs=RMSE, angle=correlation, radius=σ-ratio) → goes to the CAPTION
     out = MP.figure_dir(args) / f"fig4_taylor_msss{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")

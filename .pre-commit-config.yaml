@@ -1,4 +1,4 @@
-# Hooks que se ejecutan antes de cada commit. Instalar una vez con:  pre-commit install
+# Hooks that run before each commit. Install once with:  pre-commit install
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.6.9
@@ -13,8 +13,8 @@ repos:
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-added-large-files
-        args: [--maxkb=5000]   # cortafuegos: bloquea commits de datos grandes
+        args: [--maxkb=5000]   # firewall: blocks commits of large data
   - repo: https://github.com/kynan/nbstripout
     rev: 0.7.1
     hooks:
-      - id: nbstripout         # limpia outputs de notebooks antes de commitear
+      - id: nbstripout         # clears notebook outputs before committing

@@ -1,16 +1,16 @@
 #!/usr/bin/env python
-"""Paso B — M1 mecanística: congruencia de circulación obs(ERA5)↔sistema por celda.
+"""Step B — mechanistic M1: obs(ERA5)↔system circulation congruence per cell.
 
-Por celda (sistema, cuenca, lead) regresa los campos derivados del sector pre-registrado
-(config.teleconnection_metrics.mechanism_sectors) sobre U del modo 1 (opción A) y compara con
-obs (ERA5) por congruencia ponderada (signo+amplitud) y corr de patrón (estructura).
+Per cell (system, basin, lead) regresses the derived fields of the pre-registered sector
+(config.teleconnection_metrics.mechanism_sectors) on U of mode 1 (option A) and compares with
+obs (ERA5) by weighted congruence (sign+amplitude) and pattern corr (structure).
 
-Campos: PAC χ200+viento divergente+mslp; ATL flujo humedad 850+mslp; MED vq850+q850+mslp.
-χ200/viento divergente se derivan con `windspharm` sobre el campo global y se recortan al sector.
+Fields: PAC χ200+divergent wind+mslp; ATL moisture flux 850+mslp; MED vq850+q850+mslp.
+χ200/divergent wind are derived with `windspharm` on the global field and cropped to the sector.
 
-Salida: data/interim/metrics/mechanism{,_detrend}.csv (una fila por celda; columnas por campo
-{field}_congr/{field}_pcorr + agregados mech_congruence/mech_pcorr). Obs por cuenca se precomputa
-una vez y se reutiliza. PRIMARIO = señal completa; `--detrend` = suplemento de atribución.
+Output: data/interim/metrics/mechanism{,_detrend}.csv (one row per cell; columns per field
+{field}_congr/{field}_pcorr + aggregates mech_congruence/mech_pcorr). Obs per basin is
+precomputed once and reused. PRIMARY = full signal; `--detrend` = attribution supplement.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
     ap.add_argument("--local", action="store_true",
-                    help="mecanismo de respuesta LOCAL (mechanism_sectors_local) en vez de gran escala")
+                    help="LOCAL response mechanism (mechanism_sectors_local), not large scale")
     ap.add_argument("--systems", nargs="*", default=None)
     args = ap.parse_args()
 
@@ -46,14 +46,14 @@ def main() -> int:
     systems = args.systems or SC.list_systems(cfg)
     leads = tuple(cfg["forecast"]["analysis_leads"])
     sst_obs = SC.load_obs_sst(cfg); pcp_obs = MT.load_obs_precip(cfg)
-    print(f"M1-mecanismo | escala={'local' if args.local else 'gran escala'} | "
-          f"detrend={args.detrend} | {len(systems)}×{len(BASINS)}×{len(leads)} celdas")
+    print(f"M1-mechanism | scale={'local' if args.local else 'large scale'} | "
+          f"detrend={args.detrend} | {len(systems)}×{len(BASINS)}×{len(leads)} cells")
 
-    # patrones de obs por cuenca (no dependen de sistema/lead) — precomputar una vez
+    # obs patterns per basin (independent of system/lead) — precompute once
     obs_pats = {b: ME.source_patterns("obs", b, leads[0], cfg=cfg, sst_da=sst_obs,
                                       precip_da=pcp_obs, detrend=args.detrend, local=args.local)
                 for b in BASINS}
-    print("  obs (ERA5) precomputado por cuenca")
+    print("  obs (ERA5) precomputed per basin")
 
     rows = []
     skipped = []
@@ -68,11 +68,11 @@ def main() -> int:
                                               sst_obs=sst_obs, precip_obs=pcp_obs,
                                               detrend=args.detrend, obs_pats=obs_pats[basin],
                                               local=args.local))
-        print(f"  {system:<16} hecho")
+        print(f"  {system:<16} done")
     for s, b, l, m in skipped:
-        print(f"  [no evaluable] {s} {b} L{l}: falta {m}")
+        print(f"  [not evaluable] {s} {b} L{l}: missing {m}")
 
-    # columnas = unión de todas las claves (cuencas con campos distintos)
+    # columns = union of all keys (basins with different fields)
     cols = []
     for r in rows:
         for k in r:
@@ -82,7 +82,7 @@ def main() -> int:
     with open(csv_path, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols)
         w.writeheader(); w.writerows(rows)
-    print(f"OK: {len(rows)} celdas -> {csv_path}")
+    print(f"OK: {len(rows)} cells -> {csv_path}")
     return 0
 
 

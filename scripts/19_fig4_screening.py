@@ -1,13 +1,13 @@
 #!/usr/bin/env python
-"""S1 (suplementaria de F4) — cribado de skill SST (D-10): matriz sistema × lead por cuenca.
+"""S1 (supplementary to F4) — SST skill screening (D-10): system × lead matrix per basin.
 
-Por cuenca (panel), matriz sistemas × lead del **ACC del índice de SST** (área-media de la caja),
-con el **gate de campo** marcado: celda GRIS = NO pasa (field-significance < nivel). Es el INPUT
-del estudio (qué sistemas tienen skill de SST), separado del resultado de fidelidad. Salida figS1_.
+Per basin (panel), systems × lead matrix of the **SST-index ACC** (area mean of the box), with the
+**field gate** marked: GREY cell = does NOT pass (field-significance < level). It is the INPUT
+of the study (which systems have SST skill), separate from the fidelity result. Output figS1_.
 
-Datos: data/interim/screening/sst_screening{,_detrend}.csv (`04_screen_sst.py`, D-10).
+Data: data/interim/screening/sst_screening{,_detrend}.csv (`04_screen_sst.py`, D-10).
 
-Uso:
+Usage:
     python scripts/19_fig4_screening.py
     python scripts/19_fig4_screening.py --detrend
 """
@@ -32,7 +32,7 @@ from sahelsst import systems as SY
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 CMAP = "RdBu_r"; VMIN, VMAX = -1.0, 1.0
-plt.rcParams["hatch.linewidth"] = 0.6        # diagonales finas (gate ACC), igual que F6
+plt.rcParams["hatch.linewidth"] = 0.6        # thin diagonals (ACC gate), same as F6
 
 
 def main() -> int:
@@ -74,15 +74,15 @@ def main() -> int:
                         continue
                     passes = (r["passes"] == "True")
                     npass += passes
-                    # lenguaje visual de F6: color pleno SIEMPRE + borde negro fino
+                    # visual language of F6: full colour ALWAYS + thin black edge
                     ax.add_patch(plt.Rectangle((k - .5, i - .5), 1, 1, fill=False,
                                                edgecolor="k", linewidth=0.5, zorder=4))
-                    if passes:                       # significativo (pasa gate) → sello triangular ↗
+                    if passes:                       # passes gate → triangular stamp ↗
                         t = 0.34
                         ax.add_patch(plt.Polygon([(k + .5 - t, i - .5), (k + .5, i - .5),
                                                   (k + .5, i - .5 + t)], closed=True,
                                                  facecolor="k", edgecolor="none", zorder=5))
-                    else:                            # NO pasa gate → hatch diagonal (conserva color)
+                    else:                            # fails gate → diagonal hatch (keeps colour)
                         ax.add_patch(plt.Rectangle((k - .5, i - .5), 1, 1, fill=False, hatch="/////",
                                                    edgecolor="k", linewidth=0, zorder=3.5))
                     ax.text(k, i, f"{float(r[mkey]):+.2f}", ha="center", va="center",
@@ -97,7 +97,7 @@ def main() -> int:
                              color=COL[basin], fontweight="bold")
             ax.text(0.0, 1.015, f"({'abcdef'[mrow * 3 + j]})", transform=ax.transAxes,
                     va="bottom", ha="left", fontsize=12, fontweight="bold")
-        # etiqueta de la métrica a la izquierda de la fila
+        # metric label to the left of the row
         axes[mrow, 0].text(-0.62, 0.5, mlabel, transform=axes[mrow, 0].transAxes,
                            rotation=90, va="center", ha="center", fontsize=14, fontweight="bold")
 
@@ -106,7 +106,7 @@ def main() -> int:
                       fraction=0.030, pad=0.05, shrink=0.45, aspect=40)
     cb.set_label("SST-index skill (ACC / MSSS; 1 = perfect, 0 = climatology)", size=12)
     cb.ax.tick_params(labelsize=10)
-    # sin título embebido: número de figura, "grey = fails gate" y señal/detrend → al caption
+    # no embedded title: figure number, "grey = fails gate" and signal/detrend → to the caption
     out = MP.figure_dir(args) / f"figS1_screening{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")

@@ -1,15 +1,17 @@
 #!/usr/bin/env python
-"""Bootstrap de la métrica de mecanismo COMBINADA (gran escala + local) con remuestreo compartido.
+"""Bootstrap of the COMBINED mechanism metric (large scale + local) with shared resampling.
 
-Por celda (sistema, cuenca, lead) remuestrea los años UNA vez y calcula ambas firmas sobre el mismo
-U → media y mínimo por réplica (`mechanism.bootstrap_mechanism_combined`). Da el IC95 y crosses_zero
-de **large, local, media y mínimo** sobre su PROPIA distribución (no el proxy "alguna firma cruza 0").
-Permite (a) marcar el IC exacto del titular en F6 y (b) comparar la robustez de media vs mínimo.
+Per cell (system, basin, lead) resamples the years ONCE and computes both signatures on the
+same U → mean and minimum per replicate (`mechanism.bootstrap_mechanism_combined`). Gives the
+95% CI and crosses_zero of **large, local, mean and minimum** on their OWN distribution (not the
+proxy "some signature crosses 0").
+Allows (a) marking the exact CI of the headline in F6 and (b) comparing robustness of mean vs
+minimum.
 
-Salida: data/interim/metrics/mechanism_boot_combined{,_detrend}.csv. Solo celdas evaluables en AMBAS
-firmas (ncep_s2 ATL/MED fuera: gran escala uvq850 necesita q850). `--n-boot` (def. 1000), `--quick`.
+Output: data/interim/metrics/mechanism_boot_combined{,_detrend}.csv. Only cells evaluable in BOTH
+signatures (ncep_s2 ATL/MED out: large-scale uvq850 needs q850). `--n-boot` (def. 1000), `--quick`.
 
-Uso:
+Usage:
     python scripts/14_bootstrap_combined.py              # 1000 replicates (default since 2026-09-14)
     python scripts/14_bootstrap_combined.py --detrend
 """
@@ -49,8 +51,8 @@ def main() -> int:
     systems = args.systems or SC.list_systems(cfg)
     leads = tuple(cfg["forecast"]["analysis_leads"])
     sst_obs = SC.load_obs_sst(cfg); pcp_obs = MT.load_obs_precip(cfg)
-    print(f"Bootstrap combinado | detrend={args.detrend} | nboot={nboot} | "
-          f"{len(systems)}×{len(BASINS)}×{len(leads)} celdas")
+    print(f"Combined bootstrap | detrend={args.detrend} | nboot={nboot} | "
+          f"{len(systems)}×{len(BASINS)}×{len(leads)} cells")
 
     rows = []
     for system in systems:
@@ -68,12 +70,12 @@ def main() -> int:
                     row[f"{k}_lo"] = lo; row[f"{k}_med"] = md; row[f"{k}_hi"] = hi
                     row[f"{k}_crosses_zero"] = int(lo < 0 < hi)
                 rows.append(row)
-        print(f"  {system:<16} hecho")
+        print(f"  {system:<16} done")
 
     csv_path = out_dir / f"mechanism_boot_combined{suffix}.csv"
     with open(csv_path, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
-    print(f"OK: {len(rows)} celdas -> {csv_path}")
+    print(f"OK: {len(rows)} cells -> {csv_path}")
     for basin in BASINS:
         sub = [r for r in rows if r["basin"] == basin]
         for k in ("mean", "min"):

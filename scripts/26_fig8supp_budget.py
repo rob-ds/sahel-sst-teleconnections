@@ -1,21 +1,24 @@
 #!/usr/bin/env python
-"""S15 (suplementaria de F8) — descomposición del moisture budget del SESGO de estado medio (cuenca × término).
+"""S15 (supplementary to F8) — moisture-budget decomposition of the mean-state BIAS (basin × term).
 
-Suplementario de la F8 (scripts/25_). El sesgo de la convergencia climatológica del flujo de humedad
-`mfc_clim = −∇·(q̄V̄)` se parte EXACTAMENTE (Held&Soden06/Seager10) en:
-    total  −∇·(q̄V̄)   =   termo −∇·(V̄_obs·δq̄)  +  dinámico −∇·(q̄_obs·δV̄)  +  no-lineal/2º orden −∇·(δV̄·δq̄)
-(cierre EXACTO, "="; el 3er término es el CRUZADO de 2º orden δq̄·δV̄, no un eddy transitorio)
-Cada panel es un added-variable plot (regresión parcial): x = residuo del sesgo del término tras
-regresar ACC; y = residuo de la fidelidad (mecanismo) tras regresar ACC → la pendiente/r parcial = el
-aporte de ESE término del sesgo CONTROLANDO por el skill SST. Columnas = cuencas, filas = términos.
+Supplement to F8 (scripts/25_). The bias of the climatological moisture-flux convergence
+`mfc_clim = −∇·(q̄V̄)` splits EXACTLY (Held&Soden06/Seager10) into:
+    total  −∇·(q̄V̄)   =   thermo −∇·(V̄_obs·δq̄)  +  dynamic −∇·(q̄_obs·δV̄)
+                          +  non-linear/2nd order −∇·(δV̄·δq̄)
+(EXACT closure, "="; the 3rd term is the 2nd-order CROSS term δq̄·δV̄, not a transient eddy)
+Each panel is an added-variable plot (partial regression): x = residual of the term's bias after
+regressing out ACC; y = residual of fidelity (mechanism) after regressing out ACC → slope/
+partial r = the contribution of THAT bias term CONTROLLING for SST skill.
+Columns = basins, rows = terms.
 
-Mismo lenguaje visual que la Fig 7/8: tamaño = lead, marcador = cuenca, relleno+reborde gris =
-mecanismo robusto (IC95 ∌ 0), barras 95% CI de la fidelidad propagadas al espacio de residuos.
+Same visual language as Fig 7/8: size = lead, marker = basin, fill+grey edge =
+robust mechanism (CI95 ∌ 0), 95% CI bars of fidelity propagated to residual space.
 
-Lee interim/metrics/meanstate_bias.csv (scripts/24_meanstate_bias.py, con b_mfc_thermo/dyn/trans).
+Reads interim/metrics/meanstate_bias.csv (scripts/24_meanstate_bias.py, with
+b_mfc_thermo/dyn/trans).
 
-Uso:
-    python scripts/26_fig8supp_budget.py                  # fidelidad = mecanismo (titular del supp)
+Usage:
+    python scripts/26_fig8supp_budget.py                  # fidelity = mechanism (supp headline)
     python scripts/26_fig8supp_budget.py --fidelity fp    # footprint m1_structure
 """
 from __future__ import annotations
@@ -45,7 +48,7 @@ LSZ = {1: 130, 2: 80, 3: 45}
 N_BOOT, SEED = 1000, 0            # cluster bootstrap over systems, as scripts/29_rain_skill_a2.py
 TERM = {"b_mfc": "total", "b_mfc_thermo": "thermodynamic", "b_mfc_dyn": "dynamic",
         "b_mfc_trans": "transient"}   # CSV names; the figure labels b_mfc_trans "cross term"
-# filas = términos del budget del sesgo (total = termo + dinámico + transitorio)
+# rows = terms of the bias budget (total = thermo + dynamic + transient)
 ROWS = [("b_mfc", "total\nδ(−∇·q̄V̄)"),
         ("b_mfc_thermo", "thermodynamic\n−∇·(V̄·δq̄)"),
         ("b_mfc_dyn", "dynamic\n−∇·(q̄·δV̄)"),
@@ -55,7 +58,7 @@ FID = {"mech": ("mech", "MECHANISM fidelity", ("mech_lo", "mech_hi")),
 
 
 def _plet(ax, letter):
-    """Letra de panel (formato estándar): caja blanca en la esquina superior izquierda."""
+    """Panel letter (standard format): white box in the upper-left corner."""
     ax.text(0.04, 0.95, f"({letter})", transform=ax.transAxes, va="top", ha="left",
             fontsize=11, fontweight="bold", zorder=10,
             bbox=dict(boxstyle="square,pad=0.22", fc="white", ec="0.4", lw=0.6))
@@ -114,7 +117,7 @@ def main() -> int:
                                              n_boot=N_BOOT, seed=SEED)
             stats.append([TERM[tk], tk, b, len(sub), len({r["system"] for r in sub}), float(pr), lo, hi,
                           float(sl)])
-            # caja "partial r" a la esquina superior DERECHA; letra de panel en la sup-izq
+            # "partial r" box in the upper RIGHT corner; panel letter upper left
             ax.text(0.96, 0.95, f"partial r | ACC = {pr:+.2f}\n95% CI [{lo:+.2f}, {hi:+.2f}]",
                     transform=ax.transAxes,
                     va="top", ha="right", fontsize=9, bbox=dict(boxstyle="round", fc="white",
@@ -172,7 +175,7 @@ def main() -> int:
 
     fig.text(0.045, 0.5, f"{flab}  (residual | ACC)", rotation=90, va="center", ha="center",
              fontsize=11)
-    # leyenda compartida abajo, una fila, sin recuadro; ítems mejorados (filled/open como F7/F8)
+    # shared legend below, one row, no frame; improved items (filled/open as F7/F8)
     handles = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
                 for l in (1, 2, 3)] +
                [Line2D([], [], marker="o", mfc="0.35", mec="k", mew=1.0, ls="", ms=10,
@@ -182,7 +185,7 @@ def main() -> int:
                 Line2D([], [], color="0.3", ls="--", label="partial fit | ACC")])
     fig.legend(handles=handles, fontsize=9, loc="lower center", ncol=len(handles), frameon=False,
                bbox_to_anchor=(0.5, 0.005), handletextpad=0.5, columnspacing=1.4)
-    # sin título embebido: el número de figura vive solo en el caption del manuscrito
+    # no embedded title: the figure number lives only in the manuscript caption
     fig.tight_layout(rect=(0.06, 0.035, 1, 0.99))
     out = MP.figure_dir(args) / f"figS15_budget_{args.fidelity}.png"
     out.parent.mkdir(parents=True, exist_ok=True)

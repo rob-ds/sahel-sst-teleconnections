@@ -1,13 +1,14 @@
 #!/usr/bin/env python
-"""Bootstrap de años de la métrica de MECANISMO (IC95 por celda) — cierra el hueco de incertidumbre.
+"""Year bootstrap of the MECHANISM metric (95% CI per cell) — closes the uncertainty gap.
 
-M4 (`07_bootstrap.py`) cubría footprint/skill/rUV pero NO el mecanismo. Aquí, por celda
-(sistema, cuenca, lead), remuestrea los 24 años (uniforme obs↔sistema, 1000 réplicas;
-`mechanism.bootstrap_mechanism`) y saca IC95 de mech_congruence y mech_pcorr. Marca si el IC
-**cruza 0** (mecanismo no distinguible de cero → no fiable; clave para la afirmación "MED ~0").
+M4 (`07_bootstrap.py`) covered footprint/skill/rUV but NOT the mechanism. Here, per cell
+(system, basin, lead), resamples the 24 years (uniform obs↔system, 1000 replicates;
+`mechanism.bootstrap_mechanism`) and gets 95% CI of mech_congruence and mech_pcorr. Flags whether
+the CI **crosses 0** (mechanism indistinguishable from zero → unreliable; key for the "MED ~0"
+claim).
 
-Salida: data/interim/metrics/mechanism_boot{,_detrend}.csv (lo/med/hi + crosses_zero por celda).
-PRIMARIO = señal completa; `--detrend` = suplemento. `--quick` = 200 réplicas.
+Output: data/interim/metrics/mechanism_boot{,_detrend}.csv (lo/med/hi + crosses_zero per cell).
+PRIMARY = full signal; `--detrend` = supplement. `--quick` = 200 replicates.
 """
 from __future__ import annotations
 
@@ -32,7 +33,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
     ap.add_argument("--local", action="store_true",
-                    help="mecanismo de respuesta LOCAL (mechanism_sectors_local) en vez de gran escala")
+                    help="LOCAL response mechanism (mechanism_sectors_local), not large scale")
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
@@ -49,8 +50,9 @@ def main() -> int:
     systems = args.systems or SC.list_systems(cfg)
     leads = tuple(cfg["forecast"]["analysis_leads"])
     sst_obs = SC.load_obs_sst(cfg); pcp_obs = MT.load_obs_precip(cfg)
-    print(f"Bootstrap mecanismo | escala={'local' if args.local else 'gran escala'} | "
-          f"detrend={args.detrend} | nboot={nboot} | {len(systems)}×{len(BASINS)}×{len(leads)} celdas")
+    print(f"Bootstrap mechanism | scale={'local' if args.local else 'large scale'} | "
+          f"detrend={args.detrend} | nboot={nboot} | "
+          f"{len(systems)}×{len(BASINS)}×{len(leads)} cells")
 
     rows = []
     for system in systems:
@@ -67,15 +69,15 @@ def main() -> int:
                     row[f"{k}_lo"] = lo; row[f"{k}_med"] = md; row[f"{k}_hi"] = hi
                 row["crosses_zero"] = int(row["mech_congruence_lo"] < 0 < row["mech_congruence_hi"])
                 rows.append(row)
-        print(f"  {system:<16} hecho")
+        print(f"  {system:<16} done")
 
     csv_path = out_dir / f"mechanism_boot{scale}{suffix}.csv"
     with open(csv_path, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader(); w.writerows(rows)
 
-    # resumen: fracción de celdas cuyo IC no cruza 0 (mecanismo significativo) por cuenca
-    print(f"OK: {len(rows)} celdas -> {csv_path}")
+    # summary: fraction of cells whose CI does not cross 0 (significant mechanism) per basin
+    print(f"OK: {len(rows)} cells -> {csv_path}")
     for basin in BASINS:
         sub = [r for r in rows if r["basin"] == basin]
         sig = sum(1 for r in sub if ME.is_robust(r["mech_congruence_lo"]))

@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Preprocesado (D-9 / D-16): crudo → `processed` NEUTRO (CF-NetCDF).
+"""Preprocessing (D-9 / D-16): raw → NEUTRAL `processed` (CF-NetCDF).
 
-Orquesta adaptadores + pipeline uniforme. Resumible (salta lo ya presente). Requiere el env
-`sahelsst` (xesmf/windspharm) para ejecutar; `--dry-run` (enumeración) funciona en `base`.
+Orchestrates adapters + uniform pipeline. Resumable (skips what is present). Requires the
+`sahelsst` env (xesmf/windspharm) to run; `--dry-run` (enumeration) works in `base`.
 
 Jobs:
-- Obs/reanálisis (era5/oisst/gpcc): uno por variable[,nivel] (sin lead) → un fichero.
-- Forecast (c3s/norcpm1): uno por (sistema, variable[,nivel]); produce los 3 leads en UNA
-  lectura del crudo, con media de ensemble, **spread** (M4) y, para SST/precip, **índices por
-  miembro** `(member, lead, year, region)` (M4). El detrend/estandarización son de análisis.
+- Obs/reanalysis (era5/oisst/gpcc): one per variable[,level] (no lead) → one file.
+- Forecast (c3s/norcpm1): one per (system, variable[,level]); produces the 3 leads in ONE
+  read of the raw data, with ensemble mean, **spread** (M4) and, for SST/precip, **indices
+  per member** `(member, lead, year, region)` (M4). Detrending/standardisation are analysis
+  steps.
 
-Ejemplos:
+Examples:
     python scripts/03_preprocess.py --dry-run
     conda run -n sahelsst python scripts/03_preprocess.py --source oisst
     conda run -n sahelsst python scripts/03_preprocess.py --source c3s --var sst --limit 1
@@ -29,7 +30,7 @@ from sahelsst.preprocess import model as M          # noqa: E402
 from sahelsst.preprocess import adapters as A       # noqa: E402
 from sahelsst.preprocess import pipeline as P       # noqa: E402
 
-# Regiones con índice por miembro (M4): SST→cuencas, precip→Sahel.
+# Regions with an index per member (M4): SST→basins, precip→Sahel.
 _INDEX_REGIONS = {"sst": ("PAC", "ATL", "MED"), "tp": ("SAHEL",)}
 
 
@@ -38,10 +39,10 @@ class PreJob:
     dataset: str            # c3s | era5 | oisst | gpcc | norcpm1
     canon_var: str          # sst|tp|msl|u|v|q
     level: int | None
-    tag: str | None         # sistema forecast (p.ej. ecmwf_s51) | None (obs)
-    out_path: Path          # obs: fichero; forecast: base (stem) para derivar *_lead{L}.nc
+    tag: str | None         # forecast system (e.g. ecmwf_s51) | None (obs)
+    out_path: Path          # obs: file; forecast: base (stem) to derive *_lead{L}.nc
     label: str
-    leads: tuple = field(default_factory=tuple)   # forecast: leads; () para obs
+    leads: tuple = field(default_factory=tuple)   # forecast: leads; () for obs
 
     @property
     def is_forecast(self) -> bool:
@@ -79,7 +80,7 @@ def enumerate_jobs(cfg, source: str) -> list[PreJob]:
             jobs.append(PreJob(ds, var, lev, tag, out / ds / f"{stem}.nc",
                                f"{tag} {var}{'' if lev is None else f'@{lev}'}", leads))
 
-    # --- Obs / reanálisis (sin lead) ---
+    # --- Obs / reanalysis (no lead) ---
     if source in ("era5", "all"):
         for var, lev in _reanalysis_var_levels(cfg):
             name = f"era5_{var}{'' if lev is None else f'_{lev}'}.nc"
@@ -132,11 +133,11 @@ def _regrid_method(canon_var: str) -> str:
 
 
 def process_job(job: PreJob, cfg) -> None:
-    """Procesa un job hasta sus `processed` NEUTROS (anomalías físicas con deriva corregida)."""
+    """Process a job up to its NEUTRAL `processed` (physical anomalies with drift corrected)."""
     raw = data_dir("raw", cfg)
     y0, y1 = M.BASELINE
 
-    # ---------- Obs / reanálisis ----------
+    # ---------- Obs / reanalysis ----------
     if job.dataset == "oisst":
         da = A.adapt_oisst(raw / "oisst" / "sst.mon.mean.nc")
     elif job.dataset == "gpcc":
@@ -150,10 +151,10 @@ def process_job(job: PreJob, cfg) -> None:
     elif job.dataset == "norcpm1":
         nroot = local_path("norcpm1_raw")
         if nroot is None:
-            raise FileNotFoundError("falta 'norcpm1_raw' en paths.local.yaml")
+            raise FileNotFoundError("'norcpm1_raw' missing from paths.local.yaml")
         return _process_forecast(job, cfg, A.adapt_norcpm1(nroot, job.canon_var, job.level))
     else:
-        raise ValueError(f"dataset desconocido: {job.dataset}")
+        raise ValueError(f"unknown dataset: {job.dataset}")
 
     da = P.extract_jas_obs(da).sel(year=slice(y0, y1))
     da = P.anomaly_drift(da)
@@ -167,7 +168,7 @@ def _c3s_path(raw: Path, job: PreJob) -> Path:
 
 
 def _process_forecast(job: PreJob, cfg, da) -> None:
-    """Forecast: 1 lectura → media+spread+índices por miembro, 3 leads escritos."""
+    """Forecast: 1 read → mean+spread+indices per member, 3 leads written."""
     y0, y1 = M.BASELINE
     jas_m = P.extract_jas_by_lead(da)                    # (member, lead, year, lat, lon)
     jas_m = jas_m.sel(year=slice(y0, y1))
@@ -189,7 +190,7 @@ def _process_forecast(job: PreJob, cfg, da) -> None:
         ds_out[job.canon_var + "_spread"] = s
         ds_out.to_netcdf(job.out_path.with_name(f"{stem}_lead{L}.nc"))
 
-    # Índices por miembro (M4) solo para SST (cuencas) y precip (Sahel)
+    # Indices per member (M4) only for SST (basins) and precip (Sahel)
     if job.canon_var in _INDEX_REGIONS:
         regions = {}
         for name in _INDEX_REGIONS[job.canon_var]:
@@ -201,7 +202,7 @@ def _process_forecast(job: PreJob, cfg, da) -> None:
 
 
 def _run_one(job: PreJob, cfg) -> tuple[bool, str]:
-    """Worker (picklable): procesa un job y devuelve (ok, mensaje_error)."""
+    """Worker (picklable): process a job and return (ok, error_message)."""
     try:
         process_job(job, cfg)
         return True, ""
@@ -218,7 +219,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-skip", action="store_true")
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--jobs", type=int, default=1, help="procesos en paralelo (compute-bound)")
+    ap.add_argument("--jobs", type=int, default=1, help="parallel processes (compute-bound)")
     args = ap.parse_args()
 
     cfg = load_config()
@@ -229,17 +230,17 @@ def main() -> int:
     if args.limit:
         pending = pending[:args.limit]
 
-    print(f"Fuente: {args.source} · {len(jobs)} jobs · {len(pending)} pendientes")
+    print(f"Source: {args.source} · {len(jobs)} jobs · {len(pending)} pending")
     if args.dry_run:
         for j in pending:
-            print(f"  [dry] {j.label} -> {len(j.expected_outputs())} fichero(s)")
+            print(f"  [dry] {j.label} -> {len(j.expected_outputs())} file(s)")
         return 0
 
     done, failed = 0, []
     if args.jobs > 1 and len(pending) > 1:
         import multiprocessing as mp
         from concurrent.futures import ProcessPoolExecutor, as_completed
-        # spawn: evita problemas de fork con ESMF/xesmf (regrid de JMA y similares)
+        # spawn: avoids fork problems with ESMF/xesmf (JMA regrid and similar)
         ctx = mp.get_context("spawn")
         with ProcessPoolExecutor(max_workers=args.jobs, mp_context=ctx) as ex:
             futs = {ex.submit(_run_one, j, cfg): j for j in pending}
@@ -262,7 +263,7 @@ def main() -> int:
             else:
                 print(f"  ✗ {err}", flush=True)
                 failed.append((j, err))
-    print(f"Resumen: {done} OK · {len(failed)} fallidos")
+    print(f"Summary: {done} OK · {len(failed)} failed")
     for j, m in failed:
         print(f"  ✗ {j.label}: {m}")
     return 1 if failed else 0

@@ -12,7 +12,7 @@ JMA,CPS4,primary,10,,False
 JMA,CPS3,sensitivity,10,,False
 Météo-France,System9 (ARPEGE6.5/NEMO4.2),primary,31,,False
 Météo-France,System8 (ARPEGE6.4/NEMO3.6),sensitivity,25,,False
-NCEP,CFSv2,primary,24,sin q850 (mecanismo de humedad no evaluable); reforecast dedicado 1993-2010; 2011-2016 = forecasts en tiempo real reutilizados,False
-NorCPM1,norcpm1,research,~30,reforecast ~1985-2016; ref. climatológica 1982-2016 -> tope en 2016 (coherente),False
-UKMO,GloSea6-GC5.1,primary,28,EXCLUIDO (no forma JAS a leads 1–3),True
+NCEP,CFSv2,primary,24,no q850 (moisture mechanism cannot be evaluated); dedicated reforecast 1993-2010; 2011-2016 = reused real-time forecasts,False
+NorCPM1,norcpm1,research,~30,reforecast ~1985-2016; climatological ref. 1982-2016 -> capped at 2016 (consistent),False
+UKMO,GloSea6-GC5.1,primary,28,EXCLUDED (does not form JAS at leads 1–3),True
 UKMO,GloSea6-GC3.2,sensitivity,28,,False

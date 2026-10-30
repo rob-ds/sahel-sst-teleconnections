@@ -1,35 +1,35 @@
 #!/usr/bin/env python
-"""Results 3.7 — RESPONSE-CONDITIONED rainfall skill (a2) y su lazo con la mechanism fidelity.
+"""Results 3.7 — RESPONSE-CONDITIONED rainfall skill (a2) and its link to mechanism fidelity.
 
-Cierra el lazo predictor–mechanism–response: ¿la fidelity del mecanismo gobierna la skill temporal
-de LLUVIA del Sahel? Definición PRIMARIA = a2 (proyección estricta, Opción A):
+Closes the predictor–mechanism–response loop: does the mechanism fidelity govern the temporal skill
+of Sahel RAINFALL? PRIMARY definition = a2 (strict projection, Option A):
 
-  acc_a2(cell) = corr_t( S_sys , V_obs )                              [24 años, 1993-2016]
-    S_sys = precip del sistema proyectada sobre el FARO OBSERVADO (precip-obs regresada sobre
-            U_obs), restringida a la caja Sahel [-15,15,10,18], ponderada cos(lat).
-    V_obs = coef. de expansión de precip del modo-1 (GPCC).
+  acc_a2(cell) = corr_t( S_sys , V_obs )                              [24 years, 1993-2016]
+    S_sys = system precip projected on the OBSERVED beacon (obs precip regressed on
+            U_obs), restricted to the Sahel box [-15,15,10,18], cos(lat) weighted.
+    V_obs = precip expansion coef. of mode 1 (GPCC).
 
-Mirror EXACTO de `mca_teleconnection.bootstrap_fidelity`: misma prep (`_cell_fields`), mismo
-`_uv_mode1`, mismos *common points* obs∩sistema y misma máscara `in_sahel`. NO se reinventa prep.
-La referencia es irrelevante: corr(S, V_obs) == corr(S, O_obs) (auto-proyección obs), MAE 0.000.
+EXACT mirror of `mca_teleconnection.bootstrap_fidelity`: same prep (`_cell_fields`), same
+`_uv_mode1`, same obs∩system *common points* and same `in_sahel` mask. Prep is NOT reinvented.
+The reference is irrelevant: corr(S, V_obs) == corr(S, O_obs) (obs self-projection), MAE 0.000.
 
-Lazo: corr(fidelity, acc_a2) cruda y PARCIAL controlando por ACC-SST (= `acc_index`, NO se toca),
-por cuenca y pooled; pooled-within (demeaned por cuenca) descarta Simpson. Contribuciones únicas
-fid|sst y sst|fid (las barras de la figura). Robustez = own-mode (a) y detrend.
+Loop: raw and PARTIAL corr(fidelity, acc_a2) controlling for ACC-SST (= `acc_index`, NOT touched),
+per basin and pooled; pooled-within (demeaned per basin) rules out Simpson. Unique contributions
+fid|sst and sst|fid (the bars of the figure). Robustness = own-mode (a) and detrend.
 
-INCERTIDUMBRE — eje de remuestreo (justificado): el estimando es una correlación ENTRE CELDAS
-(sistema×lead), no la métrica de una celda; y los 3 leads de un sistema NO son independientes. Por
-eso el IC95 sale de un CLUSTER-BOOTSTRAP sobre SISTEMAS (remuestreo los 15/14 sistemas con
-reemplazo, manteniendo juntas sus celdas), n=1000, seed=0. Captura la dispersión entre sistemas,
-que es la población a la que generalizamos. (El bootstrap de años de bootstrap_fidelity daría IC de
-UNA celda — eje equivocado para una correlación cross-cell.)
+UNCERTAINTY — resampling axis (justified): the estimand is a correlation ACROSS CELLS
+(system×lead), not the metric of one cell; and the 3 leads of a system are NOT independent. Hence
+the CI95 comes from a CLUSTER BOOTSTRAP over SYSTEMS (I resample the 15/14 systems with
+replacement, keeping their cells together), n=1000, seed=0. Captures the spread between systems,
+which is the population we generalise to. (The year bootstrap of bootstrap_fidelity would give the
+CI of ONE cell — wrong axis for a cross-cell correlation.)
 
-Salidas (data/interim/metrics/):
+Outputs (data/interim/metrics/):
   acc_a2.csv, acc_a2_detrend.csv          — per-cell (system,basin,lead,acc_a2,acc_a2_self,n_sahel)
-  a2_skill_link.csv                       — r, r_partial, IC95, p + contribuciones únicas (todas
-                                            las particiones: primary / sample-3.5 / detrend)
+  a2_skill_link.csv                       — r, r_partial, CI95, p + unique contributions (all
+                                            partitions: primary / sample-3.5 / detrend)
 
-Uso:  conda run -n sahelsst python scripts/29_rain_skill_a2.py
+Usage:  conda run -n sahelsst python scripts/29_rain_skill_a2.py
 """
 from __future__ import annotations
 
@@ -55,20 +55,20 @@ SEED = 0
 
 
 # --------------------------------------------------------------------------- #
-# a2: proyección de la precip del sistema sobre el faro observado (Sahel)
+# a2: projection of the system precip on the observed beacon (Sahel)
 # --------------------------------------------------------------------------- #
 def _a2_cell(sys_zreg, obsf, cfg):
-    """corr(S, V_obs) y corr(S, O_obs). `obsf` y `sys_zreg` ya alineados en años."""
+    """corr(S, V_obs) and corr(S, O_obs). `obsf` and `sys_zreg` already aligned in years."""
     yo_v, _ = MK.drop_nan_columns(obsf["y_box"].values)
     zo_v, _ = MK.drop_nan_columns(obsf["z_box"].values)
-    uo, vo = MT._uv_mode1(yo_v, zo_v, obsf["sidx"].values)         # U_obs (faro) y V_obs (ref)
+    uo, vo = MT._uv_mode1(yo_v, zo_v, obsf["sidx"].values)         # U_obs (beacon) and V_obs (ref)
 
     zr_o = obsf["zreg"]
     common = np.isfinite(zr_o.values).all(0) & np.isfinite(sys_zreg.values).all(0)
     zr_o_v = zr_o.values[:, common]; zr_s_v = sys_zreg.values[:, common]
     lat = zr_o["lat"].values[common]; lon = zr_o["lon"].values[common]
 
-    fp_o = MT._slopes_np(uo, zr_o_v)                               # faro obs sobre common points
+    fp_o = MT._slopes_np(uo, zr_o_v)                               # obs beacon on common points
     cos = np.cos(np.deg2rad(lat))
     sah = cfg["regions"]["SAHEL"]["box"]
     in_s = (lon >= sah[0]) & (lon <= sah[1]) & (lat >= sah[2]) & (lat <= sah[3])
@@ -81,7 +81,7 @@ def _a2_cell(sys_zreg, obsf, cfg):
 
 def compute_a2(cfg, detrend):
     sst_obs = SC.load_obs_sst(cfg); pcp_obs = MT.load_obs_precip(cfg)
-    sahel_spec = SC.basin_spec(cfg, "SAHEL")  # noqa: F841 (zreg viene de _cell_fields)
+    sahel_spec = SC.basin_spec(cfg, "SAHEL")  # noqa: F841 (zreg comes from _cell_fields)
     obs_cells = {b: MT._cell_fields(sst_obs, pcp_obs, cfg, b, detrend=detrend) for b in BASINS}
     rows = []
     for s in SC.list_systems(cfg):
@@ -105,7 +105,7 @@ def compute_a2(cfg, detrend):
 
 
 # --------------------------------------------------------------------------- #
-# fidelity (media large+local, NO se redefine) + acc_sst (acc_index, NO se toca)
+# fidelity (mean large+local, NOT redefined) + acc_sst (acc_index, NOT touched)
 # --------------------------------------------------------------------------- #
 def load_link_table(cfg, detrend):
     base = C.data_dir("interim", cfg) / "metrics"
@@ -124,7 +124,7 @@ def load_link_table(cfg, detrend):
 
 
 # --------------------------------------------------------------------------- #
-# estadística: correlación parcial y p
+# statistics: partial correlation and p
 # --------------------------------------------------------------------------- #
 def _pcorr(x, y, z):
     """r_xy.z (parcial controlando z)."""
@@ -145,24 +145,24 @@ def _p_partial(r, n):
     return float(2 * stats.t.sf(abs(t), n - 3))
 
 
-# columnas que el estadístico necesita: una fila sin las tres NO entra en ningún cálculo
+# columns the statistic needs: a row lacking any of the three enters NO calculation
 STAT_COLS = ["fidelity", "skill", "acc_index"]
 
 
 def complete_cases(d):
-    """Filas que REALMENTE entran en el estadístico (las tres columnas presentes).
+    """Rows that ACTUALLY enter the statistic (all three columns present).
 
-    Único sitio donde se define ese filtro: `_stats_on` lo aplica para calcular, y
-    `cluster_bootstrap` para construir la lista de clusters, de modo que la población
-    remuestreada es exactamente la población analizada. Sin esto, un sistema sin fidelity
-    (NCEP: no tiene q850) formaría un cluster fantasma que aporta 0 filas al estadístico
-    pero sí consume una de las extracciones del bootstrap, ensanchando el IC.
+    The only place that filter is defined: `_stats_on` applies it to compute, and
+    `cluster_bootstrap` to build the cluster list, so that the resampled population
+    is exactly the analysed population. Without this, a system without fidelity
+    (NCEP: has no q850) would form a ghost cluster that adds 0 rows to the statistic
+    but does use up one of the bootstrap draws, widening the CI.
     """
     return d.dropna(subset=STAT_COLS)
 
 
 def _stats_on(d, within=False):
-    """Dict de estadísticos sobre un dataframe `d` (cols fidelity, skill, acc_index)."""
+    """Dict of statistics on a dataframe `d` (cols fidelity, skill, acc_index)."""
     dd = complete_cases(d).copy()
     if within:
         for c in ("fidelity", "skill", "acc_index"):
@@ -179,16 +179,17 @@ def _stats_on(d, within=False):
 
 
 def cluster_bootstrap(d, within=False, n_boot=N_BOOT, seed=SEED, cluster_key=None):
-    """IC95 por cluster-bootstrap sobre SISTEMAS (mantiene juntas las celdas de cada sistema).
+    """CI95 by cluster bootstrap over SYSTEMS (keeps the cells of each system together).
 
-    Los clusters salen de `complete_cases(d)`: solo se remuestrean los sistemas que aportan
-    filas al estadístico (ver esa función). El estimador puntual no cambia — `_stats_on` ya
-    descartaba esas filas —; solo el IC, que deja de perder extracciones en un cluster vacío.
+    The clusters come from `complete_cases(d)`: only the systems that add rows to the
+    statistic are resampled (see that function). The point estimator does not change —
+    `_stats_on` already dropped those rows —; only the CI, which stops losing draws to an
+    empty cluster.
 
-    `cluster_key` (callable sistema -> etiqueta) permite ENGROSAR la unidad remuestreada sin
-    tocar a quien llama; None (por defecto) remuestrea por sistema.
-    `sahelsst.systems.centre` remuestrea por CENTRO (chequeo de robustez: dos versiones del
-    mismo centro comparten código y sesgos, no son extracciones independientes).
+    `cluster_key` (callable system -> label) allows COARSENING the resampled unit without
+    touching the caller; None (default) resamples by system.
+    `sahelsst.systems.centre` resamples by CENTRE (robustness check: two versions of the
+    same centre share code and biases, they are not independent draws).
     """
     d = complete_cases(d)
     lab = d.system if cluster_key is None else d.system.map(cluster_key)
@@ -211,7 +212,7 @@ def cluster_bootstrap(d, within=False, n_boot=N_BOOT, seed=SEED, cluster_key=Non
 
 
 def analyse(df_skill, met, fid, skillcol, label, partitions, tag=""):
-    """df_skill tiene `skillcol`; renombra a 'skill' y corre todas las particiones/cuencas."""
+    """df_skill has `skillcol`; rename to 'skill' and run all partitions/basins."""
     d0 = df_skill.rename(columns={skillcol: "skill"}).merge(
         met, on=["system", "basin", "lead"], how="left").merge(
         fid, on=["system", "basin", "lead"], how="left")
@@ -227,7 +228,7 @@ def analyse(df_skill, met, fid, skillcol, label, partitions, tag=""):
             st = _stats_on(d, within=within)
             ci = cluster_bootstrap(d, within=within)
             n_clusters = complete_cases(d).system.nunique()
-            if st["n"] == 45:          # partición de 45 celdas = 15 sistemas x 3 leads
+            if st["n"] == 45:          # partition of 45 cells = 15 systems x 3 leads
                 assert n_clusters == 15, (
                     f"{label}/{part_name}/{scope}: {n_clusters} clusters for 45 cells")
             recs.append(dict(
@@ -246,18 +247,18 @@ def main() -> int:
     outdir = C.data_dir("interim", cfg) / "metrics"
     outdir.mkdir(parents=True, exist_ok=True)
 
-    # --- 1. per-cell a2 (primary + detrend), determinista ---
+    # --- 1. per-cell a2 (primary + detrend), deterministic ---
     a2 = {}
     for dt in (False, True):
         suf = "_detrend" if dt else ""
         df = compute_a2(cfg, dt)
         df.to_csv(outdir / f"acc_a2{suf}.csv", index=False)
         a2[dt] = df
-        print(f"OK -> acc_a2{suf}.csv  ({len(df)} celdas, n_sahel={df.n_sahel.iloc[0]})")
+        print(f"OK -> acc_a2{suf}.csv  ({len(df)} cells, n_sahel={df.n_sahel.iloc[0]})")
 
     met0, fid0 = load_link_table(cfg, False)
     metd, fidd = load_link_table(cfg, True)
-    # own-mode (a) desde mca_expansion (robustez, misma dirección)
+    # own-mode (a) from mca_expansion (robustness, same direction)
     own = _own_mode_acc(cfg)
 
     def parts_primary(d):
@@ -278,7 +279,7 @@ def main() -> int:
 
 
 def _own_mode_acc(cfg):
-    """(a) own-mode: corr(V_sys, V_obs) desde mca_expansion.nc — robustez."""
+    """(a) own-mode: corr(V_sys, V_obs) from mca_expansion.nc — robustness."""
     import re
     ds = __import__("xarray").open_dataset(C.data_dir("interim", cfg) / "mca" / "mca_expansion.nc")
     v = ds["v"]; cells = [str(c) for c in ds.cell.values]

@@ -1,12 +1,12 @@
 # =====================================================================
-# Configuración central del pipeline. Una sola fuente de verdad para
-# rutas, periodos, regiones y modelos. La leen los scripts y el Snakefile.
-# (Borrador inicial — ajustar a los valores exactos del estudio MATLAB.)
+# Central pipeline configuration. A single source of truth for paths,
+# periods, regions and models. Read by the scripts and the Snakefile.
+# (Initial draft — adjust to the exact values of the MATLAB study.)
 # =====================================================================
 
-# Rutas LÓGICAS (relativas a la raíz del repo). El código solo usa estas. Las rutas FÍSICAS
-# (discos externos) se configuran en paths.local.yaml y se enlazan con scripts/setup_storage.py;
-# así reubicar el almacenamiento NO toca ni el código ni este fichero.
+# LOGICAL paths (relative to the repo root). The code only uses these. The PHYSICAL paths
+# (external disks) are configured in paths.local.yaml and linked with scripts/setup_storage.py;
+# this way relocating the storage touches NEITHER the code NOR this file.
 paths:
   raw: data/raw
   interim: data/interim
@@ -14,138 +14,139 @@ paths:
   figures: figures
 
 period:
-  season: JAS          # julio-agosto-septiembre
-  year_start: 1993     # inicio común de reforecast (solo ECMWF llega a 1981)
-  year_end: 2016       # fin común de reforecast (VERIFICADO 2026-06-04; topado por ecmwf/ukmo/
-                       # cmcc35/ncep). Post-2016 = forecast en tiempo real -> NO se incluye (D-11).
+  season: JAS          # July-August-September
+  year_start: 1993     # common reforecast start (only ECMWF reaches 1981)
+  year_end: 2016       # common reforecast end (VERIFIED 2026-06-04; capped by ecmwf/ukmo/
+                       # cmcc35/ncep). Post-2016 = real-time forecast -> NOT included (D-11).
 
 mca:
-  mode: 1              # modo de co-variabilidad analizado
+  mode: 1              # co-variability mode analysed
   filter:
-    apply: true        # análisis interanual (high-pass = total - low-pass)
-    cutoff_years: 8    # periodo de corte del Butterworth (ver lowButter.m)
+    apply: true        # interannual analysis (high-pass = total - low-pass)
+    cutoff_years: 8    # Butterworth cutoff period (see lowButter.m)
     butter_order: 4
 
 significance:
-  method: montecarlo   # ver docs/methodology_decisions.md (D-2, D-4)
+  method: montecarlo   # see docs/methodology_decisions.md (D-2, D-4)
   level: 95            # %
-  n_permutations: 1000 # MATLAB usaba 300 (ver D-4)
+  n_permutations: 1000 # MATLAB used 300 (see D-4)
   random_seed: 20240601
 
-# Cajas regionales [lon_min, lon_max, lat_min, lat_max] en convención de longitud -180..180.
-# VERIFICADAS (2026-06-04) contra el MATLAB original (malla 1°x1°; lat=-90+(i-1), lon=-180+(i-1)):
+# Regional boxes [lon_min, lon_max, lat_min, lat_max] in the -180..180 longitude convention.
+# VERIFIED (2026-06-04) against the original MATLAB (1°x1° grid; lat=-90+(i-1), lon=-180+(i-1)):
 #   SST -> calculations/observations/sst/OISST/proc_oisst_inputs_MCA.m
 #   PCP -> calculations/observations/pcp/GPCC/proc_gpcc_pcp.m
-# DISEÑO: tres MCA independientes, cada uno entre la SST de UNA cuenca y la PCP del Sahel.
-# Las mismas cajas alimentan el skill de SST (ACC) y la selección de modelos (D-10).
+# DESIGN: three independent MCAs, each between the SST of ONE basin and the Sahel PCP.
+# The same boxes feed the SST skill (ACC) and the model selection (D-10).
 regions:
-  SAHEL:                        # predictando: precipitación (GPCC)
+  SAHEL:                        # predictand: precipitation (GPCC)
     box: [-15, 15, 10, 18]      # 15W-15E, 10-18N    (proc_gpcc_pcp.m:258-259)
-  PAC:                        # SST Pacífico tropical (engloba índices Niño 1.2/3/3.4)
+  PAC:                        # Tropical Pacific SST (spans Niño 1.2/3/3.4 indices)
     box: [-170, -80, -10, 5]    # 170W-80W, 10S-5N   (proc_oisst_inputs_MCA.m:196-198)
-  ATL:                        # SST Atlántico tropical este (modo ecuatorial atlántico, AEM)
+  ATL:                        # Eastern tropical Atlantic SST (Atlantic equatorial mode, AEM)
     box: [-30, 10, -20, 5]      # 30W-10E, 20S-5N    (proc_oisst_inputs_MCA.m:223-225)
-  MED:                          # SST Mediterráneo, excluyendo Mar Negro y Golfo de Vizcaya
+  MED:                          # Mediterranean SST, excluding Black Sea and Bay of Biscay
     box: [-5, 37, 30, 46]       # 5W-37E, 30-46N     (proc_oisst_inputs_MCA.m:277-288)
-    exclude:                    # enmascaradas en preprocesado (no son Mediterráneo abierto)
-      - {name: black_sea,     box: [20, 37, 42, 46]}   # NaN en MED_1, lat 42-46N
-      - {name: bay_of_biscay, box: [-5,  0, 43, 46]}   # NaN en MED_3, lat 43-46N
+    exclude:                    # masked in preprocessing (not open Mediterranean)
+      - {name: black_sea,     box: [20, 37, 42, 46]}   # NaN in MED_1, lat 42-46N
+      - {name: bay_of_biscay, box: [-5,  0, 43, 46]}   # NaN in MED_3, lat 43-46N
 
-# --- Dominios y ponderación de las métricas de teleconexión (D-12 / D-13) ------
-# Para SST la métrica va sobre la caja de la cuenca; para precip (faro M1) sobre la
-# caja SAHEL. El MECANISMO (circulación) no vive en una caja obvia y es DISTINTO por
-# cuenca -> sectores PRE-REGISTRADOS (results-blind) según la vía física fuente->Sahel.
-# Métrica de fidelidad de patrón (M1) primaria: congruencia/pattern-corr PONDERADA por
-# |Rg_obs| (se mide donde la dinámica observada actúa, sin borde de caja ajustable),
-# con peso de área cos(lat) y máscara mar/tierra. Sensibilidad: máscara de significancia
-# de campo observada. Los nombres de campo (ψ/χ, flujo de humedad) se fijan en D-9.
+# --- Domains and weighting of the teleconnection metrics (D-12 / D-13) ------
+# For SST the metric runs over the basin box; for precip (M1 beacon) over the SAHEL
+# box. The MECHANISM (circulation) does not live in an obvious box and is DIFFERENT per
+# basin -> PRE-REGISTERED (results-blind) sectors following the physical source->Sahel path.
+# Primary pattern-fidelity metric (M1): congruence/pattern-corr WEIGHTED by |Rg_obs|
+# (measured where the observed dynamics act, with no adjustable box edge), with cos(lat)
+# area weight and land/sea mask. Sensitivity: observed field-significance mask. The
+# field names (ψ/χ, moisture flux) are fixed in D-9.
 teleconnection_metrics:
-  pattern_weighting: obs_magnitude    # |Rg_obs|; alternativa 'obs_significance' (sensibilidad)
+  pattern_weighting: obs_magnitude    # |Rg_obs|; alternative 'obs_significance' (sensitivity)
   area_weighting: cos_lat
-  precip_footprint_domain: SAHEL      # faro M1: caja Sahel dura (solo tierra)
-  # Cada teleconexión se diagnostica con DOS firmas de circulación que la bibliografía SST-Sahel
-  # estacional respalda (decisión 2026-06-19; ver doc): el MECANISMO DE GRAN ESCALA (el conducto
-  # que comunica la SST hacia el Sahel) y el MECANISMO LOCAL (la respuesta sobre el Sahel). Sin
-  # jerarquía: la síntesis usa la MEDIA de las dos congruencias. Refs: Suárez-Moreno et al. 2018
-  # (paraguas + no-estacionariedad); Rowell 2003 / Gaetani et al. 2011 (MED); Mohino et al. 2011
+  precip_footprint_domain: SAHEL      # M1 beacon: hard Sahel box (land only)
+  # Each teleconnection is diagnosed with TWO circulation signatures backed by the seasonal
+  # SST-Sahel literature (decision 2026-06-19; see doc): the LARGE-SCALE MECHANISM (the conduit
+  # carrying the SST signal to the Sahel) and the LOCAL MECHANISM (the response over the Sahel).
+  # No hierarchy: the synthesis uses the MEAN of the two congruences. Refs: Suárez-Moreno et al.
+  # 2018 (umbrella + non-stationarity); Rowell 2003 / Gaetani et al. 2011 (MED); Mohino et al. 2011
   # (PAC); Losada et al. 2010 / Rodríguez-Fonseca et al. 2011 (ATL).
-  mechanism_sectors:                  # GRAN ESCALA. [lon_min, lon_max, lat_min, lat_max], -180..180
-    PAC:                              # Walker/overturning planetario -> pan-tropical, simétrico
-      box: [-180, 180, -30, 30]       # 30S-30N: incluye la rama de overturning del HS (display==métrica)
-      fields: [vpot200]               # χ₂₀₀ (potencial de velocidad) = célula de Walker
-    ATL:                              # transporte de humedad monzónico de capas bajas (Atl oriental)
-      box: [-40, 30, -10, 30]         # oeste a -40W: AEM es del Atl ORIENTAL; -60W metía Caribe (ruido)
-      fields: [uvq850]                # flujo de humedad 850 (u·q, v·q)
-    MED:                              # corredor trans-sahariano de humedad Med -> Sáhara -> Sahel
-      box: [-10, 35, 12, 40]          # corredor de Rowell 2003 / Gaetani 2011; sin Golfo de Guinea (ATL)
-      fields: [uvq850]                # flujo de humedad 850 (mismo diagnóstico que ATL)
-      # EN RECÁMARA (caja vieja, contamina con Golfo de Guinea): [-20, 45, 5, 47]. Reportar como
-      # sensibilidad si un revisor pregunta: el nulo de MED es robusto al dominio.
-  mechanism_sectors_local:            # MECANISMO LOCAL = convergencia de flujo de humedad (UNIFORME)
-    # mfc850 = −∇·(q·v)₈₅₀ con el FLUJO PROPIO (qu/qv, `03b_moisture_flux.py`), el endpoint relevante
-    # para lluvia (P−E ~ convergencia de humedad). UNIFORME en las tres (decisión 2026-06-22):
-    # comparable + rain-relevant; PAC lo PASA (+0.33, el sesgo de estado medio no lo tumba) y ATL/MED
-    # fallan más fuerte → discrimina mejor. conv850 (masa, sin q) queda como robustez suplementaria.
+  mechanism_sectors:                  # LARGE SCALE. [lon_min, lon_max, lat_min, lat_max], -180..180
+    PAC:                              # planetary Walker/overturning -> pan-tropical, symmetric
+      box: [-180, 180, -30, 30]       # 30S-30N: includes SH overturning branch (display==metric)
+      fields: [vpot200]               # χ₂₀₀ (velocity potential) = Walker cell
+    ATL:                              # low-level monsoonal moisture transport (eastern Atl)
+      box: [-40, 30, -10, 30]         # west to -40W: AEM is EASTERN Atl; -60W added Caribbean noise
+      fields: [uvq850]                # 850 moisture flux (u·q, v·q)
+    MED:                              # trans-Saharan moisture corridor Med -> Sahara -> Sahel
+      box: [-10, 35, 12, 40]          # Rowell 2003 / Gaetani 2011 corridor; no Gulf of Guinea (ATL)
+      fields: [uvq850]                # 850 moisture flux (same diagnostic as ATL)
+      # HELD IN RESERVE (old box, contaminated by Gulf of Guinea): [-20, 45, 5, 47]. Report as
+      # sensitivity if a reviewer asks: the MED null is robust to the domain.
+  mechanism_sectors_local:            # LOCAL MECHANISM = moisture flux convergence (UNIFORM)
+    # mfc850 = −∇·(q·v)₈₅₀ with the system's OWN FLUX (qu/qv, `03b_moisture_flux.py`), the endpoint
+    # relevant for rainfall (P−E ~ moisture convergence). UNIFORM across the three (decision
+    # 2026-06-22): comparable + rain-relevant; PAC PASSES it (+0.33, the mean-state bias does not
+    # bring it down) and ATL/MED fail harder → discriminates better. conv850 (mass, no q) remains
+    # as supplementary robustness.
     PAC:
-      box: [-20, 30, 0, 30]           # dominio monzónico WAM (ascenso Guinea ~0-10N / subsidencia Sáhara)
+      box: [-20, 30, 0, 30]           # WAM domain (Guinea ascent ~0-10N / Sahara subsidence)
       fields: [mfc850]
     ATL:
       box: [-20, 30, 0, 30]
       fields: [mfc850]
-    MED:                              # Sahel norte-central + margen sahariano (corredor Med, Rowell 2003)
+    MED:                              # N-central Sahel + Saharan margin (Med corridor, Rowell 2003)
       box: [-10, 25, 12, 25]
       fields: [mfc850]
 
-# --- Dominios de regresión (2026-06-17) -------------------------------------
-# U/V se calculan en la caja del MCA (regions.*), pero los MAPAS de regresión (SST homogénea,
-# faro de precip) se hacen sobre un dominio MAYOR para mostrar la expresión espacial completa
-# del modo (lengua ENSO global, dipolo Guinea-Sahel); la caja del MCA se dibuja DOTTED.
-# Escala de color POR CUENCA en SST (ENSO no aplasta a ATL/MED). Dominios por cuenca para
-# que MED no quede como una mota (vs un global único).
+# --- Regression domains (2026-06-17) -------------------------------------
+# U/V are computed in the MCA box (regions.*), but the regression MAPS (homogeneous SST,
+# precip beacon) are made over a LARGER domain to show the full spatial expression of the
+# mode (global ENSO tongue, Guinea-Sahel dipole); the MCA box is drawn DOTTED.
+# Colour scale PER BASIN in SST (ENSO does not flatten ATL/MED). Domains per basin so that
+# MED does not end up as a speck (vs a single global one).
 regression_domains:
   sst:                                # [lon_min, lon_max, lat_min, lat_max], -180..180
-    PAC: [-180, -70, -30, 30]       # lengua ENSO + subtrópico
-    ATL: [-70,  20, -30, 30]        # Atlántico tropical, ambos hemisferios
-    MED:   [-15,  42,  25, 50]        # Med con halo modesto, llena el panel
+    PAC: [-180, -70, -30, 30]       # ENSO tongue + subtropics
+    ATL: [-70,  20, -30, 30]        # tropical Atlantic, both hemispheres
+    MED:   [-15,  42,  25, 50]        # Med with a modest halo, fills the panel
   precip:
-    box: [-25, 35, 0, 30]             # África Occidental (faro); M1 sigue sobre SAHEL (sensib. = este)
+    box: [-25, 35, 0, 30]             # West Africa (beacon); M1 stays on SAHEL (sensit. = this one)
 
-# Baseline del método original de selección (Cochran, 95%/5%): nº mínimo de puntos con ACC
-# positivo significativo por región. Constantes hardcoded en MATLAB; sirven de REFERENCIA para
-# D-10 (que las reemplaza por significancia de campo Monte Carlo). Verificar si los 5 sistemas
-# (CMCC, DWD, ECMWF, UKMO, NorCPM @ lead 1) se mantienen con el nuevo criterio.
+# Baseline of the original selection method (Cochran, 95%/5%): minimum number of points with
+# significant positive ACC per region. Constants hardcoded in MATLAB; they serve as a REFERENCE
+# for D-10 (which replaces them with Monte Carlo field significance). Check whether the 5 systems
+# (CMCC, DWD, ECMWF, UKMO, NorCPM @ lead 1) hold under the new criterion.
 sst_skill_baseline_cochran:
   PAC: 304   # proc_oisst_inputs_MCA.m:341
   ATL: 281   # proc_oisst_inputs_MCA.m:345
   MED:   145   # proc_oisst_inputs_MCA.m:349
-  SAHEL: 162   # proc_gpcc_pcp.m:298 (predictando)
+  SAHEL: 162   # proc_gpcc_pcp.m:298 (predictand)
 
-# Observaciones y reanálisis
+# Observations and reanalysis
 observations:
-  # Primarios elegidos por mérito (D-15, 2026-06-15; sin convergencia con MATLAB):
-  #   SST   -> OISST v2.1 (0.25°, satelital): mejor resolución para el Mediterráneo; 1993-2016
-  #            es plena era satelital.
-  #   Precip-> GPCC (gauge PURO = árbitro independiente del skill; estándar Sahel).
-  # Twins de ROBUSTEZ: OPCIONALES y al MISMO nivel (incertidumbre observacional, se deciden al
-  #   ver resultados). ERSST/HadISST para SST; CHIRPS para precip (ataca la densidad decreciente
-  #   de pluviómetros en el Sahel). Ninguno entra en el pipeline por defecto.
+  # Primaries chosen on merit (D-15, 2026-06-15; no convergence with MATLAB):
+  #   SST   -> OISST v2.1 (0.25°, satellite): better resolution for the Mediterranean; 1993-2016
+  #            is fully in the satellite era.
+  #   Precip-> GPCC (PURE gauge = independent referee of skill; Sahel standard).
+  # ROBUSTNESS twins: OPTIONAL and at the SAME level (observational uncertainty, decided on
+  #   seeing results). ERSST/HadISST for SST; CHIRPS for precip (tackles the declining density
+  #   of rain gauges in the Sahel). None enters the pipeline by default.
   sst:
     primary: oisst_v21
     robustness_optional: [ersst_v5, hadisst]
   precip:
-    primary: gpcc           # GPCC Full Data Reconstruction (última versión)
+    primary: gpcc           # GPCC Full Data Reconstruction (latest version)
     robustness_optional: [chirps]
 
-  # Endpoints de descarga de los PRIMARIOS (HTTP simple, no CDS; los baja scripts/02_download_obs.py).
-  # Manifiesto con URL+versión+DOI+sha256+fecha en data/raw/obs_manifest.json (reproducibilidad).
+  # Download endpoints of the PRIMARIES (plain HTTP, not CDS; see scripts/02_download_obs.py).
+  # Manifest with URL+version+DOI+sha256+date in data/raw/obs_manifest.json (reproducibility).
   download:
-    oisst:                  # OISST v2.1 highres (AVHRR+VIIRS), 0.25°, mensual, 1981-09 -> presente
+    oisst:                  # OISST v2.1 highres (AVHRR+VIIRS), 0.25°, monthly, 1981-09 -> present
       subdir: oisst
       version: "NOAA OISST v2.1 highres (PSL)"
-      # THREDDS fileServer: ~22x más rápido que downloads.psl (que da 504 en este fichero de 2.1 GB).
+      # THREDDS fileServer: ~22x faster than downloads.psl (which gives 504 on this 2.1 GB file).
       base_url: "https://psl.noaa.gov/thredds/fileServer/Datasets/noaa.oisst.v2.highres/"
-      files: [sst.mon.mean.nc]                 # 2.1 GB; regrid 0.25->1deg en D-9
-    gpcc:                   # GPCC Full Data Monthly v2022, 1.0deg; décadas que cubren 1981-2020
+      files: [sst.mon.mean.nc]                 # 2.1 GB; regrid 0.25->1deg in D-9
+    gpcc:                   # GPCC Full Data Monthly v2022, 1.0deg; decades covering 1981-2020
       subdir: gpcc
       version: "GPCC Full Data Monthly v2022 1.0deg"
       doi: "10.5676/DWD_GPCC/FD_M_V2022_100"
@@ -167,93 +168,93 @@ observations:
         - full_data_monthly_v2022_2001_2010_10.nc.gz
         - full_data_monthly_v2022_2011_2020_10.nc.gz
 
-# ERA5 monthly means — VERIFICADO en el formulario CDS (2026-06-05). Es la "verdad" de
-# circulación para las regresiones cruzadas (Figs 4-7): ψ/χ y transporte de humedad se DERIVAN
-# de u,v,q (ver variables.derived). SST y precip de ERA5 = solo referencia (el MCA usa OISST/GPCC).
+# ERA5 monthly means — VERIFIED in the CDS form (2026-06-05). It is the circulation "truth" for
+# the cross regressions (Figs 4-7): ψ/χ and moisture transport are DERIVED from u,v,q (see
+# variables.derived). ERA5 SST and precip = reference only (the MCA uses OISST/GPCC).
 reanalysis:
   name: era5
   datasets:
-    single_level:   reanalysis-era5-single-levels-monthly-means     # 1940-presente, 0.25°
-    pressure_level: reanalysis-era5-pressure-levels-monthly-means    # 1940-presente, 0.25°, 37 niveles
-  product_type: monthly_averaged_reanalysis    # media mensual SIN desglose horario
-  months: ["03", "04", "05", "06", "07", "08", "09"]   # mar-sep (cubre JAS + meses previos)
-  time: ["00:00"]                # el formulario lo EXIGE aunque sea media mensual (no es promedio a las 00h)
-  data_format: netcdf            # "(Experimental)" en CDS -> validar 1 fichero antes (igual que forecast)
-  data_format_validate: true     #   fallback a grib+cfgrib si falla
+    single_level:   reanalysis-era5-single-levels-monthly-means     # 1940-present, 0.25°
+    pressure_level: reanalysis-era5-pressure-levels-monthly-means    # 1940-present, 0.25°, 37 lev
+  product_type: monthly_averaged_reanalysis    # monthly mean WITHOUT hourly breakdown
+  months: ["03", "04", "05", "06", "07", "08", "09"]   # Mar-Sep (covers JAS + previous months)
+  time: ["00:00"]                # the form REQUIRES it even for a monthly mean (not a 00h average)
+  data_format: netcdf            # "(Experimental)" in CDS -> validate 1 file first (as forecast)
+  data_format_validate: true     #   fallback to grib+cfgrib on failure
   download_format: unarchived
-  native_grid_deg: 0.25          # malla nativa; el regrid a 1°x1° se hace en preprocesado (D-9)
-  area: null                     # descargar global; el recorte de regiones se hace en preprocesado
-  year_clim_start: 1982          # base climatológica (ERA5 arranca en 1940 -> sobra cobertura)
+  native_grid_deg: 0.25          # native grid; the regrid to 1°x1° is done in preprocessing (D-9)
+  area: null                     # download global; region cropping is done in preprocessing
+  year_clim_start: 1982          # climatological base (ERA5 starts in 1940 -> ample coverage)
   variables:
     single_level:
       core:
         - mean_sea_level_pressure      # mslp
-      reference_only:                  # opcionales: el MCA usa OISST/GPCC, no ERA5
+      reference_only:                  # optional: the MCA uses OISST/GPCC, not ERA5
         - sea_surface_temperature
         - total_precipitation
-    pressure_level:                    # selección de nivel POR variable (peticiones separadas)
+    pressure_level:                    # level selection PER variable (separate requests)
       - {name: u_component_of_wind, levels_hpa: [200, 850]}   # u200, u850
       - {name: v_component_of_wind, levels_hpa: [200, 850]}   # v200, v850
-      - {name: specific_humidity,   levels_hpa: [850]}        # q850 (200 no necesario)
+      - {name: specific_humidity,   levels_hpa: [850]}        # q850 (200 not needed)
 
-# Hindcasts estacionales — protocolo de inclusión de sistemas (ver D-11).
-# La lista de sistemas NO es un input preseleccionado: el `pool` se obtiene aplicando el
-# filtro de `eligibility` a TODOS los sistemas de C3S (+ NorCPM1) sobre un snapshot fechado
-# del catálogo CDS; `selected` es un OUTPUT del gate de skill de SST (D-10), no se fija aquí.
+# Seasonal hindcasts — system inclusion protocol (see D-11).
+# The system list is NOT a preselected input: the `pool` is obtained by applying the
+# `eligibility` filter to ALL C3S systems (+ NorCPM1) on a dated snapshot of the CDS
+# catalogue; `selected` is an OUTPUT of the SST skill gate (D-10), not fixed here.
 forecast:
   datasets:                      # datasets CDS (C3S seasonal monthly)
     single_level: seasonal-monthly-single-levels
     pressure_level: seasonal-monthly-pressure-levels
-  # Cubo de análisis: leads 1-3 con JAS COMPLETO (D-13, verificado 2026-06-16). C3S solo ofrece
-  # leadtime_month 1-6 (=lag 0-5; el 7 da 400 en CDS) -> fM1=mes de init, mes válido = start+(fM-1).
-  # JAS (7,8,9) completo solo para inicios Abr/May/Jun: lead 1=Jun(fM2-4), lead 2=May(fM3-5),
-  # lead 3=Abr(fM4-6). El inicio Marzo (lead 4) NO alcanza Sep (necesitaría fM7) -> fuera del cubo
-  # primario (sus datos quedan en disco; posible sensibilidad "JA a lead 4"). NorCPM1 (7 pasos,
-  # lag 0-6) se ALINEA a C3S quedándose con lag 0-5; extracción JAS por mes válido verificado.
-  analysis_leads: [1, 2, 3]      # leads del cubo (JAS completo)
-  # Sistemas EXCLUIDOS del cubo de análisis (con motivo; D-13). UKMO 605 (GloSea6, primario por
-  # ser operativo en el snapshot) solo tiene starts de MARZO en CDS → no forma JAS a leads 1-3;
-  # UKMO queda representado por su versión 604 (starts completos). 605 documentado, no re-descarga
-  # (es limitación del hindcast en CDS). Verificado 2026-06-16.
-  # ukmo_s605: solo starts de marzo (no JAS a leads 1-3). eccc_s2/s3/s4/s5: componentes de CanSIPS
-  # combinados en eccc_cansipsv2/v3 (D-11, 2026-06-22) → excluidos del cubo principal (quedan para
-  # suplementario). El cubo principal = 16 sistemas.
+  # Analysis cube: leads 1-3 with FULL JAS (D-13, verified 2026-06-16). C3S only offers
+  # leadtime_month 1-6 (=lag 0-5; 7 gives 400 in CDS) -> fM1=init month, valid month = start+(fM-1).
+  # Full JAS (7,8,9) only for Apr/May/Jun starts: lead 1=Jun(fM2-4), lead 2=May(fM3-5),
+  # lead 3=Apr(fM4-6). The March start (lead 4) does NOT reach Sep (would need fM7) -> outside the
+  # primary cube (its data stay on disk; possible "JA at lead 4" sensitivity). NorCPM1 (7 steps,
+  # lag 0-6) is ALIGNED to C3S by keeping lag 0-5; JAS extraction by verified valid month.
+  analysis_leads: [1, 2, 3]      # cube leads (full JAS)
+  # Systems EXCLUDED from the analysis cube (with reason; D-13). UKMO 605 (GloSea6, primary as
+  # operational at the snapshot) only has MARCH starts in CDS → does not form JAS at leads 1-3;
+  # UKMO is represented by its version 604 (full starts). 605 documented, no re-download
+  # (it is a limitation of the hindcast in CDS). Verified 2026-06-16.
+  # ukmo_s605: March starts only (no JAS at leads 1-3). eccc_s2/s3/s4/s5: CanSIPS components
+  # combined into eccc_cansipsv2/v3 (D-11, 2026-06-22) → excluded from the main cube (kept for
+  # the supplement). The main cube = 16 systems.
   analysis_exclude: ["ukmo_s605", "eccc_s2", "eccc_s3", "eccc_s4", "eccc_s5"]
-  start_months: [3, 4, 5, 6]     # descargados; el primario usa Abr-Jun (lead 3-1); Mar = extra
-  lead_times: [1, 2, 3]          # (compat.) leads de análisis = analysis_leads
-  # product_type monthly_mean = TODOS los miembros (dim `number`). Verificado 2026-06-05:
-  # `ensemble_mean` (MARS type=em) devuelve MarsNoDataError para estos datasets seasonal-monthly
-  # aunque el formulario lo ofrezca; solo `monthly_mean` trae datos. La media de ensemble (lo que
-  # usa el paper/MCA) se calcula promediando sobre `number` en el preprocesado (D-9).
-  product_type: monthly_mean     # todos los miembros -> media de ensemble en preprocesado
-  data_format: netcdf            # netcdf4 (Experimental en CDS) -> validar 1 fichero antes
-  data_format_validate: true     #   de la descarga masiva; fallback a grib+cfgrib si falla
+  start_months: [3, 4, 5, 6]     # downloaded; the primary uses Apr-Jun (lead 3-1); Mar = extra
+  lead_times: [1, 2, 3]          # (compat.) analysis leads = analysis_leads
+  # product_type monthly_mean = ALL members (dim `number`). Verified 2026-06-05:
+  # `ensemble_mean` (MARS type=em) returns MarsNoDataError for these seasonal-monthly datasets
+  # even though the form offers it; only `monthly_mean` carries data. The ensemble mean (what
+  # the paper/MCA uses) is computed by averaging over `number` in preprocessing (D-9).
+  product_type: monthly_mean     # all members -> ensemble mean in preprocessing
+  data_format: netcdf            # netcdf4 (Experimental in CDS) -> validate 1 file before
+  data_format_validate: true     #   the bulk download; fallback to grib+cfgrib on failure
 
-  snapshot_date: 2026-06-04      # fecha de acceso al catálogo CDS (reproducibilidad)
-  version_policy: two_per_centre # 1 versión operativa primaria + 1 de sensibilidad por centro;
-                                 # el centro es la unidad de independencia (conteo por centro).
-                                 # Excepciones: NCEP/BOM (1 sistema); ECCC (cada versión = 2 componentes:
+  snapshot_date: 2026-06-04      # CDS catalogue access date (reproducibility)
+  version_policy: two_per_centre # 1 primary operational version + 1 sensitivity per centre;
+                                 # the centre is the unit of independence (count per centre).
+                                 # Exceptions: NCEP/BOM (1 system); ECCC (each version = 2 parts:
                                  # v3 = system 4+5 primary, v2 = system 2+3 sensitivity).
 
-  eligibility:                   # criterios pre-especificados, ciegos a resultados (D-11)
+  eligibility:                   # pre-specified, results-blind criteria (D-11)
     period_must_cover: [1993, 2016]
-    requires_variables_core:     # obligatorias (MCA + skill + circulación)
+    requires_variables_core:     # mandatory (MCA + skill + circulation)
       - sea_surface_temperature
       - total_precipitation
       - mean_sea_level_pressure
       - u_component_of_wind
       - v_component_of_wind
-    optional_variables:          # si faltan, el sistema ENTRA y se omiten sus diagnósticos
-      - specific_humidity        #   de humedad (caso NCEP)
+    optional_variables:          # if missing, the system ENTERS and its moisture diagnostics
+      - specific_humidity        #   are omitted (NCEP case)
     requires_ensemble: true
 
-  # Pool resuelto y VERIFICADO con la doc C3S de reforecast (snapshot 2026-06-04). `ensemble` =
-  # tamaño del HINDCAST (no del forecast en tiempo real). `role`: primary = versión operativa
-  # vigente en el snapshot; sensitivity = versión anterior del mismo centro (robustez, D-11).
+  # Pool resolved and VERIFIED with the C3S reforecast doc (snapshot 2026-06-04). `ensemble` =
+  # HINDCAST size (not that of the real-time forecast). `role`: primary = operational version
+  # current at the snapshot; sensitivity = previous version of the same centre (robustness, D-11).
   pool:
     - {centre: ecmwf,        system: "51",  model: SEAS5.1,                ensemble: 25, role: primary}
     - {centre: ecmwf,        system: "5",   model: SEAS5,                  ensemble: 25, role: sensitivity}
-    # UKMO: operativa en el snapshot = 605 (GloSea6-GC5.1, desde mar-2026); 604 (GC3.2) hasta feb-2026.
+    # UKMO: operational at snapshot = 605 (GloSea6-GC5.1, since Mar-2026); 604 (GC3.2) to Feb-2026.
     - {centre: ukmo,         system: "605", model: "GloSea6-GC5.1",        ensemble: 28, role: primary}
     - {centre: ukmo,         system: "604", model: "GloSea6-GC3.2",        ensemble: 28, role: sensitivity}
     - {centre: meteo_france, system: "9",   model: "System9 (ARPEGE6.5/NEMO4.2)", ensemble: 31, role: primary}
@@ -264,12 +265,12 @@ forecast:
     - {centre: cmcc,         system: "35",  model: "SPS3.5 (CMCC-CM2)",    ensemble: 40, role: sensitivity}
     - {centre: jma,          system: "4",   model: CPS4,                   ensemble: 10, role: primary}
     - {centre: jma,          system: "3",   model: CPS3,                   ensemble: 10, role: sensitivity}
-    # ECCC: cada CanSIPS = DOS COMPONENTES (no dos versiones); se usan juntos (se combinan) -> los
-    # dos componentes de una misma versión comparten `group` y `role`.
+    # ECCC: each CanSIPS = TWO COMPONENTS (not two versions); used together (combined) -> the
+    # two components of one version share `group` and `role`.
     #   primary     = CanSIPSv3 (CanESM5.1 + GEM5.2-NEMO = system 4 + 5)
     #   sensitivity = CanSIPSv2 (CanCM4i  + GEM-NEMO     = system 2 + 3)
-    # CanSIPSv2 VERIFICADO elegible en el snapshot CDS 2026-06-05 (system 2/3 activos, no retirados,
-    # 1993-2016 cubierto, todas las variables core a 200/850 hPa). Entra por elegibilidad (D-11).
+    # CanSIPSv2 VERIFIED eligible in the CDS snapshot 2026-06-05 (system 2/3 active, not retired,
+    # 1993-2016 covered, all core variables at 200/850 hPa). Enters by eligibility (D-11).
     - {centre: eccc,         system: "4",   model: "CanESM5.1 (CanSIPSv3)",   ensemble: 20, role: primary,     group: CanSIPSv3}
     - {centre: eccc,         system: "5",   model: "GEM5.2-NEMO (CanSIPSv3)", ensemble: 20, role: primary,     group: CanSIPSv3}
     - {centre: eccc,         system: "2",   model: "CanCM4i (CanSIPSv2)",     ensemble: 10, role: sensitivity, group: CanSIPSv2}
@@ -281,35 +282,35 @@ forecast:
     # documentation only; no code reads it.
     - {centre: ncep,         system: "2",   model: CFSv2,                  ensemble: "4 per start date", role: primary,
        missing: [specific_humidity],
-       caveat: "reforecast dedicado 1993-2010; 2011-2016 = forecasts en tiempo real reutilizados"}
+       caveat: "dedicated reforecast 1993-2010; 2011-2016 = reused real-time forecasts"}
     - {centre: bom,          system: "2",   model: ACCESS-S2,              ensemble: 27, role: primary}
-    # NCEP y BOM: un solo sistema operativo -> sin alternativa de sensibilidad.
-    # Nota de datos: UKMO no tiene enero-1993 en CDS (issue G4).
+    # NCEP and BOM: a single operational system -> no sensitivity alternative.
+    # Data note: UKMO has no January-1993 in CDS (issue G4).
 
-  # Sistema de investigación externo a C3S, incluido explícitamente (D-11).
+  # Research system external to C3S, explicitly included (D-11).
   external:
-    - {name: norcpm1, source: "NorCPM v1 (Bethke et al. 2021, setup i2; no-CDS)",
-       note: "reforecast ~1985-2016; ref. climatológica 1982-2016 -> tope en 2016 (coherente)"}
+    - {name: norcpm1, source: "NorCPM v1 (Bethke et al. 2021, setup i2; non-CDS)",
+       note: "reforecast ~1985-2016; climatological ref. 1982-2016 -> capped at 2016 (consistent)"}
 
-  # Ningún sistema excluido por completo (NCEP entra con carencia de humedad anotada).
+  # No system fully excluded (NCEP enters with its lack of humidity noted).
   excluded: []
 
-  # OUTPUT de D-10 (no editar a mano): sistemas que pasan el gate de skill de SST.
-  selected: []                   # se rellena al correr analysis/sst_skill.py sobre datos reales
+  # OUTPUT of D-10 (do not edit by hand): systems passing the SST skill gate.
+  selected: []                   # filled by running analysis/sst_skill.py on real data
 
-# Variables. Se DESCARGAN las crudas; ψ (streamfunction), χ (velocity potential) y el
-# transporte de humedad se DERIVAN por cálculo (no existen como variable en CDS).
+# Variables. The raw ones are DOWNLOADED; ψ (streamfunction), χ (velocity potential) and
+# moisture transport are DERIVED by computation (they do not exist as variables in CDS).
 variables:
-  # Granularidad de descarga: UN netcdf por (variable[, nivel]); TODOS los años en el mismo fichero.
+  # Download granularity: ONE netcdf per (variable[, level]); ALL years in the same file.
   download:
-    single_level:                    # nombres CDS (un fichero por variable)
+    single_level:                    # CDS names (one file per variable)
       - sea_surface_temperature      # sst
       - total_precipitation          # pcp
       - mean_sea_level_pressure      # mslp
-    pressure_level:                  # niveles POR variable (un fichero por variable+nivel)
+    pressure_level:                  # levels PER variable (one file per variable+level)
       - {name: u_component_of_wind, levels_hpa: [200, 850]}   # u200, u850
       - {name: v_component_of_wind, levels_hpa: [200, 850]}   # v200, v850
-      - {name: specific_humidity,   levels_hpa: [850]}        # q850 (200 no necesario)
+      - {name: specific_humidity,   levels_hpa: [850]}        # q850 (200 not needed)
   derived:
     - {name: streamfunction,   symbol: psi, levels_hpa: [200, 850], from: [u, v]}  # windspharm
     - {name: velocity_potential, symbol: chi, levels_hpa: [200, 850], from: [u, v]} # phi/χ (Fig. 7)

@@ -1,12 +1,12 @@
 #!/usr/bin/env python
-"""Mapa SST diagnóstico: patrón homogéneo de SST (regresión de SST sobre U) OBS vs sistema.
+"""Diagnostic SST map: homogeneous SST pattern (regression of SST on U) OBS vs system.
 
-Para cada cuenca (columna) en su PROPIO dominio, dibuja la SST regresada sobre U (modo dado)
-— el patrón de SST del modo de covariabilidad — para OBS (fila 1) y un sistema/lead (fila 2),
-con stippling de significación. Calcula el MCA al vuelo (los patrones SST no se persisten porque
-viven en mallas distintas por cuenca). Diagnóstica → figures/diagnostic/.
+For each basin (column) in its OWN domain, draws the SST regressed on U (given mode)
+— the SST pattern of the covariability mode — for OBS (row 1) and one system/lead (row 2),
+with significance stippling. Computes the MCA on the fly (the SST patterns are not persisted
+because they live on different grids per basin). Diagnostic → figures/diagnostic/.
 
-Uso:
+Usage:
     python scripts/diag_sst.py --system ecmwf_s51 --lead 1
     python scripts/diag_sst.py --mode 2 --detrend
 """
@@ -44,7 +44,7 @@ def main() -> int:
     sst_obs = SC.load_obs_sst(cfg)
     pcp_obs = MT.load_obs_precip(cfg)
 
-    # calcular celdas (obs + sistema) por cuenca
+    # compute cells (obs + system) per basin
     cells = {}
     for basin in BASINS:
         cells[("obs", basin)] = MT.mca_cell(
@@ -54,7 +54,7 @@ def main() -> int:
             args.system, basin, args.lead, cfg=cfg,
             detrend=args.detrend, n_permutations=args.n_permutations)
 
-    # escala simétrica POR CUENCA (columna): ENSO no aplasta a ATL/MED
+    # symmetric scale PER BASIN (column): ENSO does not swamp ATL/MED
     vmax = {b: max(float(abs(cells[(s, b)].sst_homog.isel(mode=mi)).max())
                    for s in ("obs", args.system)) for b in BASINS}
 
@@ -66,8 +66,8 @@ def main() -> int:
         for j, basin in enumerate(BASINS):
             ax = axes[i, j]
             cell = cells[(sysk, basin)]
-            box = cfg["regions"][basin]["box"]                 # caja MCA (dashed)
-            ext = cfg["regression_domains"]["sst"][basin]      # dominio de regresión
+            box = cfg["regions"][basin]["box"]                 # MCA box (dashed)
+            ext = cfg["regression_domains"]["sst"][basin]      # regression domain
             field = cell.sst_homog.isel(mode=mi)
             sig = cell.sst_homog_sig.isel(mode=mi)
             m = MP.plot_field(ax, field, kind="sst", vmax=vmax[basin])
@@ -82,16 +82,16 @@ def main() -> int:
                 ax.text(-0.18, 0.5, rlabel, transform=ax.transAxes, rotation=90,
                         va="center", ha="center", fontweight="bold", fontsize=10)
 
-    # una colorbar por columna (escala propia de cada cuenca)
+    # one colorbar per column (each basin's own scale)
     for j in range(3):
         cb = fig.colorbar(col_mappable[j], ax=[axes[0, j], axes[1, j]],
                           orientation="horizontal", fraction=0.05, pad=0.08)
         cb.ax.tick_params(labelsize=7)
         MP.fmt_cbar(cb, decimals=1)
-    fig.text(0.5, 0.02, "regresión SST sobre U (°C / std U) — escala propia por cuenca",
+    fig.text(0.5, 0.02, "SST regression on U (°C / std U) — own scale per basin",
              ha="center", fontsize=9)
-    filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
-    fig.suptitle(f"Patrón SST homogéneo (modo {args.mode}) — OBS vs {args.system} "
+    filt = "detrend (attribution)" if args.detrend else "full signal (primary)"
+    fig.suptitle(f"Homogeneous SST pattern (mode {args.mode}) — OBS vs {args.system} "
                  f"lead {args.lead} — {filt}", fontsize=12)
 
     suffix = "_detrend" if args.detrend else ""

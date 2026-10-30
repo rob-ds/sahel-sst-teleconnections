@@ -1,21 +1,21 @@
-"""Cableado del cribado de SST (D-10) a los `processed` neutros (D-16).
+"""Wiring of the SST screening (D-10) to the neutral `processed` files (D-16).
 
-`sst_skill.py` contiene la CIENCIA pura (ACC, significancia de campo Monte Carlo, MSSS)
-sobre arrays `(time, space)`. Este módulo es el PUENTE a los datos reales: lee los
-ficheros `data/processed/.../{sistema}_sst_lead{N}.nc` (media de ensemble, anomalías JAS
-con deriva corregida, malla 1°) y la SST observada (OISST), recorta cada CUENCA, aplica el
-detrend opcional (switch de análisis; **primario = señal completa**, detrend = suplemento de
-atribución — D-16 rev. 2026-06-17) y produce un registro por **(sistema, cuenca, lead)**.
+`sst_skill.py` contains the pure SCIENCE (ACC, Monte Carlo field significance, MSSS) on
+`(time, space)` arrays. This module is the BRIDGE to the real data: it reads the files
+`data/processed/.../{sistema}_sst_lead{N}.nc` (ensemble mean, drift-corrected JAS anomalies,
+1° grid) and the observed SST (OISST), crops each BASIN, applies the optional detrend
+(analysis switch; **primary = full signal**, detrend = attribution supplement — D-16 rev.
+2026-06-17) and produces one record per **(system, basin, lead)**.
 
-Decisión D-13: el gate es **por cuenca** (no AND de las tres) y se conserva el **conjunto
-amplio** de combinaciones para el scatter fidelidad↔ACC. Por eso aquí NO se colapsa con
-`select_systems` (que hace AND entre regiones): se llama a la ciencia por combinación y se
-emite una tabla plana.
+Decision D-13: the gate is **per basin** (not AND of the three) and the **broad set** of
+combinations is kept for the fidelity↔ACC scatter. That is why it is NOT collapsed here with
+`select_systems` (which does AND across regions): the science is called per combination and a
+flat table is emitted.
 
-Además del gate (significancia de campo de la ACC punto-a-punto), se reporta un **skill
-escalar continuo** por combinación para el eje X del scatter (D-13):
-- `acc_index`  : ACC del índice de área (media cos-lat de la cuenca) — análogo Niño3.4.
-- `msss_index` : MSSS/Murphy del mismo índice (amplitud+sesgo, refuerza la ACC).
+Besides the gate (field significance of the point-by-point ACC), a **continuous scalar skill** is
+reported per combination for the X axis of the scatter (D-13):
+- `acc_index`  : ACC of the area index (cos-lat mean of the basin) — Niño3.4 analogue.
+- `msss_index` : MSSS/Murphy of the same index (amplitude+bias, reinforces the ACC).
 """
 from __future__ import annotations
 
@@ -32,10 +32,10 @@ BASINS = ("PAC", "ATL", "MED")
 
 
 # --------------------------------------------------------------------------- #
-# IO: localizar y abrir la SST procesada de cada fuente
+# IO: locate and open the processed SST of each source
 # --------------------------------------------------------------------------- #
 def list_systems(cfg: dict | None = None) -> list[str]:
-    """Sistemas con SST procesada (C3S + NorCPM1), excluyendo los vetados (config)."""
+    """Systems with processed SST (C3S + NorCPM1), excluding the vetoed ones (config)."""
     cfg = cfg or C.load_config()
     proc = C.data_dir("processed", cfg)
     excl = set(cfg.get("forecast", {}).get("analysis_exclude", []))
@@ -47,7 +47,7 @@ def list_systems(cfg: dict | None = None) -> list[str]:
 
 
 def sst_path(system: str, lead: int, cfg: dict | None = None):
-    """Ruta del fichero SST procesado de un (sistema, lead)."""
+    """Path of the processed SST file of a (system, lead)."""
     cfg = cfg or C.load_config()
     proc = C.data_dir("processed", cfg)
     sub = "norcpm1" if system == "norcpm1" else "c3s"
@@ -55,28 +55,28 @@ def sst_path(system: str, lead: int, cfg: dict | None = None):
 
 
 def load_sst(system: str, lead: int, cfg: dict | None = None) -> xr.DataArray:
-    """SST media de ensemble (year, lat, lon) de un (sistema, lead)."""
+    """Ensemble-mean SST (year, lat, lon) of a (system, lead)."""
     return xr.open_dataset(sst_path(system, lead, cfg))["sst"]
 
 
 def load_obs_sst(cfg: dict | None = None) -> xr.DataArray:
-    """SST observada (OISST) procesada (year, lat, lon)."""
+    """Processed observed SST (OISST) (year, lat, lon)."""
     cfg = cfg or C.load_config()
     proc = C.data_dir("processed", cfg)
     return xr.open_dataset(proc / "obs" / "oisst_sst.nc")["sst"]
 
 
 # --------------------------------------------------------------------------- #
-# Recorte de cuenca y paso a (time, space)
+# Basin cropping and conversion to (time, space)
 # --------------------------------------------------------------------------- #
 def basin_spec(cfg: dict, basin: str) -> dict:
-    """{'box': [...], 'excludes': [...]} de una cuenca desde config.regions."""
+    """{'box': [...], 'excludes': [...]} of a basin from config.regions."""
     r = cfg["regions"][basin]
     return {"box": r["box"], "excludes": r.get("exclude")}
 
 
 def crop_basin(da: xr.DataArray, spec: dict) -> xr.DataArray:
-    """Recorta la caja de cuenca y enmascara (NaN) las sub-cajas excluidas (p.ej. Mar Negro)."""
+    """Crops the basin box and masks (NaN) the excluded sub-boxes (e.g. Black Sea)."""
     lon0, lon1, lat0, lat1 = spec["box"]
     sub = da.sel(lat=slice(lat0, lat1), lon=slice(lon0, lon1))
     for ex in (spec.get("excludes") or []):
@@ -87,12 +87,12 @@ def crop_basin(da: xr.DataArray, spec: dict) -> xr.DataArray:
 
 
 def to_time_space(da: xr.DataArray, dim: str = "year") -> xr.DataArray:
-    """(year, lat, lon) → (year, space) con MultiIndex (lat,lon) para reconstruir mapas."""
+    """(year, lat, lon) → (year, space) with MultiIndex (lat,lon) to rebuild maps."""
     return da.stack(space=("lat", "lon")).transpose(dim, "space")
 
 
 # --------------------------------------------------------------------------- #
-# Driver: un registro por (sistema, cuenca, lead)
+# Driver: one record per (system, basin, lead)
 # --------------------------------------------------------------------------- #
 @dataclass
 class ScreenRecord:
@@ -113,7 +113,7 @@ class ScreenRecord:
 
 
 def _align(h: xr.DataArray, o: xr.DataArray) -> tuple[xr.DataArray, xr.DataArray]:
-    """Años y malla comunes (ambos 1° 1993-2016; recorte por la misma caja → mismas coords)."""
+    """Common years and grid (both 1° 1993-2016; cropped by the same box → same coords)."""
     yrs = np.intersect1d(h["year"].values, o["year"].values)
     return h.sel(year=yrs), o.sel(year=yrs)
 
@@ -125,18 +125,18 @@ def screen_combo(
     obs: xr.DataArray,
     cfg: dict,
     *,
-    detrend: bool = False,  # primario = señal completa (D-16 rev. 2026-06-17)
+    detrend: bool = False,  # primary = full signal (D-16 rev. 2026-06-17)
     n_surrogates: int = 1000,
     seed: int | None = 0,
 ) -> tuple[ScreenRecord, xr.DataArray]:
-    """Cribado de una combinación. Devuelve el registro y el mapa de máscara FDR (lat, lon)."""
+    """Screening of one combination. Returns the record and the FDR mask map (lat, lon)."""
     spec = basin_spec(cfg, basin)
     h = crop_basin(load_sst(system, lead, cfg), spec)
     o = crop_basin(obs, spec)
     h, o = _align(h, o)
-    o = o.sel(lat=h["lat"], lon=h["lon"])             # coords idénticas tras el mismo recorte
+    o = o.sel(lat=h["lat"], lon=h["lon"])             # identical coords after the same crop
 
-    if detrend:                                        # switch de análisis (D-16), cada uno su tendencia
+    if detrend:                                        # analysis switch (D-16), each its own trend
         h = P.linear_detrend(h)
         o = P.linear_detrend(o)
 
@@ -148,7 +148,7 @@ def screen_combo(
         n_surrogates=n_surrogates, seed=seed,
     )
 
-    # Skill escalar continuo (eje X del scatter D-13): índice de área cos-lat de la cuenca.
+    # Continuous scalar skill (X axis of the D-13 scatter): basin cos-lat area index.
     h_idx = P.region_mean(h, spec["box"], spec.get("excludes"))
     o_idx = P.region_mean(o, spec["box"], spec.get("excludes"))
     acc_idx = float(S.acc_map(h_idx.values, o_idx.values))
@@ -160,7 +160,7 @@ def screen_combo(
         significant_fraction=fs.significant_fraction, field_pvalue=fs.field_pvalue,
         passes=bool(fs.passes), acc_index=acc_idx, msss_index=msss_idx,
     )
-    # mapa FDR reconstruido a (lat, lon) para Fig S1
+    # FDR map rebuilt to (lat, lon) for Fig S1
     mask = os_.isel(year=0).copy(data=fs.significant_mask_fdr).unstack("space")
     mask = mask.reset_coords(drop=True).rename(f"{system}_{basin}_lead{lead}")
     return rec, mask
@@ -172,12 +172,12 @@ def screen_all(
     systems: list[str] | None = None,
     basins: tuple[str, ...] = BASINS,
     leads: tuple[int, ...] | None = None,
-    detrend: bool = False,  # primario = señal completa (D-16 rev. 2026-06-17)
+    detrend: bool = False,  # primary = full signal (D-16 rev. 2026-06-17)
     n_surrogates: int = 1000,
     seed: int | None = 0,
     progress=None,
 ) -> tuple[list[ScreenRecord], dict[str, xr.DataArray]]:
-    """Cribado del cubo completo sistemas × cuencas × leads. Gate por cuenca (D-13)."""
+    """Screening of the full cube systems × basins × leads. Gate per basin (D-13)."""
     cfg = cfg or C.load_config()
     systems = systems or list_systems(cfg)
     leads = leads or tuple(cfg.get("forecast", {}).get("analysis_leads", (1, 2, 3)))

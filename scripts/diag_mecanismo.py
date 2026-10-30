@@ -1,14 +1,14 @@
 #!/usr/bin/env python
-"""Faro de MECANISMO (Paso B): circulación regresada sobre U (modo 1) — OBS(ERA5) vs sistema.
+"""MECHANISM beacon (Step B): circulation regressed on U (mode 1) — OBS(ERA5) vs system.
 
-Por cuenca (columna) dibuja el escalar mecanístico representativo regresado sobre U en su sector
-pre-registrado, para OBS (fila 1) y un sistema/lead (fila 2), con stippling de significación y la
-caja del sector (dashed). Eyeball de la faceta M1-mecanismo (cierra el dictamen físico):
-- PAC: χ₂₀₀ (potencial de velocidad 200 hPa) — célula de Walker/overturning.
-- ATL: MSLP — vaguada monzónica de capas bajas (el flujo de humedad va aparte, vector).
-- MED  : v·q₈₅₀ — transporte meridional de humedad Med→Sáhara→Sahel.
+Per basin (column) draws the representative mechanistic scalar regressed on U in its
+pre-registered sector, for OBS (row 1) and one system/lead (row 2), with significance stippling
+and the sector box (dashed). Eyeball of the M1-mechanism facet (closes the physical verdict):
+- PAC: χ₂₀₀ (200 hPa velocity potential) — Walker/overturning cell.
+- ATL: MSLP — low-level monsoon trough (the moisture flux goes separately, vector).
+- MED  : v·q₈₅₀ — meridional moisture transport Med→Sahara→Sahel.
 
-Uso:
+Usage:
     python scripts/diag_mecanismo.py --system ecmwf_s51 --lead 1
     python scripts/diag_mecanismo.py --detrend
 """
@@ -31,16 +31,16 @@ from sahelsst.analysis import mechanism as ME
 from sahelsst.plotting import maps as MP
 
 BASINS = ("PAC", "ATL", "MED")
-# escalar representativo por cuenca: (campo, etiqueta, factor de escala display). La MÉTRICA va
-# sobre el vector completo uvq850 en ATL/MED; el faro muestra el componente meridional v·q (clave
-# del transporte) como escalar — el quiver del vector completo se añade en D-14.
+# representative scalar per basin: (field, label, display scale factor). The METRIC is on the
+# full vector uvq850 in ATL/MED; the beacon shows the meridional component v·q (key to the
+# transport) as a scalar — the quiver of the full vector is added in D-14.
 REP = {"PAC": ("vpot200", "χ₂₀₀ (×10⁶ m² s⁻¹ / σU)", 1e-6),
-       "ATL": ("vq850",   "v·q₈₅₀ (transporte / σU)", 1.0),
-       "MED":   ("vq850",   "v·q₈₅₀ (transporte / σU)", 1.0)}
+       "ATL": ("vq850",   "v·q₈₅₀ (transport / σU)", 1.0),
+       "MED":   ("vq850",   "v·q₈₅₀ (transport / σU)", 1.0)}
 
 
 def _pattern(system, lead, basin, field, cfg, sst_obs, pcp_obs, detrend, nperm):
-    """(slope, sig) del campo escalar regresado sobre U(modo 1) en el sector de la cuenca."""
+    """(slope, sig) of the scalar field regressed on U(mode 1) in the basin sector."""
     box, _ = ME._sector(cfg, basin)
     if system == "obs":
         sst_da, pcp_da = sst_obs, pcp_obs
@@ -58,7 +58,7 @@ def main() -> int:
     ap.add_argument("--detrend", action="store_true")
     ap.add_argument("--n-permutations", type=int, default=300)
     ap.add_argument("--layout", choices=["grid", "stacked"], default="stacked",
-                    help="stacked (def)=PAC ancho completo + ATL/MED regionales (2×2); grid=2×3")
+                    help="stacked (def)=PAC full width + regional ATL/MED (2×2); grid=2×3")
     args = ap.parse_args()
 
     cfg = C.load_config()
@@ -82,7 +82,7 @@ def main() -> int:
         cmap = "PuOr" if basin == "MED" else "RdBu_r"
         m = MP.plot_field(ax, sl, kind="msl", vmax=vmax[basin], cmap=cmap)
         MP.stipple(ax, sg, size=2, step=2)
-        # display == sector métrico → la caja coincidiría con el borde del panel (no se dibuja).
+        # display == metric sector → the box would coincide with the panel edge (not drawn).
         MP.make_map_ax(ax, extent=box, labels_left=labels_left, labels_bottom=labels_bottom)
         if title:
             ax.set_title(title, fontsize=11)
@@ -91,7 +91,7 @@ def main() -> int:
                     rotation=90, va="center", ha="center", fontweight="bold", fontsize=10)
         return m
 
-    filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
+    filt = "detrend (attribution)" if args.detrend else "full signal (primary)"
     rlab = {"obs": "obs (ERA5)", args.system: f"{args.system} L{args.lead}"}
 
     if args.layout == "grid":
@@ -108,7 +108,7 @@ def main() -> int:
                               orientation="horizontal", fraction=0.05, pad=0.08)
             cb.ax.tick_params(labelsize=7); cb.set_label(REP[basin][1], size=8)
             MP.fmt_cbar(cb, decimals=1)
-    else:  # stacked: PAC a ancho completo (2 filas), ATL+MED regionales debajo (2×2)
+    else:  # stacked: PAC at full width (2 rows), regional ATL+MED below (2×2)
         fig = plt.figure(figsize=(13, 9))
         gs = fig.add_gridspec(4, 2, height_ratios=[1.05, 1.05, 1.9, 1.9],
                               hspace=0.32, wspace=0.12)
@@ -131,7 +131,7 @@ def main() -> int:
             cb.ax.tick_params(labelsize=7); cb.set_label(REP[basin][1], size=8)
             MP.fmt_cbar(cb, decimals=1)
 
-    fig.suptitle(f"Faro de mecanismo (M1-circulación, modo 1) — OBS vs {args.system} "
+    fig.suptitle(f"Mechanism beacon (M1-circulation, mode 1) — OBS vs {args.system} "
                  f"L{args.lead} — {filt}", fontsize=12)
     suffix = "_detrend" if args.detrend else ""
     lay = "" if args.layout == "grid" else "_stacked"

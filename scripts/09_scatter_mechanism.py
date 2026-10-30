@@ -1,21 +1,21 @@
 #!/usr/bin/env python
-"""Scatter M3 con el MECANISMO como tercera dimensión (Paso B integrado en D-12/D-13).
+"""M3 scatter with the MECHANISM as third dimension (Step B integrated in D-12/D-13).
 
-Une metrics{,_detrend}.csv (skill ACC + fidelidad de footprint) con mechanism{,_detrend}.csv
-(fidelidad de circulación) por (sistema, cuenca, lead) y dibuja la cadena causal completa
-skill → mecanismo → footprint en dos paneles:
+Joins metrics{,_detrend}.csv (ACC skill + footprint fidelity) with mechanism{,_detrend}.csv
+(circulation fidelity) by (system, basin, lead) and draws the full causal chain
+skill → mechanism → footprint in two panels:
 
-  (a) Central M3 + mecanismo en COLOR: X = skill (ACC del índice SST), Y = fidelidad de ESTRUCTURA
-      del footprint (m1_structure @ÁfrOcc), color = congruencia de mecanismo, marcador = cuenca,
-      tamaño = lead, borde = pasa gate ACC.  → "¿el skill se traduce en fidelidad, y la media el
-      mecanismo?" (color alto debería acompañar Y alto).
-  (b) Enlace causal mecanismo→lluvia: X = congruencia de mecanismo (circulación), Y = fidelidad de
-      ESTRUCTURA del footprint. color = cuenca.  → "¿quien reproduce la circulación reproduce la
-      respuesta de lluvia?"
+  (a) Central M3 + mechanism in COLOUR: X = skill (ACC of the SST index), Y = footprint STRUCTURE
+      fidelity (m1_structure @WAfr), colour = mechanism congruence, marker = basin,
+      size = lead, edge = passes ACC gate.  → "does skill translate into fidelity, and does
+      mechanism mediate it?" (high colour should accompany high Y).
+  (b) Causal link mechanism→rainfall: X = mechanism congruence (circulation), Y = footprint
+      STRUCTURE fidelity. colour = basin.  → "do those that reproduce the circulation reproduce
+      the rainfall response?"
 
-PRIMARIO = señal completa; `--detrend` = suplemento de atribución.
+PRIMARY = full signal; `--detrend` = attribution supplement.
 
-Uso:
+Usage:
     python scripts/09_scatter_mechanism.py
     python scripts/09_scatter_mechanism.py --detrend
 """
@@ -40,11 +40,11 @@ from sahelsst.analysis import mechanism as ME
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
-BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca
-LSZ = {1: 130, 2: 80, 3: 45}                          # tamaño = lead (convención: + grande = - lag)
-# Spectral_r: divergente SIN blanco (azul=−, verde-amarillo≈0, rojo=+) → todo coloreado
+BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marker = basin
+LSZ = {1: 130, 2: 80, 3: 45}                          # size = lead (convention: larger = less lag)
+# Spectral_r: diverging WITHOUT white (blue=−, green-yellow≈0, red=+) → everything coloured
 MECH_CMAP = "Spectral_r"; MECH_VMIN, MECH_VMAX = -1.0, 1.0
-# métrica de mecanismo a mostrar: combinada (titular) o cada firma por separado (suplementario)
+# mechanism metric to show: combined (headline) or each signature separately (supplementary)
 MKEY = {"combined": "mean", "min": "min", "large": "large", "local": "local"}
 MLABEL = {"combined": "MECHANISM fidelity (mean large-scale + local)",
           "min": "MECHANISM fidelity (min large-scale/local)",
@@ -57,14 +57,14 @@ def _read(path):
 
 
 def _plet(ax, letter):
-    """Letra de panel (formato estándar): caja blanca en la esquina superior izquierda."""
+    """Panel letter (standard format): white box in the upper-left corner."""
     ax.text(0.025, 0.975, f"({letter})", transform=ax.transAxes, va="top", ha="left",
             fontsize=13, fontweight="bold", zorder=10,
             bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
 
 
 def _faceted(rows, figd, suffix, filt, mlabel, mtag):
-    """3 paneles por cuenca, TODOS los leads (tamaño=lead): X=skill, Y=footprint, color=mecanismo."""
+    """3 panels by basin, ALL leads (size=lead): X=skill, Y=footprint, colour=mechanism."""
     fig, axes = plt.subplots(1, 3, figsize=(16, 5.6), sharex=True, sharey=True)
     sm = plt.cm.ScalarMappable(cmap=MECH_CMAP, norm=plt.Normalize(MECH_VMIN, MECH_VMAX))
     for ax, basin in zip(axes, BASINS):
@@ -76,15 +76,15 @@ def _faceted(rows, figd, suffix, filt, mlabel, mtag):
                        edgecolors="k" if r["passes"] else "0.6", linewidths=0.7, zorder=3)
         ax.axhline(0, color="grey", lw=.6)
         ax.set_xlim(0, 1); ax.set_ylim(-1, 1)
-        ax.set_xlabel("skill — ACC índice SST")
+        ax.set_xlabel("skill — ACC of SST index")
         ax.set_title(basin, fontsize=12, color=COL[basin], fontweight="bold")
-    axes[0].set_ylabel("fidelidad de ESTRUCTURA del footprint\n(m1_structure @ÁfrOcc)")
-    # leyenda de tamaño=lead (en el primer panel)
+    axes[0].set_ylabel("footprint STRUCTURE fidelity\n(m1_structure @WAfr)")
+    # size=lead legend (in the first panel)
     leg = [Line2D([], [], marker="o", color="0.4", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
            for l in (1, 2, 3)]
-    axes[0].legend(handles=leg, fontsize=8, loc="lower right", title="tamaño")
-    # anotar MED como contraejemplo
-    axes[2].annotate("skill sin mecanismo\n(contraejemplo)", xy=(0.62, -0.05),
+    axes[0].legend(handles=leg, fontsize=8, loc="lower right", title="size")
+    # annotate MED as counterexample
+    axes[2].annotate("skill without mechanism\n(counterexample)", xy=(0.62, -0.05),
                      xytext=(0.30, -0.78), fontsize=8.5, color="#7a3b00",
                      arrowprops=dict(arrowstyle="->", color="#7a3b00", lw=1.0))
     cb = fig.colorbar(sm, ax=axes, fraction=0.022, pad=0.015)
@@ -98,12 +98,12 @@ def _faceted(rows, figd, suffix, filt, mlabel, mtag):
 
 
 def _draw_causal(ax, rows, mlabel, legend=True):
-    """Dibuja el enlace causal mecanismo→footprint en `ax` (IC 2D + relleno=robusto).
+    """Draw the causal link mechanism→footprint in `ax` (2D CI + fill=robust).
 
-    `legend=False` para F7 (síntesis): la leyenda es compartida y va fuera, debajo de ambos paneles."""
+    `legend=False` for F7 (synthesis): the legend is shared and goes outside, below both panels."""
     for r in rows:
         c = COL[r["basin"]]
-        if r["mech_lo"] is not None:                          # IC95 como segmentos (lo–hi)
+        if r["mech_lo"] is not None:                          # 95% CI as segments (lo–hi)
             ax.plot([r["mech_lo"], r["mech_hi"]], [r["fp_structure"]] * 2, color=c,
                     lw=0.5, alpha=0.22, zorder=2)
         if r["fp_lo"] is not None:
@@ -138,11 +138,11 @@ def _draw_causal(ax, rows, mlabel, legend=True):
 
 
 def _draw_coherence(ax, rows):
-    """Dibuja la coherencia de firmas (gran escala vs local) en `ax`; relleno = robusto."""
-    ax.plot([-1, 1], [-1, 1], ls=":", color="0.6", lw=1.0, zorder=1)        # 1:1 (clave en leyenda)
+    """Draw the signature coherence (large scale vs local) in `ax`; fill = robust."""
+    ax.plot([-1, 1], [-1, 1], ls=":", color="0.6", lw=1.0, zorder=1)        # 1:1 (key in legend)
     for r in rows:
         c = COL[r["basin"]]
-        if r["large_lo"] is not None:                          # IC95 por firma como segmentos (lo–hi)
+        if r["large_lo"] is not None:                          # 95% CI per signature (lo–hi)
             ax.plot([r["large_lo"], r["large_hi"]], [r["local"]] * 2, color=c,
                     lw=0.5, alpha=0.22, zorder=2)
             ax.plot([r["large"]] * 2, [r["local_lo"], r["local_hi"]], color=c,
@@ -155,12 +155,12 @@ def _draw_coherence(ax, rows):
     ax.set_xlim(-1, 1); ax.set_ylim(-1, 1); ax.set_aspect("equal")
     ax.set_xlabel("large-scale mechanism fidelity")
     ax.set_ylabel("local mechanism fidelity")
-    # anotaciones movidas al caption: "both signatures (closed mechanism)" en la esquina alta,
-    # la clave (relleno=robusto, barras=IC95 por firma X=gran escala/Y=local) y la 1:1 punteada.
+    # annotations moved to the caption: "both signatures (closed mechanism)" in the top corner,
+    # the key (fill=robust, bars=95% CI per signature X=large scale/Y=local) and the dotted 1:1.
 
 
 def _causal(rows, figd, suffix, filt, mlabel, mtag):
-    """F7 aislado (un panel): enlace causal mecanismo→footprint con IC."""
+    """Standalone F7 (one panel): causal link mechanism→footprint with CI."""
     fig, ax = plt.subplots(figsize=(7.8, 6.8))
     _draw_causal(ax, rows, mlabel)
     ax.set_title(f"causal link: mechanism → rainfall response (95% CI) — {filt}", fontsize=11)
@@ -171,9 +171,9 @@ def _causal(rows, figd, suffix, filt, mlabel, mtag):
 
 
 def _synthesis(rows, figd, suffix, filt, mlabel, mtag, dpi):
-    """F7 de DOS paneles: (a) enlace causal mecanismo→footprint; (b) coherencia de firmas."""
+    """TWO-panel F7: (a) causal link mechanism→footprint; (b) signature coherence."""
     fig, (axA, axB) = plt.subplots(1, 2, figsize=(14.5, 7.0))
-    _draw_causal(axA, rows, mlabel, legend=False)         # leyenda compartida fuera
+    _draw_causal(axA, rows, mlabel, legend=False)         # shared legend outside
     _plet(axA, "a")
     # fit correlations over gate-passing cells, read from the dump written by `_dump` (not hard-coded)
     stp = C.data_dir("interim", C.load_config()) / "metrics" / f"fig6_stats{mtag}{suffix}.csv"
@@ -186,8 +186,8 @@ def _synthesis(rows, figd, suffix, filt, mlabel, mtag, dpi):
     _draw_coherence(axB, rows)
     _plet(axB, "b")
 
-    # leyenda COMPARTIDA (aplica a ambos paneles), fuera y debajo, en una sola fila;
-    # incluye la clave de la línea 1:1 punteada del panel (b)
+    # SHARED legend (applies to both panels), outside and below, in a single row;
+    # includes the key for the dotted 1:1 line of panel (b)
     handles = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=9, label=b) for b in BASINS] +
                [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]),
                        label=f"lead {l}") for l in (1, 2, 3)] +
@@ -203,7 +203,7 @@ def _synthesis(rows, figd, suffix, filt, mlabel, mtag, dpi):
     fig.subplots_adjust(bottom=0.16)
     # No in-image text (neither a figure title nor panel titles): what each panel shows lives
     # only in the manuscript caption. This holds for BOTH outputs of this function (F7 and S14).
-    # combined = cuerpo (F7); combined+detrend = suplementaria S14 (atribución interanual de F7).
+    # combined = body (F7); combined+detrend = supplementary S14 (interannual attribution of F7).
     prefix = "figS14" if (suffix == "_detrend" and mtag == "") else "fig7"
     out = figd / f"{prefix}_mechanism_synthesis{mtag}{suffix}.png"
     fig.savefig(out, dpi=dpi, bbox_inches="tight")
@@ -287,10 +287,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
     ap.add_argument("--layout", choices=["pooled", "faceted", "causal", "synthesis"], default="pooled",
-                    help="pooled=exploración; faceted=3 paneles/cuenca; causal=F7 1 panel; "
-                         "synthesis=F7 manuscrito 2 paneles (causal + coherencia)")
+                    help="pooled=exploration; faceted=3 panels/basin; causal=F7 1 panel; "
+                         "synthesis=F7 manuscript 2 panels (causal + coherence)")
     ap.add_argument("--metric", choices=["combined", "min", "large", "local"], default="combined",
-                    help="combined=media; min=mínimo (titular candidato); large/local=cada firma")
+                    help="combined=mean; min=minimum (candidate headline); large/local=signature")
     MP.add_output_args(ap, 600)
     args = ap.parse_args()
 
@@ -302,16 +302,16 @@ def main() -> int:
 
     met = {(r["system"], r["basin"], r["lead"]): r
            for r in _read(mdir / f"metrics{suffix}.csv")}
-    comb = ME.combined_mechanism(cfg, detrend=args.detrend)   # media gran escala + local
+    comb = ME.combined_mechanism(cfg, detrend=args.detrend)   # mean large scale + local
     pref = MKEY[args.metric]                                  # mean/min/large/local
-    # IC bootstrap: mecanismo (combinado) y footprint (M4) — para barras de error en F7
+    # bootstrap CI: mechanism (combined) and footprint (M4) — for error bars in F7
     def _try(path):
         p = mdir / path
         return {(r["system"], r["basin"], r["lead"]): r for r in _read(p)} if p.exists() else {}
     bmech = _try(f"mechanism_boot_combined{suffix}.csv")
     bfoot = _try(f"bootstrap{suffix}.csv")
 
-    # join interno (mecanismo combinado: ncep_s2 ATL/MED no evaluables por falta de q850)
+    # inner join (combined mechanism: ncep_s2 ATL/MED not evaluable for lack of q850)
     rows = []
     for k, m in met.items():
         if k not in comb:
@@ -334,7 +334,7 @@ def main() -> int:
             local_lo=float(bm["local_lo"]) if bm else None,
             local_hi=float(bm["local_hi"]) if bm else None,
         ))
-    print(f"join: {len(rows)} celdas (metrics {len(met)} ∩ mecanismo combinado {len(comb)})")
+    print(f"join: {len(rows)} cells (metrics {len(met)} ∩ combined mechanism {len(comb)})")
     cells = [(r["system"], r["basin"], r["lead"]) for r in rows]
     ME.check_join(cells, {f"metrics{suffix}": met, f"mechanism{suffix}": comb},
                   label=f"09 metrics x mechanism{suffix}")
@@ -355,7 +355,7 @@ def main() -> int:
 
     fig, (axA, axB) = plt.subplots(1, 2, figsize=(15, 6.5))
 
-    # (a) central M3 + mecanismo en color
+    # (a) central M3 + mechanism in colour
     for r in rows:
         axA.scatter(r["skill"], r["fp_structure"], c=[r["mech"]], cmap=MECH_CMAP,
                     vmin=MECH_VMIN, vmax=MECH_VMAX, marker=BMK[r["basin"]],
@@ -363,9 +363,9 @@ def main() -> int:
                     edgecolors="k" if r["passes"] else "none", linewidths=0.6, zorder=3)
     axA.axhline(0, color="grey", lw=.6)
     axA.set_xlim(0, 1); axA.set_ylim(-1, 1)
-    axA.set_xlabel("skill — ACC del índice de SST de cuenca (D-10)")
+    axA.set_xlabel("skill — ACC of the basin SST index (D-10)")
     axA.set_ylabel("footprint STRUCTURE fidelity (m1_structure @WAfr)")
-    axA.set_title("(a) M3 central + mecanismo en color")
+    axA.set_title("(a) central M3 + mechanism in colour")
     sm = plt.cm.ScalarMappable(cmap=MECH_CMAP,
                                norm=plt.Normalize(MECH_VMIN, MECH_VMAX))
     cb = fig.colorbar(sm, ax=axA, fraction=0.046, pad=0.02)
@@ -373,16 +373,16 @@ def main() -> int:
     legA = ([Line2D([], [], marker=BMK[b], color="0.3", ls="", label=b) for b in BASINS] +
             [Line2D([], [], marker="o", color="0.3", ls="", ms=np.sqrt(LSZ[l]),
                     label=f"lead {l}") for l in (1, 2, 3)] +
-            [Line2D([], [], marker="o", mfc="0.6", mec="k", ls="", label="pasa gate")])
+            [Line2D([], [], marker="o", mfc="0.6", mec="k", ls="", label="passes gate")])
     axA.legend(handles=legA, fontsize=8, ncol=2, loc="lower right")
 
-    # (b) enlace causal mecanismo → footprint
+    # (b) causal link mechanism → footprint
     for r in rows:
         axB.scatter(r["mech"], r["fp_structure"], c=COL[r["basin"]],
                     marker=BMK[r["basin"]], s=LSZ[r["lead"]],
                     alpha=0.9 if r["passes"] else 0.35,
                     edgecolors="k" if r["passes"] else "none", linewidths=0.6, zorder=3)
-    # tendencia global (solo celdas que pasan gate)
+    # global trend (only cells passing the gate)
     xs = np.array([r["mech"] for r in rows if r["passes"]])
     ys = np.array([r["fp_structure"] for r in rows if r["passes"]])
     if len(xs) > 2:
@@ -395,12 +395,12 @@ def main() -> int:
     axB.set_xlim(-0.3, 1); axB.set_ylim(-1, 1)
     axB.set_xlabel(mlabel)
     axB.set_ylabel("footprint STRUCTURE fidelity (m1_structure @WAfr)")
-    axB.set_title("(b) enlace causal: mecanismo → respuesta de lluvia")
+    axB.set_title("(b) causal link: mechanism → rainfall response")
     legB = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
             [Line2D([], [], color="0.3", ls="--", label="fit (gate-passing)")])
     axB.legend(handles=legB, fontsize=8, loc="lower right")
 
-    fig.suptitle(f"Cadena de fidelidad skill → mecanismo → footprint (modo 1) — {filt}",
+    fig.suptitle(f"Fidelity chain skill → mechanism → footprint (mode 1) — {filt}",
                  fontsize=13)
     out = figd / f"scatter_mechanism{mtag}{suffix}.png"
     fig.savefig(out, dpi=130, bbox_inches="tight")

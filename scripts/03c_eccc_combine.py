@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Combina los 2 componentes de cada versión CanSIPS de ECCC en un sistema (D-11, 2026-06-22).
+"""Combine the 2 components of each ECCC CanSIPS version into one system (D-11, 2026-06-22).
 
-CanSIPS es la COMBINACIÓN de 2 modelos (CDS los expone como sistemas separados). El producto
-operativo = su mezcla. Aquí se construye:
-  eccc_cansipsv3 = media(eccc_s4 [CanESM5.1], eccc_s5 [GEM5.2-NEMO])
-  eccc_cansipsv2 = media(eccc_s2 [CanCM4i],   eccc_s3 [GEM-NEMO])
+CanSIPS is the COMBINATION of 2 models (CDS exposes them as separate systems). The operational
+product = their blend. Built here:
+  eccc_cansipsv3 = mean(eccc_s4 [CanESM5.1], eccc_s5 [GEM5.2-NEMO])
+  eccc_cansipsv2 = mean(eccc_s2 [CanCM4i],   eccc_s3 [GEM-NEMO])
 
-- Campos LINEALES (anomalías processed: sst, tp, msl, u/v 200/850, q850): media de componentes
-  (la anomalía de la media = media de anomalías).
-- Flujo de humedad qu/qv (NO lineal): flujo del campo PLENO COMBINADO = q̄_comb·ū_comb, recomputado
-  desde crudo (media de las medias de ensemble de los 2 componentes), luego anomalía+regrid.
-- idx por miembro (M4): se concatenan los miembros de los 2 componentes.
+- LINEAR fields (processed anomalies: sst, tp, msl, u/v 200/850, q850): mean of components
+  (the anomaly of the mean = mean of the anomalies).
+- Moisture flux qu/qv (NONlinear): flux of the COMBINED FULL field = q̄_comb·ū_comb, recomputed
+  from raw (mean of the ensemble means of the 2 components), then anomaly+regrid.
+- idx per member (M4): the members of the 2 components are concatenated.
 
-Los componentes se EXCLUYEN del cubo principal (analysis_exclude) → quedan para el suplementario.
+The components are EXCLUDED from the main cube (analysis_exclude) → kept for the supplementary.
 
-Uso:  conda run -n sahelsst python scripts/03c_eccc_combine.py
+Usage:  conda run -n sahelsst python scripts/03c_eccc_combine.py
 """
 from __future__ import annotations
 
@@ -32,11 +32,11 @@ from sahelsst.preprocess import pipeline as P
 
 GROUPS = {"eccc_cansipsv3": ["eccc_s4", "eccc_s5"], "eccc_cansipsv2": ["eccc_s2", "eccc_s3"]}
 LINEAR = ["sst", "tp", "msl", "u_200", "v_200", "u_850", "v_850", "q_850"]
-IDX_VARS = ["sst", "tp"]              # índices por miembro (M4)
+IDX_VARS = ["sst", "tp"]              # indices per member (M4)
 LEVEL = 850
 
 
-def _inner(var):                      # nombre interno de la variable en el nc (sin nivel)
+def _inner(var):                      # internal variable name in the nc (no level)
     return var.split("_")[0]
 
 
@@ -55,7 +55,7 @@ def _combine_linear(comb, comps, proc, leads):
             out.to_netcdf(proc / "c3s" / f"{comb}_{var}_lead{L}.nc")
             for d in ds:
                 d.close()
-    # idx por miembro: concatenar miembros de los componentes
+    # idx per member: concatenate the members of the components
     for var in IDX_VARS:
         fs = [proc / "c3s" / f"{c}_{var}_idx_members.nc" for c in comps]
         if not all(f.exists() for f in fs):
@@ -67,7 +67,7 @@ def _combine_linear(comb, comps, proc, leads):
 def _combine_flux(comb, comps, cfg, proc, leads):
     raw = data_dir("raw", cfg); y0, y1 = M.BASELINE
 
-    def _full(var):                   # media de ensemble del campo PLENO, combinada entre componentes
+    def _full(var):                   # ensemble mean of the FULL field, combined across components
         das = []
         for c in comps:
             da = A.adapt_c3s(raw / "c3s" / f"{c}_{var}_{LEVEL}.nc", var)
@@ -75,7 +75,7 @@ def _combine_flux(comb, comps, cfg, proc, leads):
             das.append(da)
         return sum(das) / len(das)
 
-    flux = P.moisture_flux(_full("q"), _full("u"), _full("v"))     # q̄_comb·ū_comb (campo combinado)
+    flux = P.moisture_flux(_full("q"), _full("u"), _full("v"))     # q̄_comb·ū_comb (combined field)
     for name in ("qu", "qv"):
         a = P.regrid_to_1deg(P.anomaly_drift(flux[name]), method="bilinear")
         for L in leads:
@@ -88,12 +88,12 @@ def main() -> int:
     proc = data_dir("processed", cfg)
     leads = tuple(cfg["forecast"].get("analysis_leads", list(M.ANALYSIS_LEADS)))
     for comb, comps in GROUPS.items():
-        print(f"{comb} = media({', '.join(comps)})")
+        print(f"{comb} = mean({', '.join(comps)})")
         _combine_linear(comb, comps, proc, leads)
-        print("  lineales + idx ✓")
+        print("  linear + idx ✓")
         _combine_flux(comb, comps, cfg, proc, leads)
-        print("  qu/qv (flujo combinado) ✓")
-    print("OK — ECCC combinado. Recuerda excluir los componentes en config.analysis_exclude.")
+        print("  qu/qv (combined flux) ✓")
+    print("OK — ECCC combined. Remember to exclude the components in config.analysis_exclude.")
     return 0
 
 

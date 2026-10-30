@@ -5,7 +5,7 @@ Implemented so far:
     significance (Ebisuzaki + effective DOF + FDR) as the primary gate, with MSSS/Murphy
     decomposition as the reinforcing second metric.
 
-Pending: the MCA(SST, Sahel precip) and cross-regression drivers (Fase 4).
+Pending: the MCA(SST, Sahel precip) and cross-regression drivers (Phase 4).
 """
 
 from __future__ import annotations

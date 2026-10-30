@@ -1,16 +1,16 @@
 #!/usr/bin/env python
-"""Fig S13 (suplementario) — mecanismo de los SISTEMAS (multi-modelo medio), ESPEJO de F3.
+"""Fig S13 (supplement) — mechanism of the SYSTEMS (multi-model mean), MIRROR of F3.
 
-Como F3 (mecanismo observado, ERA5) pero con el composite **one-model-one-vote de los sistemas que
-pasan el gate** de SST al lead representativo: cada sistema regresa su campo de circulación sobre su
-PROPIO U(modo 1), y se promedia entre sistemas. Stippling = **acuerdo de signo ≥ 2/3** de los
-sistemas (análogo multi-modelo de la significación por permutación de obs).
+Like F3 (observed mechanism, ERA5) but with the **one-model-one-vote composite of the systems that
+pass the SST gate** at the representative lead: each system regresses its circulation field on its
+OWN U(mode 1), and the average is taken across systems. Stippling = **sign agreement ≥ 2/3** of the
+systems (multi-model analogue of the obs permutation significance).
 
-Layout idéntico a F3 (lectura pareada obs↔sistemas): fila 1 = PAC χ₂₀₀ (Walker, ancho); fila 2 =
-[PAC local −∇·(qv)₈₅₀ | ATL | MED] con quiver del flujo uvq₈₅₀ en ATL/MED (escala común a ambos
-paneles + flecha de referencia, como en F3; `MP.quiver_field`/`MP.quiver_key`).
+Layout identical to F3 (paired obs↔systems reading): row 1 = PAC χ₂₀₀ (Walker, wide); row 2 =
+[PAC local −∇·(qv)₈₅₀ | ATL | MED] with quiver of the uvq₈₅₀ flux on ATL/MED (scale common to both
+panels + reference arrow, as in F3; `MP.quiver_field`/`MP.quiver_key`).
 
-Uso:
+Usage:
     python scripts/35_figS14_systems_mechanism.py            # lead 1, gate-passers
     python scripts/35_figS14_systems_mechanism.py --lead 2 --detrend
 """
@@ -38,7 +38,7 @@ from sahelsst.plotting import maps as MP
 CHI_CMAP = "RdBu_r"
 MOIST_CMAP = "BrBG"
 PCTL = 96
-AGREE = 2 / 3                       # umbral de acuerdo de signo para stippling
+AGREE = 2 / 3                       # sign-agreement threshold for stippling
 
 
 def _pvmax(da):
@@ -47,7 +47,7 @@ def _pvmax(da):
 
 
 def _mmm(pats):
-    """Media one-model-one-vote + fracción de acuerdo de signo (sobre sistemas con dato)."""
+    """One-model-one-vote mean + sign-agreement fraction (over systems with data)."""
     stk = xr.concat(pats, dim="sys")
     mean = stk.mean("sys", skipna=True)
     n = stk.notnull().sum("sys")
@@ -75,7 +75,7 @@ def main() -> int:
             for b in ("PAC", "ATL", "MED")}
 
     def _scal_pats(systems, name, b, local):
-        """Patrones (lat,lon) por sistema para un campo escalar; salta sistemas sin la variable."""
+        """Patterns (lat,lon) per system for a scalar field; skips systems lacking the variable."""
         pats = []
         for s in systems:
             if ME.missing_vars(s, args.lead, b, cfg, local=local):
@@ -86,12 +86,12 @@ def main() -> int:
                 p = ME.regress_on_u(ME.build_field(name, ME._source(s, args.lead, cfg)),
                                     u, yrs, box(b, local))
                 pats.append(p)
-            except Exception as e:                          # var ausente / nivel enmascarado
+            except Exception as e:                          # var missing / level masked
                 print(f"  skip {s} {b} {name}: {e}")
         return pats
 
     def _vec_pats(systems, name, b):
-        """Patrones (px,py) por sistema para un campo vectorial (uvq850)."""
+        """Patterns (px,py) per system for a vector field (uvq850)."""
         pxs, pys = [], []
         for s in systems:
             if ME.missing_vars(s, args.lead, b, cfg, local=False):
@@ -106,7 +106,7 @@ def main() -> int:
                 print(f"  skip {s} {b} {name}: {e}")
         return pxs, pys
 
-    # --- composites (n = nº de sistemas REALMENTE promediados por panel; humedad excluye sin-q850) ---
+    # --- composites (n = no. of systems ACTUALLY averaged per panel; moisture excludes no-q850) ---
     chi_pats = _scal_pats(gate["PAC"], "vpot200", "PAC", False)
     chi_m, chi_a = _mmm(chi_pats); n_chi = len(chi_pats)
     mfcP_pats = _scal_pats(gate["PAC"], "mfc850", "PAC", True)
@@ -122,14 +122,14 @@ def main() -> int:
     CHI_LAB = r"$\chi_{200}$  ($\times10^{6}$ m$^2$ s$^{-1}$ per $\sigma$ of U)"
     MFC_LAB = r"$-\nabla\!\cdot(q\mathbf{V})_{850}$  ($\times10^{-8}$ kg kg$^{-1}$ s$^{-1}$ per $\sigma$ of U)"
 
-    # flechas (c, d): escala COMÚN a ambos paneles + flecha de referencia (valor redondo ≈ 0.8 del
-    # máximo conjunto; unidades del flujo qV: kg kg⁻¹ m s⁻¹ por σ de U, como la colorbar)
+    # arrows (c, d): COMMON scale for both panels + reference arrow (round value ≈ 0.8 of the
+    # joint maximum; units of the qV flux: kg kg⁻¹ m s⁻¹ per σ of U, like the colorbar)
     qmag = {b: float(np.nanmax(np.hypot(wet[b]["px"].values, wet[b]["py"].values)))
             for b in ("ATL", "MED")}
     QSCALE = max(qmag.values()) * 15
     QREF = MP.nice_round(0.8 * max(qmag.values()))
     QLAB = rf"{QREF * 1e3:g}$\times10^{{-3}}$" + "\n" + r"kg kg$^{-1}$ m s$^{-1}$"
-    QLOC = {"ATL": "lower right", "MED": "lower left"}   # esquinas sin cruzar la caja local
+    QLOC = {"ATL": "lower right", "MED": "lower left"}   # corners that do not cross the local box
     print(f"quiver |qV|max ATL={qmag['ATL']:.3e} MED={qmag['MED']:.3e} -> ref={QREF:.3e}")
 
     asp = lambda bx: (bx[1] - bx[0]) / (bx[3] - bx[2])
@@ -141,7 +141,7 @@ def main() -> int:
     gbot = gs[1].subgridspec(2, 3, height_ratios=[1, 0.05],
                              width_ratios=[asp(bx) for bx in bxs], hspace=0.30, wspace=0.14)
 
-    # (a) PAC large-scale χ₂₀₀ — composite multi-modelo
+    # (a) PAC large-scale χ₂₀₀ — multi-model composite
     axP = fig.add_subplot(gtop[0], projection=MP.PROJ)
     mP = MP.plot_field(axP, chi_m * 1e-6, kind="msl", cmap=CHI_CMAP, vmax=chi_vmax)
     _stipple_agree(axP, chi_m * 1e-6, chi_a)
@@ -152,7 +152,7 @@ def main() -> int:
     cbP = fig.colorbar(mP, cax=caxP, orientation="horizontal")
     cbP.set_label(CHI_LAB, fontsize=11); cbP.ax.tick_params(labelsize=10); MP.fmt_cbar(cbP, decimals=1)
 
-    # (b) PAC local | (c) ATL | (d) MED — −∇·(qV)₈₅₀ + quiver del flujo en ATL/MED
+    # (b) PAC local | (c) ATL | (d) MED — −∇·(qV)₈₅₀ + flux quiver on ATL/MED
     # No in-image titles: what each panel shows, and over how many systems, lives in the
     # caption (the counts are printed below, which is where they are copied from).
     mM = None

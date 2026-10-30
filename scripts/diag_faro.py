@@ -1,14 +1,14 @@
 #!/usr/bin/env python
-"""Faro diagnóstico: footprint de precip (M1) OBS vs un sistema, 3 cuencas (MCA Paso A).
+"""Diagnostic beacon: precip footprint (M1) OBS vs one system, 3 basins (MCA Step A).
 
-Dibuja el mapa de regresión de la precip del Sahel sobre U (modo 1) — el "faro" — para OBS
-(fila 1) y un sistema/lead (fila 2), en las tres cuencas (columnas), con stippling de
-significación. Sirve para validar por ojo el Paso A y fijar estilo. Diagnóstica → figures/diagnostic/.
+Draws the regression map of Sahel precip on U (mode 1) — the "beacon" — for OBS (row 1) and
+one system/lead (row 2), in the three basins (columns), with significance stippling. Used to
+validate Step A by eye and set the style. Diagnostic → figures/diagnostic/.
 
-Uso:
-    python scripts/diag_faro.py                       # ecmwf_s51 lead1, señal completa
+Usage:
+    python scripts/diag_faro.py                       # ecmwf_s51 lead1, full signal
     python scripts/diag_faro.py --system norcpm1 --lead 1
-    python scripts/diag_faro.py --detrend            # usa el suplemento de atribución
+    python scripts/diag_faro.py --detrend            # uses the attribution supplement
     python scripts/diag_faro.py --mode 2
 """
 from __future__ import annotations
@@ -52,13 +52,13 @@ def main() -> int:
     ds = xr.open_dataset(mca / f"mca_footprints{suffix}.nc").sel(mode=args.mode)
     sca = _scalars(mca / f"mca_scalars{suffix}.csv")
 
-    sahel_box = cfg["regions"]["SAHEL"]["box"]                 # caja MCA precip (dashed)
-    extent = cfg["regression_domains"]["precip"]["box"]        # dominio África Occidental
+    sahel_box = cfg["regions"]["SAHEL"]["box"]                 # MCA precip box (dashed)
+    extent = cfg["regression_domains"]["precip"]["box"]        # West Africa domain
 
     rows = [("obs", lambda b: f"obs_{b}"),
             (f"{args.system} L{args.lead}", lambda b: f"{args.system}_{b}_lead{args.lead}")]
 
-    # escala común a toda la figura
+    # scale common to the whole figure
     vmax = float(abs(ds["precip_het"]).max())
 
     fig, axes = plt.subplots(2, 3, figsize=(13, 6.2),
@@ -87,9 +87,9 @@ def main() -> int:
                         va="center", ha="center", fontweight="bold", fontsize=10)
 
     MP.shared_colorbar(fig, m, axes.ravel().tolist(),
-                       label="regresión precip sobre U (std precip / std U)")
-    filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
-    fig.suptitle(f"Faro (footprint de precip, modo {args.mode}) — OBS vs {args.system} "
+                       label="precip regression on U (std precip / std U)")
+    filt = "detrend (attribution)" if args.detrend else "full signal (primary)"
+    fig.suptitle(f"Beacon (precip footprint, mode {args.mode}) — OBS vs {args.system} "
                  f"lead {args.lead} — {filt}", fontsize=12)
 
     out = C.repo_root() / "figures" / "diagnostic" / \

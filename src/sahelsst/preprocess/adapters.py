@@ -1,14 +1,14 @@
-"""Adaptadores de fuente → modelo común (D-16).
+"""Source adapters → common model (D-16).
 
-Cada `adapt_*` abre una fuente CRUDA y devuelve un `xr.DataArray` en el modelo común:
-- nombre de variable canónico (`model.CANON`), unidades físicas estándar;
-- coords renombradas a `lat`/`lon` (lon −180..180, lat ascendente);
-- forecasts conservan `member` y la estructura de start/lead SIN recortar todavía
-  (la extracción de JAS por lead es una etapa del `pipeline`, no del adaptador).
+Each `adapt_*` opens a RAW source and returns an `xr.DataArray` in the common model:
+- canonical variable name (`model.CANON`), standard physical units;
+- coords renamed to `lat`/`lon` (lon −180..180, ascending lat);
+- forecasts keep `member` and the start/lead structure NOT yet cropped
+  (JAS extraction by lead is a `pipeline` stage, not an adapter one).
 
-Las partes DETERMINISTAS (renombrado, wrap de lon, orden de lat) están implementadas.
-Las que requieren verificación contra datos reales (calendario NorCPM, magnitud de las
-conversiones de unidades) o el env (nada aquí) están marcadas con `TODO`.
+The DETERMINISTIC parts (renaming, lon wrap, lat order) are implemented.
+Those requiring verification against real data (NorCPM calendar, magnitude of the unit
+conversions) or the env (nothing here) are marked with `TODO`.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import xarray as xr
 from . import model as M
 
 # --------------------------------------------------------------------------- #
-# Conversiones de unidades (D-16). Validar magnitudes contra datos reales.
+# Unit conversions (D-16). Validate magnitudes against real data.
 # --------------------------------------------------------------------------- #
 def _k_to_degc(da: xr.DataArray) -> xr.DataArray:
     out = da - 273.15
@@ -29,11 +29,11 @@ def _k_to_degc(da: xr.DataArray) -> xr.DataArray:
 
 
 def _tprate_to_mm_day(da: xr.DataArray) -> xr.DataArray:
-    """C3S `tprate` [m s-1] (tasa media de precip) → mm/día.
+    """C3S `tprate` [m s-1] (mean precip rate) → mm/day.
 
-    mm/día = tprate [m/s] * 1000 [mm/m] * 86400 [s/día]. `tprate` ya es una TASA media del mes,
-    así que no depende de la duración del mes (a diferencia de un acumulado). Validar magnitud vs
-    GPCC (Sahel JAS ~ varios mm/día).
+    mm/day = tprate [m/s] * 1000 [mm/m] * 86400 [s/day]. `tprate` is already a monthly mean RATE,
+    so it does not depend on month length (unlike an accumulation). Validate magnitude vs
+    GPCC (Sahel JAS ~ several mm/day).
     """
     out = da * 1000.0 * 86400.0
     out.attrs["units"] = "mm day-1"
@@ -44,35 +44,35 @@ def _tprate_to_mm_day(da: xr.DataArray) -> xr.DataArray:
 # C3S (seasonal-monthly): dims (number, forecast_reference_time, forecastMonth, lat, lon)
 # --------------------------------------------------------------------------- #
 _C3S_RENAME = {"latitude": M.DIM_LAT, "longitude": M.DIM_LON, "number": M.DIM_MEMBER}
-# nombre interno de la variable -> canónico (se resuelve por inspección; varía por dataset)
+# internal variable name -> canonical (resolved by inspection; varies by dataset)
 _C3S_VARNAME = {"sst": "sst", "msl": "msl", "tprate": "tp", "u": "u", "v": "v", "q": "q"}
 
 
 def adapt_c3s(path: str | Path, canon_var: str) -> xr.DataArray:
-    """Abre un fichero C3S y lo deja en el modelo común (sin recortar lead/JAS).
+    """Opens a C3S file and puts it in the common model (lead/JAS not cropped).
 
-    Devuelve DataArray con dims (member, forecast_reference_time, forecastMonth, lat, lon),
-    coord `start_month` derivada de forecast_reference_time, var canónica y unidades físicas.
+    Returns a DataArray with dims (member, forecast_reference_time, forecastMonth, lat, lon),
+    coord `start_month` derived from forecast_reference_time, canonical var and physical units.
     """
     ds = xr.open_dataset(path)
     ren = {k: v for k, v in _C3S_RENAME.items() if k in ds.dims or k in ds.coords}
-    # la dim de tiempo de inicio se llama distinto según el centro (forecast_reference_time
-    # vs indexing_time) → detectarla y normalizarla a 'forecast_reference_time'
+    # the start-time dim is named differently by centre (forecast_reference_time
+    # vs indexing_time) → detect it and normalize to 'forecast_reference_time'
     start_dim = next(d for d in ds.dims
                      if d not in ("latitude", "longitude", "number", "forecastMonth"))
     if start_dim != "forecast_reference_time":
         ren[start_dim] = "forecast_reference_time"
     ds = ds.rename(ren)
-    # localizar la única variable de datos y renombrar a canónica
+    # locate the only data variable and rename to canonical
     raw = list(ds.data_vars)[0]
     da = ds[raw].rename(canon_var)
     da = M.wrap_lon_180(da.to_dataset())[canon_var]
     da = M.ensure_lat_ascending(da.to_dataset())[canon_var]
-    # start_month desde forecast_reference_time (1993-03-01 → 3)
+    # start_month from forecast_reference_time (1993-03-01 → 3)
     frt = "forecast_reference_time"
     da = da.assign_coords(start_month=(frt, da[frt].dt.month.values),
                           year=(frt, da[frt].dt.year.values))
-    # unidades
+    # units
     if canon_var == "sst":
         da = _k_to_degc(da)
     elif canon_var == "tp":
@@ -83,10 +83,10 @@ def adapt_c3s(path: str | Path, canon_var: str) -> xr.DataArray:
 
 
 # --------------------------------------------------------------------------- #
-# ERA5 (monthly means): dims (valid_time, lat, lon) a 0.25°
+# ERA5 (monthly means): dims (valid_time, lat, lon) at 0.25°
 # --------------------------------------------------------------------------- #
 def adapt_era5(path: str | Path, canon_var: str) -> xr.DataArray:
-    """ERA5 mensual → modelo común (serie mensual `time`, lat/lon, 0.25°)."""
+    """Monthly ERA5 → common model (monthly series `time`, lat/lon, 0.25°)."""
     ds = xr.open_dataset(path)
     ren = {}
     if "valid_time" in ds.coords or "valid_time" in ds.dims:
@@ -96,7 +96,7 @@ def adapt_era5(path: str | Path, canon_var: str) -> xr.DataArray:
     if "longitude" in ds.coords:
         ren["longitude"] = M.DIM_LON
     ds = ds.rename(ren)
-    # coords/dim sobrantes en ERA5 CDS: number (reanálisis, tam 1), expver, pressure_level (tam 1)
+    # leftover coords/dims in ERA5 CDS: number (reanalysis, size 1), expver, pressure_level (size 1)
     for c in ("number", "expver"):
         if c in ds.coords:
             ds = ds.drop_vars(c)
@@ -108,15 +108,15 @@ def adapt_era5(path: str | Path, canon_var: str) -> xr.DataArray:
     da = M.ensure_lat_ascending(da.to_dataset())[canon_var]
     if canon_var == "sst":
         da = _k_to_degc(da)
-    # TODO(unidades): ERA5 tp [m] → mm; msl ya en Pa; u/v/q ya en SI.
+    # TODO(units): ERA5 tp [m] → mm; msl already in Pa; u/v/q already SI.
     return da
 
 
 # --------------------------------------------------------------------------- #
-# Observaciones
+# Observations
 # --------------------------------------------------------------------------- #
 def adapt_oisst(path: str | Path) -> xr.DataArray:
-    """OISST v2.1 (sst.mon.mean.nc): SST mensual 0.25° → modelo común (degC)."""
+    """OISST v2.1 (sst.mon.mean.nc): monthly SST 0.25° → common model (degC)."""
     ds = xr.open_dataset(path)
     ren = {}
     if "latitude" in ds.coords:
@@ -127,14 +127,14 @@ def adapt_oisst(path: str | Path) -> xr.DataArray:
     da = ds["sst"].rename("sst")
     da = M.wrap_lon_180(da.to_dataset())["sst"]
     da = M.ensure_lat_ascending(da.to_dataset())["sst"]
-    # OISST ya viene en degC (verificar atributo). TODO: confirmar unidades.
+    # OISST already comes in degC (verify attribute). TODO: confirm units.
     return da
 
 
 def adapt_gpcc(paths: list[str | Path]) -> xr.DataArray:
-    """GPCC Full Data Monthly (décadas .nc): precip mensual 1° → modelo común (mm/mes).
+    """GPCC Full Data Monthly (.nc decades): monthly precip 1° → common model (mm/month).
 
-    Concatena las décadas a lo largo del tiempo. GPCC `precip` ya está en mm/mes.
+    Concatenates the decades along time. GPCC `precip` is already in mm/month.
     """
     dss = [xr.open_dataset(p) for p in sorted(map(str, paths))]
     ds = xr.concat(dss, dim="time")
@@ -147,21 +147,21 @@ def adapt_gpcc(paths: list[str | Path]) -> xr.DataArray:
     da = ds["precip"].rename("tp")
     da = M.wrap_lon_180(da.to_dataset())["tp"]
     da = M.ensure_lat_ascending(da.to_dataset())["tp"]
-    # GPCC `precip` es ACUMULADO mensual (mm/mes) → mm/día dividiendo por los días de cada mes
+    # GPCC `precip` is a monthly ACCUMULATION (mm/month) → mm/day dividing by each month's days
     da = da / da["time"].dt.days_in_month
     da.attrs["units"] = "mm day-1"
     return da
 
 
 # --------------------------------------------------------------------------- #
-# NorCPM1 (crudo .nc4): dims (ensemble0=60, forecast_time1=7, lat=181, lon=360 0-360)
+# NorCPM1 (raw .nc4): dims (ensemble0=60, forecast_time1=7, lat=181, lon=360 0-360)
 # --------------------------------------------------------------------------- #
-# meses de inicio necesarios para leads 1-3 (Jun/May/Abr); Mar (lead 4) fuera del cubo (D-13)
+# start months needed for leads 1-3 (Jun/May/Apr); Mar (lead 4) outside the cube (D-13)
 _NORCPM_START_MONTHS = (4, 5, 6)
 
 
 def _norcpm_prefix(canon_var: str, level: int | None) -> str:
-    """Prefijo de fichero NorCPM (tab_c3s) para (variable, nivel)."""
+    """NorCPM file prefix (tab_c3s) for (variable, level)."""
     if level is None:
         return {"sst": "sea_surface_temperature", "tp": "total_precipitation",
                 "msl": "mean_sea_level_pressure"}[canon_var]
@@ -169,18 +169,18 @@ def _norcpm_prefix(canon_var: str, level: int | None) -> str:
         return f"{canon_var}{level}_component_of_wind"
     if canon_var == "q":
         return f"specific_humidity_{level}"
-    raise ValueError(f"NorCPM: variable/nivel no soportado: {canon_var}@{level}")
+    raise ValueError(f"NorCPM: unsupported variable/level: {canon_var}@{level}")
 
 
 def adapt_norcpm1(root: str | Path, canon_var: str, level: int | None = None,
                   years=range(1993, 2017)) -> xr.DataArray:
-    """NorCPM1 crudo (.nc4 por start) → cubo común estilo C3S (member, frt, forecastMonth, lat, lon).
+    """Raw NorCPM1 (.nc4 per start) → common C3S-style cube (member, frt, forecastMonth, lat, lon).
 
-    Reensambla los starts de Abr/May/Jun (leads 1-3) × años. Convención de tiempo verificada
-    (2026-06-16): `forecast_time1` = horas desde init (día 15); el step 0 = primer mes COMPLETO
-    tras el init (excluye el mes de init) → `forecastMonth = step + 2`, compatible con
-    `extract_jas_by_lead` (selecciona por mes válido). lon 0-360→−180..180, lat ascendente,
-    SSTK→degC, tp [m mensual]→mm/día (÷ días del mes válido).
+    Reassembles the Apr/May/Jun starts (leads 1-3) × years. Time convention verified
+    (2026-06-16): `forecast_time1` = hours since init (day 15); step 0 = first COMPLETE month
+    after init (excludes the init month) → `forecastMonth = step + 2`, compatible with
+    `extract_jas_by_lead` (selects by valid month). lon 0-360→−180..180, ascending lat,
+    SSTK→degC, tp [monthly m]→mm/day (÷ days of the valid month).
     """
     base = Path(root) / "monthly" / "netcdf"
     prefix = _norcpm_prefix(canon_var, level)
@@ -203,7 +203,7 @@ def adapt_norcpm1(root: str | Path, canon_var: str, level: int | None = None,
                                   year=("forecast_reference_time", [y]))
             das.append(da.rename(canon_var))
     if not das:
-        raise FileNotFoundError(f"NorCPM: sin ficheros para {prefix} en {base}")
+        raise FileNotFoundError(f"NorCPM: no files for {prefix} in {base}")
     out = xr.concat(das, dim="forecast_reference_time")
     out = M.wrap_lon_180(out.to_dataset())[canon_var]
     out = M.ensure_lat_ascending(out.to_dataset())[canon_var]
@@ -211,8 +211,9 @@ def adapt_norcpm1(root: str | Path, canon_var: str, level: int | None = None,
     if canon_var == "sst":
         out = _k_to_degc(out)
     elif canon_var == "tp":
-        # NorCPM `total_precipitation` es TASA media en m/día (verificado: Sahel ~1.6e-3 m → 1.6 mm/día)
-        out = (out * 1000.0).rename(canon_var)          # m/día → mm/día
+        # NorCPM `total_precipitation` is a mean RATE in m/day
+        # (verified: Sahel ~1.6e-3 m → 1.6 mm/day)
+        out = (out * 1000.0).rename(canon_var)          # m/day → mm/day
         out.attrs["units"] = "mm day-1"
     else:
         out.attrs["units"] = M.CANON.get(canon_var, {}).get("units", out.attrs.get("units", ""))

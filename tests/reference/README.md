@@ -1,14 +1,17 @@
-# Referencias MATLAB para validación
+# Test references
 
-Aquí van **salidas pequeñas exportadas de MATLAB** (`.mat`/`.csv`/`.npz`) que sirven de
-*baseline* para los tests del core: p. ej. los coeficientes de expansión `U`/`V` de un caso
-conocido, un mapa de regresión y su máscara de significancia.
+`manuscript_numbers.csv` holds the numbers the manuscript quotes, one per row: `id`, `description`,
+`value`, `tolerance`. `tests/test_manuscript_numbers.py` recomputes them through
+`scripts/manuscript_numbers.py` and fails when one no longer rounds to the quoted value.
 
-Uso previsto en los tests:
-- Donde el port es **fiel** (D-7, D-8): comparar con `numpy.allclose`.
-- Donde hay **divergencia metodológica deliberada** (D-1, D-2, D-3, D-4, D-6): no se exige
-  igualdad numérica; se documenta la diferencia y se testea la *propiedad* esperada
-  (p. ej. SCF en [0,1] y suma de SCF = 1; idempotencia de signos; estabilidad del p-value).
+The tolerance is half a unit of the quoted last decimal. Counts are exact, and a value that rounds
+to zero must also keep its sign.
 
-Estos ficheros de referencia son **pequeños** (kB) y sí pueden versionarse, a diferencia de
-los datos crudos. Mantenerlos por debajo del límite de `check-added-large-files`.
+To regenerate the reference after an intended change of a result:
+
+```bash
+python scripts/manuscript_numbers.py --write
+```
+
+The groups skip when `data/interim` is absent, and `undefined_precip` also needs the raw GPCC
+files, so check the skip count as well as the failures.

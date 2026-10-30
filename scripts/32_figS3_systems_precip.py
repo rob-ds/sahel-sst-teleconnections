@@ -1,12 +1,13 @@
 #!/usr/bin/env python
-"""S3 (suplementaria de F5) — footprint de PRECIP por SISTEMA: matriz 16 sistemas × 3 cuencas (lead).
+"""S3 (supplementary to F5) — PRECIP footprint per SYSTEM: 16 systems × 3 basins matrix (lead).
 
-Compañera de `31_figS3_systems_sst.py` (S2): una fila por sistema, una columna por cuenca, footprint de
-precip individual (precip regresada sobre U del sistema), al lead representativo. **Sin stippling**
-(coherente con F2/F5: la significación del footprint es a nivel de modo/patrón —SCF/rUV, congruencia/
-bootstrap—, no punto a punto; a n=24 la derivada es ruidosa). Rango de color común a F2/F5 (±0.8).
+Companion of `31_figS3_systems_sst.py` (S2): one row per system, one column per basin, individual
+precip footprint (precip regressed on the system's U), at the representative lead. **No stippling**
+(consistent with F2/F5: footprint significance is at the mode/pattern level —SCF/rUV, congruence/
+bootstrap—, not point by point; at n=24 the derivative is noisy). Colour range common to
+F2/F5 (±0.8).
 
-Uso:  conda run -n sahelsst python scripts/32_figS3_systems_precip.py --lead 1
+Usage:  conda run -n sahelsst python scripts/32_figS3_systems_precip.py --lead 1
 """
 from __future__ import annotations
 
@@ -28,7 +29,7 @@ from sahelsst.plotting import maps as MP
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
-SNUM = {1: "S3", 2: "S6", 3: "S9"}    # nº de supplementary por lead (precip)
+SNUM = {1: "S3", 2: "S6", 3: "S9"}    # no. of supplementary per lead (precip)
 
 
 def main() -> int:

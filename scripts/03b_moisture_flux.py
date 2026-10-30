@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Preprocesado del FLUJO DE HUMEDAD (qu, qv) — corrige el cálculo no lineal (bug 2026-06-22).
+"""Preprocessing of the MOISTURE FLUX (qu, qv) — fixes the nonlinear calculation (bug 2026-06-22).
 
-El flujo de humedad es NO lineal: (uq)' ≈ ū·q' + q̄·u' + u'q'. Computarlo como producto de
-anomalías (u'·q') —lo que hacía `mechanism.build_field`— da solo el término eddy de 2º orden y
-**subestima la teleconexión de humedad** (ATL/MED). Aquí se calcula bien: q·u y q·v sobre el campo
-PLENO (media JAS, media de ensemble para forecasts) y LUEGO anomalía con deriva corregida + regrid.
+Moisture flux is NONlinear: (uq)' ≈ ū·q' + q̄·u' + u'q'. Computing it as a product of anomalies
+(u'·q') —what `mechanism.build_field` did— gives only the 2nd-order eddy term and
+**underestimates the moisture teleconnection** (ATL/MED). Here it is computed properly: q·u and
+q·v on the FULL field (JAS mean, ensemble mean for forecasts) and THEN drift-corrected anomaly
++ regrid.
 
-Persiste:  processed/era5/era5_{qu,qv}_850.nc  y  processed/<ds>/<tag>_{qu,qv}_850_lead{L}.nc
-(variable interna `qu`/`qv`), que `mechanism` carga para uvq850 y mfc850.
+Persists:  processed/era5/era5_{qu,qv}_850.nc  and  processed/<ds>/<tag>_{qu,qv}_850_lead{L}.nc
+(internal variable `qu`/`qv`), which `mechanism` loads for uvq850 and mfc850.
 
-Reutiliza la cocina de `pipeline`/`adapters`. (TODO: fundir en `03_preprocess` como job derivado.)
+Reuses the machinery of `pipeline`/`adapters`. (TODO: merge into `03_preprocess` as a derived job.)
 
-Uso:
+Usage:
     conda run -n sahelsst python scripts/03b_moisture_flux.py --source era5
     conda run -n sahelsst python scripts/03b_moisture_flux.py --source c3s --systems bom_s2
     conda run -n sahelsst python scripts/03b_moisture_flux.py --source all
@@ -43,11 +44,11 @@ def _obs(cfg, skip):
     sub = raw / "era5" / "pressure_level"
     outs = [out / f"era5_qu_{LEVEL}.nc", out / f"era5_qv_{LEVEL}.nc"]
     if skip and all(p.exists() for p in outs):
-        print("  era5 qu/qv ya existen → skip"); return
+        print("  era5 qu/qv already exist → skip"); return
     u = P.extract_jas_obs(A.adapt_era5(sub / f"era5_u_{LEVEL}.nc", "u")).sel(year=slice(y0, y1))
     v = P.extract_jas_obs(A.adapt_era5(sub / f"era5_v_{LEVEL}.nc", "v")).sel(year=slice(y0, y1))
     q = P.extract_jas_obs(A.adapt_era5(sub / f"era5_q_{LEVEL}.nc", "q")).sel(year=slice(y0, y1))
-    flux = P.moisture_flux(q, u, v)                       # qu, qv sobre el campo PLENO
+    flux = P.moisture_flux(q, u, v)                       # qu, qv on the FULL field
     for name, p in (("qu", outs[0]), ("qv", outs[1])):
         a = P.regrid_to_1deg(P.anomaly_drift(flux[name]), method="bilinear")
         _write(a, name, p)
@@ -60,7 +61,7 @@ def _forecast(tag, kind, cfg, skip):
     leads = tuple(cfg["forecast"].get("analysis_leads", list(M.ANALYSIS_LEADS)))
     outs = [out / f"{tag}_{n}_{LEVEL}_lead{L}.nc" for n in ("qu", "qv") for L in leads]
     if skip and all(p.exists() for p in outs):
-        print(f"  {tag} qu/qv ya existen → skip"); return
+        print(f"  {tag} qu/qv already exist → skip"); return
 
     def _load(var):
         if kind == "c3s":
@@ -70,7 +71,7 @@ def _forecast(tag, kind, cfg, skip):
             da = A.adapt_norcpm1(nroot, var, LEVEL)
         return P.extract_jas_by_lead(da).sel(year=slice(y0, y1)).mean(M.DIM_MEMBER, keep_attrs=True)
 
-    u, v, q = _load("u"), _load("v"), _load("q")           # media de ensemble del campo PLENO
+    u, v, q = _load("u"), _load("v"), _load("q")           # ensemble mean of the FULL field
     flux = P.moisture_flux(q, u, v)
     for name in ("qu", "qv"):
         a = P.regrid_to_1deg(P.anomaly_drift(flux[name]), method="bilinear")
@@ -98,9 +99,9 @@ def main() -> int:
         for e in cfg["forecast"]["pool"]:
             tag = f"{e['centre']}_s{e['system']}"
             miss = {M.CANON_FROM_DOWNLOAD.get(m, m) for m in e.get("missing", [])}
-            if tag in exclude or "q" in miss:           # ncep_s2 no tiene q_850 → sin flujo
+            if tag in exclude or "q" in miss:           # ncep_s2 has no q_850 → no flux
                 if "q" in miss:
-                    print(f"  [no q850] {tag} → sin flujo (esperado)")
+                    print(f"  [no q850] {tag} → no flux (expected)")
                 continue
             fc.append((tag, "c3s"))
     if args.source in ("norcpm1", "all"):
@@ -108,7 +109,7 @@ def main() -> int:
     if args.systems:
         fc = [(t, k) for t, k in fc if t in args.systems]
 
-    print(f"forecast: {len(fc)} sistemas")
+    print(f"forecast: {len(fc)} systems")
     for tag, kind in fc:
         try:
             _forecast(tag, kind, cfg, skip)

@@ -44,7 +44,7 @@ def main() -> int:
     sst_obs = SC.load_obs_sst(cfg); pcp_obs = MT.load_obs_precip(cfg)
     systems = SC.list_systems(cfg)
 
-    # D[field][basin] = lista de congruencias por sistema
+    # D[field][basin] = list of congruences per system
     D = {f: {b: [] for b in BASINS} for f, _ in TERMS}
     obs_cache = {}
     for b in BASINS:
@@ -64,9 +64,9 @@ def main() -> int:
                                             detrend=det, fields=[f], box=box)
                     D[f][b].append(ME.compare_patterns(obs_cache[(b, f)], sp, [f])["mech_congruence"])
                 except Exception:
-                    pass   # sistema sin las variables (p.ej. ncep sin q850) → fuera del budget
+                    pass   # system lacks the variables (e.g. ncep without q850) → out of budget
 
-    # ---- figura: 4 paneles (total + 3 términos), box plot por cuenca ----
+    # ---- figure: 4 panels (total + 3 terms), box plot per basin ----
     fig, axes = plt.subplots(1, 4, figsize=(16, 4.6), sharey=True)
     x = np.arange(len(BASINS))
     for ax, (f, lab) in zip(axes, TERMS):

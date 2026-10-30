@@ -1,21 +1,21 @@
 #!/usr/bin/env python
-"""F5 (manuscrito) — teleconexiones de los SISTEMAS (espejo de F2), una fila por cuenca.
+"""F5 (manuscript) — teleconnections of the SYSTEMS (mirror of F2), one row per basin.
 
-Réplica de F2 para los modelos C3S (gate-passers de skill SST a lead `--lead`), promedio
-one-model-one-vote (peso igual por sistema):
-- (1) SST homogénea: composite (media de sistemas); stippling = ≥12/16 sistemas con la regresión
-  localmente significativa (permutación+FDR) → ACUERDO inter-sistema (no es el test de obs de F2).
-- (2) footprint de precip: composite multi-modelo (media de sistemas).
-- (3) coef. de expansión U (SST), Z (precip; =V de la literatura, renombrado para no chocar con el
-  viento V) del modo 1: media one-model-one-vote + envolvente
-  INTER-SISTEMA (p10–p90). **Sin la curva observada** (el benchmark obs está en F2); rUZ mediano
-  y nº de sistemas anotados.
+Replica of F2 for the C3S models (SST-skill gate-passers at lead `--lead`), one-model-one-vote
+average (equal weight per system):
+- (1) Homogeneous SST: composite (mean of systems); stippling = ≥12/16 systems with the regression
+  locally significant (permutation+FDR) → inter-system AGREEMENT (not the obs test of F2).
+- (2) precip footprint: multi-model composite (mean of systems).
+- (3) expansion coef. U (SST), Z (precip; =V in the literature, renamed to avoid clashing with the
+  wind V) of mode 1: one-model-one-vote mean + INTER-SYSTEM
+  envelope (p10–p90). **Without the observed curve** (the obs benchmark is in F2); median rUZ
+  and no. of systems annotated.
 
-Mismo lenguaje visual que F2 (`scripts/18_…`): rangos de color comunes, colorbars horizontales
-compartidas, letras de panel, sin título embebido. Requiere `scripts/23_mca_expansion.py`.
+Same visual language as F2 (`scripts/18_…`): common colour ranges, shared horizontal colorbars,
+panel letters, no embedded title. Requires `scripts/23_mca_expansion.py`.
 
-Uso:
-    python scripts/17_fig5_footprint.py            # lead 1 (representativo)
+Usage:
+    python scripts/17_fig5_footprint.py            # lead 1 (representative)
     python scripts/17_fig5_footprint.py --lead 1 --detrend
 """
 from __future__ import annotations
@@ -59,19 +59,19 @@ def main() -> int:
     cells = set(str(c) for c in exp["cell"].values)
     met = list(csv.DictReader(open(C.data_dir("interim", cfg) / "metrics" / f"metrics{suffix}.csv")))
     scal = {r["cell"]: r for r in csv.DictReader(open(mdir / f"mca_scalars{suffix}.csv"))
-            if r["mode"] == "1"}                       # scf/rUZ por celda (modo 1)
+            if r["mode"] == "1"}                       # scf/rUZ per cell (mode 1)
     sahel = cfg["regions"]["SAHEL"]["box"]
     sst_dom = cfg["regression_domains"]["sst"]
     pcp_dom = cfg["regression_domains"]["precip"]["box"]
 
-    # gate-passers por cuenca al lead pedido (skill del índice SST)
+    # gate-passers per basin at the requested lead (SST-index skill)
     gate = {b: [r["system"] for r in met
                 if r["basin"] == b and int(r["lead"]) == args.lead and r["acc_passes"] == "True"]
             for b in BASINS}
 
-    # volcado de la fidelidad del COMPOSITE multi-modelo vs obs (fuente de los rangos del texto).
-    # Mismo núcleo que la fidelidad por sistema (06_metrics.py): M.footprint_fidelity sobre la caja
-    # SAHEL con w = cos(lat)·|Rg_obs|. Cubre los tres leads, no solo `--lead`.
+    # dump of the fidelity of the multi-model COMPOSITE vs obs (source of the ranges in the text).
+    # Same core as the per-system fidelity (06_metrics.py): M.footprint_fidelity over the SAHEL
+    # box with w = cos(lat)·|Rg_obs|. Covers the three leads, not only `--lead`.
     cdir = C.data_dir("interim", cfg) / "metrics"
     cdir.mkdir(parents=True, exist_ok=True)
     cpath = cdir / f"footprint_composite{suffix}.csv"
@@ -90,10 +90,10 @@ def main() -> int:
                 w.writerow([b, ld, len(cl), repr(fid["congruence"]), repr(fid["pattern_corr"])])
     print(f"OK -> {cpath}")
 
-    # extents SST recortados al aspect COMÚN de precip (igual que F2): alturas iguales, sin huecos
+    # SST extents cropped to the COMMON precip aspect (same as F2): equal heights, no gaps
     aspect = (pcp_dom[1] - pcp_dom[0]) / (pcp_dom[3] - pcp_dom[2])
     sst_ext = {b: MP.crop_aspect(sst_dom[b], aspect) for b in BASINS}
-    VMAX_S, VMAX_P = 1.0, 0.8                       # rangos COMUNES a las tres cuencas (= F2)
+    VMAX_S, VMAX_P = 1.0, 0.8                       # ranges COMMON to the three basins (= F2)
 
     fig = plt.figure(figsize=(18, 9))
     gs = fig.add_gridspec(4, 3, width_ratios=[1, 1, 0.8],
@@ -107,27 +107,27 @@ def main() -> int:
         h_cells = [f"{s}_{b}_lead{args.lead}" for s in sysL]
         hds = xr.open_dataset(mdir / f"mca_sst_homog_{b}{suffix}.nc").sel(mode=1)
         sst_c = hds["sst_homog"].sel(cell=h_cells).mean("cell")     # one-model-one-vote
-        sig_n = np.isfinite(hds["sst_homog_sig"].sel(cell=h_cells)).sum("cell")   # nº sist. signif.
+        sig_n = np.isfinite(hds["sst_homog_sig"].sel(cell=h_cells)).sum("cell")   # n signif.
         pcp_c = foot.sel(cell=h_cells).mean("cell")
 
-        # (1) SST homogénea — composite, rango común −1..1
+        # (1) homogeneous SST — composite, common range −1..1
         ax1 = fig.add_subplot(gs[i, 0], projection=MP.PROJ)
         m1 = MP.plot_field(ax1, sst_c, kind="sst", vmax=VMAX_S)
-        MP.stipple(ax1, sst_c.where(sig_n >= STIPPLE_MIN_SYSTEMS), size=6, step=2)   # acuerdo inter-sistema
+        MP.stipple(ax1, sst_c.where(sig_n >= STIPPLE_MIN_SYSTEMS), size=6, step=2)   # agreement
         MP.region_box(ax1, cfg["regions"][b]["box"], ec=COL[b], lw=1.8, ls="--")
         MP.make_map_ax(ax1, extent=sst_ext[b], labels_bottom=(i == 2), label_size=11)
         MP.panel_label(ax1, letters[i * 3])
         ax1.text(-0.20, 0.5, b, transform=ax1.transAxes, rotation=90, va="center", ha="center",
                  color=COL[b], fontweight="bold", fontsize=16)
 
-        # (2) footprint de precip — composite multi-modelo, rango común −0.8..0.8
+        # (2) precip footprint — multi-model composite, common range −0.8..0.8
         ax2 = fig.add_subplot(gs[i, 1], projection=MP.PROJ)
         m2 = MP.plot_field(ax2, pcp_c, kind="precip", vmax=VMAX_P)
         MP.region_box(ax2, sahel, ec="k", lw=1.6, ls="-")
         MP.make_map_ax(ax2, extent=pcp_dom, labels_bottom=(i == 2), labels_left=False, label_size=11)
         MP.panel_label(ax2, letters[i * 3 + 1])
 
-        # (3) series U, V: media one-model-one-vote + envolvente p10–p90 (SIN obs)
+        # (3) series U, V: one-model-one-vote mean + p10–p90 envelope (NO obs)
         ax3 = fig.add_subplot(gs[i, 2])
         ax3.axhline(0, color="0.7", lw=0.6)
         ax3.grid(axis="x", color="0.85", lw=0.6, zorder=0)
@@ -148,7 +148,7 @@ def main() -> int:
                  bbox=dict(boxstyle="round", fc="white", ec="0.7", alpha=0.85))
         if i == 2:
             ax3.set_xlabel("year", fontsize=12)
-            # leyenda COMPARTIDA fuera, debajo del panel (i); U en color NEUTRO (no es de una cuenca)
+            # SHARED legend outside, below panel (i); U in NEUTRAL colour (belongs to no basin)
             ax3.legend(handles=[
                 Line2D([], [], color="0.25", lw=1.8, label="U (SST), system mean"),
                 Line2D([], [], color="0.35", lw=1.6, ls="--", label="Z (rainfall), system mean"),
@@ -157,7 +157,7 @@ def main() -> int:
                 framealpha=0.9)
         ax3.tick_params(labelsize=11, labelbottom=(i == 2))
 
-    # barras de color HORIZONTALES compartidas (igual que F2)
+    # shared HORIZONTAL colour bars (same as F2)
     cax1 = fig.add_subplot(gs[3, 0]); cax2 = fig.add_subplot(gs[3, 1])
     for cax in (cax1, cax2):
         p = cax.get_position(); cax.set_position([p.x0, p.y0 - 0.03, p.width, p.height])

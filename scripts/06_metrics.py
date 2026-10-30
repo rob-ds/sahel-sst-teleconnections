@@ -1,24 +1,24 @@
 #!/usr/bin/env python
-"""Ensamblaje de métricas de teleconexión (D-12) + scatter central fidelidad↔ACC (M3).
+"""Assembly of teleconnection metrics (D-12) + central fidelity↔ACC scatter (M3).
 
-M1 de DOS FACETAS (validado 2026-06-17): sobre la caja Sahel el footprint es casi uniforme →
-la congruencia capta signo+amplitud de la RESPUESTA (predecibilidad) pero la pattern-corr ≈0; la
-estructura espacial (dipolo Guinea-Sahel) vive en el dominio mayor. Por eso M1 reporta:
-  - `m1_response`  = congruencia @ SAHEL          (fidelidad de respuesta; PRIMARIA, pre-registrada)
-  - `m1_structure` = pattern_corr @ África Occ.   (fidelidad de estructura espacial; complementaria)
-Se guardan también las otras dos combinaciones (congr_waf, pcorr_sahel) como referencia.
+TWO-FACET M1 (validated 2026-06-17): over the Sahel box the footprint is nearly uniform →
+congruence captures sign+amplitude of the RESPONSE (predictability) but pattern-corr ≈0; the
+spatial structure (Guinea-Sahel dipole) lives in the larger domain. Hence M1 reports:
+  - `m1_response`  = congruence @ SAHEL        (response fidelity; PRIMARY, pre-registered)
+  - `m1_structure` = pattern_corr @ W. Africa  (spatial structure fidelity; complementary)
+The other two combinations (congr_waf, pcorr_sahel) are also saved for reference.
 
-Combina por celda (sistema, cuenca, lead): M1 (2 facetas) + M2 (rUV, SCF) + ACC del cribado
-(acc_index, passes) + trend_corr_u (salvaguarda D-16).
-Salida: data/interim/metrics/metrics{,_detrend}.csv + scatter central (Y=m1_response) +
-scatter bivariado de fidelidad (respuesta vs estructura, hacia F7).
+Combines per cell (system, basin, lead): M1 (2 facets) + M2 (rUV, SCF) + screening ACC
+(acc_index, passes) + trend_corr_u (D-16 safeguard).
+Output: data/interim/metrics/metrics{,_detrend}.csv + central scatter (Y=m1_response) +
+bivariate fidelity scatter (response vs structure, towards F7).
 
-PRIMARIO = señal completa; `--detrend` usa el suplemento de atribución.
+PRIMARY = full signal; `--detrend` uses the attribution supplement.
 
-Uso:
+Usage:
     python scripts/06_metrics.py
     python scripts/06_metrics.py --detrend
-    python scripts/06_metrics.py --weighting obs_significance   # sensibilidad de M1
+    python scripts/06_metrics.py --weighting obs_significance   # M1 sensitivity
 """
 from __future__ import annotations
 
@@ -47,9 +47,9 @@ def _read_csv(path):
 
 
 def _fingerprint(rows, path, filt):
-    """Matriz huella system-specific: filas=sistemas, cols=cuenca×lead, color=fidelidad respuesta.
+    """System-specific footprint matrix: rows=systems, cols=basin×lead, colour=response fidelity.
 
-    Recuadro negro = pasa el gate ACC (D-10). Permite leer QUÉ sistema hace QUÉ por cuenca/lead.
+    Black outline = passes the ACC gate (D-10). Shows WHICH system does WHAT by basin/lead.
     """
     import numpy as np
     systems = sorted({r["system"] for r in rows})
@@ -72,7 +72,7 @@ def _fingerprint(rows, path, filt):
                 continue
             ax.text(j, i, f"{r['m1_response']:+.2f}", ha="center", va="center",
                     fontsize=6, color="k" if abs(r["m1_response"]) < 0.6 else "w")
-            if r["acc_passes"] != "True":          # marcar SOLO las que NO pasan el gate (raras)
+            if r["acc_passes"] != "True":          # mark ONLY those NOT passing the gate (rare)
                 n_fail += 1
                 ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fill=False,
                                            ec="k", lw=1.6, hatch="xxx"))
@@ -82,8 +82,8 @@ def _fingerprint(rows, path, filt):
     for x in (2.5, 5.5):
         ax.axvline(x, color="k", lw=1.2)
     fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02,
-                 label="fidelidad de respuesta (congruencia @ Sahel)")
-    ax.set_title(f"Huella de fidelidad por sistema — rayado = NO pasa gate ACC "
+                 label="response fidelity (congruence @ Sahel)")
+    ax.set_title(f"Fidelity footprint by system — hatched = does NOT pass ACC gate "
                  f"({n_fail}/{Z.size}) — {filt}", fontsize=11)
     fig.savefig(path, dpi=130, bbox_inches="tight")
 
@@ -106,7 +106,7 @@ def main() -> int:
     fp = xr.open_dataset(mca_dir / f"mca_footprints{suffix}.nc").sel(mode=args.mode)
     scal = {(r["cell"], r["mode"]): r
             for r in _read_csv(mca_dir / f"mca_scalars{suffix}.csv")}
-    # ACC del cribado: clave (system, basin, lead)
+    # ACC from the screening: key (system, basin, lead)
     acc = {(r["system"], r["basin"], r["lead"]): r
            for r in _read_csv(scr_dir / f"sst_screening{suffix}.csv")}
 
@@ -134,13 +134,13 @@ def main() -> int:
         ac = acc.get((system, basin, str(lead)), {})
         rows.append(dict(
             system=system, basin=basin, lead=lead, mode=args.mode,
-            # M1 dos facetas (titulares)
-            m1_response=sah["congruence"],        # congruencia @ Sahel (primaria)
-            m1_structure=waf["pattern_corr"],     # pattern-corr @ África Occ. (estructura)
-            # referencia: las otras dos combinaciones
+            # M1 two facets (headline)
+            m1_response=sah["congruence"],        # congruence @ Sahel (primary)
+            m1_structure=waf["pattern_corr"],     # pattern-corr @ W. Africa (structure)
+            # reference: the other two combinations
             congr_waf=waf["congruence"], pcorr_sahel=sah["pattern_corr"],
             n_sahel=sah["n_points"], n_waf=waf["n_points"],
-            # M2 + ACC + salvaguarda
+            # M2 + ACC + safeguard
             r_uv=float(sc["r_uv"]), scf=float(sc["scf"]),
             trend_corr_u=float(sc["trend_corr_u"]),
             acc_index=float(ac.get("acc_index", "nan")),
@@ -154,13 +154,13 @@ def main() -> int:
         w.writeheader(); w.writerows(rows)
 
     from matplotlib.lines import Line2D
-    filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
+    filt = "detrend (attribution)" if args.detrend else "full signal (primary)"
 
     def _legend(ax):
         leg = ([Line2D([], [], marker="o", color=COL[b], ls="", label=b) for b in BASINS] +
                [Line2D([], [], marker=MK[l], color="0.4", ls="", label=f"lead {l}") for l in (1, 2, 3)] +
-               [Line2D([], [], marker="o", mfc="0.6", mec="k", ls="", label="pasa gate"),
-                Line2D([], [], marker="o", mfc="0.6", mec="none", alpha=0.4, ls="", label="no pasa")])
+               [Line2D([], [], marker="o", mfc="0.6", mec="k", ls="", label="passes gate"),
+                Line2D([], [], marker="o", mfc="0.6", mec="none", alpha=0.4, ls="", label="fails")])
         ax.legend(handles=leg, fontsize=8, ncol=2, loc="lower right")
 
     def _scatter(ax, xk, yk, xlim, ylim):
@@ -175,21 +175,21 @@ def main() -> int:
     figd = C.repo_root() / "figures" / "diagnostic"
     figd.mkdir(parents=True, exist_ok=True)
 
-    # NOTA (2026-06-18): el scatter central viejo (Y=m1_response) y el fingerprint de m1_response
-    # se RETIRARON — superados por los scatters M4 (estructura) y el bloque de mecanismo (F6/F7,
-    # scripts 09/10). 06 conserva el CSV de métricas + el bivariado de facetas como diagnóstico.
+    # NOTE (2026-06-18): the old central scatter (Y=m1_response) and the m1_response fingerprint
+    # were RETIRED — superseded by the M4 scatters (structure) and the mechanism block (F6/F7,
+    # scripts 09/10). 06 keeps the metrics CSV + the bivariate of facets as a diagnostic.
 
-    # scatter bivariado de fidelidad: respuesta vs estructura (ejes simétricos)
+    # bivariate fidelity scatter: response vs structure (symmetric axes)
     fig2, ax2 = plt.subplots(figsize=(7, 6.5))
     _scatter(ax2, "m1_response", "m1_structure", (-1, 1), (-1, 1))
     ax2.set_aspect("equal")
-    ax2.set_xlabel("fidelidad de RESPUESTA — congruencia @ Sahel")
-    ax2.set_ylabel("fidelidad de ESTRUCTURA — pattern-corr @ África Occ.")
-    ax2.set_title(f"Fidelidad: respuesta vs estructura (modo {args.mode}) — {filt}")
+    ax2.set_xlabel("RESPONSE fidelity — congruence @ Sahel")
+    ax2.set_ylabel("STRUCTURE fidelity — pattern-corr @ W. Africa")
+    ax2.set_title(f"Fidelity: response vs structure (mode {args.mode}) — {filt}")
     _legend(ax2)
     fig2.savefig(figd / f"scatter_fidelity_bivar{suffix}{tag}.png", dpi=130, bbox_inches="tight")
 
-    print(f"OK: {len(rows)} celdas → {csv_path}")
+    print(f"OK: {len(rows)} cells → {csv_path}")
     print(f"  scatter bivar   -> {figd / f'scatter_fidelity_bivar{suffix}{tag}.png'}")
     return 0
 

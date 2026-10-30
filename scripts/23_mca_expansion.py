@@ -1,15 +1,15 @@
 #!/usr/bin/env python
-"""Coeficientes de expansión U, V (modo 1) por celda — obs y cada sistema×cuenca×lead.
+"""Expansion coefficients U, V (mode 1) per cell — obs and each system×basin×lead.
 
-La MCA persistió patrones (homog SST, footprint) y escalares (scf, rUV), pero NO las series
-temporales de los coeficientes de expansión U (SST) y V (precip). Aquí se recomputan con la misma
-maquinaria (`_cell_fields` + `_uv_mode1`, signo anclado al índice de SST de cuenca) y se persisten.
-Alimentan: F5 (col 3, espejo de F2 para los sistemas) y el suplementario (modos por sistema y lag).
+The MCA persisted patterns (homog SST, footprint) and scalars (scf, rUV), but NOT the time series
+of the expansion coefficients U (SST) and V (precip). Here they are recomputed with the same
+machinery (`_cell_fields` + `_uv_mode1`, sign anchored to the basin SST index) and persisted.
+They feed: F5 (col 3, mirror of F2 for the systems) and the supplement (modes per system and lag).
 
-Persiste:  interim/mca/mca_expansion{,_detrend}.nc  con u(cell, year), v(cell, year).
-celda = obs_{cuenca}  |  {sistema}_{cuenca}_lead{L}.
+Persists:  interim/mca/mca_expansion{,_detrend}.nc  with u(cell, year), v(cell, year).
+cell = obs_{basin}  |  {system}_{basin}_lead{L}.
 
-Uso:  conda run -n sahelsst python scripts/23_mca_expansion.py
+Usage:  conda run -n sahelsst python scripts/23_mca_expansion.py
 """
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def _run(cfg, detrend):
     out = C.data_dir("interim", cfg) / "mca" / f"mca_expansion{suffix}.nc"
     out.parent.mkdir(parents=True, exist_ok=True)
     ds.to_netcdf(out)
-    print(f"OK -> {out}  ({len(cells)} celdas, years={U.year.size})")
+    print(f"OK -> {out}  ({len(cells)} cells, years={U.year.size})")
 
 
 def main() -> int:

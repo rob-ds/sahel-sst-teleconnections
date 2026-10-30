@@ -1,10 +1,10 @@
-"""Helpers de mapas (cartopy) compartidos por figuras diagnósticas y de manuscrito.
+"""Map helpers (cartopy) shared by diagnostic and manuscript figures.
 
-Cocina común: ejes con costas/gridlines, campo divergente centrado en cero, stippling de
-significación (no se esconde el patrón — D-12: M1 mide la forma), cajas de región y colorbar
-compartida. Convenios de estilo (acordados 2026-06-17): precip → BrBG (verde húmedo / marrón
-seco), SST → RdBu_r; significación = stippling; proyección PlateCarree (regional; el mecanismo
-pan-tropical de PAC usará extent ancho).
+Common machinery: axes with coastlines/gridlines, divergent field centred on zero, significance
+stippling (the pattern is not hidden — D-12: M1 measures the shape), region boxes and shared
+colorbar. Style conventions (agreed 2026-06-17): precip → BrBG (wet green / dry brown),
+SST → RdBu_r; significance = stippling; PlateCarree projection (regional; the pan-tropical
+PAC mechanism will use a wide extent).
 """
 from __future__ import annotations
 
@@ -35,14 +35,14 @@ def figure_dir(args: argparse.Namespace) -> Path:
     return d
 
 
-# paletas por tipo de campo
+# palettes by field type
 CMAP = {"precip": "BrBG", "sst": "RdBu_r", "msl": "RdBu_r", "wind": "RdBu_r"}
 PROJ = ccrs.PlateCarree()
 
 
 def make_map_ax(ax, extent=None, *, coast_lw=0.6, land=False, gridlines=True,
                 labels_left=True, labels_bottom=True, label_size=7):
-    """Configura un eje cartopy: costas, (tierra), extent y gridlines con etiquetas."""
+    """Configures a cartopy axis: coastlines, (land), extent and labelled gridlines."""
     ax.add_feature(cfeature.COASTLINE, linewidth=coast_lw)
     if land:
         ax.add_feature(cfeature.LAND, facecolor="0.9", zorder=0)
@@ -59,16 +59,16 @@ def make_map_ax(ax, extent=None, *, coast_lw=0.6, land=False, gridlines=True,
 
 
 def pad_aspect(box, target):
-    """Expande [lon0,lon1,lat0,lat1] hasta Δlon/Δlat=target (sin recortar la región): mapas con
-    dominios distintos comparten proporción → alturas iguales SIN distorsionar la geografía."""
+    """Expands [lon0,lon1,lat0,lat1] up to Δlon/Δlat=target (without cropping the region): maps
+    with different domains share proportions → equal heights WITHOUT distorting geography."""
     lon0, lon1, lat0, lat1 = map(float, box)
     dlon, dlat = lon1 - lon0, lat1 - lat0
-    if dlon / dlat < target:                       # demasiado alto -> ensanchar lon
+    if dlon / dlat < target:                       # too tall -> widen lon
         need = target * dlat - dlon
         lon0 -= need / 2; lon1 += need / 2
         if lon0 < -180: lon1 += (-180 - lon0); lon0 = -180.0
         if lon1 > 180: lon0 -= (lon1 - 180); lon1 = 180.0
-    else:                                          # demasiado ancho -> subir lat
+    else:                                          # too wide -> raise lat
         need = dlon / target - dlat
         lat0 -= need / 2; lat1 += need / 2
         lat0 = max(lat0, -89.0); lat1 = min(lat1, 89.0)
@@ -76,21 +76,21 @@ def pad_aspect(box, target):
 
 
 def crop_aspect(box, target):
-    """Recorta [lon0,lon1,lat0,lat1] hasta Δlon/Δlat=target SIN salir de los datos: encoge la
-    dimensión sobrante y centra → aspect común (alturas iguales) sin huecos ni distorsión."""
+    """Crops [lon0,lon1,lat0,lat1] down to Δlon/Δlat=target WITHOUT leaving the data: shrinks the
+    excess dimension and centres → common aspect (equal heights) with no gaps or distortion."""
     lon0, lon1, lat0, lat1 = map(float, box)
     dlon, dlat = lon1 - lon0, lat1 - lat0
-    if dlon / dlat > target:                       # demasiado ancho -> encoger lon
+    if dlon / dlat > target:                       # too wide -> shrink lon
         new = target * dlat; c = (lon0 + lon1) / 2
         lon0, lon1 = c - new / 2, c + new / 2
-    else:                                          # demasiado alto -> encoger lat
+    else:                                          # too tall -> shrink lat
         new = dlon / target; c = (lat0 + lat1) / 2
         lat0, lat1 = c - new / 2, c + new / 2
     return [lon0, lon1, lat0, lat1]
 
 
 def panel_label(ax, lab, *, loc="upper left", size=13):
-    """Letra de panel '(x)' dentro de una esquina del eje, con fondo blanco."""
+    """Panel letter '(x)' inside a corner of the axis, on a white background."""
     x, ha = (0.025, "left") if "left" in loc else (0.975, "right")
     y, va = (0.95, "top") if "upper" in loc else (0.06, "bottom")
     ax.text(x, y, f"({lab})", transform=ax.transAxes, va=va, ha=ha,
@@ -100,7 +100,7 @@ def panel_label(ax, lab, *, loc="upper left", size=13):
 
 def plot_field(ax, da: xr.DataArray, *, kind="precip", vmax=None, levels=None,
                cmap=None, contourf=True):
-    """Campo 2-D (lat, lon) divergente centrado en cero. Devuelve el mappable."""
+    """2-D (lat, lon) divergent field centred on zero. Returns the mappable."""
     cmap = cmap or CMAP.get(kind, "RdBu_r")
     a = da.transpose("lat", "lon")
     if vmax is None:
@@ -118,7 +118,7 @@ def plot_field(ax, da: xr.DataArray, *, kind="precip", vmax=None, levels=None,
 
 
 def stipple(ax, sig: xr.DataArray, *, marker=".", size=3, color="k", step=1):
-    """Puntos donde `sig` es finito (significativo). No oculta el campo de fondo."""
+    """Dots where `sig` is finite (significant). Does not hide the background field."""
     a = sig.transpose("lat", "lon")
     lon, lat = np.meshgrid(a.lon.values, a.lat.values)
     mask = np.isfinite(a.values)
@@ -131,7 +131,7 @@ def stipple(ax, sig: xr.DataArray, *, marker=".", size=3, color="k", step=1):
 
 
 def nice_round(x, sig=1):
-    """Redondea `x` a `sig` cifras significativas (valor 'bonito' para una flecha de referencia)."""
+    """Rounds `x` to `sig` significant figures ('nice' value for a reference arrow)."""
     if not np.isfinite(x) or x <= 0:
         return 1.0
     e = np.floor(np.log10(x))
@@ -139,12 +139,12 @@ def nice_round(x, sig=1):
 
 
 def quiver_field(ax, px, py, *, step=2, scale=None, width=0.006, color="k", zorder=5):
-    """Quiver de un campo vectorial (px, py) submuestreado cada `step` puntos.
+    """Quiver of a vector field (px, py) subsampled every `step` points.
 
-    `scale` en unidades de anchura del eje (matplotlib `scale_units='width'`): una flecha de módulo
-    m mide m/scale anchuras de eje. Si es None se usa 15×|máx| del panel (escala propia). Para que
-    varios paneles sean comparables, pasar la MISMA `scale` a todos (y una flecha de referencia
-    con `quiver_key`). Devuelve (Q, mag_max).
+    `scale` in axis-width units (matplotlib `scale_units='width'`): an arrow of magnitude m
+    measures m/scale axis widths. If None, 15×|max| of the panel is used (own scale). To make
+    several panels comparable, pass the SAME `scale` to all (plus a reference arrow with
+    `quiver_key`). Returns (Q, mag_max).
     """
     px = px.transpose("lat", "lon"); py = py.transpose("lat", "lon")
     LON, LAT = np.meshgrid(px.lon.values, px.lat.values)
@@ -163,24 +163,24 @@ def quiver_field(ax, px, py, *, step=2, scale=None, width=0.006, color="k", zord
 
 def quiver_key(ax, Q, ref, label, *, scale, loc="lower right", size=8.5,
                box_w=0.36, box_h=0.16, pad=0.015):
-    """Flecha de referencia (quiverkey) de módulo `ref` sobre un recuadro blanco en una esquina.
+    """Reference arrow (quiverkey) of magnitude `ref` on a white box in a corner.
 
-    `scale` debe ser la misma que se pasó a `quiver_field` (fija la longitud de la flecha:
-    ref/scale anchuras de eje). `label` admite '\\n' (dos líneas: valor y unidades).
+    `scale` must be the same one passed to `quiver_field` (sets the arrow length: ref/scale
+    axis widths). `label` accepts '\\n' (two lines: value and units).
     """
     import matplotlib.patches as mpatches
     x0 = 1 - pad - box_w if "right" in loc else pad
     y0 = 1 - pad - box_h if "upper" in loc else pad
     ax.add_patch(mpatches.Rectangle((x0, y0), box_w, box_h, transform=ax.transAxes,
                                     fc="white", ec="0.4", lw=0.8, zorder=8))
-    alen = ref / scale                                   # longitud de la flecha (fracción de anchura)
-    # labelpos='E' ancla la PUNTA de la flecha en (X, Y) y pone la etiqueta a su derecha
+    alen = ref / scale                                   # arrow length (fraction of width)
+    # labelpos='E' anchors the arrow TIP at (X, Y) and puts the label to its right
     ax.quiverkey(Q, x0 + 0.02 + alen, y0 + box_h / 2, ref, label, labelpos="E",
                  coordinates="axes", labelsep=0.05, fontproperties={"size": size}, zorder=9)
 
 
 def region_box(ax, box, *, ec="k", lw=1.3, ls="-"):
-    """Dibuja la caja [lon0, lon1, lat0, lat1] de una región."""
+    """Draws the [lon0, lon1, lat0, lat1] box of a region."""
     import matplotlib.patches as mpatches
     lon0, lon1, lat0, lat1 = box
     ax.add_patch(mpatches.Rectangle((lon0, lat0), lon1 - lon0, lat1 - lat0,
@@ -189,7 +189,7 @@ def region_box(ax, box, *, ec="k", lw=1.3, ls="-"):
 
 
 def fmt_cbar(cb, *, decimals=1, nticks=5):
-    """Formatea los ticks de una colorbar a `decimals` cifras (3 decimales es ilegible)."""
+    """Formats colorbar ticks to `decimals` figures (3 decimals is illegible)."""
     from matplotlib.ticker import FormatStrFormatter, MaxNLocator
     cb.locator = MaxNLocator(nbins=nticks, symmetric=True)
     cb.formatter = FormatStrFormatter(f"%.{decimals}f")
@@ -198,7 +198,7 @@ def fmt_cbar(cb, *, decimals=1, nticks=5):
 
 
 def shared_colorbar(fig, mappable, axes, *, label="", decimals=1, **kw):
-    """Colorbar compartida para un conjunto de ejes."""
+    """Shared colorbar for a set of axes."""
     cb = fig.colorbar(mappable, ax=axes, fraction=kw.pop("fraction", 0.025),
                       pad=kw.pop("pad", 0.02), **kw)
     cb.set_label(label, size=9)

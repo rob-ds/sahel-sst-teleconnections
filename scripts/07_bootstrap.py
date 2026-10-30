@@ -1,20 +1,20 @@
 #!/usr/bin/env python
-"""M4 — bootstrap de años (uniforme obs↔sistema) + flag de no-evaluable + scatters con IC.
+"""M4 — year bootstrap (uniform obs↔system) + not-evaluable flag + scatters with CI.
 
-Por celda (sistema, cuenca, lead) remuestrea los 24 años (emparejado obs↔sistema, ~1000
-réplicas) y saca IC95 de: m1_structure (pattern-corr @ ÁfrOcc, PRIMARIA robusta), m1_response
-(congruencia @ Sahel, complementaria), acc_index y r_uv.
+Per cell (system, basin, lead) resamples the 24 years (paired obs↔system, ~1000 replicates)
+and gets 95% CI of: m1_structure (pattern-corr @ WAfr, robust PRIMARY), m1_response
+(congruence @ Sahel, complementary), acc_index and r_uv.
 
-Flag de NO-EVALUABLE (D-12 rev. 2026-06-17): por robustez del MODO OBSERVADO — una cuenca con
-SCF de obs (modo 1) < SCF_MIN se marca como fidelidad no fiable (la teleconexión observada no es
-un modo dominante; p.ej. tATL/NSC). Más defendible que la FDR del footprint (demasiado estricta).
+NOT-EVALUABLE flag (D-12 rev. 2026-06-17): by robustness of the OBSERVED MODE — a basin with
+obs SCF (mode 1) < SCF_MIN is marked as unreliable fidelity (the observed teleconnection is not
+a dominant mode; e.g. tATL/NSC). More defensible than the footprint FDR (too strict).
 
-Salida: data/interim/metrics/bootstrap{,_detrend}.csv (IC por celda) +
-bootstrap_reps{,_detrend}.npz (valores POR RÉPLICA, necesarios para el IC de medias
-multi-modelo: el sorteo de años es COMPARTIDO entre celdas, ver nota en `_cell_reps`) +
-scatters central (Y=estructura) y complementario (Y=respuesta) con barras de error.
+Output: data/interim/metrics/bootstrap{,_detrend}.csv (CI per cell) +
+bootstrap_reps{,_detrend}.npz (values PER REPLICATE, needed for the CI of multi-model
+means: the year draw is SHARED across cells, see note in `_cell_reps`) +
+central (Y=structure) and complementary (Y=response) scatters with error bars.
 
-PRIMARIO = señal completa; `--detrend` = suplemento. `--quick` = 200 réplicas.
+PRIMARY = full signal; `--detrend` = supplement. `--quick` = 200 replicates.
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ from sahelsst.analysis import mca_teleconnection as MT
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 MK = {1: "o", 2: "s", 3: "^"}
-SCF_MIN = 0.70   # umbral de SCF de obs para considerar la cuenca evaluable (ATL 0.56 cae)
+SCF_MIN = 0.70   # obs SCF threshold to consider the basin evaluable (ATL 0.56 drops out)
 
 
 def _pct(a):
@@ -46,19 +46,19 @@ def _pct(a):
 
 
 def _cell_reps(job):
-    """Bootstrap de una celda; devuelve los valores POR RÉPLICA de las 4 métricas.
+    """Bootstrap of one cell; returns the values PER REPLICATE of the 4 metrics.
 
-    El sorteo de años es COMPARTIDO entre celdas: `bootstrap_fidelity` arranca su propio
-    `default_rng(seed)` con el mismo seed y las 144 celdas tienen los mismos 24 años
-    (1993–2016), así que la réplica b usa los MISMOS años en todos los sistemas. Eso es lo
-    que permite promediar entre sistemas réplica a réplica y sacar el IC de la media
-    multi-modelo (F6), no solo la media de los IC individuales.
+    The year draw is SHARED across cells: `bootstrap_fidelity` starts its own
+    `default_rng(seed)` with the same seed and the 144 cells have the same 24 years
+    (1993–2016), so replicate b uses the SAME years in all systems. That is what
+    allows averaging across systems replicate by replicate and getting the CI of the
+    multi-model mean (F6), not just the mean of the individual CIs.
     """
     system, basin, lead, detrend, nboot, seed = job
     cfg = C.load_config()
     bs = MT.bootstrap_fidelity(system, basin, lead, cfg=cfg, detrend=detrend,
                                n_boot=nboot, seed=seed)
-    return system, basin, lead, bs          # float64: los percentiles del CSV se calculan aquí
+    return system, basin, lead, bs          # float64: the CSV percentiles are computed here
 
 
 def main() -> int:
@@ -69,11 +69,12 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--systems", nargs="*", default=None)
     ap.add_argument("--jobs", type=int, default=1,
-                    help="procesos en paralelo (compute-bound). IMPORTANTE: fija los hilos de BLAS "
-                         "a 1 o cada worker abrirá tantos como núcleos y sobresuscribirá la CPU "
+                    help="parallel processes (compute-bound). IMPORTANT: set BLAS threads "
+                         "to 1 or each worker will open as many as there are cores and "
+                         "oversubscribe the CPU "
                          "(OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python ...)")
     ap.add_argument("--plot-only", action="store_true",
-                    help="redibuja los scatters desde bootstrap{,_detrend}.csv (sin re-bootstrap)")
+                    help="redraw the scatters from bootstrap{,_detrend}.csv (no re-bootstrap)")
     args = ap.parse_args()
 
     cfg = C.load_config()
@@ -83,7 +84,7 @@ def main() -> int:
     out_dir = C.data_dir("interim", cfg) / "metrics"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # SCF de obs (modo 1) por cuenca → evaluabilidad; acc_passes del cribado
+    # obs SCF (mode 1) per basin → evaluability; acc_passes from the screening
     scal = list(csv.DictReader(open(mca_dir / f"mca_scalars{suffix}.csv")))
     obs_scf = {r["basin"]: float(r["scf"]) for r in scal
                if r["system"] == "obs" and r["mode"] == "1"}
@@ -94,7 +95,7 @@ def main() -> int:
     csv_path = out_dir / f"bootstrap{suffix}.csv"
 
     if args.plot_only:
-        # redibujar desde el CSV ya guardado (sin re-bootstrap); convertir tipos
+        # redraw from the already saved CSV (no re-bootstrap); convert types
         num = {"lead", "evaluable"}
         rows = []
         for r in csv.DictReader(open(csv_path)):
@@ -107,13 +108,13 @@ def main() -> int:
                 else:
                     row[k] = float(v)
             rows.append(row)
-        print(f"M4 plot-only | detrend={args.detrend} | {len(rows)} celdas desde {csv_path.name}")
+        print(f"M4 plot-only | detrend={args.detrend} | {len(rows)} cells from {csv_path.name}")
     else:
         systems = args.systems or SC.list_systems(cfg)
         leads = tuple(cfg["forecast"]["analysis_leads"])
         sst_obs = SC.load_obs_sst(cfg); pcp_obs = MT.load_obs_precip(cfg)
         print(f"M4 bootstrap | detrend={args.detrend} | nboot={nboot} | "
-              f"{len(systems)}×{len(BASINS)}×{len(leads)} celdas")
+              f"{len(systems)}×{len(BASINS)}×{len(leads)} cells")
         jobs = [(sy, b, ld, args.detrend, nboot, args.seed)
                 for sy in systems for ld in leads for b in BASINS]
         reps = {}
@@ -125,12 +126,12 @@ def main() -> int:
                     reps[(system, basin, lead)] = bs
                     done += 1
                     if done % len(BASINS) == 0:
-                        print(f"  {done}/{len(jobs)} celdas", flush=True)
+                        print(f"  {done}/{len(jobs)} cells", flush=True)
         else:
             for job in jobs:
                 system, basin, lead, bs = _cell_reps(job)
                 reps[(system, basin, lead)] = bs
-                print(f"  {system:<16} {basin} L{lead} hecho")
+                print(f"  {system:<16} {basin} L{lead} done")
 
         rows = []
         for system in systems:
@@ -149,17 +150,17 @@ def main() -> int:
             w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
             w.writeheader(); w.writerows(rows)
 
-        # valores por réplica (sorteo de años compartido) -> IC de medias multi-modelo
+        # values per replicate (shared year draw) -> CI of multi-model means
         npz = out_dir / f"bootstrap_reps{suffix}.npz"
-        # float32 SOLO al almacenar (mitad de tamaño); los IC del CSV ya salieron de float64
+        # float32 ONLY for storage (half the size); the CSV CIs already came from float64
         np.savez_compressed(npz, n_boot=nboot, seed=args.seed,
                             **{f"{sy}|{b}|{ld}|{k}": v.astype("float32")
                                for (sy, b, ld), bs in reps.items() for k, v in bs.items()})
-        print(f"  réplicas -> {npz}")
+        print(f"  replicates -> {npz}")
 
-    # --- scatters con IC ---
+    # --- scatters with CI ---
     figd = C.repo_root() / "figures" / "diagnostic"; figd.mkdir(parents=True, exist_ok=True)
-    filt = "detrend (atribución)" if args.detrend else "señal completa (primario)"
+    filt = "detrend (attribution)" if args.detrend else "full signal (primary)"
 
     def _draw(yk, ylabel, fname, ylim):
         fig, ax = plt.subplots(figsize=(8.5, 6.5))
@@ -177,26 +178,26 @@ def main() -> int:
                        linewidths=0.5, zorder=3)
         ax.axhline(0, color="grey", lw=.6); ax.axvline(0, color="grey", lw=.6)
         ax.set_xlim(0, 1); ax.set_ylim(*ylim)
-        ax.set_xlabel("ACC del índice de SST de cuenca (skill, D-10) — IC95")
+        ax.set_xlabel("ACC of the basin SST index (skill, D-10) — 95% CI")
         ax.set_ylabel(ylabel)
         ax.set_title(f"M3+M4: {ylabel.split('—')[0].strip()} vs skill — {filt}", fontsize=11)
         leg = ([Line2D([], [], marker="o", color=COL[b], ls="", label=b) for b in BASINS] +
                [Line2D([], [], marker=MK[l], color="0.4", ls="", label=f"lead {l}") for l in (1, 2, 3)] +
-               [Line2D([], [], marker="o", mfc="0.6", mec="k", ls="", label="pasa gate"),
+               [Line2D([], [], marker="o", mfc="0.6", mec="k", ls="", label="passes gate"),
                 Line2D([], [], marker="o", mfc="0.7", mec="none", alpha=0.25, ls="",
-                       label=f"no evaluable (SCF_obs<{SCF_MIN})")])
+                       label=f"not evaluable (SCF_obs<{SCF_MIN})")])
         ax.legend(handles=leg, fontsize=8, ncol=2, loc="lower right")
         fig.savefig(figd / fname, dpi=130, bbox_inches="tight")
 
-    # rango Y común [-1,1] en las 4 figuras (estructura y respuesta) para comparación visual
-    _draw("m1_structure", "fidelidad de ESTRUCTURA @ÁfrOcc (M1, primaria) — IC95",
+    # common Y range [-1,1] in the 4 figures (structure and response) for visual comparison
+    _draw("m1_structure", "STRUCTURE fidelity @WAfr (M1, primary) — 95% CI",
           f"scatter_M4_structure{suffix}.png", (-1, 1))
-    _draw("m1_response", "fidelidad de RESPUESTA @Sahel (M1, complementaria) — IC95",
+    _draw("m1_response", "RESPONSE fidelity @Sahel (M1, complementary) — 95% CI",
           f"scatter_M4_response{suffix}.png", (-1, 1))
 
-    print(f"OK: {len(rows)} celdas → {csv_path}")
-    print(f"  scatter estructura -> {figd / f'scatter_M4_structure{suffix}.png'}")
-    print(f"  scatter respuesta  -> {figd / f'scatter_M4_response{suffix}.png'}")
+    print(f"OK: {len(rows)} cells → {csv_path}")
+    print(f"  scatter structure -> {figd / f'scatter_M4_structure{suffix}.png'}")
+    print(f"  scatter response  -> {figd / f'scatter_M4_response{suffix}.png'}")
     return 0
 
 
