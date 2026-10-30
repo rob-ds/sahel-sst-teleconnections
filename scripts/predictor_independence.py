@@ -58,8 +58,8 @@ def _pair_stats(x, y, rng):
                 p_neff=p_neff, p_phase=p_phase)
 
 
-def main() -> int:
-    cfg = C.load_config()
+def build_rows(cfg) -> list[dict]:
+    """One row per coefficient x form x pair; writes nothing."""
     mdir = C.data_dir("interim", cfg) / "mca"
     full = xr.open_dataset(mdir / "mca_expansion.nc")
     dtr = xr.open_dataset(mdir / "mca_expansion_detrend.nc")
@@ -77,7 +77,12 @@ def main() -> int:
             for a, b in itertools.combinations(BASINS, 2):
                 rows.append(dict(coefficient=label, form=form, pair=f"{a}-{b}",
                                  **_pair_stats(sr[a], sr[b], rng)))
+    return rows
 
+
+def main() -> int:
+    cfg = C.load_config()
+    rows = build_rows(cfg)
     out = C.data_dir("interim", cfg) / "metrics" / "predictor_independence.csv"
     with open(out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))

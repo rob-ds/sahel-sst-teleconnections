@@ -1,0 +1,203 @@
+#!/usr/bin/env python
+"""Regenerate the numbers quoted in the manuscript and compare them with a committed reference.
+
+`collect` recomputes every group from `data/interim` through the emitting scripts, in memory: it
+writes nothing there. Each number is rounded to the decimals the manuscript or the review report
+quotes, and the reference keeps that rounded value with a tolerance of half a unit of the last
+decimal (zero for counts), so a number passes exactly when it would be quoted unchanged.
+
+Groups: the per-basin summary, predictor independence, stippling fraction, undefined precipitation
+points (the only group that also needs raw GPCC) and NorCPM1 against the C3S systems, which holds
+ranks and in-range flags, never NorCPM1's own values.
+
+Reference: tests/reference/manuscript_numbers.csv (id, description, value, tolerance), checked by
+tests/test_manuscript_numbers.py.
+
+Usage:
+    python scripts/manuscript_numbers.py            # compare and report
+    python scripts/manuscript_numbers.py --write    # rewrite it, after a deliberate change
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import importlib
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import pandas as pd
+
+from sahelsst import config as C
+
+REFERENCE = Path(__file__).resolve().parents[1] / "tests" / "reference" / "manuscript_numbers.csv"
+SCOPES = ("PAC", "ATL", "MED", "POOLED")
+FLOAT_EPS = 1e-12                           # rounding noise on the tolerance edge
+
+
+def _entry(number_id, description, value, decimals):
+    text = f"{float(value):.{decimals}f}"
+    tolerance = f"{0.5 * 10 ** -decimals:.{decimals + 1}f}" if decimals else "0"
+    return dict(id=number_id, description=description, value=text, tolerance=tolerance)
+
+
+def _summary(cfg):
+    table = importlib.import_module("summary_by_basin").build_table(cfg)
+    out = []
+    for _, r in table.iterrows():
+        counts = r.metric.endswith("_cells") or "_n_systems_" in r.metric
+        for scope in SCOPES:
+            for suffix, label in (("", "value"), ("_lo", "95% lower"), ("_hi", "95% upper")):
+                v = r[f"{scope}{suffix}"]
+                if pd.notna(v):
+                    out.append(_entry(f"summary:{r.metric}:{scope}:{label.split()[-1]}",
+                                           f"{r.metric}, {scope}, {label}", v, 0 if counts else 2))
+    return out
+
+
+def _predictor_independence(cfg):
+    out = []
+    for r in importlib.import_module("predictor_independence").build_rows(cfg):
+        key = f"{r['coefficient']}:{r['form']}:{r['pair']}"
+        for col, decimals in (("r", 2), ("n_eff", 1), ("p_neff", 3), ("p_phase", 3)):
+            out.append(_entry(f"predictor_independence:{key}:{col}",
+                                   f"Observed {key.replace(':', ' ')}, {col}", r[col], decimals))
+    return out
+
+
+def _stippling_fraction(cfg):
+    decimals = dict(n_systems=0, min_systems=0, n_ocean_points=0, n_stippled=0,
+                    n_points_all_systems_have_data=0, n_stippled_off_obs_ocean=0,
+                    median_systems_with_data=1, median_systems_significant=1,
+                    min_system_points_on_obs_ocean=0)
+    out = []
+    for r in importlib.import_module("sst_stippling_fraction").build_rows(cfg):
+        for col, v in r.items():
+            if col not in ("basin", "lead"):
+                out.append(_entry(f"stippling_fraction:{r['basin']}:L{r['lead']}:{col}",
+                                       f"Fig. 5g stippling, {r['basin']}, {col}", v,
+                                       decimals.get(col, 2)))
+    return out
+
+
+def _undefined_precip(cfg):
+    summary, points = importlib.import_module("undefined_precip_points").build_tables(cfg)
+    out = []
+    for r in summary:
+        for col, v in r.items():
+            if col not in ("branch", "domain") and v != "":
+                out.append(_entry(f"undefined_precip:{r['branch']}:{r['domain']}:{col}",
+                                       f"Undefined GPCC, {r['branch']}, {r['domain']}, {col}",
+                                       v, 1 if col[:3] in ("lon", "lat") else 0))
+    nonzero = [p["raw_jas_max_mm_day"] for p in points if p["raw_jas_max_mm_day"] > 0]
+    out.append(_entry("undefined_precip:max_constant_value_mm_day",
+                           "Largest constant non-zero JAS rainfall among undefined points",
+                           max(nonzero), 3))
+    return out
+
+
+def _norcpm1_vs_c3s(cfg):
+    mod = importlib.import_module("norcpm1_vs_c3s")
+    cells = mod.cell_table(cfg)
+    out = []
+    for r in mod.summary_table(cells).itertuples():
+        key = f"{r.metric}:{r.basin}"
+        out.append(_entry(f"norcpm1_vs_c3s:{key}:n_systems",
+                               f"{r.metric}, {r.basin}: systems compared", r.n_systems, 0))
+        outside = r.leads_outside.split()
+        for lead in ("1", "2", "3"):
+            out.append(_entry(f"norcpm1_vs_c3s:{key}:L{lead}:outside_c3s_range",
+                                   f"{r.metric}, {r.basin}, lead {lead}: NorCPM1 outside the C3S "
+                                   "min-max (1 = yes)", lead in outside, 0))
+        if pd.notna(r.median_rank_best):
+            out.append(_entry(f"norcpm1_vs_c3s:{key}:median_rank_best",
+                                   f"{r.metric}, {r.basin}: median rank of NorCPM1 over leads",
+                                   r.median_rank_best, 0))
+    headline = cells[cells.metric != "sst_gate_pass"]
+    out.append(_entry("norcpm1_vs_c3s:n_cells_compared",
+                           "Metric x basin x lead values compared", len(headline), 0))
+    out.append(_entry("norcpm1_vs_c3s:n_cells_outside_c3s_range",
+                           "Metric x basin x lead values outside the C3S min-max",
+                           (~headline.within_c3s_range).sum(), 0))
+    return out
+
+
+def _partial_r_without_norcpm1(cfg):
+    mod = importlib.import_module("norcpm1_vs_c3s")
+    out = []
+    for r in mod.bias_rows(cfg) + mod.rainfall_rows(cfg):
+        key = f"{r['analysis']}:{r['scope']}"
+        for col in ("n_full", "n_without", "excludes_zero_full", "excludes_zero_without"):
+            out.append(_entry(f"partial_r_without_norcpm1:{key}:{col}",
+                                   f"{r['analysis']}, {r['scope']}, {col}", r[col], 0))
+        for col in ("r_full", "ci_lo_full", "ci_hi_full", "r_without", "ci_lo_without",
+                    "ci_hi_without", "delta_r"):
+            out.append(_entry(f"partial_r_without_norcpm1:{key}:{col}",
+                                   f"{r['analysis']}, {r['scope']}, {col}", r[col], 2))
+    return out
+
+
+GROUPS = {
+    "summary": _summary,
+    "predictor_independence": _predictor_independence,
+    "stippling_fraction": _stippling_fraction,
+    "undefined_precip": _undefined_precip,
+    "norcpm1_vs_c3s": _norcpm1_vs_c3s,
+    "partial_r_without_norcpm1": _partial_r_without_norcpm1,
+}
+
+
+def collect(group, cfg=None):
+    """Regenerated rows of one group."""
+    return GROUPS[group](cfg or C.load_config())
+
+
+def read_reference(path=REFERENCE):
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def compare(regenerated, reference):
+    """Mismatches between two lists of rows that hold the same group, as readable strings.
+
+    A row passes when the regenerated value lies within the tolerance and, for a reference that
+    rounds to zero, has the same sign: "-0.00" and "+0.00" are quoted differently.
+    """
+    new = {r["id"]: r for r in regenerated}
+    ref = {r["id"]: r for r in reference}
+    problems = [f"{k}: missing from the reference" for k in new.keys() - ref.keys()]
+    problems += [f"{k}: no longer regenerated" for k in ref.keys() - new.keys()]
+    for key in new.keys() & ref.keys():
+        got, want = float(new[key]["value"]), float(ref[key]["value"])
+        within = abs(got - want) <= float(ref[key]["tolerance"]) + FLOAT_EPS
+        same_zero = want != 0 or math.copysign(1, got) == math.copysign(1, want)
+        if not (within and same_zero):
+            problems.append(f"{key}: reference {ref[key]['value']}, regenerated "
+                            f"{new[key]['value']}")
+    return sorted(problems)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--write", action="store_true", help="rewrite the reference file")
+    args = ap.parse_args()
+    cfg = C.load_config()
+    rows = [r for g in GROUPS for r in collect(g, cfg)]
+    if args.write:
+        REFERENCE.parent.mkdir(parents=True, exist_ok=True)
+        with open(REFERENCE, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0]), lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        print(f"OK -> {REFERENCE}  ({len(rows)} numbers)")
+        return 0
+    problems = compare(rows, read_reference())
+    print("\n".join(problems) or f"OK: {len(rows)} numbers match the reference")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

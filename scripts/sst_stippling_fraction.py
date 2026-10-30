@@ -43,13 +43,9 @@ BASINS = ("PAC", "ATL", "MED")
 STEP = 2                                    # `MP.stipple(..., step=2)` in the emitting script
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--lead", type=int, default=1)
-    args = ap.parse_args()
+def build_rows(cfg, lead: int = 1) -> list[dict]:
+    """One row per basin at `lead`; writes nothing."""
     threshold = importlib.import_module("17_fig5_footprint").STIPPLE_MIN_SYSTEMS
-
-    cfg = C.load_config()
     idir = C.data_dir("interim", cfg)
     met = list(csv.DictReader(open(idir / "metrics" / "metrics.csv")))
     cells = {str(c) for c in xr.open_dataset(idir / "mca" / "mca_expansion.nc")["cell"].values}
@@ -57,8 +53,8 @@ def main() -> int:
     rows = []
     for b in BASINS:
         gate = [r["system"] for r in met
-                if r["basin"] == b and int(r["lead"]) == args.lead and r["acc_passes"] == "True"]
-        h_cells = [f"{s}_{b}_lead{args.lead}" for s in gate if f"{s}_{b}_lead{args.lead}" in cells]
+                if r["basin"] == b and int(r["lead"]) == lead and r["acc_passes"] == "True"]
+        h_cells = [f"{s}_{b}_lead{lead}" for s in gate if f"{s}_{b}_lead{lead}" in cells]
         hds = xr.open_dataset(idir / "mca" / f"mca_sst_homog_{b}.nc").sel(mode=1)
         comp = hds["sst_homog"].sel(cell=h_cells).mean("cell")
         sig_all = hds["sst_homog_sig"].sel(cell=h_cells)
@@ -81,7 +77,7 @@ def main() -> int:
         defined = (np.isfinite(hds["sst_homog"].sel(cell=h_cells)) & ocean).sum(("lat", "lon"))
 
         rows.append(dict(
-            basin=b, lead=args.lead, n_systems=len(h_cells), min_systems=threshold,
+            basin=b, lead=lead, n_systems=len(h_cells), min_systems=threshold,
             n_ocean_points=int(o.sum()), n_stippled=int(a.sum()),
             fraction_stippled=float(a.sum() / o.sum()),
             fraction_as_drawn=float((a & sub).sum() / (o & sub).sum()),
@@ -97,7 +93,16 @@ def main() -> int:
             max_single_system_fraction=float(per_sys.max()),
             min_system_points_on_obs_ocean=int(defined.min()),
         ))
+    return rows
 
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--lead", type=int, default=1)
+    args = ap.parse_args()
+    cfg = C.load_config()
+    rows = build_rows(cfg, args.lead)
+    idir = C.data_dir("interim", cfg)
     out = idir / "metrics" / f"stippling_fraction{'' if args.lead == 1 else f'_L{args.lead}'}.csv"
     with open(out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))

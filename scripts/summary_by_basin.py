@@ -54,8 +54,8 @@ def _count(df, mask_col):
     return _by_basin(df, lambda d: int(d[mask_col].sum()))
 
 
-def main() -> int:
-    cfg = C.load_config()
+def build_table(cfg) -> pd.DataFrame:
+    """The summary as a DataFrame, asserted against the panel dumps; writes nothing."""
     idir = C.data_dir("interim", cfg)
     M = idir / "metrics"
     rows = []
@@ -155,11 +155,17 @@ def main() -> int:
     for s in SCOPES:
         assert f7.loc[s, "ci_lo"] == s16.loc[("total", s), "ci_lo"]
 
-    out = M / "summary_by_basin.csv"
     cols = ["metric"] + [c for s in SCOPES for c in (s, f"{s}_lo", f"{s}_hi")] + ["n_per_basin",
                                                                                   "source"]
-    pd.DataFrame(rows)[cols].to_csv(out, index=False, float_format="%.17g")
-    print(f"OK -> {out}  ({len(rows)} metrics)")
+    return pd.DataFrame(rows)[cols]
+
+
+def main() -> int:
+    cfg = C.load_config()
+    table = build_table(cfg)
+    out = C.data_dir("interim", cfg) / "metrics" / "summary_by_basin.csv"
+    table.to_csv(out, index=False, float_format="%.17g")
+    print(f"OK -> {out}  ({len(table)} metrics)")
     return 0
 
 

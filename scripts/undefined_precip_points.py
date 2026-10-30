@@ -67,8 +67,8 @@ def _gauges(paths):
     return ng.sel(time=slice("1993", "2016")).max("time").load()
 
 
-def main() -> int:
-    cfg = C.load_config()
+def build_tables(cfg) -> tuple[list[dict], list[dict]]:
+    """(summary rows, undefined-point rows); needs the raw GPCC files, writes nothing."""
     tp = MT.load_obs_precip(cfg)
     sahel = cfg["regions"]["SAHEL"]["box"]
     wafr = cfg["regression_domains"]["precip"]["box"]
@@ -112,7 +112,12 @@ def main() -> int:
                                        raw_jas_max_mm_day=float(series.max()),
                                        n_years_nonzero=int((series > 0).sum()),
                                        max_gauges_jas=int(gauges.sel(lat=lat, lon=lon))))
+    return summary, points
 
+
+def main() -> int:
+    cfg = C.load_config()
+    summary, points = build_tables(cfg)
     mdir = C.data_dir("interim", cfg) / "metrics"
     for name, rows in (("undefined_precip_summary.csv", summary),
                        ("undefined_precip_points.csv", points)):

@@ -1,0 +1,680 @@
+id,description,value,tolerance
+summary:obs_r_UZ:PAC:value,"obs_r_UZ, PAC, value",0.55,0.005
+summary:obs_r_UZ:ATL:value,"obs_r_UZ, ATL, value",0.51,0.005
+summary:obs_r_UZ:MED:value,"obs_r_UZ, MED, value",0.64,0.005
+summary:obs_SCF:PAC:value,"obs_SCF, PAC, value",0.88,0.005
+summary:obs_SCF:ATL:value,"obs_SCF, ATL, value",0.56,0.005
+summary:obs_SCF:MED:value,"obs_SCF, MED, value",0.87,0.005
+summary:sst_acc_median_all_cells:PAC:value,"sst_acc_median_all_cells, PAC, value",1,0
+summary:sst_acc_median_all_cells:ATL:value,"sst_acc_median_all_cells, ATL, value",0,0
+summary:sst_acc_median_all_cells:MED:value,"sst_acc_median_all_cells, MED, value",1,0
+summary:sst_acc_median_all_cells:POOLED:value,"sst_acc_median_all_cells, POOLED, value",1,0
+summary:sst_acc_median_lead1:PAC:value,"sst_acc_median_lead1, PAC, value",0.93,0.005
+summary:sst_acc_median_lead1:ATL:value,"sst_acc_median_lead1, ATL, value",0.61,0.005
+summary:sst_acc_median_lead1:MED:value,"sst_acc_median_lead1, MED, value",0.69,0.005
+summary:sst_acc_median_lead1:POOLED:value,"sst_acc_median_lead1, POOLED, value",0.69,0.005
+summary:sst_acc_median_lead3:PAC:value,"sst_acc_median_lead3, PAC, value",0.82,0.005
+summary:sst_acc_median_lead3:ATL:value,"sst_acc_median_lead3, ATL, value",0.36,0.005
+summary:sst_acc_median_lead3:MED:value,"sst_acc_median_lead3, MED, value",0.52,0.005
+summary:sst_acc_median_lead3:POOLED:value,"sst_acc_median_lead3, POOLED, value",0.50,0.005
+summary:sst_gate_pass_cells:PAC:value,"sst_gate_pass_cells, PAC, value",48,0
+summary:sst_gate_pass_cells:ATL:value,"sst_gate_pass_cells, ATL, value",46,0
+summary:sst_gate_pass_cells:MED:value,"sst_gate_pass_cells, MED, value",44,0
+summary:sst_gate_pass_cells:POOLED:value,"sst_gate_pass_cells, POOLED, value",138,0
+summary:amplitude_ratio_median_ensmean:PAC:value,"amplitude_ratio_median_ensmean, PAC, value",1.16,0.005
+summary:amplitude_ratio_median_ensmean:ATL:value,"amplitude_ratio_median_ensmean, ATL, value",0.95,0.005
+summary:amplitude_ratio_median_ensmean:MED:value,"amplitude_ratio_median_ensmean, MED, value",0.53,0.005
+summary:amplitude_ratio_median_ensmean:POOLED:value,"amplitude_ratio_median_ensmean, POOLED, value",0.90,0.005
+summary:mechanism_combined_median:PAC:value,"mechanism_combined_median, PAC, value",0.66,0.005
+summary:mechanism_combined_median:ATL:value,"mechanism_combined_median, ATL, value",0.49,0.005
+summary:mechanism_combined_median:MED:value,"mechanism_combined_median, MED, value",0.32,0.005
+summary:mechanism_combined_median:POOLED:value,"mechanism_combined_median, POOLED, value",0.55,0.005
+summary:mechanism_combined_robust_cells:PAC:value,"mechanism_combined_robust_cells, PAC, value",45,0
+summary:mechanism_combined_robust_cells:ATL:value,"mechanism_combined_robust_cells, ATL, value",0,0
+summary:mechanism_combined_robust_cells:MED:value,"mechanism_combined_robust_cells, MED, value",9,0
+summary:mechanism_combined_robust_cells:POOLED:value,"mechanism_combined_robust_cells, POOLED, value",54,0
+summary:mechanism_large_median:PAC:value,"mechanism_large_median, PAC, value",0.98,0.005
+summary:mechanism_large_median:ATL:value,"mechanism_large_median, ATL, value",0.60,0.005
+summary:mechanism_large_median:MED:value,"mechanism_large_median, MED, value",0.32,0.005
+summary:mechanism_large_median:POOLED:value,"mechanism_large_median, POOLED, value",0.74,0.005
+summary:mechanism_local_median:PAC:value,"mechanism_local_median, PAC, value",0.35,0.005
+summary:mechanism_local_median:ATL:value,"mechanism_local_median, ATL, value",0.51,0.005
+summary:mechanism_local_median:MED:value,"mechanism_local_median, MED, value",0.48,0.005
+summary:mechanism_local_median:POOLED:value,"mechanism_local_median, POOLED, value",0.42,0.005
+summary:mechanism_large_robust_cells:PAC:value,"mechanism_large_robust_cells, PAC, value",45,0
+summary:mechanism_large_robust_cells:ATL:value,"mechanism_large_robust_cells, ATL, value",0,0
+summary:mechanism_large_robust_cells:MED:value,"mechanism_large_robust_cells, MED, value",7,0
+summary:mechanism_large_robust_cells:POOLED:value,"mechanism_large_robust_cells, POOLED, value",52,0
+summary:mechanism_local_robust_cells:PAC:value,"mechanism_local_robust_cells, PAC, value",11,0
+summary:mechanism_local_robust_cells:ATL:value,"mechanism_local_robust_cells, ATL, value",2,0
+summary:mechanism_local_robust_cells:MED:value,"mechanism_local_robust_cells, MED, value",12,0
+summary:mechanism_local_robust_cells:POOLED:value,"mechanism_local_robust_cells, POOLED, value",25,0
+summary:footprint_composite_congruence_sahel_lead1:PAC:value,"footprint_composite_congruence_sahel_lead1, PAC, value",0.84,0.005
+summary:footprint_composite_congruence_sahel_lead1:ATL:value,"footprint_composite_congruence_sahel_lead1, ATL, value",0.15,0.005
+summary:footprint_composite_congruence_sahel_lead1:MED:value,"footprint_composite_congruence_sahel_lead1, MED, value",0.69,0.005
+summary:footprint_composite_n_systems_lead1:PAC:value,"footprint_composite_n_systems_lead1, PAC, value",16,0
+summary:footprint_composite_n_systems_lead1:ATL:value,"footprint_composite_n_systems_lead1, ATL, value",16,0
+summary:footprint_composite_n_systems_lead1:MED:value,"footprint_composite_n_systems_lead1, MED, value",15,0
+summary:footprint_composite_congruence_sahel_lead3:PAC:value,"footprint_composite_congruence_sahel_lead3, PAC, value",0.82,0.005
+summary:footprint_composite_congruence_sahel_lead3:ATL:value,"footprint_composite_congruence_sahel_lead3, ATL, value",-0.32,0.005
+summary:footprint_composite_congruence_sahel_lead3:MED:value,"footprint_composite_congruence_sahel_lead3, MED, value",0.51,0.005
+summary:footprint_composite_n_systems_lead3:PAC:value,"footprint_composite_n_systems_lead3, PAC, value",16,0
+summary:footprint_composite_n_systems_lead3:ATL:value,"footprint_composite_n_systems_lead3, ATL, value",14,0
+summary:footprint_composite_n_systems_lead3:MED:value,"footprint_composite_n_systems_lead3, MED, value",13,0
+summary:footprint_structure_median:PAC:value,"footprint_structure_median, PAC, value",0.50,0.005
+summary:footprint_structure_median:ATL:value,"footprint_structure_median, ATL, value",0.24,0.005
+summary:footprint_structure_median:MED:value,"footprint_structure_median, MED, value",0.22,0.005
+summary:footprint_structure_median:POOLED:value,"footprint_structure_median, POOLED, value",0.31,0.005
+summary:partial_r_bias_total_vs_fidelity_given_sst:PAC:value,"partial_r_bias_total_vs_fidelity_given_sst, PAC, value",-0.64,0.005
+summary:partial_r_bias_total_vs_fidelity_given_sst:PAC:lower,"partial_r_bias_total_vs_fidelity_given_sst, PAC, 95% lower",-0.90,0.005
+summary:partial_r_bias_total_vs_fidelity_given_sst:PAC:upper,"partial_r_bias_total_vs_fidelity_given_sst, PAC, 95% upper",-0.25,0.005
+summary:partial_r_bias_total_vs_fidelity_given_sst:ATL:value,"partial_r_bias_total_vs_fidelity_given_sst, ATL, value",-0.71,0.005
+summary:partial_r_bias_total_vs_fidelity_given_sst:ATL:lower,"partial_r_bias_total_vs_fidelity_given_sst, ATL, 95% lower",-0.88,0.005
+summary:partial_r_bias_total_vs_fidelity_given_sst:ATL:upper,"partial_r_bias_total_vs_fidelity_given_sst, ATL, 95% upper",-0.29,0.005
+summary:partial_r_bias_total_vs_fidelity_given_sst:MED:value,"partial_r_bias_total_vs_fidelity_given_sst, MED, value",-0.68,0.005
+summary:partial_r_bias_total_vs_fidelity_given_sst:MED:lower,"partial_r_bias_total_vs_fidelity_given_sst, MED, 95% lower",-0.83,0.005
+summary:partial_r_bias_total_vs_fidelity_given_sst:MED:upper,"partial_r_bias_total_vs_fidelity_given_sst, MED, 95% upper",-0.40,0.005
+summary:partial_r_bias_total_vs_fidelity_given_sst:POOLED:value,"partial_r_bias_total_vs_fidelity_given_sst, POOLED, value",-0.48,0.005
+summary:partial_r_bias_total_vs_fidelity_given_sst:POOLED:lower,"partial_r_bias_total_vs_fidelity_given_sst, POOLED, 95% lower",-0.64,0.005
+summary:partial_r_bias_total_vs_fidelity_given_sst:POOLED:upper,"partial_r_bias_total_vs_fidelity_given_sst, POOLED, 95% upper",-0.15,0.005
+summary:partial_r_bias_dynamic_vs_fidelity_given_sst:PAC:value,"partial_r_bias_dynamic_vs_fidelity_given_sst, PAC, value",-0.62,0.005
+summary:partial_r_bias_dynamic_vs_fidelity_given_sst:PAC:lower,"partial_r_bias_dynamic_vs_fidelity_given_sst, PAC, 95% lower",-0.90,0.005
+summary:partial_r_bias_dynamic_vs_fidelity_given_sst:PAC:upper,"partial_r_bias_dynamic_vs_fidelity_given_sst, PAC, 95% upper",-0.23,0.005
+summary:partial_r_bias_dynamic_vs_fidelity_given_sst:ATL:value,"partial_r_bias_dynamic_vs_fidelity_given_sst, ATL, value",-0.73,0.005
+summary:partial_r_bias_dynamic_vs_fidelity_given_sst:ATL:lower,"partial_r_bias_dynamic_vs_fidelity_given_sst, ATL, 95% lower",-0.91,0.005
+summary:partial_r_bias_dynamic_vs_fidelity_given_sst:ATL:upper,"partial_r_bias_dynamic_vs_fidelity_given_sst, ATL, 95% upper",-0.29,0.005
+summary:partial_r_bias_dynamic_vs_fidelity_given_sst:MED:value,"partial_r_bias_dynamic_vs_fidelity_given_sst, MED, value",-0.64,0.005
+summary:partial_r_bias_dynamic_vs_fidelity_given_sst:MED:lower,"partial_r_bias_dynamic_vs_fidelity_given_sst, MED, 95% lower",-0.84,0.005
+summary:partial_r_bias_dynamic_vs_fidelity_given_sst:MED:upper,"partial_r_bias_dynamic_vs_fidelity_given_sst, MED, 95% upper",-0.35,0.005
+summary:partial_r_bias_dynamic_vs_fidelity_given_sst:POOLED:value,"partial_r_bias_dynamic_vs_fidelity_given_sst, POOLED, value",-0.51,0.005
+summary:partial_r_bias_dynamic_vs_fidelity_given_sst:POOLED:lower,"partial_r_bias_dynamic_vs_fidelity_given_sst, POOLED, 95% lower",-0.67,0.005
+summary:partial_r_bias_dynamic_vs_fidelity_given_sst:POOLED:upper,"partial_r_bias_dynamic_vs_fidelity_given_sst, POOLED, 95% upper",-0.17,0.005
+summary:partial_r_bias_thermodynamic_vs_fidelity_given_sst:PAC:value,"partial_r_bias_thermodynamic_vs_fidelity_given_sst, PAC, value",-0.48,0.005
+summary:partial_r_bias_thermodynamic_vs_fidelity_given_sst:PAC:lower,"partial_r_bias_thermodynamic_vs_fidelity_given_sst, PAC, 95% lower",-0.78,0.005
+summary:partial_r_bias_thermodynamic_vs_fidelity_given_sst:PAC:upper,"partial_r_bias_thermodynamic_vs_fidelity_given_sst, PAC, 95% upper",-0.01,0.005
+summary:partial_r_bias_thermodynamic_vs_fidelity_given_sst:ATL:value,"partial_r_bias_thermodynamic_vs_fidelity_given_sst, ATL, value",0.08,0.005
+summary:partial_r_bias_thermodynamic_vs_fidelity_given_sst:ATL:lower,"partial_r_bias_thermodynamic_vs_fidelity_given_sst, ATL, 95% lower",-0.36,0.005
+summary:partial_r_bias_thermodynamic_vs_fidelity_given_sst:ATL:upper,"partial_r_bias_thermodynamic_vs_fidelity_given_sst, ATL, 95% upper",0.55,0.005
+summary:partial_r_bias_thermodynamic_vs_fidelity_given_sst:MED:value,"partial_r_bias_thermodynamic_vs_fidelity_given_sst, MED, value",-0.25,0.005
+summary:partial_r_bias_thermodynamic_vs_fidelity_given_sst:MED:lower,"partial_r_bias_thermodynamic_vs_fidelity_given_sst, MED, 95% lower",-0.65,0.005
+summary:partial_r_bias_thermodynamic_vs_fidelity_given_sst:MED:upper,"partial_r_bias_thermodynamic_vs_fidelity_given_sst, MED, 95% upper",0.15,0.005
+summary:partial_r_bias_thermodynamic_vs_fidelity_given_sst:POOLED:value,"partial_r_bias_thermodynamic_vs_fidelity_given_sst, POOLED, value",-0.24,0.005
+summary:partial_r_bias_thermodynamic_vs_fidelity_given_sst:POOLED:lower,"partial_r_bias_thermodynamic_vs_fidelity_given_sst, POOLED, 95% lower",-0.48,0.005
+summary:partial_r_bias_thermodynamic_vs_fidelity_given_sst:POOLED:upper,"partial_r_bias_thermodynamic_vs_fidelity_given_sst, POOLED, 95% upper",-0.00,0.005
+summary:partial_r_bias_cross_vs_fidelity_given_sst:PAC:value,"partial_r_bias_cross_vs_fidelity_given_sst, PAC, value",-0.75,0.005
+summary:partial_r_bias_cross_vs_fidelity_given_sst:PAC:lower,"partial_r_bias_cross_vs_fidelity_given_sst, PAC, 95% lower",-0.90,0.005
+summary:partial_r_bias_cross_vs_fidelity_given_sst:PAC:upper,"partial_r_bias_cross_vs_fidelity_given_sst, PAC, 95% upper",-0.51,0.005
+summary:partial_r_bias_cross_vs_fidelity_given_sst:ATL:value,"partial_r_bias_cross_vs_fidelity_given_sst, ATL, value",-0.27,0.005
+summary:partial_r_bias_cross_vs_fidelity_given_sst:ATL:lower,"partial_r_bias_cross_vs_fidelity_given_sst, ATL, 95% lower",-0.65,0.005
+summary:partial_r_bias_cross_vs_fidelity_given_sst:ATL:upper,"partial_r_bias_cross_vs_fidelity_given_sst, ATL, 95% upper",0.21,0.005
+summary:partial_r_bias_cross_vs_fidelity_given_sst:MED:value,"partial_r_bias_cross_vs_fidelity_given_sst, MED, value",-0.39,0.005
+summary:partial_r_bias_cross_vs_fidelity_given_sst:MED:lower,"partial_r_bias_cross_vs_fidelity_given_sst, MED, 95% lower",-0.71,0.005
+summary:partial_r_bias_cross_vs_fidelity_given_sst:MED:upper,"partial_r_bias_cross_vs_fidelity_given_sst, MED, 95% upper",-0.04,0.005
+summary:partial_r_bias_cross_vs_fidelity_given_sst:POOLED:value,"partial_r_bias_cross_vs_fidelity_given_sst, POOLED, value",-0.41,0.005
+summary:partial_r_bias_cross_vs_fidelity_given_sst:POOLED:lower,"partial_r_bias_cross_vs_fidelity_given_sst, POOLED, 95% lower",-0.63,0.005
+summary:partial_r_bias_cross_vs_fidelity_given_sst:POOLED:upper,"partial_r_bias_cross_vs_fidelity_given_sst, POOLED, 95% upper",-0.20,0.005
+summary:amplitude_ratio_median_members:PAC:value,"amplitude_ratio_median_members, PAC, value",1.15,0.005
+summary:amplitude_ratio_median_members:PAC:lower,"amplitude_ratio_median_members, PAC, 95% lower",0.98,0.005
+summary:amplitude_ratio_median_members:PAC:upper,"amplitude_ratio_median_members, PAC, 95% upper",1.40,0.005
+summary:amplitude_ratio_median_members:ATL:value,"amplitude_ratio_median_members, ATL, value",0.94,0.005
+summary:amplitude_ratio_median_members:ATL:lower,"amplitude_ratio_median_members, ATL, 95% lower",0.68,0.005
+summary:amplitude_ratio_median_members:ATL:upper,"amplitude_ratio_median_members, ATL, 95% upper",1.23,0.005
+summary:amplitude_ratio_median_members:MED:value,"amplitude_ratio_median_members, MED, value",0.53,0.005
+summary:amplitude_ratio_median_members:MED:lower,"amplitude_ratio_median_members, MED, 95% lower",0.39,0.005
+summary:amplitude_ratio_median_members:MED:upper,"amplitude_ratio_median_members, MED, 95% upper",0.72,0.005
+summary:amplitude_ratio_median_members:POOLED:value,"amplitude_ratio_median_members, POOLED, value",0.89,0.005
+summary:amplitude_ratio_median_members:POOLED:lower,"amplitude_ratio_median_members, POOLED, 95% lower",0.72,0.005
+summary:amplitude_ratio_median_members:POOLED:upper,"amplitude_ratio_median_members, POOLED, 95% upper",1.03,0.005
+summary:rpc_median:PAC:value,"rpc_median, PAC, value",0.93,0.005
+summary:rpc_median:PAC:lower,"rpc_median, PAC, 95% lower",0.75,0.005
+summary:rpc_median:PAC:upper,"rpc_median, PAC, 95% upper",0.99,0.005
+summary:rpc_median:ATL:value,"rpc_median, ATL, value",0.60,0.005
+summary:rpc_median:ATL:lower,"rpc_median, ATL, 95% lower",0.23,0.005
+summary:rpc_median:ATL:upper,"rpc_median, ATL, 95% upper",0.86,0.005
+summary:rpc_median:MED:value,"rpc_median, MED, value",1.02,0.005
+summary:rpc_median:MED:lower,"rpc_median, MED, 95% lower",0.56,0.005
+summary:rpc_median:MED:upper,"rpc_median, MED, 95% upper",1.33,0.005
+summary:rpc_median:POOLED:value,"rpc_median, POOLED, value",0.89,0.005
+summary:rpc_median:POOLED:lower,"rpc_median, POOLED, 95% lower",0.70,0.005
+summary:rpc_median:POOLED:upper,"rpc_median, POOLED, 95% upper",0.98,0.005
+summary:robustly_overconfident_cells:PAC:value,"robustly_overconfident_cells, PAC, value",22,0
+summary:robustly_overconfident_cells:ATL:value,"robustly_overconfident_cells, ATL, value",36,0
+summary:robustly_overconfident_cells:MED:value,"robustly_overconfident_cells, MED, value",0,0
+summary:robustly_overconfident_cells:POOLED:value,"robustly_overconfident_cells, POOLED, value",58,0
+summary:robustly_underconfident_cells:PAC:value,"robustly_underconfident_cells, PAC, value",0,0
+summary:robustly_underconfident_cells:ATL:value,"robustly_underconfident_cells, ATL, value",0,0
+summary:robustly_underconfident_cells:MED:value,"robustly_underconfident_cells, MED, value",1,0
+summary:robustly_underconfident_cells:POOLED:value,"robustly_underconfident_cells, POOLED, value",1,0
+summary:rainfall_skill_median:PAC:value,"rainfall_skill_median, PAC, value",0.31,0.005
+summary:rainfall_skill_median:ATL:value,"rainfall_skill_median, ATL, value",0.25,0.005
+summary:rainfall_skill_median:MED:value,"rainfall_skill_median, MED, value",0.15,0.005
+summary:rainfall_skill_median:POOLED:value,"rainfall_skill_median, POOLED, value",0.25,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst:PAC:value,"partial_r_rainfall_skill_fidelity_given_sst, PAC, value",0.78,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst:PAC:lower,"partial_r_rainfall_skill_fidelity_given_sst, PAC, 95% lower",0.49,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst:PAC:upper,"partial_r_rainfall_skill_fidelity_given_sst, PAC, 95% upper",0.92,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst:ATL:value,"partial_r_rainfall_skill_fidelity_given_sst, ATL, value",0.35,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst:ATL:lower,"partial_r_rainfall_skill_fidelity_given_sst, ATL, 95% lower",0.09,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst:ATL:upper,"partial_r_rainfall_skill_fidelity_given_sst, ATL, 95% upper",0.57,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst:MED:value,"partial_r_rainfall_skill_fidelity_given_sst, MED, value",0.42,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst:MED:lower,"partial_r_rainfall_skill_fidelity_given_sst, MED, 95% lower",0.15,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst:MED:upper,"partial_r_rainfall_skill_fidelity_given_sst, MED, 95% upper",0.60,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst:POOLED:value,"partial_r_rainfall_skill_fidelity_given_sst, POOLED, value",0.44,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst:POOLED:lower,"partial_r_rainfall_skill_fidelity_given_sst, POOLED, 95% lower",0.28,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst:POOLED:upper,"partial_r_rainfall_skill_fidelity_given_sst, POOLED, 95% upper",0.57,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst_basin_means_removed:POOLED:value,"partial_r_rainfall_skill_fidelity_given_sst_basin_means_removed, POOLED, value",0.37,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst_basin_means_removed:POOLED:lower,"partial_r_rainfall_skill_fidelity_given_sst_basin_means_removed, POOLED, 95% lower",0.15,0.005
+summary:partial_r_rainfall_skill_fidelity_given_sst_basin_means_removed:POOLED:upper,"partial_r_rainfall_skill_fidelity_given_sst_basin_means_removed, POOLED, 95% upper",0.54,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity:PAC:value,"partial_r_rainfall_skill_sst_given_fidelity, PAC, value",0.04,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity:PAC:lower,"partial_r_rainfall_skill_sst_given_fidelity, PAC, 95% lower",-0.30,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity:PAC:upper,"partial_r_rainfall_skill_sst_given_fidelity, PAC, 95% upper",0.29,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity:ATL:value,"partial_r_rainfall_skill_sst_given_fidelity, ATL, value",-0.09,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity:ATL:lower,"partial_r_rainfall_skill_sst_given_fidelity, ATL, 95% lower",-0.37,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity:ATL:upper,"partial_r_rainfall_skill_sst_given_fidelity, ATL, 95% upper",0.20,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity:MED:value,"partial_r_rainfall_skill_sst_given_fidelity, MED, value",0.13,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity:MED:lower,"partial_r_rainfall_skill_sst_given_fidelity, MED, 95% lower",-0.13,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity:MED:upper,"partial_r_rainfall_skill_sst_given_fidelity, MED, 95% upper",0.46,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity:POOLED:value,"partial_r_rainfall_skill_sst_given_fidelity, POOLED, value",0.00,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity:POOLED:lower,"partial_r_rainfall_skill_sst_given_fidelity, POOLED, 95% lower",-0.14,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity:POOLED:upper,"partial_r_rainfall_skill_sst_given_fidelity, POOLED, 95% upper",0.17,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity_basin_means_removed:POOLED:value,"partial_r_rainfall_skill_sst_given_fidelity_basin_means_removed, POOLED, value",0.03,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity_basin_means_removed:POOLED:lower,"partial_r_rainfall_skill_sst_given_fidelity_basin_means_removed, POOLED, 95% lower",-0.13,0.005
+summary:partial_r_rainfall_skill_sst_given_fidelity_basin_means_removed:POOLED:upper,"partial_r_rainfall_skill_sst_given_fidelity_basin_means_removed, POOLED, 95% upper",0.23,0.005
+predictor_independence:U:full:PAC-ATL:r,"Observed U full PAC-ATL, r",-0.34,0.005
+predictor_independence:U:full:PAC-ATL:n_eff,"Observed U full PAC-ATL, n_eff",24.0,0.05
+predictor_independence:U:full:PAC-ATL:p_neff,"Observed U full PAC-ATL, p_neff",0.108,0.0005
+predictor_independence:U:full:PAC-ATL:p_phase,"Observed U full PAC-ATL, p_phase",0.121,0.0005
+predictor_independence:U:full:PAC-MED:r,"Observed U full PAC-MED, r",0.20,0.005
+predictor_independence:U:full:PAC-MED:n_eff,"Observed U full PAC-MED, n_eff",24.0,0.05
+predictor_independence:U:full:PAC-MED:p_neff,"Observed U full PAC-MED, p_neff",0.351,0.0005
+predictor_independence:U:full:PAC-MED:p_phase,"Observed U full PAC-MED, p_phase",0.423,0.0005
+predictor_independence:U:full:ATL-MED:r,"Observed U full ATL-MED, r",0.25,0.005
+predictor_independence:U:full:ATL-MED:n_eff,"Observed U full ATL-MED, n_eff",23.0,0.05
+predictor_independence:U:full:ATL-MED:p_neff,"Observed U full ATL-MED, p_neff",0.247,0.0005
+predictor_independence:U:full:ATL-MED:p_phase,"Observed U full ATL-MED, p_phase",0.283,0.0005
+predictor_independence:U:detrended_branch:PAC-ATL:r,"Observed U detrended_branch PAC-ATL, r",-0.42,0.005
+predictor_independence:U:detrended_branch:PAC-ATL:n_eff,"Observed U detrended_branch PAC-ATL, n_eff",23.9,0.05
+predictor_independence:U:detrended_branch:PAC-ATL:p_neff,"Observed U detrended_branch PAC-ATL, p_neff",0.041,0.0005
+predictor_independence:U:detrended_branch:PAC-ATL:p_phase,"Observed U detrended_branch PAC-ATL, p_phase",0.052,0.0005
+predictor_independence:U:detrended_branch:PAC-MED:r,"Observed U detrended_branch PAC-MED, r",0.14,0.005
+predictor_independence:U:detrended_branch:PAC-MED:n_eff,"Observed U detrended_branch PAC-MED, n_eff",22.6,0.05
+predictor_independence:U:detrended_branch:PAC-MED:p_neff,"Observed U detrended_branch PAC-MED, p_neff",0.514,0.0005
+predictor_independence:U:detrended_branch:PAC-MED:p_phase,"Observed U detrended_branch PAC-MED, p_phase",0.690,0.0005
+predictor_independence:U:detrended_branch:ATL-MED:r,"Observed U detrended_branch ATL-MED, r",0.02,0.005
+predictor_independence:U:detrended_branch:ATL-MED:n_eff,"Observed U detrended_branch ATL-MED, n_eff",23.9,0.05
+predictor_independence:U:detrended_branch:ATL-MED:p_neff,"Observed U detrended_branch ATL-MED, p_neff",0.918,0.0005
+predictor_independence:U:detrended_branch:ATL-MED:p_phase,"Observed U detrended_branch ATL-MED, p_phase",0.927,0.0005
+predictor_independence:U:detrended_series:PAC-ATL:r,"Observed U detrended_series PAC-ATL, r",-0.43,0.005
+predictor_independence:U:detrended_series:PAC-ATL:n_eff,"Observed U detrended_series PAC-ATL, n_eff",23.9,0.05
+predictor_independence:U:detrended_series:PAC-ATL:p_neff,"Observed U detrended_series PAC-ATL, p_neff",0.037,0.0005
+predictor_independence:U:detrended_series:PAC-ATL:p_phase,"Observed U detrended_series PAC-ATL, p_phase",0.045,0.0005
+predictor_independence:U:detrended_series:PAC-MED:r,"Observed U detrended_series PAC-MED, r",0.13,0.005
+predictor_independence:U:detrended_series:PAC-MED:n_eff,"Observed U detrended_series PAC-MED, n_eff",22.7,0.05
+predictor_independence:U:detrended_series:PAC-MED:p_neff,"Observed U detrended_series PAC-MED, p_neff",0.549,0.0005
+predictor_independence:U:detrended_series:PAC-MED:p_phase,"Observed U detrended_series PAC-MED, p_phase",0.704,0.0005
+predictor_independence:U:detrended_series:ATL-MED:r,"Observed U detrended_series ATL-MED, r",0.02,0.005
+predictor_independence:U:detrended_series:ATL-MED:n_eff,"Observed U detrended_series ATL-MED, n_eff",23.9,0.05
+predictor_independence:U:detrended_series:ATL-MED:p_neff,"Observed U detrended_series ATL-MED, p_neff",0.914,0.0005
+predictor_independence:U:detrended_series:ATL-MED:p_phase,"Observed U detrended_series ATL-MED, p_phase",0.925,0.0005
+predictor_independence:Z:full:PAC-ATL:r,"Observed Z full PAC-ATL, r",-0.96,0.005
+predictor_independence:Z:full:PAC-ATL:n_eff,"Observed Z full PAC-ATL, n_eff",23.5,0.05
+predictor_independence:Z:full:PAC-ATL:p_neff,"Observed Z full PAC-ATL, p_neff",0.000,0.0005
+predictor_independence:Z:full:PAC-ATL:p_phase,"Observed Z full PAC-ATL, p_phase",0.000,0.0005
+predictor_independence:Z:full:PAC-MED:r,"Observed Z full PAC-MED, r",-0.90,0.005
+predictor_independence:Z:full:PAC-MED:n_eff,"Observed Z full PAC-MED, n_eff",23.3,0.05
+predictor_independence:Z:full:PAC-MED:p_neff,"Observed Z full PAC-MED, p_neff",0.000,0.0005
+predictor_independence:Z:full:PAC-MED:p_phase,"Observed Z full PAC-MED, p_phase",0.000,0.0005
+predictor_independence:Z:full:ATL-MED:r,"Observed Z full ATL-MED, r",0.96,0.005
+predictor_independence:Z:full:ATL-MED:n_eff,"Observed Z full ATL-MED, n_eff",23.2,0.05
+predictor_independence:Z:full:ATL-MED:p_neff,"Observed Z full ATL-MED, p_neff",0.000,0.0005
+predictor_independence:Z:full:ATL-MED:p_phase,"Observed Z full ATL-MED, p_phase",0.000,0.0005
+predictor_independence:Z:detrended_branch:PAC-ATL:r,"Observed Z detrended_branch PAC-ATL, r",-0.98,0.005
+predictor_independence:Z:detrended_branch:PAC-ATL:n_eff,"Observed Z detrended_branch PAC-ATL, n_eff",23.5,0.05
+predictor_independence:Z:detrended_branch:PAC-ATL:p_neff,"Observed Z detrended_branch PAC-ATL, p_neff",0.000,0.0005
+predictor_independence:Z:detrended_branch:PAC-ATL:p_phase,"Observed Z detrended_branch PAC-ATL, p_phase",0.000,0.0005
+predictor_independence:Z:detrended_branch:PAC-MED:r,"Observed Z detrended_branch PAC-MED, r",-0.93,0.005
+predictor_independence:Z:detrended_branch:PAC-MED:n_eff,"Observed Z detrended_branch PAC-MED, n_eff",23.0,0.05
+predictor_independence:Z:detrended_branch:PAC-MED:p_neff,"Observed Z detrended_branch PAC-MED, p_neff",0.000,0.0005
+predictor_independence:Z:detrended_branch:PAC-MED:p_phase,"Observed Z detrended_branch PAC-MED, p_phase",0.000,0.0005
+predictor_independence:Z:detrended_branch:ATL-MED:r,"Observed Z detrended_branch ATL-MED, r",0.96,0.005
+predictor_independence:Z:detrended_branch:ATL-MED:n_eff,"Observed Z detrended_branch ATL-MED, n_eff",23.1,0.05
+predictor_independence:Z:detrended_branch:ATL-MED:p_neff,"Observed Z detrended_branch ATL-MED, p_neff",0.000,0.0005
+predictor_independence:Z:detrended_branch:ATL-MED:p_phase,"Observed Z detrended_branch ATL-MED, p_phase",0.000,0.0005
+predictor_independence:Z:detrended_series:PAC-ATL:r,"Observed Z detrended_series PAC-ATL, r",-0.97,0.005
+predictor_independence:Z:detrended_series:PAC-ATL:n_eff,"Observed Z detrended_series PAC-ATL, n_eff",23.4,0.05
+predictor_independence:Z:detrended_series:PAC-ATL:p_neff,"Observed Z detrended_series PAC-ATL, p_neff",0.000,0.0005
+predictor_independence:Z:detrended_series:PAC-ATL:p_phase,"Observed Z detrended_series PAC-ATL, p_phase",0.000,0.0005
+predictor_independence:Z:detrended_series:PAC-MED:r,"Observed Z detrended_series PAC-MED, r",-0.92,0.005
+predictor_independence:Z:detrended_series:PAC-MED:n_eff,"Observed Z detrended_series PAC-MED, n_eff",23.1,0.05
+predictor_independence:Z:detrended_series:PAC-MED:p_neff,"Observed Z detrended_series PAC-MED, p_neff",0.000,0.0005
+predictor_independence:Z:detrended_series:PAC-MED:p_phase,"Observed Z detrended_series PAC-MED, p_phase",0.000,0.0005
+predictor_independence:Z:detrended_series:ATL-MED:r,"Observed Z detrended_series ATL-MED, r",0.96,0.005
+predictor_independence:Z:detrended_series:ATL-MED:n_eff,"Observed Z detrended_series ATL-MED, n_eff",22.9,0.05
+predictor_independence:Z:detrended_series:ATL-MED:p_neff,"Observed Z detrended_series ATL-MED, p_neff",0.000,0.0005
+predictor_independence:Z:detrended_series:ATL-MED:p_phase,"Observed Z detrended_series ATL-MED, p_phase",0.000,0.0005
+stippling_fraction:PAC:L1:n_systems,"Fig. 5g stippling, PAC, n_systems",16,0
+stippling_fraction:PAC:L1:min_systems,"Fig. 5g stippling, PAC, min_systems",12,0
+stippling_fraction:PAC:L1:n_ocean_points,"Fig. 5g stippling, PAC, n_ocean_points",1347,0
+stippling_fraction:PAC:L1:n_stippled,"Fig. 5g stippling, PAC, n_stippled",1252,0
+stippling_fraction:PAC:L1:fraction_stippled,"Fig. 5g stippling, PAC, fraction_stippled",0.93,0.005
+stippling_fraction:PAC:L1:fraction_as_drawn,"Fig. 5g stippling, PAC, fraction_as_drawn",0.92,0.005
+stippling_fraction:PAC:L1:n_points_all_systems_have_data,"Fig. 5g stippling, PAC, n_points_all_systems_have_data",1321,0
+stippling_fraction:PAC:L1:fraction_points_all_systems_have_data,"Fig. 5g stippling, PAC, fraction_points_all_systems_have_data",0.93,0.005
+stippling_fraction:PAC:L1:fraction_panel_domain,"Fig. 5g stippling, PAC, fraction_panel_domain",0.48,0.005
+stippling_fraction:PAC:L1:n_stippled_off_obs_ocean,"Fig. 5g stippling, PAC, n_stippled_off_obs_ocean",0,0
+stippling_fraction:PAC:L1:median_systems_with_data,"Fig. 5g stippling, PAC, median_systems_with_data",16.0,0.05
+stippling_fraction:PAC:L1:median_systems_significant,"Fig. 5g stippling, PAC, median_systems_significant",16.0,0.05
+stippling_fraction:PAC:L1:median_single_system_fraction,"Fig. 5g stippling, PAC, median_single_system_fraction",0.94,0.005
+stippling_fraction:PAC:L1:min_single_system_fraction,"Fig. 5g stippling, PAC, min_single_system_fraction",0.78,0.005
+stippling_fraction:PAC:L1:max_single_system_fraction,"Fig. 5g stippling, PAC, max_single_system_fraction",0.99,0.005
+stippling_fraction:PAC:L1:min_system_points_on_obs_ocean,"Fig. 5g stippling, PAC, min_system_points_on_obs_ocean",1321,0
+stippling_fraction:ATL:L1:n_systems,"Fig. 5g stippling, ATL, n_systems",16,0
+stippling_fraction:ATL:L1:min_systems,"Fig. 5g stippling, ATL, min_systems",12,0
+stippling_fraction:ATL:L1:n_ocean_points,"Fig. 5g stippling, ATL, n_ocean_points",995,0
+stippling_fraction:ATL:L1:n_stippled,"Fig. 5g stippling, ATL, n_stippled",741,0
+stippling_fraction:ATL:L1:fraction_stippled,"Fig. 5g stippling, ATL, fraction_stippled",0.74,0.005
+stippling_fraction:ATL:L1:fraction_as_drawn,"Fig. 5g stippling, ATL, fraction_as_drawn",0.73,0.005
+stippling_fraction:ATL:L1:n_points_all_systems_have_data,"Fig. 5g stippling, ATL, n_points_all_systems_have_data",954,0
+stippling_fraction:ATL:L1:fraction_points_all_systems_have_data,"Fig. 5g stippling, ATL, fraction_points_all_systems_have_data",0.75,0.005
+stippling_fraction:ATL:L1:fraction_panel_domain,"Fig. 5g stippling, ATL, fraction_panel_domain",0.26,0.005
+stippling_fraction:ATL:L1:n_stippled_off_obs_ocean,"Fig. 5g stippling, ATL, n_stippled_off_obs_ocean",0,0
+stippling_fraction:ATL:L1:median_systems_with_data,"Fig. 5g stippling, ATL, median_systems_with_data",16.0,0.05
+stippling_fraction:ATL:L1:median_systems_significant,"Fig. 5g stippling, ATL, median_systems_significant",14.0,0.05
+stippling_fraction:ATL:L1:median_single_system_fraction,"Fig. 5g stippling, ATL, median_single_system_fraction",0.83,0.005
+stippling_fraction:ATL:L1:min_single_system_fraction,"Fig. 5g stippling, ATL, min_single_system_fraction",0.38,0.005
+stippling_fraction:ATL:L1:max_single_system_fraction,"Fig. 5g stippling, ATL, max_single_system_fraction",0.99,0.005
+stippling_fraction:ATL:L1:min_system_points_on_obs_ocean,"Fig. 5g stippling, ATL, min_system_points_on_obs_ocean",954,0
+stippling_fraction:MED:L1:n_systems,"Fig. 5g stippling, MED, n_systems",15,0
+stippling_fraction:MED:L1:min_systems,"Fig. 5g stippling, MED, min_systems",12,0
+stippling_fraction:MED:L1:n_ocean_points,"Fig. 5g stippling, MED, n_ocean_points",272,0
+stippling_fraction:MED:L1:n_stippled,"Fig. 5g stippling, MED, n_stippled",184,0
+stippling_fraction:MED:L1:fraction_stippled,"Fig. 5g stippling, MED, fraction_stippled",0.68,0.005
+stippling_fraction:MED:L1:fraction_as_drawn,"Fig. 5g stippling, MED, fraction_as_drawn",0.68,0.005
+stippling_fraction:MED:L1:n_points_all_systems_have_data,"Fig. 5g stippling, MED, n_points_all_systems_have_data",68,0
+stippling_fraction:MED:L1:fraction_points_all_systems_have_data,"Fig. 5g stippling, MED, fraction_points_all_systems_have_data",0.96,0.005
+stippling_fraction:MED:L1:fraction_panel_domain,"Fig. 5g stippling, MED, fraction_panel_domain",0.49,0.005
+stippling_fraction:MED:L1:n_stippled_off_obs_ocean,"Fig. 5g stippling, MED, n_stippled_off_obs_ocean",0,0
+stippling_fraction:MED:L1:median_systems_with_data,"Fig. 5g stippling, MED, median_systems_with_data",13.0,0.05
+stippling_fraction:MED:L1:median_systems_significant,"Fig. 5g stippling, MED, median_systems_significant",13.0,0.05
+stippling_fraction:MED:L1:median_single_system_fraction,"Fig. 5g stippling, MED, median_single_system_fraction",0.88,0.005
+stippling_fraction:MED:L1:min_single_system_fraction,"Fig. 5g stippling, MED, min_single_system_fraction",0.15,0.005
+stippling_fraction:MED:L1:max_single_system_fraction,"Fig. 5g stippling, MED, max_single_system_fraction",1.00,0.005
+stippling_fraction:MED:L1:min_system_points_on_obs_ocean,"Fig. 5g stippling, MED, min_system_points_on_obs_ocean",68,0
+undefined_precip:primary:sahel:n_grid,"Undefined GPCC, primary, sahel, n_grid",240,0
+undefined_precip:primary:sahel:n_defined_land,"Undefined GPCC, primary, sahel, n_defined_land",240,0
+undefined_precip:primary:sahel:n_undefined,"Undefined GPCC, primary, sahel, n_undefined",0,0
+undefined_precip:primary:sahel:n_undefined_zero_every_year,"Undefined GPCC, primary, sahel, n_undefined_zero_every_year",0,0
+undefined_precip:primary:sahel:n_undefined_constant_nonzero,"Undefined GPCC, primary, sahel, n_undefined_constant_nonzero",0,0
+undefined_precip:primary:sahel:n_undefined_not_constant,"Undefined GPCC, primary, sahel, n_undefined_not_constant",0,0
+undefined_precip:primary:sahel:n_constant_raw_but_defined,"Undefined GPCC, primary, sahel, n_constant_raw_but_defined",0,0
+undefined_precip:primary:sahel:n_near_zero_std_defined,"Undefined GPCC, primary, sahel, n_near_zero_std_defined",0,0
+undefined_precip:primary:sahel:n_undefined_with_gauge,"Undefined GPCC, primary, sahel, n_undefined_with_gauge",0,0
+undefined_precip:primary:sahel:n_undefined_in_sahel_box,"Undefined GPCC, primary, sahel, n_undefined_in_sahel_box",0,0
+undefined_precip:primary:west_africa:n_grid,"Undefined GPCC, primary, west_africa, n_grid",1800,0
+undefined_precip:primary:west_africa:n_defined_land,"Undefined GPCC, primary, west_africa, n_defined_land",1387,0
+undefined_precip:primary:west_africa:n_undefined,"Undefined GPCC, primary, west_africa, n_undefined",42,0
+undefined_precip:primary:west_africa:n_undefined_zero_every_year,"Undefined GPCC, primary, west_africa, n_undefined_zero_every_year",12,0
+undefined_precip:primary:west_africa:n_undefined_constant_nonzero,"Undefined GPCC, primary, west_africa, n_undefined_constant_nonzero",30,0
+undefined_precip:primary:west_africa:n_undefined_not_constant,"Undefined GPCC, primary, west_africa, n_undefined_not_constant",0,0
+undefined_precip:primary:west_africa:n_constant_raw_but_defined,"Undefined GPCC, primary, west_africa, n_constant_raw_but_defined",0,0
+undefined_precip:primary:west_africa:n_near_zero_std_defined,"Undefined GPCC, primary, west_africa, n_near_zero_std_defined",0,0
+undefined_precip:primary:west_africa:n_undefined_with_gauge,"Undefined GPCC, primary, west_africa, n_undefined_with_gauge",6,0
+undefined_precip:primary:west_africa:n_undefined_in_sahel_box,"Undefined GPCC, primary, west_africa, n_undefined_in_sahel_box",0,0
+undefined_precip:primary:west_africa:lon_min,"Undefined GPCC, primary, west_africa, lon_min",18.5,0.05
+undefined_precip:primary:west_africa:lon_max,"Undefined GPCC, primary, west_africa, lon_max",31.5,0.05
+undefined_precip:primary:west_africa:lat_min,"Undefined GPCC, primary, west_africa, lat_min",22.5,0.05
+undefined_precip:primary:west_africa:lat_max,"Undefined GPCC, primary, west_africa, lat_max",28.5,0.05
+undefined_precip:detrend:sahel:n_grid,"Undefined GPCC, detrend, sahel, n_grid",240,0
+undefined_precip:detrend:sahel:n_defined_land,"Undefined GPCC, detrend, sahel, n_defined_land",240,0
+undefined_precip:detrend:sahel:n_undefined,"Undefined GPCC, detrend, sahel, n_undefined",0,0
+undefined_precip:detrend:sahel:n_undefined_zero_every_year,"Undefined GPCC, detrend, sahel, n_undefined_zero_every_year",0,0
+undefined_precip:detrend:sahel:n_undefined_constant_nonzero,"Undefined GPCC, detrend, sahel, n_undefined_constant_nonzero",0,0
+undefined_precip:detrend:sahel:n_undefined_not_constant,"Undefined GPCC, detrend, sahel, n_undefined_not_constant",0,0
+undefined_precip:detrend:sahel:n_constant_raw_but_defined,"Undefined GPCC, detrend, sahel, n_constant_raw_but_defined",0,0
+undefined_precip:detrend:sahel:n_near_zero_std_defined,"Undefined GPCC, detrend, sahel, n_near_zero_std_defined",0,0
+undefined_precip:detrend:sahel:n_undefined_with_gauge,"Undefined GPCC, detrend, sahel, n_undefined_with_gauge",0,0
+undefined_precip:detrend:sahel:n_undefined_in_sahel_box,"Undefined GPCC, detrend, sahel, n_undefined_in_sahel_box",0,0
+undefined_precip:detrend:west_africa:n_grid,"Undefined GPCC, detrend, west_africa, n_grid",1800,0
+undefined_precip:detrend:west_africa:n_defined_land,"Undefined GPCC, detrend, west_africa, n_defined_land",1387,0
+undefined_precip:detrend:west_africa:n_undefined,"Undefined GPCC, detrend, west_africa, n_undefined",42,0
+undefined_precip:detrend:west_africa:n_undefined_zero_every_year,"Undefined GPCC, detrend, west_africa, n_undefined_zero_every_year",12,0
+undefined_precip:detrend:west_africa:n_undefined_constant_nonzero,"Undefined GPCC, detrend, west_africa, n_undefined_constant_nonzero",30,0
+undefined_precip:detrend:west_africa:n_undefined_not_constant,"Undefined GPCC, detrend, west_africa, n_undefined_not_constant",0,0
+undefined_precip:detrend:west_africa:n_constant_raw_but_defined,"Undefined GPCC, detrend, west_africa, n_constant_raw_but_defined",0,0
+undefined_precip:detrend:west_africa:n_near_zero_std_defined,"Undefined GPCC, detrend, west_africa, n_near_zero_std_defined",0,0
+undefined_precip:detrend:west_africa:n_undefined_with_gauge,"Undefined GPCC, detrend, west_africa, n_undefined_with_gauge",6,0
+undefined_precip:detrend:west_africa:n_undefined_in_sahel_box,"Undefined GPCC, detrend, west_africa, n_undefined_in_sahel_box",0,0
+undefined_precip:detrend:west_africa:lon_min,"Undefined GPCC, detrend, west_africa, lon_min",18.5,0.05
+undefined_precip:detrend:west_africa:lon_max,"Undefined GPCC, detrend, west_africa, lon_max",31.5,0.05
+undefined_precip:detrend:west_africa:lat_min,"Undefined GPCC, detrend, west_africa, lat_min",22.5,0.05
+undefined_precip:detrend:west_africa:lat_max,"Undefined GPCC, detrend, west_africa, lat_max",28.5,0.05
+undefined_precip:max_constant_value_mm_day,Largest constant non-zero JAS rainfall among undefined points,0.067,0.0005
+norcpm1_vs_c3s:sst_acc:PAC:n_systems,"sst_acc, PAC: systems compared",16,0
+norcpm1_vs_c3s:sst_acc:PAC:L1:outside_c3s_range,"sst_acc, PAC, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:sst_acc:PAC:L2:outside_c3s_range,"sst_acc, PAC, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:sst_acc:PAC:L3:outside_c3s_range,"sst_acc, PAC, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",1,0
+norcpm1_vs_c3s:sst_acc:PAC:median_rank_best,"sst_acc, PAC: median rank of NorCPM1 over leads",3,0
+norcpm1_vs_c3s:sst_acc:ATL:n_systems,"sst_acc, ATL: systems compared",16,0
+norcpm1_vs_c3s:sst_acc:ATL:L1:outside_c3s_range,"sst_acc, ATL, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:sst_acc:ATL:L2:outside_c3s_range,"sst_acc, ATL, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",1,0
+norcpm1_vs_c3s:sst_acc:ATL:L3:outside_c3s_range,"sst_acc, ATL, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:sst_acc:ATL:median_rank_best,"sst_acc, ATL: median rank of NorCPM1 over leads",2,0
+norcpm1_vs_c3s:sst_acc:MED:n_systems,"sst_acc, MED: systems compared",16,0
+norcpm1_vs_c3s:sst_acc:MED:L1:outside_c3s_range,"sst_acc, MED, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",1,0
+norcpm1_vs_c3s:sst_acc:MED:L2:outside_c3s_range,"sst_acc, MED, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:sst_acc:MED:L3:outside_c3s_range,"sst_acc, MED, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",1,0
+norcpm1_vs_c3s:sst_acc:MED:median_rank_best,"sst_acc, MED: median rank of NorCPM1 over leads",1,0
+norcpm1_vs_c3s:amplitude_ratio:PAC:n_systems,"amplitude_ratio, PAC: systems compared",16,0
+norcpm1_vs_c3s:amplitude_ratio:PAC:L1:outside_c3s_range,"amplitude_ratio, PAC, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:amplitude_ratio:PAC:L2:outside_c3s_range,"amplitude_ratio, PAC, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:amplitude_ratio:PAC:L3:outside_c3s_range,"amplitude_ratio, PAC, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:amplitude_ratio:PAC:median_rank_best,"amplitude_ratio, PAC: median rank of NorCPM1 over leads",2,0
+norcpm1_vs_c3s:amplitude_ratio:ATL:n_systems,"amplitude_ratio, ATL: systems compared",16,0
+norcpm1_vs_c3s:amplitude_ratio:ATL:L1:outside_c3s_range,"amplitude_ratio, ATL, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:amplitude_ratio:ATL:L2:outside_c3s_range,"amplitude_ratio, ATL, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:amplitude_ratio:ATL:L3:outside_c3s_range,"amplitude_ratio, ATL, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:amplitude_ratio:ATL:median_rank_best,"amplitude_ratio, ATL: median rank of NorCPM1 over leads",4,0
+norcpm1_vs_c3s:amplitude_ratio:MED:n_systems,"amplitude_ratio, MED: systems compared",16,0
+norcpm1_vs_c3s:amplitude_ratio:MED:L1:outside_c3s_range,"amplitude_ratio, MED, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:amplitude_ratio:MED:L2:outside_c3s_range,"amplitude_ratio, MED, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:amplitude_ratio:MED:L3:outside_c3s_range,"amplitude_ratio, MED, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:amplitude_ratio:MED:median_rank_best,"amplitude_ratio, MED: median rank of NorCPM1 over leads",12,0
+norcpm1_vs_c3s:msss:PAC:n_systems,"msss, PAC: systems compared",16,0
+norcpm1_vs_c3s:msss:PAC:L1:outside_c3s_range,"msss, PAC, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:msss:PAC:L2:outside_c3s_range,"msss, PAC, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",1,0
+norcpm1_vs_c3s:msss:PAC:L3:outside_c3s_range,"msss, PAC, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",1,0
+norcpm1_vs_c3s:msss:PAC:median_rank_best,"msss, PAC: median rank of NorCPM1 over leads",1,0
+norcpm1_vs_c3s:msss:ATL:n_systems,"msss, ATL: systems compared",16,0
+norcpm1_vs_c3s:msss:ATL:L1:outside_c3s_range,"msss, ATL, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:msss:ATL:L2:outside_c3s_range,"msss, ATL, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:msss:ATL:L3:outside_c3s_range,"msss, ATL, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:msss:ATL:median_rank_best,"msss, ATL: median rank of NorCPM1 over leads",4,0
+norcpm1_vs_c3s:msss:MED:n_systems,"msss, MED: systems compared",16,0
+norcpm1_vs_c3s:msss:MED:L1:outside_c3s_range,"msss, MED, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:msss:MED:L2:outside_c3s_range,"msss, MED, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:msss:MED:L3:outside_c3s_range,"msss, MED, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",1,0
+norcpm1_vs_c3s:msss:MED:median_rank_best,"msss, MED: median rank of NorCPM1 over leads",2,0
+norcpm1_vs_c3s:fidelity_large:PAC:n_systems,"fidelity_large, PAC: systems compared",15,0
+norcpm1_vs_c3s:fidelity_large:PAC:L1:outside_c3s_range,"fidelity_large, PAC, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_large:PAC:L2:outside_c3s_range,"fidelity_large, PAC, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_large:PAC:L3:outside_c3s_range,"fidelity_large, PAC, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_large:PAC:median_rank_best,"fidelity_large, PAC: median rank of NorCPM1 over leads",14,0
+norcpm1_vs_c3s:fidelity_large:ATL:n_systems,"fidelity_large, ATL: systems compared",15,0
+norcpm1_vs_c3s:fidelity_large:ATL:L1:outside_c3s_range,"fidelity_large, ATL, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_large:ATL:L2:outside_c3s_range,"fidelity_large, ATL, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_large:ATL:L3:outside_c3s_range,"fidelity_large, ATL, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_large:ATL:median_rank_best,"fidelity_large, ATL: median rank of NorCPM1 over leads",9,0
+norcpm1_vs_c3s:fidelity_large:MED:n_systems,"fidelity_large, MED: systems compared",15,0
+norcpm1_vs_c3s:fidelity_large:MED:L1:outside_c3s_range,"fidelity_large, MED, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_large:MED:L2:outside_c3s_range,"fidelity_large, MED, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_large:MED:L3:outside_c3s_range,"fidelity_large, MED, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_large:MED:median_rank_best,"fidelity_large, MED: median rank of NorCPM1 over leads",12,0
+norcpm1_vs_c3s:fidelity_local:PAC:n_systems,"fidelity_local, PAC: systems compared",15,0
+norcpm1_vs_c3s:fidelity_local:PAC:L1:outside_c3s_range,"fidelity_local, PAC, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_local:PAC:L2:outside_c3s_range,"fidelity_local, PAC, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_local:PAC:L3:outside_c3s_range,"fidelity_local, PAC, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_local:PAC:median_rank_best,"fidelity_local, PAC: median rank of NorCPM1 over leads",13,0
+norcpm1_vs_c3s:fidelity_local:ATL:n_systems,"fidelity_local, ATL: systems compared",15,0
+norcpm1_vs_c3s:fidelity_local:ATL:L1:outside_c3s_range,"fidelity_local, ATL, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_local:ATL:L2:outside_c3s_range,"fidelity_local, ATL, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_local:ATL:L3:outside_c3s_range,"fidelity_local, ATL, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_local:ATL:median_rank_best,"fidelity_local, ATL: median rank of NorCPM1 over leads",14,0
+norcpm1_vs_c3s:fidelity_local:MED:n_systems,"fidelity_local, MED: systems compared",15,0
+norcpm1_vs_c3s:fidelity_local:MED:L1:outside_c3s_range,"fidelity_local, MED, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_local:MED:L2:outside_c3s_range,"fidelity_local, MED, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_local:MED:L3:outside_c3s_range,"fidelity_local, MED, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_local:MED:median_rank_best,"fidelity_local, MED: median rank of NorCPM1 over leads",9,0
+norcpm1_vs_c3s:fidelity_combined:PAC:n_systems,"fidelity_combined, PAC: systems compared",15,0
+norcpm1_vs_c3s:fidelity_combined:PAC:L1:outside_c3s_range,"fidelity_combined, PAC, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_combined:PAC:L2:outside_c3s_range,"fidelity_combined, PAC, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_combined:PAC:L3:outside_c3s_range,"fidelity_combined, PAC, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_combined:PAC:median_rank_best,"fidelity_combined, PAC: median rank of NorCPM1 over leads",14,0
+norcpm1_vs_c3s:fidelity_combined:ATL:n_systems,"fidelity_combined, ATL: systems compared",15,0
+norcpm1_vs_c3s:fidelity_combined:ATL:L1:outside_c3s_range,"fidelity_combined, ATL, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_combined:ATL:L2:outside_c3s_range,"fidelity_combined, ATL, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_combined:ATL:L3:outside_c3s_range,"fidelity_combined, ATL, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_combined:ATL:median_rank_best,"fidelity_combined, ATL: median rank of NorCPM1 over leads",12,0
+norcpm1_vs_c3s:fidelity_combined:MED:n_systems,"fidelity_combined, MED: systems compared",15,0
+norcpm1_vs_c3s:fidelity_combined:MED:L1:outside_c3s_range,"fidelity_combined, MED, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_combined:MED:L2:outside_c3s_range,"fidelity_combined, MED, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_combined:MED:L3:outside_c3s_range,"fidelity_combined, MED, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:fidelity_combined:MED:median_rank_best,"fidelity_combined, MED: median rank of NorCPM1 over leads",9,0
+norcpm1_vs_c3s:footprint_structure:PAC:n_systems,"footprint_structure, PAC: systems compared",15,0
+norcpm1_vs_c3s:footprint_structure:PAC:L1:outside_c3s_range,"footprint_structure, PAC, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:footprint_structure:PAC:L2:outside_c3s_range,"footprint_structure, PAC, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:footprint_structure:PAC:L3:outside_c3s_range,"footprint_structure, PAC, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:footprint_structure:PAC:median_rank_best,"footprint_structure, PAC: median rank of NorCPM1 over leads",12,0
+norcpm1_vs_c3s:footprint_structure:ATL:n_systems,"footprint_structure, ATL: systems compared",15,0
+norcpm1_vs_c3s:footprint_structure:ATL:L1:outside_c3s_range,"footprint_structure, ATL, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",1,0
+norcpm1_vs_c3s:footprint_structure:ATL:L2:outside_c3s_range,"footprint_structure, ATL, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:footprint_structure:ATL:L3:outside_c3s_range,"footprint_structure, ATL, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",1,0
+norcpm1_vs_c3s:footprint_structure:ATL:median_rank_best,"footprint_structure, ATL: median rank of NorCPM1 over leads",15,0
+norcpm1_vs_c3s:footprint_structure:MED:n_systems,"footprint_structure, MED: systems compared",15,0
+norcpm1_vs_c3s:footprint_structure:MED:L1:outside_c3s_range,"footprint_structure, MED, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:footprint_structure:MED:L2:outside_c3s_range,"footprint_structure, MED, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:footprint_structure:MED:L3:outside_c3s_range,"footprint_structure, MED, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:footprint_structure:MED:median_rank_best,"footprint_structure, MED: median rank of NorCPM1 over leads",9,0
+norcpm1_vs_c3s:mean_state_bias:PAC:n_systems,"mean_state_bias, PAC: systems compared",15,0
+norcpm1_vs_c3s:mean_state_bias:PAC:L1:outside_c3s_range,"mean_state_bias, PAC, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:mean_state_bias:PAC:L2:outside_c3s_range,"mean_state_bias, PAC, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:mean_state_bias:PAC:L3:outside_c3s_range,"mean_state_bias, PAC, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:mean_state_bias:PAC:median_rank_best,"mean_state_bias, PAC: median rank of NorCPM1 over leads",14,0
+norcpm1_vs_c3s:mean_state_bias:ATL:n_systems,"mean_state_bias, ATL: systems compared",15,0
+norcpm1_vs_c3s:mean_state_bias:ATL:L1:outside_c3s_range,"mean_state_bias, ATL, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:mean_state_bias:ATL:L2:outside_c3s_range,"mean_state_bias, ATL, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:mean_state_bias:ATL:L3:outside_c3s_range,"mean_state_bias, ATL, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:mean_state_bias:ATL:median_rank_best,"mean_state_bias, ATL: median rank of NorCPM1 over leads",14,0
+norcpm1_vs_c3s:mean_state_bias:MED:n_systems,"mean_state_bias, MED: systems compared",15,0
+norcpm1_vs_c3s:mean_state_bias:MED:L1:outside_c3s_range,"mean_state_bias, MED, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:mean_state_bias:MED:L2:outside_c3s_range,"mean_state_bias, MED, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:mean_state_bias:MED:L3:outside_c3s_range,"mean_state_bias, MED, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:mean_state_bias:MED:median_rank_best,"mean_state_bias, MED: median rank of NorCPM1 over leads",13,0
+norcpm1_vs_c3s:rpc:PAC:n_systems,"rpc, PAC: systems compared",16,0
+norcpm1_vs_c3s:rpc:PAC:L1:outside_c3s_range,"rpc, PAC, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rpc:PAC:L2:outside_c3s_range,"rpc, PAC, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rpc:PAC:L3:outside_c3s_range,"rpc, PAC, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rpc:PAC:median_rank_best,"rpc, PAC: median rank of NorCPM1 over leads",1,0
+norcpm1_vs_c3s:rpc:ATL:n_systems,"rpc, ATL: systems compared",16,0
+norcpm1_vs_c3s:rpc:ATL:L1:outside_c3s_range,"rpc, ATL, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rpc:ATL:L2:outside_c3s_range,"rpc, ATL, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rpc:ATL:L3:outside_c3s_range,"rpc, ATL, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rpc:ATL:median_rank_best,"rpc, ATL: median rank of NorCPM1 over leads",8,0
+norcpm1_vs_c3s:rpc:MED:n_systems,"rpc, MED: systems compared",16,0
+norcpm1_vs_c3s:rpc:MED:L1:outside_c3s_range,"rpc, MED, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rpc:MED:L2:outside_c3s_range,"rpc, MED, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rpc:MED:L3:outside_c3s_range,"rpc, MED, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rpc:MED:median_rank_best,"rpc, MED: median rank of NorCPM1 over leads",2,0
+norcpm1_vs_c3s:pc:PAC:n_systems,"pc, PAC: systems compared",16,0
+norcpm1_vs_c3s:pc:PAC:L1:outside_c3s_range,"pc, PAC, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:pc:PAC:L2:outside_c3s_range,"pc, PAC, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:pc:PAC:L3:outside_c3s_range,"pc, PAC, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:pc:ATL:n_systems,"pc, ATL: systems compared",16,0
+norcpm1_vs_c3s:pc:ATL:L1:outside_c3s_range,"pc, ATL, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",1,0
+norcpm1_vs_c3s:pc:ATL:L2:outside_c3s_range,"pc, ATL, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",1,0
+norcpm1_vs_c3s:pc:ATL:L3:outside_c3s_range,"pc, ATL, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:pc:MED:n_systems,"pc, MED: systems compared",16,0
+norcpm1_vs_c3s:pc:MED:L1:outside_c3s_range,"pc, MED, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:pc:MED:L2:outside_c3s_range,"pc, MED, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:pc:MED:L3:outside_c3s_range,"pc, MED, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rainfall_skill:PAC:n_systems,"rainfall_skill, PAC: systems compared",16,0
+norcpm1_vs_c3s:rainfall_skill:PAC:L1:outside_c3s_range,"rainfall_skill, PAC, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rainfall_skill:PAC:L2:outside_c3s_range,"rainfall_skill, PAC, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rainfall_skill:PAC:L3:outside_c3s_range,"rainfall_skill, PAC, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rainfall_skill:PAC:median_rank_best,"rainfall_skill, PAC: median rank of NorCPM1 over leads",5,0
+norcpm1_vs_c3s:rainfall_skill:ATL:n_systems,"rainfall_skill, ATL: systems compared",16,0
+norcpm1_vs_c3s:rainfall_skill:ATL:L1:outside_c3s_range,"rainfall_skill, ATL, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rainfall_skill:ATL:L2:outside_c3s_range,"rainfall_skill, ATL, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rainfall_skill:ATL:L3:outside_c3s_range,"rainfall_skill, ATL, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rainfall_skill:ATL:median_rank_best,"rainfall_skill, ATL: median rank of NorCPM1 over leads",6,0
+norcpm1_vs_c3s:rainfall_skill:MED:n_systems,"rainfall_skill, MED: systems compared",16,0
+norcpm1_vs_c3s:rainfall_skill:MED:L1:outside_c3s_range,"rainfall_skill, MED, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rainfall_skill:MED:L2:outside_c3s_range,"rainfall_skill, MED, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rainfall_skill:MED:L3:outside_c3s_range,"rainfall_skill, MED, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:rainfall_skill:MED:median_rank_best,"rainfall_skill, MED: median rank of NorCPM1 over leads",8,0
+norcpm1_vs_c3s:sst_gate_pass:PAC:n_systems,"sst_gate_pass, PAC: systems compared",16,0
+norcpm1_vs_c3s:sst_gate_pass:PAC:L1:outside_c3s_range,"sst_gate_pass, PAC, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:sst_gate_pass:PAC:L2:outside_c3s_range,"sst_gate_pass, PAC, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:sst_gate_pass:PAC:L3:outside_c3s_range,"sst_gate_pass, PAC, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:sst_gate_pass:ATL:n_systems,"sst_gate_pass, ATL: systems compared",16,0
+norcpm1_vs_c3s:sst_gate_pass:ATL:L1:outside_c3s_range,"sst_gate_pass, ATL, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:sst_gate_pass:ATL:L2:outside_c3s_range,"sst_gate_pass, ATL, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:sst_gate_pass:ATL:L3:outside_c3s_range,"sst_gate_pass, ATL, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:sst_gate_pass:MED:n_systems,"sst_gate_pass, MED: systems compared",16,0
+norcpm1_vs_c3s:sst_gate_pass:MED:L1:outside_c3s_range,"sst_gate_pass, MED, lead 1: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:sst_gate_pass:MED:L2:outside_c3s_range,"sst_gate_pass, MED, lead 2: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:sst_gate_pass:MED:L3:outside_c3s_range,"sst_gate_pass, MED, lead 3: NorCPM1 outside the C3S min-max (1 = yes)",0,0
+norcpm1_vs_c3s:n_cells_compared,Metric x basin x lead values compared,99,0
+norcpm1_vs_c3s:n_cells_outside_c3s_range,Metric x basin x lead values outside the C3S min-max,11,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:PAC:n_full,"bias_total_vs_fidelity_given_sst, PAC, n_full",45,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:PAC:n_without,"bias_total_vs_fidelity_given_sst, PAC, n_without",42,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:PAC:excludes_zero_full,"bias_total_vs_fidelity_given_sst, PAC, excludes_zero_full",1,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:PAC:excludes_zero_without,"bias_total_vs_fidelity_given_sst, PAC, excludes_zero_without",1,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:PAC:r_full,"bias_total_vs_fidelity_given_sst, PAC, r_full",-0.64,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:PAC:ci_lo_full,"bias_total_vs_fidelity_given_sst, PAC, ci_lo_full",-0.90,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:PAC:ci_hi_full,"bias_total_vs_fidelity_given_sst, PAC, ci_hi_full",-0.25,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:PAC:r_without,"bias_total_vs_fidelity_given_sst, PAC, r_without",-0.60,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:PAC:ci_lo_without,"bias_total_vs_fidelity_given_sst, PAC, ci_lo_without",-0.87,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:PAC:ci_hi_without,"bias_total_vs_fidelity_given_sst, PAC, ci_hi_without",-0.23,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:PAC:delta_r,"bias_total_vs_fidelity_given_sst, PAC, delta_r",0.04,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:ATL:n_full,"bias_total_vs_fidelity_given_sst, ATL, n_full",45,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:ATL:n_without,"bias_total_vs_fidelity_given_sst, ATL, n_without",42,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:ATL:excludes_zero_full,"bias_total_vs_fidelity_given_sst, ATL, excludes_zero_full",1,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:ATL:excludes_zero_without,"bias_total_vs_fidelity_given_sst, ATL, excludes_zero_without",1,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:ATL:r_full,"bias_total_vs_fidelity_given_sst, ATL, r_full",-0.71,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:ATL:ci_lo_full,"bias_total_vs_fidelity_given_sst, ATL, ci_lo_full",-0.88,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:ATL:ci_hi_full,"bias_total_vs_fidelity_given_sst, ATL, ci_hi_full",-0.29,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:ATL:r_without,"bias_total_vs_fidelity_given_sst, ATL, r_without",-0.69,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:ATL:ci_lo_without,"bias_total_vs_fidelity_given_sst, ATL, ci_lo_without",-0.88,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:ATL:ci_hi_without,"bias_total_vs_fidelity_given_sst, ATL, ci_hi_without",-0.15,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:ATL:delta_r,"bias_total_vs_fidelity_given_sst, ATL, delta_r",0.02,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:MED:n_full,"bias_total_vs_fidelity_given_sst, MED, n_full",45,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:MED:n_without,"bias_total_vs_fidelity_given_sst, MED, n_without",42,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:MED:excludes_zero_full,"bias_total_vs_fidelity_given_sst, MED, excludes_zero_full",1,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:MED:excludes_zero_without,"bias_total_vs_fidelity_given_sst, MED, excludes_zero_without",1,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:MED:r_full,"bias_total_vs_fidelity_given_sst, MED, r_full",-0.68,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:MED:ci_lo_full,"bias_total_vs_fidelity_given_sst, MED, ci_lo_full",-0.83,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:MED:ci_hi_full,"bias_total_vs_fidelity_given_sst, MED, ci_hi_full",-0.40,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:MED:r_without,"bias_total_vs_fidelity_given_sst, MED, r_without",-0.70,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:MED:ci_lo_without,"bias_total_vs_fidelity_given_sst, MED, ci_lo_without",-0.85,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:MED:ci_hi_without,"bias_total_vs_fidelity_given_sst, MED, ci_hi_without",-0.44,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:MED:delta_r,"bias_total_vs_fidelity_given_sst, MED, delta_r",-0.02,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:POOLED:n_full,"bias_total_vs_fidelity_given_sst, POOLED, n_full",135,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:POOLED:n_without,"bias_total_vs_fidelity_given_sst, POOLED, n_without",126,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:POOLED:excludes_zero_full,"bias_total_vs_fidelity_given_sst, POOLED, excludes_zero_full",1,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:POOLED:excludes_zero_without,"bias_total_vs_fidelity_given_sst, POOLED, excludes_zero_without",1,0
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:POOLED:r_full,"bias_total_vs_fidelity_given_sst, POOLED, r_full",-0.48,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:POOLED:ci_lo_full,"bias_total_vs_fidelity_given_sst, POOLED, ci_lo_full",-0.64,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:POOLED:ci_hi_full,"bias_total_vs_fidelity_given_sst, POOLED, ci_hi_full",-0.15,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:POOLED:r_without,"bias_total_vs_fidelity_given_sst, POOLED, r_without",-0.47,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:POOLED:ci_lo_without,"bias_total_vs_fidelity_given_sst, POOLED, ci_lo_without",-0.64,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:POOLED:ci_hi_without,"bias_total_vs_fidelity_given_sst, POOLED, ci_hi_without",-0.07,0.005
+partial_r_without_norcpm1:bias_total_vs_fidelity_given_sst:POOLED:delta_r,"bias_total_vs_fidelity_given_sst, POOLED, delta_r",0.01,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:PAC:n_full,"rainfall_skill_fidelity_given_sst, PAC, n_full",45,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:PAC:n_without,"rainfall_skill_fidelity_given_sst, PAC, n_without",42,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:PAC:excludes_zero_full,"rainfall_skill_fidelity_given_sst, PAC, excludes_zero_full",1,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:PAC:excludes_zero_without,"rainfall_skill_fidelity_given_sst, PAC, excludes_zero_without",1,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:PAC:r_full,"rainfall_skill_fidelity_given_sst, PAC, r_full",0.78,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:PAC:ci_lo_full,"rainfall_skill_fidelity_given_sst, PAC, ci_lo_full",0.49,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:PAC:ci_hi_full,"rainfall_skill_fidelity_given_sst, PAC, ci_hi_full",0.92,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:PAC:r_without,"rainfall_skill_fidelity_given_sst, PAC, r_without",0.86,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:PAC:ci_lo_without,"rainfall_skill_fidelity_given_sst, PAC, ci_lo_without",0.64,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:PAC:ci_hi_without,"rainfall_skill_fidelity_given_sst, PAC, ci_hi_without",0.93,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:PAC:delta_r,"rainfall_skill_fidelity_given_sst, PAC, delta_r",0.08,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:PAC:n_full,"rainfall_skill_sst_given_fidelity, PAC, n_full",45,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:PAC:n_without,"rainfall_skill_sst_given_fidelity, PAC, n_without",42,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:PAC:excludes_zero_full,"rainfall_skill_sst_given_fidelity, PAC, excludes_zero_full",0,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:PAC:excludes_zero_without,"rainfall_skill_sst_given_fidelity, PAC, excludes_zero_without",0,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:PAC:r_full,"rainfall_skill_sst_given_fidelity, PAC, r_full",0.04,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:PAC:ci_lo_full,"rainfall_skill_sst_given_fidelity, PAC, ci_lo_full",-0.30,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:PAC:ci_hi_full,"rainfall_skill_sst_given_fidelity, PAC, ci_hi_full",0.29,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:PAC:r_without,"rainfall_skill_sst_given_fidelity, PAC, r_without",-0.09,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:PAC:ci_lo_without,"rainfall_skill_sst_given_fidelity, PAC, ci_lo_without",-0.36,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:PAC:ci_hi_without,"rainfall_skill_sst_given_fidelity, PAC, ci_hi_without",0.16,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:PAC:delta_r,"rainfall_skill_sst_given_fidelity, PAC, delta_r",-0.13,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:ATL:n_full,"rainfall_skill_fidelity_given_sst, ATL, n_full",45,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:ATL:n_without,"rainfall_skill_fidelity_given_sst, ATL, n_without",42,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:ATL:excludes_zero_full,"rainfall_skill_fidelity_given_sst, ATL, excludes_zero_full",1,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:ATL:excludes_zero_without,"rainfall_skill_fidelity_given_sst, ATL, excludes_zero_without",1,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:ATL:r_full,"rainfall_skill_fidelity_given_sst, ATL, r_full",0.35,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:ATL:ci_lo_full,"rainfall_skill_fidelity_given_sst, ATL, ci_lo_full",0.09,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:ATL:ci_hi_full,"rainfall_skill_fidelity_given_sst, ATL, ci_hi_full",0.57,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:ATL:r_without,"rainfall_skill_fidelity_given_sst, ATL, r_without",0.39,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:ATL:ci_lo_without,"rainfall_skill_fidelity_given_sst, ATL, ci_lo_without",0.15,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:ATL:ci_hi_without,"rainfall_skill_fidelity_given_sst, ATL, ci_hi_without",0.62,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:ATL:delta_r,"rainfall_skill_fidelity_given_sst, ATL, delta_r",0.03,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:ATL:n_full,"rainfall_skill_sst_given_fidelity, ATL, n_full",45,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:ATL:n_without,"rainfall_skill_sst_given_fidelity, ATL, n_without",42,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:ATL:excludes_zero_full,"rainfall_skill_sst_given_fidelity, ATL, excludes_zero_full",0,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:ATL:excludes_zero_without,"rainfall_skill_sst_given_fidelity, ATL, excludes_zero_without",0,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:ATL:r_full,"rainfall_skill_sst_given_fidelity, ATL, r_full",-0.09,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:ATL:ci_lo_full,"rainfall_skill_sst_given_fidelity, ATL, ci_lo_full",-0.37,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:ATL:ci_hi_full,"rainfall_skill_sst_given_fidelity, ATL, ci_hi_full",0.20,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:ATL:r_without,"rainfall_skill_sst_given_fidelity, ATL, r_without",-0.14,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:ATL:ci_lo_without,"rainfall_skill_sst_given_fidelity, ATL, ci_lo_without",-0.41,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:ATL:ci_hi_without,"rainfall_skill_sst_given_fidelity, ATL, ci_hi_without",0.14,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:ATL:delta_r,"rainfall_skill_sst_given_fidelity, ATL, delta_r",-0.05,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:MED:n_full,"rainfall_skill_fidelity_given_sst, MED, n_full",45,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:MED:n_without,"rainfall_skill_fidelity_given_sst, MED, n_without",42,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:MED:excludes_zero_full,"rainfall_skill_fidelity_given_sst, MED, excludes_zero_full",1,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:MED:excludes_zero_without,"rainfall_skill_fidelity_given_sst, MED, excludes_zero_without",1,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:MED:r_full,"rainfall_skill_fidelity_given_sst, MED, r_full",0.42,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:MED:ci_lo_full,"rainfall_skill_fidelity_given_sst, MED, ci_lo_full",0.15,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:MED:ci_hi_full,"rainfall_skill_fidelity_given_sst, MED, ci_hi_full",0.60,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:MED:r_without,"rainfall_skill_fidelity_given_sst, MED, r_without",0.43,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:MED:ci_lo_without,"rainfall_skill_fidelity_given_sst, MED, ci_lo_without",0.17,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:MED:ci_hi_without,"rainfall_skill_fidelity_given_sst, MED, ci_hi_without",0.62,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:MED:delta_r,"rainfall_skill_fidelity_given_sst, MED, delta_r",0.01,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:MED:n_full,"rainfall_skill_sst_given_fidelity, MED, n_full",45,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:MED:n_without,"rainfall_skill_sst_given_fidelity, MED, n_without",42,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:MED:excludes_zero_full,"rainfall_skill_sst_given_fidelity, MED, excludes_zero_full",0,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:MED:excludes_zero_without,"rainfall_skill_sst_given_fidelity, MED, excludes_zero_without",0,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:MED:r_full,"rainfall_skill_sst_given_fidelity, MED, r_full",0.13,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:MED:ci_lo_full,"rainfall_skill_sst_given_fidelity, MED, ci_lo_full",-0.13,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:MED:ci_hi_full,"rainfall_skill_sst_given_fidelity, MED, ci_hi_full",0.46,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:MED:r_without,"rainfall_skill_sst_given_fidelity, MED, r_without",0.10,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:MED:ci_lo_without,"rainfall_skill_sst_given_fidelity, MED, ci_lo_without",-0.17,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:MED:ci_hi_without,"rainfall_skill_sst_given_fidelity, MED, ci_hi_without",0.45,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:MED:delta_r,"rainfall_skill_sst_given_fidelity, MED, delta_r",-0.03,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED:n_full,"rainfall_skill_fidelity_given_sst, POOLED, n_full",135,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED:n_without,"rainfall_skill_fidelity_given_sst, POOLED, n_without",126,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED:excludes_zero_full,"rainfall_skill_fidelity_given_sst, POOLED, excludes_zero_full",1,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED:excludes_zero_without,"rainfall_skill_fidelity_given_sst, POOLED, excludes_zero_without",1,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED:r_full,"rainfall_skill_fidelity_given_sst, POOLED, r_full",0.44,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED:ci_lo_full,"rainfall_skill_fidelity_given_sst, POOLED, ci_lo_full",0.28,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED:ci_hi_full,"rainfall_skill_fidelity_given_sst, POOLED, ci_hi_full",0.57,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED:r_without,"rainfall_skill_fidelity_given_sst, POOLED, r_without",0.46,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED:ci_lo_without,"rainfall_skill_fidelity_given_sst, POOLED, ci_lo_without",0.30,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED:ci_hi_without,"rainfall_skill_fidelity_given_sst, POOLED, ci_hi_without",0.62,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED:delta_r,"rainfall_skill_fidelity_given_sst, POOLED, delta_r",0.02,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED:n_full,"rainfall_skill_sst_given_fidelity, POOLED, n_full",135,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED:n_without,"rainfall_skill_sst_given_fidelity, POOLED, n_without",126,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED:excludes_zero_full,"rainfall_skill_sst_given_fidelity, POOLED, excludes_zero_full",0,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED:excludes_zero_without,"rainfall_skill_sst_given_fidelity, POOLED, excludes_zero_without",0,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED:r_full,"rainfall_skill_sst_given_fidelity, POOLED, r_full",0.00,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED:ci_lo_full,"rainfall_skill_sst_given_fidelity, POOLED, ci_lo_full",-0.14,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED:ci_hi_full,"rainfall_skill_sst_given_fidelity, POOLED, ci_hi_full",0.17,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED:r_without,"rainfall_skill_sst_given_fidelity, POOLED, r_without",-0.02,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED:ci_lo_without,"rainfall_skill_sst_given_fidelity, POOLED, ci_lo_without",-0.16,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED:ci_hi_without,"rainfall_skill_sst_given_fidelity, POOLED, ci_hi_without",0.17,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED:delta_r,"rainfall_skill_sst_given_fidelity, POOLED, delta_r",-0.03,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED-w:n_full,"rainfall_skill_fidelity_given_sst, POOLED-w, n_full",135,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED-w:n_without,"rainfall_skill_fidelity_given_sst, POOLED-w, n_without",126,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED-w:excludes_zero_full,"rainfall_skill_fidelity_given_sst, POOLED-w, excludes_zero_full",1,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED-w:excludes_zero_without,"rainfall_skill_fidelity_given_sst, POOLED-w, excludes_zero_without",1,0
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED-w:r_full,"rainfall_skill_fidelity_given_sst, POOLED-w, r_full",0.37,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED-w:ci_lo_full,"rainfall_skill_fidelity_given_sst, POOLED-w, ci_lo_full",0.15,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED-w:ci_hi_full,"rainfall_skill_fidelity_given_sst, POOLED-w, ci_hi_full",0.54,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED-w:r_without,"rainfall_skill_fidelity_given_sst, POOLED-w, r_without",0.39,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED-w:ci_lo_without,"rainfall_skill_fidelity_given_sst, POOLED-w, ci_lo_without",0.18,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED-w:ci_hi_without,"rainfall_skill_fidelity_given_sst, POOLED-w, ci_hi_without",0.58,0.005
+partial_r_without_norcpm1:rainfall_skill_fidelity_given_sst:POOLED-w:delta_r,"rainfall_skill_fidelity_given_sst, POOLED-w, delta_r",0.02,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:n_full,"rainfall_skill_sst_given_fidelity, POOLED-w, n_full",135,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:n_without,"rainfall_skill_sst_given_fidelity, POOLED-w, n_without",126,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:excludes_zero_full,"rainfall_skill_sst_given_fidelity, POOLED-w, excludes_zero_full",0,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:excludes_zero_without,"rainfall_skill_sst_given_fidelity, POOLED-w, excludes_zero_without",0,0
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:r_full,"rainfall_skill_sst_given_fidelity, POOLED-w, r_full",0.03,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:ci_lo_full,"rainfall_skill_sst_given_fidelity, POOLED-w, ci_lo_full",-0.13,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:ci_hi_full,"rainfall_skill_sst_given_fidelity, POOLED-w, ci_hi_full",0.23,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:r_without,"rainfall_skill_sst_given_fidelity, POOLED-w, r_without",-0.01,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:ci_lo_without,"rainfall_skill_sst_given_fidelity, POOLED-w, ci_lo_without",-0.16,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:ci_hi_without,"rainfall_skill_sst_given_fidelity, POOLED-w, ci_hi_without",0.21,0.005
+partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:delta_r,"rainfall_skill_sst_given_fidelity, POOLED-w, delta_r",-0.04,0.005

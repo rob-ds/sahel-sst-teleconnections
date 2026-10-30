@@ -44,3 +44,6 @@ target-version = ["py311"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = [
+    "requires_interim: compares against data/interim; skipped when that data is absent",
+]
