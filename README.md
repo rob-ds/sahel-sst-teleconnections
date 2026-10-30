@@ -1,78 +1,155 @@
 # sahel-sst-teleconnections
 
-Reproducible analysis of the **SST-forced teleconnections to Sahel rainfall** from the three
-driving ocean basins — **tropical Pacific, tropical Atlantic and the Mediterranean**. Maximum
-Covariance Analysis (MCA/SVD) between sea-surface temperature and JAS Sahel precipitation
-across reanalysis (ERA5), observations (OISST, GPCC) and C3S seasonal hindcasts, with cross
-regressions of atmospheric fields onto the MCA expansion coefficients.
+[![DOI](https://zenodo.org/badge/DOI/ZENODO_CODE_DOI.svg)](https://doi.org/ZENODO_CODE_DOI)
 
-> Python port and methodological upgrade of an original MATLAB analysis. Companion code for
-> a peer-reviewed article (*Code availability* section).
+Analysis code for the SST-forced teleconnections to Sahel rainfall from three ocean basins (tropical
+Pacific, tropical Atlantic and Mediterranean) in observations, ERA5 and 16 seasonal forecast
+systems (15 from C3S plus NorCPM1). It runs a Maximum Covariance Analysis between SST and JAS Sahel
+precipitation for 1993-2016, then measures how well each system reproduces the observed
+teleconnection, its mechanism and the resulting rainfall skill.
 
-## Status
+- Code archive: `ZENODO_CODE_DOI`
+- Derived data: `ZENODO_DATA_DOI`
+- Method decisions, with their dates: `docs/methodology_decisions.md`
 
-🚧 Early development. The repository scaffold and the **core methodology audit**
-(`docs/methodology_decisions.md`) are in place; the core library is being implemented.
+## Install
 
-## Quick start
+Linux x86-64. The explicit lock file reproduces the exact environment:
 
 ```bash
-# 1. Create the environment (conda or mamba)
-conda env create -f environment.yml
+conda create -n sahelsst --file conda-linux-64.lock
 conda activate sahelsst
-
-# 2. Install git hooks
-pre-commit install
-
-# 3. (Optional) Point data storage at external drives, then create the symlinks
-cp paths.local.yaml.example paths.local.yaml   # edit with your absolute paths
-python scripts/setup_storage.py                # creates data/{raw,interim,processed} symlinks
-
-# 4. Add your CDS API key (for the download step)
-cp <your-key> ~/.cdsapirc   # see https://cds.climate.copernicus.eu/how-to-api
-
-# 5. Run the tests (once the core is implemented)
+pip install --no-deps -e .
 pytest
 ```
 
-**Storage locations.** `data/{raw,interim,processed}` are machine-local. By default they live
-inside the repo. To put them on external drives, set absolute paths in `paths.local.yaml`
-(gitignored) and run `scripts/setup_storage.py`, which creates the directory trees and symlinks.
-Code and `config/config.yaml` only ever use the logical paths (`data/raw`, …), so relocating
-storage never touches the analysis. Re-run the script anytime; it is idempotent and non-destructive.
+On another platform, use `conda env create -f environment.yml`. It pins the direct dependencies
+only, so transitive packages can differ.
+
+Without data, the tests that need `data/interim` skip.
+
+## Data
+
+Nothing under `data/raw`, `data/interim` or `data/processed` is in this repository.
+
+| Source | How to get it |
+|---|---|
+| C3S seasonal hindcasts, ERA5 | `scripts/01_download.py`. Needs a [CDS API key](https://cds.climate.copernicus.eu/how-to-api) in `~/.cdsapirc` |
+| NOAA OISST v2.1, GPCC v2022 | `scripts/02_download_obs.py` |
+| NorCPM1 | From the NorCPM team on request. Set `norcpm1_raw` in `paths.local.yaml` |
+| HadISST1, long GPCC record | Only for Figs. S18 and S19. Set `hadisst_raw` in `paths.local.yaml` |
+
+Storage defaults to `data/` inside the repository. To use external drives:
+
+```bash
+cp paths.local.yaml.example paths.local.yaml    # then edit the paths
+python scripts/setup_storage.py                 # creates the symlinks; safe to re-run
+```
+
+The derived tables behind the manuscript are in the Zenodo dataset above. They exclude NorCPM1 per
+cell (see its `README_data.md`), so the full pipeline below needs the source data.
+
+## Run the pipeline
+
+Run in this order. Each step reads what the previous ones wrote. `--detrend` runs the supplementary
+branch on linearly detrended fields.
+
+```bash
+python scripts/01_download.py --source all
+python scripts/02_download_obs.py
+python scripts/03_preprocess.py --source all --jobs 8
+python scripts/03b_moisture_flux.py --source all
+python scripts/03c_eccc_combine.py
+python scripts/03d_mean_state.py
+
+for flag in "" "--detrend"; do
+    python scripts/04_screen_sst.py $flag
+    python scripts/05_run_mca.py $flag
+    python scripts/06_metrics.py $flag
+    python scripts/07_bootstrap.py $flag --jobs 8
+    python scripts/08_mechanism.py $flag
+    python scripts/08_mechanism.py $flag --local
+    python scripts/11_bootstrap_mechanism.py $flag
+    python scripts/11_bootstrap_mechanism.py $flag --local
+    python scripts/14_bootstrap_combined.py $flag
+done
+
+python scripts/23_mca_expansion.py
+python scripts/24_meanstate_bias.py
+python scripts/27_gate_sensitivity.py
+python scripts/29_rain_skill_a2.py
+```
+
+`scripts/03c_eccc_combine.py` and the other scripts without options run as soon as they start and
+rewrite their outputs. They have no `--help`.
+
+## Figures
+
+PNGs go to `figures/diagnostic/`. The number in the file name is the manuscript number.
+
+| Figure | Command |
+|---|---|
+| 1 | `python scripts/16_regions.py` |
+| 2 | `python scripts/18_obs_teleconnections.py` |
+| 3 | `python scripts/15_mechanism_obs.py` |
+| 4 | `python scripts/20_taylor_msss.py` |
+| 5 | `python scripts/17_footprint.py` |
+| 6 | `python scripts/10_trajectories.py` |
+| 7 | `python scripts/09_scatter_mechanism.py --layout synthesis` |
+| 8 | `python scripts/25_meanstate_bias_map.py` |
+| 9 | `python scripts/28_rpc_amplitude.py` |
+| 10 | `python scripts/30_rain_skill_closure.py` |
+| S1 | `python scripts/19_screening.py` |
+| S2, S5, S8 | `python scripts/31_systems_sst.py --lead 1` (then `--lead 2`, `--lead 3`) |
+| S3, S6, S9 | `python scripts/32_systems_precip.py --lead 1` (then `--lead 2`, `--lead 3`) |
+| S4, S7, S10 | `python scripts/33_systems_series.py --lead 1` (then `--lead 2`, `--lead 3`) |
+| S11 | `python scripts/10_trajectories.py --metric large` |
+| S12 | `python scripts/10_trajectories.py --metric local` |
+| S13 | `python scripts/34_systems_mechanism.py` |
+| S14 | `python scripts/09_scatter_mechanism.py --layout synthesis --detrend` |
+| S15 | `python scripts/26_meanstate_budget.py` |
+| S16 | `python scripts/28_rpc_amplitude.py --supp` |
+| S17 | `python scripts/30_rain_skill_closure.py --detrend` |
+| S18, S19 | `python scripts/obs_window_similarity.py --stage all` |
+
+## Tables
+
+| Table | Command | Output |
+|---|---|---|
+| 1 | `python scripts/21_table1_systems.py` | `docs/tables/table1_systems.md` |
+| 2 | `python scripts/manuscript_numbers.py` | checks its values against `tests/reference/manuscript_numbers.csv`; they come from `fig6_stats.csv` to `fig9_stats.csv` in `data/interim/metrics` |
+| S1 | `python scripts/27_gate_sensitivity.py` | `docs/table_S1_gate_sensitivity.md` |
+| S2 | `python scripts/table_provenance.py` | `docs/tables/table_S2_data_provenance.md` |
+| S3 | `python scripts/table_domains.py` | `docs/tables/table_S3_domains.md` |
+
+## Check the numbers
+
+After the pipeline and the figures, which also write the statistics tables, write the remaining
+summaries:
+
+```bash
+python scripts/summary_by_basin.py
+python scripts/predictor_independence.py
+python scripts/sst_stippling_fraction.py
+python scripts/undefined_precip_points.py
+python scripts/norcpm1_vs_c3s.py
+python scripts/cluster_robustness_centre.py
+```
+
+`python scripts/manuscript_numbers.py` then recomputes 860 quoted numbers from `data/interim` and
+compares them with `tests/reference/manuscript_numbers.csv`. It also runs as part of `pytest`.
+See `tests/reference/README.md`.
 
 ## Layout
 
 ```
-src/sahelsst/      # installable package (core math, data, preprocess, analysis, plotting)
-scripts/           # thin CLI entrypoints (01_download … 04_make_figures)
-config/config.yaml # single source of truth: periods, regions, models, significance
-Snakefile          # reproducible pipeline (download → preprocess → analysis → figures)
-tests/             # pytest + MATLAB reference baselines
-data/              # gitignored — raw/interim/processed are local symlinks (see Storage locations)
-paths.local.yaml   # gitignored — machine-local storage roots (copy from .example)
+config/config.yaml   periods, regions, systems, significance settings
+scripts/             pipeline steps, figures and tables; the prefix is the pipeline order
+src/sahelsst/        installable package: core statistics, data, preprocessing, analysis, plotting
+tests/               pytest suite and the reference numbers
+docs/                method decisions, figure plan, tables
 ```
 
-## Reproducing the analysis
+## Citation and license
 
-Data are **not** shipped with the repository (~25 GB). They are downloaded from source and
-processed by the pipeline:
-
-```bash
-snakemake -c4              # run the full pipeline
-# or step by step:
-python scripts/01_download.py
-python scripts/02_preprocess.py
-python scripts/03_run_mca.py
-python scripts/04_make_figures.py
-```
-
-A frozen snapshot of processed inputs and outputs will be archived on Zenodo at publication.
-
-## License
-
-MIT (see `LICENSE`) — *provisional, to confirm before publication.*
-
-## Citation
-
-See `CITATION.cff`.
+Cite the archived release through `CITATION.cff`. Code: MIT, see `LICENSE`.

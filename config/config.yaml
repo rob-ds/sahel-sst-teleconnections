@@ -1,6 +1,6 @@
 # =====================================================================
 # Central pipeline configuration. A single source of truth for paths,
-# periods, regions and models. Read by the scripts and the Snakefile.
+# periods, regions and models. Read by the scripts.
 # (Initial draft — adjust to the exact values of the MATLAB study.)
 # =====================================================================
 

@@ -1,11 +1,8 @@
 """Analysis workflows: SST-skill model selection (D-10), MCA and cross regressions.
 
-Implemented so far:
-  * ``sst_skill`` — forecast-system selection by SST prediction skill (D-10): ACC field
-    significance (Ebisuzaki + effective DOF + FDR) as the primary gate, with MSSS/Murphy
-    decomposition as the reinforcing second metric.
-
-Pending: the MCA(SST, Sahel precip) and cross-regression drivers (Phase 4).
+This namespace exports ``sst_skill``: forecast-system selection by SST prediction skill (D-10).
+ACC field significance (Ebisuzaki + effective DOF + FDR) is the primary gate, with the MSSS/Murphy
+decomposition as the reinforcing second metric.
 """
 
 from __future__ import annotations

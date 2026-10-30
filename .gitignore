@@ -32,8 +32,6 @@ dist/
 .venv/
 .ipynb_checkpoints/
 
-# --- Snakemake ---
-.snakemake/
 
 # --- IDE / OS ---
 .idea/

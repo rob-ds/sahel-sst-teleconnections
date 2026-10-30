@@ -22,8 +22,6 @@ dependencies:
   # --- data download ---
   - cdsapi=0.7.7  # ERA5 + C3S seasonal (Climate Data Store)
   - requests=2.34.2
-  # --- orchestration: plain script scripts/03_preprocess.py (D-16). Snakemake optional
-  #     later on (requires the bioconda channel; not included so as not to tie it in now). ---
   # --- quality / tests ---
   - pytest=9.0.3
   - ruff=0.15.17
