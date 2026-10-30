@@ -41,6 +41,7 @@ from sahelsst.plotting import maps as MP
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
+STIPPLE_MIN_SYSTEMS = 12                            # stippling: significant in at least this many
 
 
 def main() -> int:
@@ -112,7 +113,7 @@ def main() -> int:
         # (1) SST homogénea — composite, rango común −1..1
         ax1 = fig.add_subplot(gs[i, 0], projection=MP.PROJ)
         m1 = MP.plot_field(ax1, sst_c, kind="sst", vmax=VMAX_S)
-        MP.stipple(ax1, sst_c.where(sig_n >= 12), size=6, step=2)   # ≥12 sistemas signif. (acuerdo)
+        MP.stipple(ax1, sst_c.where(sig_n >= STIPPLE_MIN_SYSTEMS), size=6, step=2)   # acuerdo inter-sistema
         MP.region_box(ax1, cfg["regions"][b]["box"], ec=COL[b], lw=1.8, ls="--")
         MP.make_map_ax(ax1, extent=sst_ext[b], labels_bottom=(i == 2), label_size=11)
         MP.panel_label(ax1, letters[i * 3])
