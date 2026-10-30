@@ -1,20 +1,20 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "sahel-sst-teleconnections: reproducible analysis of SST-forced teleconnections to Sahel rainfall"
+title: "sahel-sst-teleconnections: SST-forced teleconnections to Sahel rainfall in seasonal forecast systems"
 abstract: >-
-  Maximum Covariance Analysis (MCA/SVD) between sea-surface temperature and JAS Sahel
-  precipitation for the tropical Pacific, tropical Atlantic and Mediterranean driving
-  basins, across reanalysis, observations and C3S seasonal hindcasts, with cross
-  regressions of atmospheric fields onto the MCA expansion coefficients.
+  Analysis code for the SST-forced teleconnections to Sahel rainfall from the tropical Pacific,
+  tropical Atlantic and Mediterranean, in observations, ERA5 and 16 seasonal forecast systems.
+  Maximum Covariance Analysis of SST against JAS Sahel precipitation for 1993-2016, with measures
+  of teleconnection fidelity, mechanism and rainfall skill.
 type: software
 authors:
   - given-names: Roberto
-    family-names: ""              # completar
-    email: 184363332+rob-ds@users.noreply.github.com
-    # orcid: "https://orcid.org/0000-0000-0000-0000"   # añadir
-version: "0.1.0"
+    family-names: Suárez-Moreno
+    orcid: "https://orcid.org/0000-0001-6389-7060"
+    affiliation: Universidad de Cantabria
+version: "1.0.0"
 license: MIT
-repository-code: "https://github.com/"   # completar al crear el remoto
+repository-code: "https://github.com/rob-ds/sahel-sst-teleconnections"
 keywords:
   - climate
   - teleconnection
@@ -25,4 +25,3 @@ keywords:
   - Mediterranean
   - maximum covariance analysis
   - seasonal forecasting
-# Al publicar: añadir 'doi:' del release de Zenodo y, si procede, 'preferred-citation' del artículo.

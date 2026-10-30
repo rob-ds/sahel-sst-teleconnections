@@ -1,0 +1,25 @@
+{
+  "title": "sahel-sst-teleconnections: SST-forced teleconnections to Sahel rainfall in seasonal forecast systems",
+  "description": "Analysis code for the SST-forced teleconnections to Sahel rainfall from the tropical Pacific, tropical Atlantic and Mediterranean, in observations, ERA5 and 16 seasonal forecast systems. Maximum Covariance Analysis of SST against JAS Sahel precipitation for 1993-2016, with measures of teleconnection fidelity, mechanism and rainfall skill.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Suárez-Moreno, Roberto",
+      "orcid": "0000-0001-6389-7060",
+      "affiliation": "Universidad de Cantabria"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "climate",
+    "teleconnection",
+    "Sahel",
+    "sea-surface temperature",
+    "tropical Pacific",
+    "tropical Atlantic",
+    "Mediterranean",
+    "maximum covariance analysis",
+    "seasonal forecasting"
+  ]
+}
