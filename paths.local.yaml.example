@@ -24,6 +24,6 @@ processed: "/ruta/a/disco/datos-procesados"
 norcpm1_raw: "/ruta/a/NorCPM_NorESM1_ME"
 
 # Long SST product (HadISST1 monthly, 1deg) for the sliding-window observed reference
-# (scripts/obs_window_similarity.py). Needed to regenerate Figs. S19-S20; the rest of the
+# (scripts/obs_window_similarity.py). Needed to regenerate Figs. S18-S19; the rest of the
 # pipeline does not use it.
 hadisst_raw: "/path/to/HadISST_sst.nc"

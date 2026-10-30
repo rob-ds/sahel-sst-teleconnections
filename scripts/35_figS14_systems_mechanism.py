@@ -1,14 +1,14 @@
 #!/usr/bin/env python
-"""Fig S14 (suplementario) — mecanismo de los SISTEMAS (multi-modelo medio), ESPEJO de F2.
+"""Fig S13 (suplementario) — mecanismo de los SISTEMAS (multi-modelo medio), ESPEJO de F3.
 
-Como F2 (mecanismo observado, ERA5) pero con el composite **one-model-one-vote de los sistemas que
+Como F3 (mecanismo observado, ERA5) pero con el composite **one-model-one-vote de los sistemas que
 pasan el gate** de SST al lead representativo: cada sistema regresa su campo de circulación sobre su
 PROPIO U(modo 1), y se promedia entre sistemas. Stippling = **acuerdo de signo ≥ 2/3** de los
 sistemas (análogo multi-modelo de la significación por permutación de obs).
 
-Layout idéntico a F2 (lectura pareada obs↔sistemas): fila 1 = PAC χ₂₀₀ (Walker, ancho); fila 2 =
+Layout idéntico a F3 (lectura pareada obs↔sistemas): fila 1 = PAC χ₂₀₀ (Walker, ancho); fila 2 =
 [PAC local −∇·(qv)₈₅₀ | ATL | MED] con quiver del flujo uvq₈₅₀ en ATL/MED (escala común a ambos
-paneles + flecha de referencia, como en F2; `MP.quiver_field`/`MP.quiver_key`).
+paneles + flecha de referencia, como en F3; `MP.quiver_field`/`MP.quiver_key`).
 
 Uso:
     python scripts/35_figS14_systems_mechanism.py            # lead 1, gate-passers
@@ -176,7 +176,7 @@ def main() -> int:
     print(f"systems averaged per panel (for the caption): (a) chi200 PAC n={n_chi}, "
           f"(b) mfc850 PAC local n={n_mfcP}, (c) ATL n={wet['ATL']['n']}, (d) MED n={wet['MED']['n']}")
 
-    out = MP.figure_dir(args) / f"figS14_systems_mechanism{suffix}.png"
+    out = MP.figure_dir(args) / f"figS13_systems_mechanism{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")

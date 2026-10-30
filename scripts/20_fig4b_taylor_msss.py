@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F3 — Taylor SST con MSSS integrado (iso-contornos) por cuenca.
+"""F4 — Taylor SST con MSSS integrado (iso-contornos) por cuenca.
 
 Recomputa el índice de SST (área-media de la caja) por (sistema, cuenca, lead) y obs; de una llamada
 `sst_skill.msss` saca correlación R y σ-ratio a (coords del Taylor) y el MSSS-Murphy. El **MSSS se
@@ -34,7 +34,7 @@ from sahelsst.preprocess import pipeline as P
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
-BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca (concordancia F5/F6/F7)
+BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca (concordancia F6/F7/F8)
 LEADS = (1, 2, 3)
 SZ = {1: 85, 2: 45, 3: 22}      # tamaño = lead (convención: + grande = - lag)
 
@@ -138,7 +138,7 @@ def main() -> int:
     fig.legend(handles=leg, fontsize=11, loc="lower center", ncol=9, frameon=False,
                columnspacing=1.4, handletextpad=0.4, bbox_to_anchor=(0.5, 0.03))
     # nota de método (shading=MSSS, arcos=RMSE, ángulo=correlación, radio=σ-ratio) → va al CAPTION
-    out = MP.figure_dir(args) / f"fig3_taylor_msss{suffix}.png"
+    out = MP.figure_dir(args) / f"fig4_taylor_msss{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")

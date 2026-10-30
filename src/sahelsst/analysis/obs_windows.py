@@ -1,4 +1,4 @@
-"""Observed SST-rainfall modes in arbitrary year windows (Section 4.4, Figs. S19-S20).
+"""Observed SST-rainfall modes in arbitrary year windows (Section 4.4, Figs. S18-S19).
 
 The manuscript decomposes the observed teleconnection over the common reforecast window
 1993-2016 with OISST + GPCC. This module runs **the same decomposition** over any year
@@ -15,7 +15,7 @@ standardisation, the MCA, the D-5 sign convention and the regression maps are th
 code the manuscript runs.
 
 The long SST and the pre-1981 GPCC decades are read only here, to build the observed
-reference of each window (Section 4.4, Figs. S19-S20). Everywhere else the manuscript keeps
+reference of each window (Section 4.4, Figs. S18-S19). Everywhere else the manuscript keeps
 OISST and 1993-2016.
 """
 from __future__ import annotations

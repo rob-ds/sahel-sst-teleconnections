@@ -1,5 +1,8 @@
 # Registro de decisiones metodológicas (ADR)
 
+> **Note (2026-10-30).** This is a dated log: each entry keeps the figure numbers of its date, and
+> those numbers changed several times. Current numbers and the mapping are in `docs/figure_plan.md`.
+
 > **Objetivo:** mismo enfoque científico que el código MATLAB original, pero mejorando
 > la metodología donde esté justificado. Cada divergencia respecto a MATLAB se registra
 > aquí con su antes/después y su razón, para alimentar la sección *Methods* del artículo

@@ -1,16 +1,16 @@
 #!/usr/bin/env python
-"""Figures S19 and S20 of the sliding-observed-window experiment (see `obs_window_similarity.py`).
+"""Figures S18 and S19 of the sliding-observed-window experiment (see `obs_window_similarity.py`).
 
 Both are written to `figures/diagnostic/`, named by manuscript number; the number lives only
 in the PNG filename and in the caption, never inside the image:
 
-  figS19_footprint_similarity_sliding.png -- per basin, the median rainfall-footprint
+  figS18_footprint_similarity_sliding.png -- per basin, the median rainfall-footprint
       similarity of the system x lead cells against each observed window, with the
       10th-90th percentile band across cells, the SST-map similarity as a second line, the
       observed rUZ of the window and the GPCC gauge density on secondary axes, and the
       centre of each of the two fixed stages marked with a dashed vertical.
 
-  figS20_atl_mode_windows_maps.png -- the observed ATL homogeneous SST map and rainfall
+  figS19_atl_mode_windows_maps.png -- the observed ATL homogeneous SST map and rainfall
       footprint for 1942-1987 and for 1993-2016, next to the multi-model composite at
       lead 1, on common colour scales.
 """
@@ -217,7 +217,7 @@ def figure_atl_maps(cfg, fields, sysmaps, args, out_path, dpi):
         MP.make_map_ax(ax2, extent=pcp_dom, labels_bottom=(i == 2), labels_left=False,
                        label_size=9, land=True)
         MP.panel_label(ax2, letters[i * 2 + 1])
-        # SCF as a percentage, as in Fig. 1 ("SCF = 97%"); rUZ is left as it was.
+        # SCF as a percentage, as in Fig. 2 ("SCF = 97%"); rUZ is left as it was.
         note = ("" if not np.isfinite(p["scf"])
                 else f"  (SCF {100 * p['scf']:.0f}%, rUZ {p['ruz']:+.2f})")
         ax2.set_title(f"{title}, rainfall footprint{note}", fontsize=10)
@@ -236,6 +236,6 @@ def figure_atl_maps(cfg, fields, sysmaps, args, out_path, dpi):
 def make_figures(cfg, fields, sysmaps, args) -> None:
     out_dir = MP.figure_dir(args)
     rows = _read_windows(cfg)
-    figure_sliding(cfg, rows, out_dir / "figS19_footprint_similarity_sliding.png", args.dpi)
-    figure_atl_maps(cfg, fields, sysmaps, args, out_dir / "figS20_atl_mode_windows_maps.png",
+    figure_sliding(cfg, rows, out_dir / "figS18_footprint_similarity_sliding.png", args.dpi)
+    figure_atl_maps(cfg, fields, sysmaps, args, out_dir / "figS19_atl_mode_windows_maps.png",
                     args.dpi)

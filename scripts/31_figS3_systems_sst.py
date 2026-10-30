@@ -1,10 +1,10 @@
 #!/usr/bin/env python
-"""S3 (suplementaria de F4) — SST homogénea por SISTEMA: matriz 16 sistemas × 3 cuencas (lead `--lead`).
+"""S2 (suplementaria de F5) — SST homogénea por SISTEMA: matriz 16 sistemas × 3 cuencas (lead `--lead`).
 
 Vista de conjunto de los patrones SST homogéneos INDIVIDUALES (no composite): una fila por sistema,
 una columna por cuenca, al lead representativo. **Stippling = significación propia de cada sistema**
 (permutación+FDR; aquí sí aplica el test por punto, es un campo único por sistema, no un composite).
-Rango de color común a F1/F4 (±1). Mapas pequeños = overview de patrones; obs benchmark está en F1.
+Rango de color común a F2/F5 (±1). Mapas pequeños = overview de patrones; obs benchmark está en F2.
 
 Uso:  conda run -n sahelsst python scripts/31_figS3_systems_sst.py --lead 1
 """
@@ -28,7 +28,7 @@ from sahelsst.plotting import maps as MP
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
-SNUM = {1: "S3", 2: "S6", 3: "S9"}     # nº de supplementary por lead (SST)
+SNUM = {1: "S2", 2: "S5", 3: "S8"}     # nº de supplementary por lead (SST)
 
 
 def main() -> int:
@@ -41,12 +41,12 @@ def main() -> int:
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
     mdir = C.data_dir("interim", cfg) / "mca"
-    # Table 1 names and Table 1 order (same helper as F5/S12-S13): internal ids never
+    # Table 1 names and Table 1 order (same helper as F6/S11-S12): internal ids never
     # reach a manuscript figure, and the row order matches every other system-by-row figure.
     systems = SY.order_systems(SC.list_systems(cfg))
     sst_dom = cfg["regression_domains"]["sst"]
     pcp_dom = cfg["regression_domains"]["precip"]["box"]
-    aspect = (pcp_dom[1] - pcp_dom[0]) / (pcp_dom[3] - pcp_dom[2])     # = 2.0 (igual que F1/F4)
+    aspect = (pcp_dom[1] - pcp_dom[0]) / (pcp_dom[3] - pcp_dom[2])     # = 2.0 (igual que F2/F5)
     ext = {b: MP.crop_aspect(sst_dom[b], aspect) for b in BASINS}
     VMAX = 1.0
     H = {b: xr.open_dataset(mdir / f"mca_sst_homog_{b}{suffix}.nc").sel(mode=1) for b in BASINS}

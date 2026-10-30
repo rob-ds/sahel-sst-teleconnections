@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-"""S5 (suplementaria de F4) — series de expansión U,Z por SISTEMA: matriz 16 sistemas × 3 cuencas.
+"""S4 (suplementaria de F5) — series de expansión U,Z por SISTEMA: matriz 16 sistemas × 3 cuencas.
 
-Tercera compañera de `31_/32_figS3/figS4_systems_*` (S3, S4): una fila por sistema, una columna por cuenca, las
+Tercera compañera de `31_/32_figS3_systems_*` (S2, S3): una fila por sistema, una columna por cuenca, las
 series de los coef. de expansión U (SST) y Z (precip; =V de la literatura, renombrado para no chocar
 con el viento V) del modo 1 de ESE sistema, con el **obs
 superpuesto** (negro) como benchmark. Las celdas que **no pasan el gate** de skill SST (al lead) van
@@ -32,7 +32,7 @@ from sahelsst.analysis import screening as SC
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
-SNUM = {1: "S5", 2: "S8", 3: "S11"}    # nº de supplementary por lead (series)
+SNUM = {1: "S4", 2: "S7", 3: "S10"}    # nº de supplementary por lead (series)
 
 
 def main() -> int:
@@ -48,7 +48,7 @@ def main() -> int:
     exp = xr.open_dataset(mdir / f"mca_expansion{suffix}.nc")
     cells = set(str(c) for c in exp["cell"].values)
     yrs = exp["year"].values
-    # Table 1 names and Table 1 order (same helper as F5/S12-S13): internal ids never
+    # Table 1 names and Table 1 order (same helper as F6/S11-S12): internal ids never
     # reach a manuscript figure, and the row order matches every other system-by-row figure.
     systems = SY.order_systems(SC.list_systems(cfg))
     met = list(csv.DictReader(open(C.data_dir("interim", cfg) / "metrics" / f"metrics{suffix}.csv")))

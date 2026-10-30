@@ -1,17 +1,17 @@
 #!/usr/bin/env python
-"""F4 (manuscrito) — teleconexiones de los SISTEMAS (espejo de F1), una fila por cuenca.
+"""F5 (manuscrito) — teleconexiones de los SISTEMAS (espejo de F2), una fila por cuenca.
 
-Réplica de F1 para los modelos C3S (gate-passers de skill SST a lead `--lead`), promedio
+Réplica de F2 para los modelos C3S (gate-passers de skill SST a lead `--lead`), promedio
 one-model-one-vote (peso igual por sistema):
 - (1) SST homogénea: composite (media de sistemas); stippling = ≥12/16 sistemas con la regresión
-  localmente significativa (permutación+FDR) → ACUERDO inter-sistema (no es el test de obs de F1).
+  localmente significativa (permutación+FDR) → ACUERDO inter-sistema (no es el test de obs de F2).
 - (2) footprint de precip: composite multi-modelo (media de sistemas).
 - (3) coef. de expansión U (SST), Z (precip; =V de la literatura, renombrado para no chocar con el
   viento V) del modo 1: media one-model-one-vote + envolvente
-  INTER-SISTEMA (p10–p90). **Sin la curva observada** (el benchmark obs está en F1); rUZ mediano
+  INTER-SISTEMA (p10–p90). **Sin la curva observada** (el benchmark obs está en F2); rUZ mediano
   y nº de sistemas anotados.
 
-Mismo lenguaje visual que F1 (`scripts/18_…`): rangos de color comunes, colorbars horizontales
+Mismo lenguaje visual que F2 (`scripts/18_…`): rangos de color comunes, colorbars horizontales
 compartidas, letras de panel, sin título embebido. Requiere `scripts/23_mca_expansion.py`.
 
 Uso:
@@ -90,10 +90,10 @@ def main() -> int:
                 w.writerow([b, ld, len(cl), repr(fid["congruence"]), repr(fid["pattern_corr"])])
     print(f"OK -> {cpath}")
 
-    # extents SST recortados al aspect COMÚN de precip (igual que F1): alturas iguales, sin huecos
+    # extents SST recortados al aspect COMÚN de precip (igual que F2): alturas iguales, sin huecos
     aspect = (pcp_dom[1] - pcp_dom[0]) / (pcp_dom[3] - pcp_dom[2])
     sst_ext = {b: MP.crop_aspect(sst_dom[b], aspect) for b in BASINS}
-    VMAX_S, VMAX_P = 1.0, 0.8                       # rangos COMUNES a las tres cuencas (= F1)
+    VMAX_S, VMAX_P = 1.0, 0.8                       # rangos COMUNES a las tres cuencas (= F2)
 
     fig = plt.figure(figsize=(18, 9))
     gs = fig.add_gridspec(4, 3, width_ratios=[1, 1, 0.8],
@@ -157,7 +157,7 @@ def main() -> int:
                 framealpha=0.9)
         ax3.tick_params(labelsize=11, labelbottom=(i == 2))
 
-    # barras de color HORIZONTALES compartidas (igual que F1)
+    # barras de color HORIZONTALES compartidas (igual que F2)
     cax1 = fig.add_subplot(gs[3, 0]); cax2 = fig.add_subplot(gs[3, 1])
     for cax in (cax1, cax2):
         p = cax.get_position(); cax.set_position([p.x0, p.y0 - 0.03, p.width, p.height])
@@ -168,7 +168,7 @@ def main() -> int:
     cb2.set_label("rainfall anomaly  (normalised, per σ of U)", fontsize=12)
     cb2.ax.tick_params(labelsize=11)
 
-    out = MP.figure_dir(args) / f"fig4_system_teleconnections_L{args.lead}{suffix}.png"
+    out = MP.figure_dir(args) / f"fig5_system_teleconnections_L{args.lead}{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}  (gate-passers: " +

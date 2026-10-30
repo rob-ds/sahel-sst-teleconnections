@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F9 (manuscrito) — cierre del lazo: la fidelidad del mecanismo gobierna la SKILL DE LLUVIA (D-25).
+"""F10 (manuscrito) — cierre del lazo: la fidelidad del mecanismo gobierna la SKILL DE LLUVIA (D-25).
 
 Figura propia de la closure (Results 3.7), dos paneles, sin número embebido (el nº va solo en el
 caption). NO recomputa nada: lee los productos de `scripts/29_rain_skill_a2.py`.
@@ -37,11 +37,11 @@ from sahelsst.analysis import mechanism as ME
 BAS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"PAC": "o", "ATL": "s", "MED": "^"}
-LSZ = {1: 130, 2: 80, 3: 45}                       # tamaño = lead (+ grande = - lag), como F5/F6/F8
+LSZ = {1: 130, 2: 80, 3: 45}                       # tamaño = lead (+ grande = - lag), como F6/F7/F9
 
 
 def _plet(ax, lab):
-    """Letra de panel (formato estándar F5–F8): caja blanca en la esquina superior izquierda."""
+    """Letra de panel (formato estándar F6–F9): caja blanca en la esquina superior izquierda."""
     ax.text(0.025, 0.975, f"({lab})", transform=ax.transAxes, va="top", ha="left", fontsize=13,
             fontweight="bold", zorder=10,
             bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
@@ -50,7 +50,7 @@ def _plet(ax, lab):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true",
-                    help="S17: réplica detrend de F9 (cierre interanual; partición detrend-45)")
+                    help="S17: réplica detrend de F10 (cierre interanual; partición detrend-45)")
     MP.add_output_args(ap, 600)
     args = ap.parse_args()
     sfx = "_detrend" if args.detrend else ""
@@ -67,7 +67,7 @@ def main() -> int:
     fid["fidelity"] = fid[["large", "local"]].mean(axis=1)
     df = (a2.merge(fid[["system", "basin", "lead", "fidelity"]], on=["system", "basin", "lead"])
             .merge(acc, on=["system", "basin", "lead"]))
-    # robust cell = whole 95% CI of the COMBINED fidelity above zero (ME.is_robust, as F5/F6)
+    # robust cell = whole 95% CI of the COMBINED fidelity above zero (ME.is_robust, as F6/F7)
     boot = pd.read_csv(M / f"mechanism_boot_combined{sfx}.csv")[["system", "basin", "lead", "mean_lo"]]
     df = df.merge(boot, on=["system", "basin", "lead"], how="left")
     df["robust"] = ME.is_robust(df["mean_lo"])
@@ -100,7 +100,7 @@ def main() -> int:
                                    gridspec_kw=dict(width_ratios=[1.05, 1.0], wspace=0.18))
     fig.subplots_adjust(left=0.065, right=0.99, top=0.95, bottom=0.24)
 
-    # (a) scatter fidelity -> rainfall skill (marcador = cuenca, tamaño = lead, estilo F6/F8;
+    # (a) scatter fidelity -> rainfall skill (marcador = cuenca, tamaño = lead, estilo F7/F9;
     #     relleno = fidelidad combinada robusta (IC95 ∌ 0) / hueco = cruza 0)
     axS.grid(True, color="0.88", lw=0.6); axS.set_axisbelow(True)
     axS.axhline(0, color="0.55", lw=0.8, zorder=1)
@@ -127,7 +127,7 @@ def main() -> int:
              bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="0.6", alpha=.93))
     axS.tick_params(labelsize=11)
     _plet(axS, "a")
-    # leyenda BAJO el panel (a), como F6/F7/F8: cuenca + lead + relleno/hueco
+    # leyenda BAJO el panel (a), como F7/F8/F9: cuenca + lead + relleno/hueco
     handles_a = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=8, label=b) for b in BAS] +
                  [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]) * 0.7,
                          label=f"lead {l}") for l in (1, 2, 3)] +
@@ -162,7 +162,7 @@ def main() -> int:
     _plet(axB, "b")
 
     # nota de notación Z → al caption del manuscrito, no embebida en la figura
-    fname = "figS18_rain_skill_detrend" if args.detrend else "fig9_rain_skill_closure"
+    fname = "figS17_rain_skill_detrend" if args.detrend else "fig10_rain_skill_closure"
     out = MP.figure_dir(args) / f"{fname}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")

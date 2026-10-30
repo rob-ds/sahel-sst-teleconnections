@@ -160,7 +160,7 @@ def screen_combo(
         significant_fraction=fs.significant_fraction, field_pvalue=fs.field_pvalue,
         passes=bool(fs.passes), acc_index=acc_idx, msss_index=msss_idx,
     )
-    # mapa FDR reconstruido a (lat, lon) para Fig F4
+    # mapa FDR reconstruido a (lat, lon) para Fig S1
     mask = os_.isel(year=0).copy(data=fs.significant_mask_fdr).unstack("space")
     mask = mask.reset_coords(drop=True).rename(f"{system}_{basin}_lead{lead}")
     return rec, mask

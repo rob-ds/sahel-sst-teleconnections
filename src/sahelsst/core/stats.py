@@ -114,7 +114,7 @@ def cluster_bootstrap_ci(clusters, stat, *, n_boot: int = 1000, seed: int = 0,
 
     Mirrors scripts/29_rain_skill_a2.py::cluster_bootstrap (sorted unique labels, one
     default_rng(seed).choice per replicate, groups concatenated in draw order), so the CIs of
-    F7/S16 and F9 come from the same machinery.
+    F8/S15 and F10 come from the same machinery.
     """
     labels = np.asarray(clusters)
     if cluster_key is not None:

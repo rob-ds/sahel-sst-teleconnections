@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F5 (manuscrito) — trayectorias faro: deriva de cada sistema con el lead en el plano skill×footprint.
+"""F6 (manuscrito) — trayectorias faro: deriva de cada sistema con el lead en el plano skill×footprint.
 
 Por cuenca (panel), cada sistema es una trayectoria que une sus leads 1→2→3 (flecha hacia el lead 3)
 en (X=skill ACC de SST, Y=fidelidad de ESTRUCTURA del footprint). La línea se colorea por la
@@ -388,9 +388,9 @@ def main() -> int:
         cb.set_label(MLABEL[args.metric], size=14)         # igualado a "footprint STRUCTURE fidelity"
         cb.ax.tick_params(labelsize=13)
         # sin título embebido: el número de figura vive solo en el caption del manuscrito.
-        # combined = cuerpo (F5); large/local = suplementarias S12/S13 (réplicas por firma).
-        SUP = {"large": "S12", "local": "S13"}
-        prefix = f"fig{SUP[args.metric]}" if args.metric in SUP else "fig5"
+        # combined = cuerpo (F6); large/local = suplementarias S11/S12 (réplicas por firma).
+        SUP = {"large": "S11", "local": "S12"}
+        prefix = f"fig{SUP[args.metric]}" if args.metric in SUP else "fig6"
         out = figd / f"{prefix}_trajectories_fingerprint{mtag}{imtag}{suffix}{ctag}.png"
     else:
         fig, axes = plt.subplots(1, 3, figsize=(16, 5.6), sharex=True, sharey=True)
@@ -403,7 +403,7 @@ def main() -> int:
         cb = fig.colorbar(sm, ax=axes, fraction=0.022, pad=0.015)
         cb.set_label(MLABEL[args.metric], size=9)
         # sin título embebido
-        out = figd / f"fig5_trajectories{mtag}{suffix}.png"
+        out = figd / f"fig6_trajectories{mtag}{suffix}.png"
 
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")

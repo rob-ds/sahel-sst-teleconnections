@@ -99,8 +99,8 @@ def main() -> int:
            f"The MCA SST domain and the Sahel rainfall domain are the two sides of each "
            f"decomposition; the mechanism domains were pre-registered (results-blind) from the "
            f"physical pathway of each teleconnection. Everything is evaluated over the common "
-           f"JAS window {per['year_start']}–{per['year_end']} on a 1° grid. The maps of Figs. 1, 4, "
-           f"S3, S6 and S9 are drawn over a fixed aspect ratio and their extent can therefore be "
+           f"JAS window {per['year_start']}–{per['year_end']} on a 1° grid. The maps of Figs. 2, 5, "
+           f"S2, S5 and S8 are drawn over a fixed aspect ratio and their extent can therefore be "
            f"slightly smaller than the domains listed here.")
     cols = ["Use"] + [BASIN_NAME[b] for b in BASINS]
     out = [hdr, "", "| " + " | ".join(cols) + " |", "|" + "|".join(["---"] * len(cols)) + "|"]

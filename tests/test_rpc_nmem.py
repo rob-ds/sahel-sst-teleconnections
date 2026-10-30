@@ -1,4 +1,4 @@
-"""Contract test for the ensemble size behind the RPC finite-ensemble correction (Fig. S17).
+"""Contract test for the ensemble size behind the RPC finite-ensemble correction (Fig. S16).
 
 The correction de-biases the signal variance by subtracting sigma_noise**2 / N, so N has to be
 the number of members that carry data. The CDS pads the `member` dimension to the largest

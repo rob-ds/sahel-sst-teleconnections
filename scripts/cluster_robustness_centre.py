@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Robustness check: cluster the bootstrap by CENTRE instead of by system.
 
-The 95% intervals behind Figs. 7, S16 and 9 come from a cluster bootstrap that resamples the
+The 95% intervals behind Figs. 8, S15 and 10 come from a cluster bootstrap that resamples the
 15 systems with their three leads kept together (n=1000, seed 0). Two versions of the same
 centre (ECMWF SEAS5 / SEAS5.1, DWD GCFS2.1 / 2.2, ...) share code and therefore share biases,
 so they are not independent draws. This recomputes exactly the same partial correlations with
@@ -11,8 +11,8 @@ Nothing here changes a figure, a caption value or an existing CSV: the point est
 published ones (only the resampling unit moves, so only the intervals move), and the output is
 a new file, `data/interim/metrics/cluster_by_centre.csv`.
 
-The machinery is the emitting scripts' own: `core.stats.cluster_bootstrap_ci` for Figs. 7 and
-S16, `scripts/29_rain_skill_a2.py::cluster_bootstrap` for Fig. 9, both called with
+The machinery is the emitting scripts' own: `core.stats.cluster_bootstrap_ci` for Figs. 8 and
+S15, `scripts/29_rain_skill_a2.py::cluster_bootstrap` for Fig. 10, both called with
 `cluster_key=systems.centre`. Run with no arguments; it also re-runs each statistic with the
 default (system) clustering and asserts it reproduces the published CSV.
 
@@ -38,7 +38,7 @@ from sahelsst.core import stats as ST
 
 BASINS = ("PAC", "ATL", "MED")
 N_BOOT, SEED = 1000, 0                      # identical to the emitting scripts
-FID_COL = "mech"                            # Figs. 7 and S16 headline: mechanism fidelity
+FID_COL = "mech"                            # Figs. 8 and S15 headline: mechanism fidelity
 S16_TERMS = [("total", "b_mfc"), ("thermodynamic", "b_mfc_thermo"),
              ("dynamic", "b_mfc_dyn"), ("transient", "b_mfc_trans")]
 
@@ -53,7 +53,7 @@ def _excludes_zero(lo: float, hi: float) -> bool:
 
 
 # --------------------------------------------------------------------------- #
-# Figs. 7 and S16 -- partial r of a mean-state-bias term with fidelity, given ACC
+# Figs. 8 and S15 -- partial r of a mean-state-bias term with fidelity, given ACC
 # --------------------------------------------------------------------------- #
 def _bias_rows(cfg):
     path = C.data_dir("interim", cfg) / "metrics" / "meanstate_bias.csv"
@@ -70,7 +70,7 @@ def _bias_stat(rec, term_col):
 
 
 def bias_table(cfg, figure, terms, published):
-    """Both clusterings for every (term, basin) cell of Fig. 7 / Fig. S16.
+    """Both clusterings for every (term, basin) cell of Fig. 8 / Fig. S15.
 
     `partial_r` is copied from the published CSV, not recomputed, so this file can never
     disagree with a caption value; `_r_recomputed` keeps our own value for the check.
@@ -99,7 +99,7 @@ def bias_table(cfg, figure, terms, published):
 
 
 def read_published_bias(cfg, csv_name, has_term):
-    """Published Fig. 7 / Fig. S16 stats keyed by (term, basin)."""
+    """Published Fig. 8 / Fig. S15 stats keyed by (term, basin)."""
     path = C.data_dir("interim", cfg) / "metrics" / csv_name
     out = {}
     for r in csv.DictReader(open(path)):
@@ -125,10 +125,10 @@ def check_default(rows):
 
 
 # --------------------------------------------------------------------------- #
-# Fig. 9 -- unique contributions fid|sst and sst|fid (partition primary-45)
+# Fig. 10 -- unique contributions fid|sst and sst|fid (partition primary-45)
 # --------------------------------------------------------------------------- #
 def fig9_table(cfg):
-    """Both clusterings for the Fig. 9 partial correlations, reusing the emitting script."""
+    """Both clusterings for the Fig. 10 partial correlations, reusing the emitting script."""
     mod = importlib.import_module("29_rain_skill_a2")
     base = C.data_dir("interim", cfg) / "metrics"
     pub_all = pd.read_csv(base / "a2_skill_link.csv")
@@ -156,7 +156,7 @@ def fig9_table(cfg):
             lo_c, hi_c = ci_c[term]
             pub = published.loc[scope]
             rows.append(dict(
-                figure="F9", term=term.replace("fid_g_sst", "fid|sst").replace("sst_g_fid",
+                figure="F10", term=term.replace("fid_g_sst", "fid|sst").replace("sst_g_fid",
                                                                                "sst|fid"),
                 basin=scope, n_cells=int(st["n"]),
                 n_clusters=mod.complete_cases(d).system.map(SY.centre).nunique(),
@@ -178,27 +178,27 @@ def main() -> int:
     # --- centres per analysis -------------------------------------------------
     bias_systems = sorted({r["system"] for r in _bias_rows(cfg)})
     print("Centres per analysis")
-    print(f"  F7 / S16 (meanstate_bias.csv): {len(bias_systems)} systems -> "
+    print(f"  F8 / S15 (meanstate_bias.csv): {len(bias_systems)} systems -> "
           f"{len({SY.centre(s) for s in bias_systems})} centres "
           f"{sorted({SY.centre(s) for s in bias_systems})}")
 
     f9_rows = fig9_table(cfg)
-    print(f"  F9 (primary-45): {f9_rows[0]['n_cells']} cells from "
+    print(f"  F10 (primary-45): {f9_rows[0]['n_cells']} cells from "
           f"{f9_rows[0]['_n_systems']} systems -> {f9_rows[0]['n_clusters']} centres")
 
-    f7_rows = bias_table(cfg, "F7", [("total", "b_mfc")],
+    f7_rows = bias_table(cfg, "F8", [("total", "b_mfc")],
                          read_published_bias(cfg, "fig7_stats.csv", has_term=False))
-    s16_rows = bias_table(cfg, "S16", S16_TERMS,
+    s16_rows = bias_table(cfg, "S15", S16_TERMS,
                           read_published_bias(cfg, "figS16_stats.csv", has_term=True))
 
     # --- the default clustering must reproduce the published CIs --------------
     print("\nDefault (cluster = system) vs the published CSVs:")
     print(f"  {'file':<20}{'max |d ci|':>12}{'max |d partial_r|':>20}")
-    # F7/S16 read the very table their emitting script read, so their CIs must land exactly.
-    # F9 rebuilds the link table from `acc_a2.csv` instead of recomputing a2 from the processed
+    # F8/S15 read the very table their emitting script read, so their CIs must land exactly.
+    # F10 rebuilds the link table from `acc_a2.csv` instead of recomputing a2 from the processed
     # fields, and the CSV round-trip of the per-cell skill moves a bootstrap percentile by an
     # ulp or two; the clustering code itself is unchanged (verified: identical to the previous
-    # implementation to 0.0). Hence the exact check for F7/S16 and a rounding check for F9.
+    # implementation to 0.0). Hence the exact check for F8/S15 and a rounding check for F10.
     tol = {"fig7_stats.csv": 0.0, "figS16_stats.csv": 0.0, "a2_skill_link.csv": 1e-12}
     for name, rws in (("fig7_stats.csv", f7_rows), ("figS16_stats.csv", s16_rows),
                       ("a2_skill_link.csv", f9_rows)):
@@ -206,7 +206,7 @@ def main() -> int:
         print(f"  {name:<20}{dci:>12.1e}{dr:>20.1e}")
         assert dci <= tol[name], f"{name}: default clustering no longer reproduces the CIs"
         assert dr < 1e-12, f"{name}: point estimate moved"
-    print("  -> F7/S16 intervals bit-identical; F9 agrees to float rounding (CSV round-trip of\n"
+    print("  -> F8/S15 intervals bit-identical; F10 agrees to float rounding (CSV round-trip of\n"
           "     acc_a2, not the clustering). partial_r is copied from the published CSV, so this\n"
           "     file can never disagree with a caption value.")
 

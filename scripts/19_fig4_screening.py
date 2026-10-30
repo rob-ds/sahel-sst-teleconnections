@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-"""S2 (suplementaria de F3) — cribado de skill SST (D-10): matriz sistema × lead por cuenca.
+"""S1 (suplementaria de F4) — cribado de skill SST (D-10): matriz sistema × lead por cuenca.
 
 Por cuenca (panel), matriz sistemas × lead del **ACC del índice de SST** (área-media de la caja),
 con el **gate de campo** marcado: celda GRIS = NO pasa (field-significance < nivel). Es el INPUT
-del estudio (qué sistemas tienen skill de SST), separado del resultado de fidelidad. Salida figS2_.
+del estudio (qué sistemas tienen skill de SST), separado del resultado de fidelidad. Salida figS1_.
 
 Datos: data/interim/screening/sst_screening{,_detrend}.csv (`04_screen_sst.py`, D-10).
 
@@ -32,7 +32,7 @@ from sahelsst import systems as SY
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 CMAP = "RdBu_r"; VMIN, VMAX = -1.0, 1.0
-plt.rcParams["hatch.linewidth"] = 0.6        # diagonales finas (gate ACC), igual que F5
+plt.rcParams["hatch.linewidth"] = 0.6        # diagonales finas (gate ACC), igual que F6
 
 
 def main() -> int:
@@ -46,7 +46,7 @@ def main() -> int:
     mdir = C.data_dir("interim", cfg) / "screening"
     rows = list(csv.DictReader(open(mdir / f"sst_screening{suffix}.csv")))
     cell = {(r["system"], r["basin"], int(r["lead"])): r for r in rows}
-    # Table 1 names and Table 1 order (same helper as F5/S12-S13): internal ids never reach a
+    # Table 1 names and Table 1 order (same helper as F6/S11-S12): internal ids never reach a
     # manuscript figure, and the row order matches every other system-by-row figure.
     systems = SY.order_systems({r["system"] for r in rows})
     labels = [SY.display_name(s) for s in systems]
@@ -74,7 +74,7 @@ def main() -> int:
                         continue
                     passes = (r["passes"] == "True")
                     npass += passes
-                    # lenguaje visual de F5: color pleno SIEMPRE + borde negro fino
+                    # lenguaje visual de F6: color pleno SIEMPRE + borde negro fino
                     ax.add_patch(plt.Rectangle((k - .5, i - .5), 1, 1, fill=False,
                                                edgecolor="k", linewidth=0.5, zorder=4))
                     if passes:                       # significativo (pasa gate) → sello triangular ↗
@@ -107,7 +107,7 @@ def main() -> int:
     cb.set_label("SST-index skill (ACC / MSSS; 1 = perfect, 0 = climatology)", size=12)
     cb.ax.tick_params(labelsize=10)
     # sin título embebido: número de figura, "grey = fails gate" y señal/detrend → al caption
-    out = MP.figure_dir(args) / f"figS2_screening{suffix}.png"
+    out = MP.figure_dir(args) / f"figS1_screening{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")

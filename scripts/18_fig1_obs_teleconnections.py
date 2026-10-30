@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F1 (manuscrito) — teleconexiones OBSERVADAS (benchmark), una fila por cuenca.
+"""F2 (manuscrito) — teleconexiones OBSERVADAS (benchmark), una fila por cuenca.
 
 Por cuenca (PAC/ATL/MED): (1) patrón SST homogéneo (SST regresada sobre su propio U); (2) footprint
 de precip (precip regresada sobre U = faro); (3) series de los coeficientes de expansión U (SST) y
@@ -125,7 +125,7 @@ def main() -> int:
     cb2.set_label("rainfall anomaly  (normalised, per σ of U)", fontsize=12)
     cb2.ax.tick_params(labelsize=11)
 
-    out = MP.figure_dir(args) / f"fig1_obs_teleconnections{suffix}.png"
+    out = MP.figure_dir(args) / f"fig2_obs_teleconnections{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-"""S15 (suplementaria de F7) — descomposición del moisture budget del SESGO de estado medio (cuenca × término).
+"""S15 (suplementaria de F8) — descomposición del moisture budget del SESGO de estado medio (cuenca × término).
 
-Suplementario de la F7 (scripts/25_). El sesgo de la convergencia climatológica del flujo de humedad
+Suplementario de la F8 (scripts/25_). El sesgo de la convergencia climatológica del flujo de humedad
 `mfc_clim = −∇·(q̄V̄)` se parte EXACTAMENTE (Held&Soden06/Seager10) en:
     total  −∇·(q̄V̄)   =   termo −∇·(V̄_obs·δq̄)  +  dinámico −∇·(q̄_obs·δV̄)  +  no-lineal/2º orden −∇·(δV̄·δq̄)
 (cierre EXACTO, "="; el 3er término es el CRUZADO de 2º orden δq̄·δV̄, no un eddy transitorio)
@@ -172,7 +172,7 @@ def main() -> int:
 
     fig.text(0.045, 0.5, f"{flab}  (residual | ACC)", rotation=90, va="center", ha="center",
              fontsize=11)
-    # leyenda compartida abajo, una fila, sin recuadro; ítems mejorados (filled/open como F6/F7)
+    # leyenda compartida abajo, una fila, sin recuadro; ítems mejorados (filled/open como F7/F8)
     handles = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
                 for l in (1, 2, 3)] +
                [Line2D([], [], marker="o", mfc="0.35", mec="k", mew=1.0, ls="", ms=10,
@@ -184,7 +184,7 @@ def main() -> int:
                bbox_to_anchor=(0.5, 0.005), handletextpad=0.5, columnspacing=1.4)
     # sin título embebido: el número de figura vive solo en el caption del manuscrito
     fig.tight_layout(rect=(0.06, 0.035, 1, 0.99))
-    out = MP.figure_dir(args) / f"figS16_budget_{args.fidelity}.png"
+    out = MP.figure_dir(args) / f"figS15_budget_{args.fidelity}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")

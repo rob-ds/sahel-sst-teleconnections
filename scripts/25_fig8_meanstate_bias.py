@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F7 (manuscrito) — el sesgo de estado medio degrada la teleconexión MÁS ALLÁ del skill SST.
+"""F8 (manuscrito) — el sesgo de estado medio degrada la teleconexión MÁS ALLÁ del skill SST.
 
 Added-variable plot (partial-regression) por cuenca: x = residuo del SESGO de estado medio tras
 regresar el skill SST (ACC); y = residuo de la fidelidad tras regresar ACC. La pendiente/correlación
@@ -13,10 +13,10 @@ de la fidelidad propagadas al espacio de residuos, recta de ajuste parcial.
 Lee interim/metrics/meanstate_bias.csv (scripts/24_meanstate_bias.py).
 
 Uso:
-    python scripts/25_fig8_meanstate_bias.py                      # mfc, mecanismo (F7 principal)
+    python scripts/25_fig8_meanstate_bias.py                      # mfc, mecanismo (F8 principal)
     python scripts/25_fig8_meanstate_bias.py --bias q --fidelity fp     # suplementario
 
-NOTA: en figures/diagnostic/ solo se mantiene la F7 del manuscrito principal (mfc · mecanismo).
+NOTA: en figures/diagnostic/ solo se mantiene la F8 del manuscrito principal (mfc · mecanismo).
 Las variantes SUPLEMENTARIAS están borradas a propósito; regenerarlas más adelante (al montar el
 material suplementario) con:
     for B in q wind; do for F in mech fp; do python scripts/25_fig8_meanstate_bias.py --bias $B --fidelity $F; done; done
@@ -44,10 +44,10 @@ from sahelsst.core import stats as ST
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
-BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca (concordancia F6/F7)
+BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marcador = cuenca (concordancia F7/F8)
 LSZ = {1: 130, 2: 80, 3: 45}                       # tamaño = lead (+ grande = - lag)
 N_BOOT, SEED = 1000, 0            # cluster bootstrap over systems, as scripts/29_rain_skill_a2.py
-# término explícito por eje = LHS de la Eq (3), forma-δ (idéntico a la fila 'total' de S16)
+# término explícito por eje = LHS de la Eq (3), forma-δ (idéntico a la fila 'total' de S15)
 XTERM = {"mfc": r"$\delta(-\nabla\!\cdot\bar{q}\bar{V})$",
          "q": r"$\delta(\bar{q}_{850})$", "wind": r"$\delta(|\bar{V}_{850}|)$"}
 BIAS = {"mfc": ("b_mfc", "climatological moisture-flux convergence bias  −∇·(q̄V̄)"),
@@ -140,7 +140,7 @@ def main() -> int:
                 bbox=dict(boxstyle="round", fc="white", ec=c, alpha=0.9))
         _plet(ax, "abc"[pi])
         ax.set_title(b, fontsize=12, color=c, fontweight="bold")
-        # término explícito = LHS de la Eq (3): δ(−∇·q̄V̄), idéntico a la fila 'total' de S16
+        # término explícito = LHS de la Eq (3): δ(−∇·q̄V̄), idéntico a la fila 'total' de S15
         ax.set_xlabel(f"{XTERM[args.bias]}\n(residual | ACC)", fontsize=12)
     axes[0].set_ylabel(f"{flab}\n(residual | ACC)")
 
@@ -182,7 +182,7 @@ def main() -> int:
                bbox_to_anchor=(0.5, -0.04), frameon=False, handletextpad=0.5, columnspacing=1.4)
     fig.subplots_adjust(bottom=0.20)
     # sin título embebido: el número de figura vive solo en el caption del manuscrito
-    out = MP.figure_dir(args) / f"fig7_meanstate_bias_{args.bias}_{args.fidelity}.png"
+    out = MP.figure_dir(args) / f"fig8_meanstate_bias_{args.bias}_{args.fidelity}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")

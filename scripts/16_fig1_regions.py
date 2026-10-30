@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""S1 (suplementario) — regiones y diseño del análisis (figura de 3 paneles).
+"""F1 (manuscrito) — regiones y diseño del análisis (figura de 3 paneles).
 
 (a) Diseño MCA: las 3 cuencas SST (PAC/ATL/MED) y el predictando de precipitación (Sahel), con las
     vías de teleconexión documentadas como flechas que convergen en el Sahel (indicativas, NO skill).
@@ -48,7 +48,7 @@ HALO = [pe.withStroke(linewidth=3, foreground="white")]
 
 
 def _plet(ax, lab):
-    """Letra de panel en caja blanca (consistente con F1–F3)."""
+    """Letra de panel en caja blanca (consistente con F2–F4)."""
     ax.text(0.012, 0.965, f"({lab})", transform=ax.transAxes, va="top", ha="left",
             fontsize=13, fontweight="bold", zorder=12,
             bbox=dict(boxstyle="square,pad=0.2", fc="white", ec="0.4", alpha=1.0))
@@ -197,7 +197,7 @@ def main() -> int:
     panel_c(fig.add_subplot(gs[2]))
 
     # sin título embebido: el número de figura va solo en el caption del manuscrito
-    out = MP.figure_dir(args) / "figS1_regions.png"
+    out = MP.figure_dir(args) / "fig1_regions.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")

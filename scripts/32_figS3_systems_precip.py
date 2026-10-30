@@ -1,10 +1,10 @@
 #!/usr/bin/env python
-"""S4 (suplementaria de F4) — footprint de PRECIP por SISTEMA: matriz 16 sistemas × 3 cuencas (lead).
+"""S3 (suplementaria de F5) — footprint de PRECIP por SISTEMA: matriz 16 sistemas × 3 cuencas (lead).
 
-Compañera de `31_figS3_systems_sst.py` (S3): una fila por sistema, una columna por cuenca, footprint de
+Compañera de `31_figS3_systems_sst.py` (S2): una fila por sistema, una columna por cuenca, footprint de
 precip individual (precip regresada sobre U del sistema), al lead representativo. **Sin stippling**
-(coherente con F1/F4: la significación del footprint es a nivel de modo/patrón —SCF/rUV, congruencia/
-bootstrap—, no punto a punto; a n=24 la derivada es ruidosa). Rango de color común a F1/F4 (±0.8).
+(coherente con F2/F5: la significación del footprint es a nivel de modo/patrón —SCF/rUV, congruencia/
+bootstrap—, no punto a punto; a n=24 la derivada es ruidosa). Rango de color común a F2/F5 (±0.8).
 
 Uso:  conda run -n sahelsst python scripts/32_figS3_systems_precip.py --lead 1
 """
@@ -28,7 +28,7 @@ from sahelsst.plotting import maps as MP
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
-SNUM = {1: "S4", 2: "S7", 3: "S10"}    # nº de supplementary por lead (precip)
+SNUM = {1: "S3", 2: "S6", 3: "S9"}    # nº de supplementary por lead (precip)
 
 
 def main() -> int:
@@ -41,7 +41,7 @@ def main() -> int:
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
     mdir = C.data_dir("interim", cfg) / "mca"
-    # Table 1 names and Table 1 order (same helper as F5/S12-S13): internal ids never
+    # Table 1 names and Table 1 order (same helper as F6/S11-S12): internal ids never
     # reach a manuscript figure, and the row order matches every other system-by-row figure.
     systems = SY.order_systems(SC.list_systems(cfg))
     sahel = cfg["regions"]["SAHEL"]["box"]

@@ -100,7 +100,7 @@ def _faceted(rows, figd, suffix, filt, mlabel, mtag):
 def _draw_causal(ax, rows, mlabel, legend=True):
     """Dibuja el enlace causal mecanismo→footprint en `ax` (IC 2D + relleno=robusto).
 
-    `legend=False` para F6 (síntesis): la leyenda es compartida y va fuera, debajo de ambos paneles."""
+    `legend=False` para F7 (síntesis): la leyenda es compartida y va fuera, debajo de ambos paneles."""
     for r in rows:
         c = COL[r["basin"]]
         if r["mech_lo"] is not None:                          # IC95 como segmentos (lo–hi)
@@ -202,9 +202,9 @@ def _synthesis(rows, figd, suffix, filt, mlabel, mtag, dpi):
                handletextpad=0.5, columnspacing=1.1, borderpad=0.7)
     fig.subplots_adjust(bottom=0.16)
     # No in-image text (neither a figure title nor panel titles): what each panel shows lives
-    # only in the manuscript caption. This holds for BOTH outputs of this function (F6 and S15).
-    # combined = cuerpo (F6); combined+detrend = suplementaria S15 (atribución interanual de F6).
-    prefix = "figS15" if (suffix == "_detrend" and mtag == "") else "fig6"
+    # only in the manuscript caption. This holds for BOTH outputs of this function (F7 and S14).
+    # combined = cuerpo (F7); combined+detrend = suplementaria S14 (atribución interanual de F7).
+    prefix = "figS14" if (suffix == "_detrend" and mtag == "") else "fig7"
     out = figd / f"{prefix}_mechanism_synthesis{mtag}{suffix}.png"
     fig.savefig(out, dpi=dpi, bbox_inches="tight")
     print(f"OK -> {out}")
@@ -341,7 +341,7 @@ def main() -> int:
     for name, lut in ((f"mechanism_boot_combined{suffix}", bmech), (f"bootstrap{suffix}", bfoot)):
         if lut:                                  # absent file = no CI drawn (existing behaviour)
             ME.check_coverage(cells, lut, label=f"09 CI lookup{suffix}", name=name)
-    _dump(rows, mdir, suffix, mtag, pref)      # tagged by metric: other metrics never overwrite F6
+    _dump(rows, mdir, suffix, mtag, pref)      # tagged by metric: other metrics never overwrite F7
 
     figd = MP.figure_dir(args)
     filt = "detrended (attribution)" if args.detrend else "full signal (primary)"

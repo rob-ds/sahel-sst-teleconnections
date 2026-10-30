@@ -1,11 +1,11 @@
-"""Contract tests for the cluster bootstrap behind Figs. 7, S16 and 9.
+"""Contract tests for the cluster bootstrap behind Figs. 8, S15 and 10.
 
 Two things must stay true:
 
 * the DEFAULT clustering (one cluster per system) reproduces the published intervals, so
   the `cluster_key` generalisation added for the centre-level robustness check cannot
   silently move a number that is already in a caption;
-* the Fig. 9 bootstrap resamples exactly the systems that contribute rows to the statistic,
+* the Fig. 10 bootstrap resamples exactly the systems that contribute rows to the statistic,
   with no empty "ghost" cluster (NCEP has no q850, hence no fidelity, hence no rows).
 
 The data-backed tests read `data/interim/metrics/`, which lives on an external disk, and
@@ -65,7 +65,7 @@ def test_cluster_key_matches_premapped_labels():
 
 
 # --------------------------------------------------------------------------- #
-# Figs. 7 and S16: the default clustering must land on the published interval exactly
+# Figs. 8 and S15: the default clustering must land on the published interval exactly
 # --------------------------------------------------------------------------- #
 def _bias_ci(rec, term_col, fid_col="mech"):
     a = np.array([float(r["acc"]) for r in rec])
@@ -105,12 +105,12 @@ def test_figS16_default_reproduces_published_interval(term, col, basin):
 
 
 # --------------------------------------------------------------------------- #
-# Fig. 9: interval reproduced, and the clusters are the systems that carry data
+# Fig. 10: interval reproduced, and the clusters are the systems that carry data
 # --------------------------------------------------------------------------- #
 def _fig9_table():
-    """The link table Fig. 9's statistics run on, rebuilt from the on-disk CSVs."""
+    """The link table Fig. 10's statistics run on, rebuilt from the on-disk CSVs."""
     import pandas as pd
-    # Fig. 9's bootstrap lives in the emitting script, not in the package; import it from
+    # Fig. 10's bootstrap lives in the emitting script, not in the package; import it from
     # there rather than restating it, so a change to it cannot slip past this test.
     if str(ROOT / "scripts") not in sys.path:
         sys.path.insert(0, str(ROOT / "scripts"))

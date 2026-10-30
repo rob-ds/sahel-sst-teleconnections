@@ -153,7 +153,7 @@ observations:
       gunzip: true
       files:
         # Decades 1921-1980 added 2026-09-21 for the sliding-window observed reference (observed
-        # modes back to 1921; Section 4.4, Figs. S19-S20). Same product/version/grid as the
+        # modes back to 1921; Section 4.4, Figs. S18-S19). Same product/version/grid as the
         # 1981-2020 decades, so they concatenate without any version break. Read only by
         # `scripts/obs_window_similarity.py`; the rest of the pipeline stays on 1993-2016.
         - full_data_monthly_v2022_1921_1930_10.nc.gz

@@ -5,7 +5,7 @@ Lee los `processed` neutros, aplica el gate de significancia de campo de la ACC 
 POR CUENCA (D-13, no AND), reporta el skill escalar continuo (índice de área) para el scatter
 fidelidad↔ACC, y persiste:
   - data/interim/screening/sst_screening{,_nodetrend}.csv   (tabla plana, una fila por combo)
-  - data/interim/screening/sst_masks{,_nodetrend}.nc        (máscara FDR por combo, para F4)
+  - data/interim/screening/sst_masks{,_nodetrend}.nc        (máscara FDR por combo, para S1)
 
 D-16 (revisado 2026-06-17, predecibilidad operativa): el **PRIMARIO es señal completa**
 (sin filtrar, sin detrend) — el high-pass interanual queda descartado (acausal) y el detrend

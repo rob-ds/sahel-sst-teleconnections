@@ -52,7 +52,7 @@ def _cell_reps(job):
     `default_rng(seed)` con el mismo seed y las 144 celdas tienen los mismos 24 años
     (1993–2016), así que la réplica b usa los MISMOS años en todos los sistemas. Eso es lo
     que permite promediar entre sistemas réplica a réplica y sacar el IC de la media
-    multi-modelo (F5), no solo la media de los IC individuales.
+    multi-modelo (F6), no solo la media de los IC individuales.
     """
     system, basin, lead, detrend, nboot, seed = job
     cfg = C.load_config()

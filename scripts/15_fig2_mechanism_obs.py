@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F2 (manuscrito) — mecanismo OBSERVADO (ERA5), dos firmas por cuenca, regresado sobre U(modo 1).
+"""F3 (manuscrito) — mecanismo OBSERVADO (ERA5), dos firmas por cuenca, regresado sobre U(modo 1).
 
 Las DOS firmas de cada teleconexión (D-17), con significación (permutación+FDR) en los escalares:
 - **PAC** (vía dinámica): χ₂₀₀ pan-tropical (Walker) + panel de −∇·(qv)₈₅₀ (mfc850, firma local
@@ -157,7 +157,7 @@ def main() -> int:
     cbM.set_label(MFC_LAB, fontsize=11); cbM.ax.tick_params(labelsize=10)
 
     suffix = "_detrend" if args.detrend else ""
-    out = MP.figure_dir(args) / f"fig2_mechanism_obs{suffix}.png"
+    out = MP.figure_dir(args) / f"fig3_mechanism_obs{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {out}")

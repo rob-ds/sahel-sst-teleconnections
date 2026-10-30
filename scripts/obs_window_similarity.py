@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Do the systems' Sahel footprints look like the observed mode of EARLIER decades?
 
-Backs Section 4.4 and Figs. S19-S20. The systems stay exactly as the rest of the pipeline
+Backs Section 4.4 and Figs. S18-S19. The systems stay exactly as the rest of the pipeline
 computed them (footprint and homogeneous SST map regressed on each system's own mode-1 U,
 1993-2016 reforecasts, read from `data/interim/mca/`); only the OBSERVED reference changes.
 The observed mode is recomputed with the manuscript's own decomposition
@@ -16,7 +16,7 @@ Stages:
               maps -> footprint_similarity_fixed.csv
   diagnostics -- sign of the observed footprint over Guinea/Sahel and shape of the observed
               ATL SST mode -> obs_window_mode_diagnostics.csv
-  figures  -- figS19_footprint_similarity_sliding.png and figS20_atl_mode_windows_maps.png
+  figures  -- figS18_footprint_similarity_sliding.png and figS19_atl_mode_windows_maps.png
 
 Usage:
     python scripts/obs_window_similarity.py --stage control
@@ -60,7 +60,7 @@ def load_system_maps(cfg: dict, suffix: str = "") -> dict:
 
 
 def figure_systems(cfg: dict) -> set[str]:
-    """The systems Fig. 5 / Fig. 9 are built on, read from Fig. 5's own point dump.
+    """The systems Fig. 6 / Fig. 10 are built on, read from Fig. 6's own point dump.
 
     That is 15 of the 16 systems: `ncep_s2` has no q850, so it carries no mechanism and
     drops out of those figures. Reading the dump keeps this experiment on the same cells as
@@ -72,7 +72,7 @@ def figure_systems(cfg: dict) -> set[str]:
 
 def system_cells(foot: xr.DataArray, basin: str,
                  keep: set[str] | None = None) -> list[tuple[str, int, str]]:
-    """(system, lead, cell label) for every system x lead cell of `basin` -- Fig. 5 / Fig. 9."""
+    """(system, lead, cell label) for every system x lead cell of `basin` -- Fig. 6 / Fig. 10."""
     tag = f"_{basin}_lead"
     out = []
     for cell in (str(c) for c in foot["cell"].values):
@@ -87,7 +87,7 @@ def system_cells(foot: xr.DataArray, basin: str,
 
 def gate_cells(cfg: dict, basin: str, lead: int, suffix: str = "",
                keep: set[str] | None = None) -> list[str]:
-    """Cells entering the Fig. 4 multi-model composite: the ACC gate passers at that lead."""
+    """Cells entering the Fig. 5 multi-model composite: the ACC gate passers at that lead."""
     path = C.data_dir("interim", cfg) / "metrics" / f"metrics{suffix}.csv"
     return [f"{r['system']}_{basin}_lead{lead}"
             for r in csv.DictReader(open(path))
@@ -198,7 +198,7 @@ def stage_control(cfg, fields, sysmaps, args) -> None:
 # Stage: sliding windows
 # --------------------------------------------------------------------------- #
 def _composites(cfg, sysmaps, basin, leads, suffix, keep):
-    """Fig. 4 multi-model composite (one model one vote over the ACC gate passers) per lead."""
+    """Fig. 5 multi-model composite (one model one vote over the ACC gate passers) per lead."""
     have = set(str(c) for c in sysmaps["rain"]["cell"].values)
     comp = {}
     for lead in leads:
@@ -444,7 +444,7 @@ def main() -> int:
     ap.add_argument("--detrend", action="store_true",
                     help="use the manuscript's detrended supplement instead of the primary")
     ap.add_argument("--all-systems", action="store_true",
-                    help="score the 16 systems instead of the 15 behind Fig. 5 / Fig. 9")
+                    help="score the 16 systems instead of the 15 behind Fig. 6 / Fig. 10")
     MP.add_output_args(ap, 140)
     args = ap.parse_args()
     args.suffix = "_detrend" if args.detrend else ""
@@ -460,8 +460,8 @@ def main() -> int:
           f"GPCC v2022 {fields['tp'].year.values[0]}-{fields['tp'].year.values[-1]}")
     sysmaps = load_system_maps(cfg, args.suffix)
     args.keep = None if args.all_systems else figure_systems(cfg)
-    print(f"systems scored: {'all 16' if args.keep is None else f'{len(args.keep)} (Fig. 5 set)'}"
-          f"; composite = Fig. 4 (ACC gate passers, one model one vote)")
+    print(f"systems scored: {'all 16' if args.keep is None else f'{len(args.keep)} (Fig. 6 set)'}"
+          f"; composite = Fig. 5 (ACC gate passers, one model one vote)")
 
     if args.stage in ("control", "all"):
         stage_control(cfg, fields, sysmaps, args)

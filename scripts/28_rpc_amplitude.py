@@ -251,7 +251,7 @@ def main() -> int:
                                                       for r in cross)))
     _dump(mdir / "figS17_stats.csv", s17)
 
-    # ---- S16 (suplementaria de F8): descomposición ACC/PC + RPC corregido por ensemble finito ----
+    # ---- S16 (suplementaria de F9): descomposición ACC/PC + RPC corregido por ensemble finito ----
     if args.supp:
         med2 = lambda sub, k: np.median([r[k] for r in sub])  # noqa: E731
         fig, (axA, axB) = plt.subplots(1, 2, figsize=(13.6, 6.4))
@@ -307,7 +307,7 @@ def main() -> int:
             lines.append(f"{ncross} cell{' crosses' if ncross == 1 else 's cross'} RPC = 1: {cells}")
             rob = "robust" if nrob == ncross else ("not robust" if nrob == 0 else f"{nrob} robust")
             lines.append(f"({rob}; RPC 95% CI {pool['cells_cross_rpc1_ci']})")
-        print("  S17(b) annotation:", " | ".join(lines))
+        print("  S16(b) annotation:", " | ".join(lines))
         # short lines keep the block in the empty lower-right half-plane (all points lie on the 1:1);
         # the white box only hides grid lines there, never a point
         axB.text(0.97, 0.04, "\n".join(lines), transform=axB.transAxes, ha="right", va="bottom",
@@ -326,7 +326,7 @@ def main() -> int:
         fig.legend(handles=leg, loc="lower center", ncol=len(leg), fontsize=9,
                    bbox_to_anchor=(0.5, -0.02), frameon=False, handletextpad=0.5, columnspacing=1.4)
         fig.subplots_adjust(bottom=0.16, wspace=0.22)
-        fout = MP.figure_dir(args) / "figS17_rpc_decomp.png"
+        fout = MP.figure_dir(args) / "figS16_rpc_decomp.png"
         fout.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(fout, dpi=args.dpi, bbox_inches="tight")
         print(f"OK -> {fout}")
@@ -343,7 +343,7 @@ def main() -> int:
     ax.axhline(1, color="0.5", lw=1.0, ls="--", zorder=1)
     ax.axvline(1, color="0.5", lw=1.0, ls=":", zorder=1)
     ax.axvspan(0.0, 0.8, color="#9c3324", alpha=0.05, zorder=0)     # déficit de amplitud
-    for r in rec:                                    # spread con estilo F6: relleno=robusto / hueco
+    for r in rec:                                    # spread con estilo F7: relleno=robusto / hueco
         c = COL[r["basin"]]
         rob = (r["rpc_lo"] > 1) or (r["rpc_hi"] < 1)   # IC95 de RPC excluye 1 (over/under robusto)
         ax.scatter(r["sigma_ratio"], r["rpc"], marker=BMK[r["basin"]], s=LSZ[r["lead"]],
@@ -353,7 +353,7 @@ def main() -> int:
     for b in BASINS:                                 # mediana de cuenca
         sub = [r for r in rec if r["basin"] == b]
         mx, my = med(sub, "sigma_ratio"), med(sub, "rpc")
-        rlo, rhi, slo, shi = bstat[b]                # cruz IC95 2-D + marcador de mediana estilo F6
+        rlo, rhi, slo, shi = bstat[b]                # cruz IC95 2-D + marcador de mediana estilo F7
         ax.errorbar(mx, my, yerr=[[my - rlo], [rhi - my]], xerr=[[mx - slo], [shi - mx]],
                     fmt="none", ecolor="0.2", elinewidth=1.4, capsize=4, zorder=4)
         # base blanca opaca: tapa el tramo de whisker que cae dentro del polígono de mediana
@@ -369,7 +369,7 @@ def main() -> int:
     ax.set_xlim(left=0.0)                            # sin hueco blanco bajo σ-ratio=0
     ylim = _span([r["rpc"] for r in rec] + [bstat[b][k] for b in BASINS for k in (0, 1)])
     ax.set_ylim(*ylim)                               # every cell drawn; right box plot shares this axis
-    print(f"  F8 RPC axis: {ylim}")
+    print(f"  F9 RPC axis: {ylim}")
 
     # box-plots marginales por cuenca: caja=IQR, bigotes 5–95 (dispersión muestral, complementa la cruz)
     def _box(axm, data, vert):
@@ -393,7 +393,7 @@ def main() -> int:
         sp.set_visible(False)
     axtop.tick_params(left=False, bottom=False); axright.tick_params(left=False, bottom=False)
 
-    # leyenda COMPARTIDA fuera, una fila debajo del panel (sin recuadro), como F6/F7
+    # leyenda COMPARTIDA fuera, una fila debajo del panel (sin recuadro), como F7/F8
     leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=9, label=b) for b in BASINS] +
            [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]) * 0.7,
                    label=f"lead {l}") for l in LEADS] +
@@ -408,7 +408,7 @@ def main() -> int:
     fig.legend(handles=leg, loc="lower center", ncol=6, fontsize=9,
                bbox_to_anchor=(0.5, -0.07), frameon=False, handletextpad=0.5, columnspacing=1.4)
     # sin título embebido: ese texto abre el caption de la figura en el manuscrito
-    fout = MP.figure_dir(args) / "fig8_rpc_amplitude.png"
+    fout = MP.figure_dir(args) / "fig9_rpc_amplitude.png"
     fout.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(fout, dpi=args.dpi, bbox_inches="tight")
     print(f"OK -> {fout}")
