@@ -56,7 +56,7 @@ No source field is redistributed here, only statistics derived from them.
 | Source | Citation | Terms |
 |---|---|---|
 | C3S seasonal forecasts (15 systems) | Copernicus Climate Change Service; see Table 1 of the manuscript for each system | CC BY 4.0. Generated using Copernicus Climate Change Service information. Non-European centres are acknowledged as sources in Table 1 |
-| ERA5 | Hersbach et al. (2023), doi:10.24381/cds.6860a573 | CC BY 4.0. Generated using Copernicus Climate Change Service information |
+| ERA5 monthly means | Hersbach et al. (2023), doi:10.24381/cds.f17050d7 (single levels), doi:10.24381/cds.6860a573 (pressure levels) | CC BY 4.0. Generated using Copernicus Climate Change Service information |
 | NOAA OISST v2.1 | Huang et al. (2021), doi:10.25921/RE9P-PT57 | US government data |
 | GPCC Full Data Monthly v2022 | Schneider et al. (2022), doi:10.5676/DWD_GPCC/FD_M_V2022_100 | **Licence still to be confirmed with DWD.** This dataset holds derived statistics only |
 | HadISST1 | Rayner et al. (2003), doi:10.1029/2002JD002670 | Open Government Licence. © Crown Copyright, Met Office. Used for `obs_window_*` and `footprint_similarity_*` |
