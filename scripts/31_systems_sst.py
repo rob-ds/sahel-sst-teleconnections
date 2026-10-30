@@ -7,7 +7,7 @@ one column per basin, at the representative lead. **Stippling = each system's ow
 composite). Colour range common to F2/F5 (±1). Small maps = pattern overview;
 obs benchmark is in F2.
 
-Usage:  conda run -n sahelsst python scripts/31_figS3_systems_sst.py --lead 1
+Usage:  conda run -n sahelsst python scripts/31_systems_sst.py --lead 1
 """
 from __future__ import annotations
 

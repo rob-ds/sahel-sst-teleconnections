@@ -10,7 +10,7 @@ open = not). ★ = obs (R=1, a=1). A single figure gathers correlation, amplitud
 MSSS and gate.
 
 Usage:
-    python scripts/20_fig4b_taylor_msss.py
+    python scripts/20_taylor_msss.py
 """
 from __future__ import annotations
 

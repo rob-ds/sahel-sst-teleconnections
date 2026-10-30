@@ -14,16 +14,16 @@ of fidelity propagated to residual space, partial fit line.
 Reads interim/metrics/meanstate_bias.csv (scripts/24_meanstate_bias.py).
 
 Usage:
-    python scripts/25_fig8_meanstate_bias.py                      # mfc, mechanism (main F8)
-    python scripts/25_fig8_meanstate_bias.py --bias q --fidelity fp     # supplement
+    python scripts/25_meanstate_bias_map.py                      # mfc, mechanism (main F8)
+    python scripts/25_meanstate_bias_map.py --bias q --fidelity fp     # supplement
 
 NOTE: figures/diagnostic/ keeps only the F8 of the main manuscript (mfc · mechanism).
 The SUPPLEMENTARY variants are deleted on purpose; regenerate them later (when assembling the
 supplementary material) with:
     for B in q wind; do for F in mech fp; do
-        python scripts/25_fig8_meanstate_bias.py --bias $B --fidelity $F
+        python scripts/25_meanstate_bias_map.py --bias $B --fidelity $F
     done; done
-    python scripts/25_fig8_meanstate_bias.py --bias mfc --fidelity fp   # rainfall endpoint
+    python scripts/25_meanstate_bias_map.py --bias mfc --fidelity fp   # rainfall endpoint
 """
 from __future__ import annotations
 

@@ -9,8 +9,8 @@ and the sector box (dashed). Eyeball of the M1-mechanism facet (closes the physi
 - MED  : v·q₈₅₀ — meridional moisture transport Med→Sahara→Sahel.
 
 Usage:
-    python scripts/diag_mecanismo.py --system ecmwf_s51 --lead 1
-    python scripts/diag_mecanismo.py --detrend
+    python scripts/diag_mechanism.py --system ecmwf_s51 --lead 1
+    python scripts/diag_mechanism.py --detrend
 """
 from __future__ import annotations
 
@@ -136,7 +136,7 @@ def main() -> int:
     suffix = "_detrend" if args.detrend else ""
     lay = "" if args.layout == "grid" else "_stacked"
     out = C.repo_root() / "figures" / "diagnostic" / \
-        f"mecanismo_{args.system}_L{args.lead}{suffix}{lay}.png"
+        f"mechanism_{args.system}_L{args.lead}{suffix}{lay}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print(f"OK -> {out}")

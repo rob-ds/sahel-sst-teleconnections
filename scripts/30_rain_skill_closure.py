@@ -14,7 +14,7 @@ Z so as not to confuse it with the wind V). acc_a2 = corr_t(Z_sys projected on t
 Z_obs).
 
 Data: data/interim/metrics/{acc_a2.csv, a2_skill_link.csv, mechanism.csv, mechanism_local.csv,
-metrics.csv}.  Usage:  conda run -n sahelsst python scripts/30_fig9_rain_skill.py
+metrics.csv}.  Usage:  conda run -n sahelsst python scripts/30_rain_skill_closure.py
 """
 from __future__ import annotations
 

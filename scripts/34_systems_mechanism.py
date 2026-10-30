@@ -11,8 +11,8 @@ Layout identical to F3 (paired obs↔systems reading): row 1 = PAC χ₂₀₀ (
 panels + reference arrow, as in F3; `MP.quiver_field`/`MP.quiver_key`).
 
 Usage:
-    python scripts/35_figS14_systems_mechanism.py            # lead 1, gate-passers
-    python scripts/35_figS14_systems_mechanism.py --lead 2 --detrend
+    python scripts/34_systems_mechanism.py            # lead 1, gate-passers
+    python scripts/34_systems_mechanism.py --lead 2 --detrend
 """
 from __future__ import annotations
 

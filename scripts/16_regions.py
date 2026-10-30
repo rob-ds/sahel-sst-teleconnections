@@ -13,7 +13,7 @@ SAME extended domain [-180,180,-38,40]. The mechanism CITATIONS go in the manusc
 not in the figure. Only draws boxes from `config.yaml`.
 
 Usage:
-    python scripts/16_fig1_regions.py
+    python scripts/16_regions.py
 """
 from __future__ import annotations
 

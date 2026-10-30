@@ -6,10 +6,10 @@ one system/lead (row 2), in the three basins (columns), with significance stippl
 validate Step A by eye and set the style. Diagnostic → figures/diagnostic/.
 
 Usage:
-    python scripts/diag_faro.py                       # ecmwf_s51 lead1, full signal
-    python scripts/diag_faro.py --system norcpm1 --lead 1
-    python scripts/diag_faro.py --detrend            # uses the attribution supplement
-    python scripts/diag_faro.py --mode 2
+    python scripts/diag_beacon.py                       # ecmwf_s51 lead1, full signal
+    python scripts/diag_beacon.py --system norcpm1 --lead 1
+    python scripts/diag_beacon.py --detrend            # uses the attribution supplement
+    python scripts/diag_beacon.py --mode 2
 """
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ def main() -> int:
                  f"lead {args.lead} — {filt}", fontsize=12)
 
     out = C.repo_root() / "figures" / "diagnostic" / \
-        f"faro_{args.system}_L{args.lead}_m{args.mode}{suffix}.png"
+        f"beacon_{args.system}_L{args.lead}_m{args.mode}{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130, bbox_inches="tight")
     print("OK ->", out)

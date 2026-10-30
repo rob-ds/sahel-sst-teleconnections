@@ -14,7 +14,7 @@ corr, corr(ACC,fid) and PARTIAL corr(bias,fid | ACC) pooling the three leads per
 Also decomposes the mfc_clim bias (Held&Soden06/Seager10) into thermo `−∇·(V̄_obs·δq)` + dynamic
 `−∇·(q̄_obs·δV)` + transient `−∇·(δV·δq)` (sum to δmfc exactly) → columns
 b_mfc_thermo/dyn/trans + closure, feeding the decomposition matrix of the SUPPLEMENT
-(scripts/26_fig8supp_budget.py).
+(scripts/26_meanstate_budget.py).
 
 Usage:  conda run -n sahelsst python scripts/24_meanstate_bias.py
 """
@@ -161,7 +161,7 @@ def main() -> int:
                     fp_hi=float(bf["m1_structure_hi"]) if bf else "",
                     acc_passes=met[k]["acc_passes"]))
 
-    # dump to CSV (reused by scripts/25_fig8_meanstate_bias.py)
+    # dump to CSV (reused by scripts/25_meanstate_bias_map.py)
     out = mdir / "meanstate_bias.csv"
     with open(out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=[

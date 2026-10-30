@@ -71,7 +71,7 @@ LARGE SCALE — PAC χ₂₀₀ (dynamic), ATL/MED uvq₈₅₀ (moist); LOCAL �
 > figures — the number lives only in the caption. **DPI:** maps (F1/F2/F4) 300; scatter/diagrams
 > (F3/F5/F6/F7/F8/F9) 600. The footprint file was renamed `fig5_systems_teleconnections →
 > fig4_system_teleconnections` (its content is the **systems mirror of F1** — SST composite | footprint |
-> U,V — not just footprint). **F9** = `fig9_rain_skill_closure.png` (`scripts/30_fig9_rain_skill.py`): (a)
+> U,V — not just footprint). **F9** = `fig9_rain_skill_closure.png` (`scripts/30_rain_skill_closure.py`): (a)
 > fidelity→ACC(Z) rainfall skill scatter with partial r|ACC-SST + CI95; (b) `fid|sst` vs `sst|fid` bars with
 > CI95 (predictor collapse). Notation **Z** = response expansion coefficient (V in the literature; Z to avoid
 > clashing with wind V). **The table below keeps the PRE-C labels** (F4=amplitude, F5=footprint, …);
@@ -79,14 +79,14 @@ LARGE SCALE — PAC χ₂₀₀ (dynamic), ATL/MED uvq₈₅₀ (moist); LOCAL �
 
 | Fig (= file) | Content | Embodies | Notes |
 |----|-----------|---------|-------|
-| **F1** | **Observed** teleconnections (benchmark) (`scripts/18_fig1_obs_teleconnections.py`, draft 2026-06-19), rows PAC/ATL/MED: homogeneous SST (on U) \| Sahel precip footprint \| `U`,`V` series with `rUV`/SCF annotated. Obs only (OISST/GPCC). | M2 | implemented |
-| **F2** | **Observed mechanism (ERA5), two signatures per basin** (`scripts/15_fig2_mechanism_obs.py`, draft 2026-06-19): row1 = [PAC χ₂₀₀ pan-tropical (wide) \| PAC −∇·(qv)₈₅₀ in its own PuOr range]; row2 = [ATL \| MED] large, uvq₈₅₀ flux quiver + −∇·(qv)₈₅₀ shading + dashed local box. Uniform stippling (perm+FDR). NOT homogeneous. | physical pathway | implemented · D-14 (annotate % sig per panel) |
-| **F3** | SST screening (D-10) (`scripts/20_fig4b_taylor_msss.py`, draft 2026-06-19): **Taylor of the SST index with integrated MSSS** — angle=correlation, radius=σ-ratio, **contours=MSSS** (= 1−(RMSE/σ)², iso-MSSS=iso-RMSE; distance to ★=RMSE), point=system×lead (size=lead), fill=passes gate. One figure brings together R+amplitude+RMSE+MSSS+lead+gate. **Supplement** (`scripts/19_fig4_screening.py`): system×lead matrices of ACC and MSSS with exact values + grey gate. | D-10/D-13 | implemented |
+| **F1** | **Observed** teleconnections (benchmark) (`scripts/18_obs_teleconnections.py`, draft 2026-06-19), rows PAC/ATL/MED: homogeneous SST (on U) \| Sahel precip footprint \| `U`,`V` series with `rUV`/SCF annotated. Obs only (OISST/GPCC). | M2 | implemented |
+| **F2** | **Observed mechanism (ERA5), two signatures per basin** (`scripts/15_mechanism_obs.py`, draft 2026-06-19): row1 = [PAC χ₂₀₀ pan-tropical (wide) \| PAC −∇·(qv)₈₅₀ in its own PuOr range]; row2 = [ATL \| MED] large, uvq₈₅₀ flux quiver + −∇·(qv)₈₅₀ shading + dashed local box. Uniform stippling (perm+FDR). NOT homogeneous. | physical pathway | implemented · D-14 (annotate % sig per panel) |
+| **F3** | SST screening (D-10) (`scripts/20_taylor_msss.py`, draft 2026-06-19): **Taylor of the SST index with integrated MSSS** — angle=correlation, radius=σ-ratio, **contours=MSSS** (= 1−(RMSE/σ)², iso-MSSS=iso-RMSE; distance to ★=RMSE), point=system×lead (size=lead), fill=passes gate. One figure brings together R+amplitude+RMSE+MSSS+lead+gate. **Supplement** (`scripts/19_screening.py`): system×lead matrices of ACC and MSSS with exact values + grey gate. | D-10/D-13 | implemented |
 | **F4** | **Amplitude and calibration (RPC / signal-to-noise)** (`scripts/28_rpc_amplitude.py`, 2026-06-24): **σ-ratio ↔ RPC** scatter per system×lead (size=lead, marker=basin) + basin median with CI95. Three regimes: **MED** low σ-ratio but **RPC≈1 and MSSS at the ceiling** ((R−a)²≈0.01 → cosmetic/**calibratable** amplitude); **ATL robustly overconfident** (RPC 0.60 [0.23,0.86], σ-ratio OK → **fidelity** failure, not amplitude); **PAC** calibrated, full amplitude. Closes **D-19** (amplitude is not a gate criterion; NOT circular). MOS discarded. | D-19/D-24 | **new (2026-06-24)** |
-| **F5** | Distilled precip footprint (`scripts/17_fig5_footprint.py`, draft 2026-06-19): **obs \| multi-model composite** (gate-passers) per basin, annotated congruence (PAC +0.67, ATL +0.57, MED ~+0.6 → **reproduced ~equally in all three = does NOT discriminate**; the discriminator is the mechanism). Difference → supplement (`--with-diff`). No stippling: M1 significance is at **mode** level (SCF/rUV MC) and **pattern** level (congruence/bootstrap), not point by point (footprint ~0-1% field-sig, noisy derivative at n=24; field test if a reviewer asks). | M1 (beacon) | refocused |
+| **F5** | Distilled precip footprint (`scripts/17_footprint.py`, draft 2026-06-19): **obs \| multi-model composite** (gate-passers) per basin, annotated congruence (PAC +0.67, ATL +0.57, MED ~+0.6 → **reproduced ~equally in all three = does NOT discriminate**; the discriminator is the mechanism). Difference → supplement (`--with-diff`). No stippling: M1 significance is at **mode** level (SCF/rUV MC) and **pattern** level (congruence/bootstrap), not point by point (footprint ~0-1% field-sig, noisy derivative at n=24; field test if a reviewer asks). | M1 (beacon) | refocused |
 | **F6** | **COMPOSITE (2026-06-18)**: panel per basin; TOP = trajectories in skill×footprint (cloud of all models×leads, size∝1/lag, colour=mechanism; + arrow of the **multi-model mean** L1→L3, translucent) ; BOTTOM = **fingerprint** systems×lead of that basin (colour=mechanism, no.=value; grey=does not pass gate). A single colour bar. Gives aggregate **and** individual. `scripts/10_trajectories.py --fingerprint` | M3 | **new · resolved** |
 | **F7** | **Mechanism synthesis, TWO panels** (`scripts/09_scatter_mechanism.py --layout synthesis`, 2026-06-22): **(a)** causal link mechanism(mean)→footprint; **(b)** large-scale vs local coherence. Colour=basin, size=lead, **fill=robust mean (CI95∌0)**, **bars=CI95** (in (a) mean+footprint; in (b) per signature). Coherence (validation of the mean + decomposition) enters here as panel (b), NOT as a separate/supplementary figure. | M3/synthesis | **new · resolved** |
-| **F8** | **Mean-state bias degrades the teleconnection beyond SST skill** (`scripts/25_fig8_meanstate_bias.py`, 2026-06-24; D-23): added-variable plot per basin — x = bias of `mfc_clim=−∇·(q̄V̄)` (residual\|ACC), y = mechanism fidelity (residual\|ACC); **partial r\|ACC PAC −0.60 / ATL −0.69 / MED −0.70** (n=42/basin). Same visual language as F6/F7 (size=lead, fill=robust, CI95 bars). Explains the "skill≠fidelity" and, with D-24, distinguishes MED (calibratable amplitude) from ATL (fidelity failure). Budget decomposition (thermo/dynamic/transient, `scripts/26_`) and q̄/wind variants → supplement. | D-23 | **new (2026-06-24)** |
+| **F8** | **Mean-state bias degrades the teleconnection beyond SST skill** (`scripts/25_meanstate_bias_map.py`, 2026-06-24; D-23): added-variable plot per basin — x = bias of `mfc_clim=−∇·(q̄V̄)` (residual\|ACC), y = mechanism fidelity (residual\|ACC); **partial r\|ACC PAC −0.60 / ATL −0.69 / MED −0.70** (n=42/basin). Same visual language as F6/F7 (size=lead, fill=robust, CI95 bars). Explains the "skill≠fidelity" and, with D-24, distinguishes MED (calibratable amplitude) from ATL (fidelity failure). Budget decomposition (thermo/dynamic/transient, `scripts/26_`) and q̄/wind variants → supplement. | D-23 | **new (2026-06-24)** |
 
 **The mechanism of the systems** does not go into the manuscript as maps: it enters as a **scalar** (circulation
 congruence) in F7/Taylor; the full **maps** go to the supplement (**S15**, see reconciled list).
@@ -106,11 +106,11 @@ congruence) in F7/Taylor; the full **maps** go to the supplement (**S15**, see r
 > **S3** provenance (see tables section).
 
 **Emitted (S1–S17; the former S1 is now F1):**
-- **F1** — **Regions and design** (ex-S1, promoted to the main text on 2026-10-30; `scripts/16_fig1_regions.py` →
+- **F1** — **Regions and design** (ex-S1, promoted to the main text on 2026-10-30; `scripts/16_regions.py` →
   `fig1_regions`): (A) world = 3 SST basins + Sahel; (B) West Africa = large-scale
   (– –) and local (· ·) mechanism domains [**key panel**]; (C) cube schematic. Orientation; not a main-text display item.
 - **S1** — **SST screening = matrices** system×lead of ACC and MSSS with values + grey gate
-  (`scripts/19_fig4_screening.py` → `figS1_screening`). Companion of F4 (Taylor).
+  (`scripts/19_screening.py` → `figS1_screening`). Companion of F4 (Taylor).
 - **S2 / S3 / S4** — **Systems, lead 1** (individual mirror of F5; `scripts/31_/32_/33_`):
   S2 = homogeneous SST + per-system stippling (`figS2_systems_sst_L1`) · S3 = precip footprint, no
   stippling (`figS3_systems_precip_L1`) · S4 = U,V series + obs, `rU`/`rV` per cell (`figS4_systems_series_L1`).
@@ -125,7 +125,7 @@ congruence) in F7/Taylor; the full **maps** go to the supplement (**S15**, see r
   be robust in each signature** — e.g. PAC/L1 `bom_s2`: large scale +0.98 [+0.90,…] robust, local +0.31 [−0.04,…]
   **not** robust → mean +0.61 [+0.37,…] robust. The stamp reveals **which signature sustains the robustness**;
   agreed caption sentence (`manuscript_brief.md` §6, Fig 6) for **reviewer preemption**.
-- **S13** — **Mechanism of the SYSTEMS, mirror of F3** (`scripts/35_figS14_systems_mechanism.py` →
+- **S13** — **Mechanism of the SYSTEMS, mirror of F3** (`scripts/34_systems_mechanism.py` →
   `figS13_systems_mechanism`): **one-model-one-vote** mean of the gate-passers at lead 1, each system
   regressed on its OWN U; layout identical to F3 (wide PAC χ₂₀₀ Walker; row 2 PAC-local / ATL / MED
   with uvq₈₅₀ quiver). **Stippling = sign agreement ≥2/3** (multi-model analogue of the significance of
@@ -141,7 +141,7 @@ congruence) in F7/Taylor; the full **maps** go to the supplement (**S15**, see r
   chain is **interannual**, not a low-frequency artefact (trend + decadal/AMV). **Conditional: it
   stays only if the main text mentions it**; cites `(Fig S14)`.
 - **S15** — **Moisture budget decomposition of the mean-state bias** (supplement to F8;
-  `scripts/26_fig8supp_budget.py` → `figS15_budget_mech`): matrix 4 terms × 3 basins (added-variable
+  `scripts/26_meanstate_budget.py` → `figS15_budget_mech`): matrix 4 terms × 3 basins (added-variable
   plots; `mfc = thermo + dynamic + transient`). **Result: the degradation is DYNAMIC** — the dynamic row
   −∇·(q̄·δV̄) reproduces the total in all three basins (partial r −0.59/−0.72/−0.66) while the
   thermodynamic one is flat/inconsistent (−0.55/+0.05/−0.26). Same visual language as F8.
@@ -154,7 +154,7 @@ congruence) in F7/Taylor; the full **maps** go to the supplement (**S15**, see r
   the correction is **negligible** (high S/N of the SST index; medians move ≤0.04, no cell
   crosses RPC=1) → **ATL overconfidence is NOT a finite-ensemble artefact**. Cites `(Fig S16)` in
   `manuscript_brief.md` (ATL overconfidence point).
-- **S17** — **Detrend replica of F10** (interannual robustness of the closure; `scripts/30_fig9_rain_skill.py
+- **S17** — **Detrend replica of F10** (interannual robustness of the closure; `scripts/30_rain_skill_closure.py
   --detrend` → `figS17_rain_skill_detrend`): same two panels on detrended data (partition
   `detrend-45`). The fidelity→skill closure is **robustly interannual for PAC** (partial r|ACC +0.705
   [+0.381, +0.875]); ATL (+0.180 [−0.099, +0.506]) and MED (+0.119 [−0.348, +0.581]) are not robust (CI

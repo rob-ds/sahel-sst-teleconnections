@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Share of the MCA SST domain stippled in the composite SST panels of the system teleconnections.
 
-Reproduces the stippling mask of `scripts/17_fig5_footprint.py` without touching its outputs:
+Reproduces the stippling mask of `scripts/17_footprint.py` without touching its outputs:
 gate-passing systems at the requested lead, a point is stippled when its regression is locally
 significant (permutation test with FDR control) in at least `STIPPLE_MIN_SYSTEMS` of them. The
 threshold is imported from that script, so the two cannot disagree.
@@ -45,7 +45,7 @@ STEP = 2                                    # `MP.stipple(..., step=2)` in the e
 
 def build_rows(cfg, lead: int = 1) -> list[dict]:
     """One row per basin at `lead`; writes nothing."""
-    threshold = importlib.import_module("17_fig5_footprint").STIPPLE_MIN_SYSTEMS
+    threshold = importlib.import_module("17_footprint").STIPPLE_MIN_SYSTEMS
     idir = C.data_dir("interim", cfg)
     met = list(csv.DictReader(open(idir / "metrics" / "metrics.csv")))
     cells = {str(c) for c in xr.open_dataset(idir / "mca" / "mca_expansion.nc")["cell"].values}

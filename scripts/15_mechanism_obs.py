@@ -11,9 +11,9 @@ The TWO signatures of each teleconnection (D-17), with significance (permutation
 Layout: row 1 = [PAC χ₂₀₀ (wide) | PAC −∇·(qv)₈₅₀]; row 2 = [ATL | MED] (large).
 
 Usage:
-    python scripts/15_fig2_mechanism_obs.py            # full signal, with significance
-    python scripts/15_fig2_mechanism_obs.py --detrend
-    python scripts/15_fig2_mechanism_obs.py --no-sig   # no stippling (fast)
+    python scripts/15_mechanism_obs.py            # full signal, with significance
+    python scripts/15_mechanism_obs.py --detrend
+    python scripts/15_mechanism_obs.py --no-sig   # no stippling (fast)
 """
 from __future__ import annotations
 

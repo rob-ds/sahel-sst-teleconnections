@@ -15,8 +15,8 @@ Same visual language as F2 (`scripts/18_…`): common colour ranges, shared hori
 panel letters, no embedded title. Requires `scripts/23_mca_expansion.py`.
 
 Usage:
-    python scripts/17_fig5_footprint.py            # lead 1 (representative)
-    python scripts/17_fig5_footprint.py --lead 1 --detrend
+    python scripts/17_footprint.py            # lead 1 (representative)
+    python scripts/17_footprint.py --lead 1 --detrend
 """
 from __future__ import annotations
 

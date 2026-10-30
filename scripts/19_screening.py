@@ -8,8 +8,8 @@ of the study (which systems have SST skill), separate from the fidelity result. 
 Data: data/interim/screening/sst_screening{,_detrend}.csv (`04_screen_sst.py`, D-10).
 
 Usage:
-    python scripts/19_fig4_screening.py
-    python scripts/19_fig4_screening.py --detrend
+    python scripts/19_screening.py
+    python scripts/19_screening.py --detrend
 """
 from __future__ import annotations
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env python
 """S4 (supplementary to F5) — expansion series U,Z per SYSTEM: 16 systems × 3 basins matrix.
 
-Third companion of `31_/32_figS3_systems_*` (S2, S3): one row per system, one column per basin, the
+Third companion of `31_systems_sst.py` and `32_systems_precip.py` (S2, S3): one row per system, one column per basin, the
 series of the expansion coef. U (SST) and Z (precip; =V in the literature, renamed to avoid clashing
 with the wind V) of mode 1 of THAT system, with the **obs
 overlaid** (black) as benchmark. Cells that **do not pass the SST skill gate** (at the lead) have
 a grey background. Representative lead.
 
-Usage:  conda run -n sahelsst python scripts/33_figS3_systems_series.py --lead 1
+Usage:  conda run -n sahelsst python scripts/33_systems_series.py --lead 1
 """
 from __future__ import annotations
 

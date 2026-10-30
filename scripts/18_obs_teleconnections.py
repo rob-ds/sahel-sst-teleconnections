@@ -7,8 +7,8 @@ Z (precip; =V in the literature, renamed to avoid clashing with the wind V) of m
 SCF annotated. Observation only (OISST/GPCC + MCA).
 
 Usage:
-    python scripts/18_fig1_obs_teleconnections.py
-    python scripts/18_fig1_obs_teleconnections.py --detrend
+    python scripts/18_obs_teleconnections.py
+    python scripts/18_obs_teleconnections.py --detrend
 """
 from __future__ import annotations
 

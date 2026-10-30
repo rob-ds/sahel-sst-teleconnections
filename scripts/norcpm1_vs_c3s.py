@@ -134,7 +134,7 @@ def _record(analysis, scope, nf, rf, lof, hif, nw, rw, low, hiw):
 
 
 def bias_rows(cfg):
-    """Total-bias partial r, as `25_fig8_meanstate_bias.py`, with and without NorCPM1."""
+    """Total-bias partial r, as `25_meanstate_bias_map.py`, with and without NorCPM1."""
     M = C.data_dir("interim", cfg) / "metrics"
     rec = pd.read_csv(M / "meanstate_bias.csv")
     pub = pd.read_csv(M / "fig7_stats.csv").set_index("basin")

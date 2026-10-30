@@ -1,13 +1,13 @@
 #!/usr/bin/env python
 """S3 (supplementary to F5) — PRECIP footprint per SYSTEM: 16 systems × 3 basins matrix (lead).
 
-Companion of `31_figS3_systems_sst.py` (S2): one row per system, one column per basin, individual
+Companion of `31_systems_sst.py` (S2): one row per system, one column per basin, individual
 precip footprint (precip regressed on the system's U), at the representative lead. **No stippling**
 (consistent with F2/F5: footprint significance is at the mode/pattern level —SCF/rUV, congruence/
 bootstrap—, not point by point; at n=24 the derivative is noisy). Colour range common to
 F2/F5 (±0.8).
 
-Usage:  conda run -n sahelsst python scripts/32_figS3_systems_precip.py --lead 1
+Usage:  conda run -n sahelsst python scripts/32_systems_precip.py --lead 1
 """
 from __future__ import annotations
 

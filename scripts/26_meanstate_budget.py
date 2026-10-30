@@ -18,8 +18,8 @@ Reads interim/metrics/meanstate_bias.csv (scripts/24_meanstate_bias.py, with
 b_mfc_thermo/dyn/trans).
 
 Usage:
-    python scripts/26_fig8supp_budget.py                  # fidelity = mechanism (supp headline)
-    python scripts/26_fig8supp_budget.py --fidelity fp    # footprint m1_structure
+    python scripts/26_meanstate_budget.py                  # fidelity = mechanism (supp headline)
+    python scripts/26_meanstate_budget.py --fidelity fp    # footprint m1_structure
 """
 from __future__ import annotations
 
