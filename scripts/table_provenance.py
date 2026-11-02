@@ -105,6 +105,9 @@ def main() -> int:
          "1870–present",
          "1921–2016 (non-stationarity analysis)",
          had_doi, _accessed(had)],
+        # Matches the ERA5 row of the manuscript's Table S2: only the pressure-level variables,
+        # hence only the pressure-level DOI. The derived-data README also cites the
+        # single-level product (doi:10.24381/cds.f17050d7); Table S2 does not.
         ["ERA5 reanalysis",
          "u, v and q at 850 hPa; χ₂₀₀ → mechanism diagnostics",
          "ERA5", "~0.25° (regridded to 1°)", "1940–present", "1993–2016",
