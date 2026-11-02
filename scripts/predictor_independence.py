@@ -20,6 +20,7 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import itertools
 import sys
@@ -81,6 +82,8 @@ def build_rows(cfg) -> list[dict]:
 
 
 def main() -> int:
+    argparse.ArgumentParser(description=__doc__,
+                            formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     cfg = C.load_config()
     rows = build_rows(cfg)
     out = C.data_dir("interim", cfg) / "metrics" / "predictor_independence.csv"

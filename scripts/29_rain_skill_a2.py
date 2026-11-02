@@ -33,6 +33,7 @@ Usage:  conda run -n sahelsst python scripts/29_rain_skill_a2.py
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -243,6 +244,8 @@ def analyse(df_skill, met, fid, skillcol, label, partitions, tag=""):
 
 
 def main() -> int:
+    argparse.ArgumentParser(description=__doc__,
+                            formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     cfg = C.load_config()
     outdir = C.data_dir("interim", cfg) / "metrics"
     outdir.mkdir(parents=True, exist_ok=True)

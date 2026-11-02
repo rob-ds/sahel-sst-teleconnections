@@ -13,6 +13,7 @@ Usage:  conda run -n sahelsst python scripts/23_mca_expansion.py
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -73,6 +74,8 @@ def _run(cfg, detrend):
 
 
 def main() -> int:
+    argparse.ArgumentParser(description=__doc__,
+                            formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     cfg = C.load_config()
     for detrend in (False, True):
         _run(cfg, detrend)

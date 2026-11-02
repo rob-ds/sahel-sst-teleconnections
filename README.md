@@ -80,8 +80,8 @@ python scripts/27_gate_sensitivity.py
 python scripts/29_rain_skill_a2.py
 ```
 
-`scripts/03c_eccc_combine.py` and the other scripts without options run as soon as they start and
-rewrite their outputs. They have no `--help`.
+Every script accepts `--help`, which prints its usage and does nothing else. Run without options,
+a script does its work and rewrites its outputs.
 
 ## Figures
 

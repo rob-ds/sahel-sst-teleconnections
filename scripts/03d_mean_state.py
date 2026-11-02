@@ -14,6 +14,7 @@ Usage:  conda run -n sahelsst python scripts/03d_mean_state.py
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -75,6 +76,8 @@ def _forecast(tag, kind, cfg, leads, skip):
 
 
 def main() -> int:
+    argparse.ArgumentParser(description=__doc__,
+                            formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     cfg = load_config()
     leads = tuple(cfg["forecast"].get("analysis_leads", list(M.ANALYSIS_LEADS)))
     skip = True

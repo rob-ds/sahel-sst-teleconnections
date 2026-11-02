@@ -18,6 +18,7 @@ Usage:  conda run -n sahelsst python scripts/03c_eccc_combine.py
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -84,6 +85,8 @@ def _combine_flux(comb, comps, cfg, proc, leads):
 
 
 def main() -> int:
+    argparse.ArgumentParser(description=__doc__,
+                            formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     cfg = load_config()
     proc = data_dir("processed", cfg)
     leads = tuple(cfg["forecast"].get("analysis_leads", list(M.ANALYSIS_LEADS)))

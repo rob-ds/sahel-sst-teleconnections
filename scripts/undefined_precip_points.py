@@ -17,6 +17,7 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import sys
 from pathlib import Path
@@ -116,6 +117,8 @@ def build_tables(cfg) -> tuple[list[dict], list[dict]]:
 
 
 def main() -> int:
+    argparse.ArgumentParser(description=__doc__,
+                            formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     cfg = C.load_config()
     summary, points = build_tables(cfg)
     mdir = C.data_dir("interim", cfg) / "metrics"

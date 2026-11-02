@@ -15,6 +15,7 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -55,6 +56,8 @@ def _accessed(entries) -> str:
 
 
 def main() -> int:
+    argparse.ArgumentParser(description=__doc__,
+                            formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     prov = json.loads((C.repo_root() / "docs" / "data_provenance.json").read_text())
     by: dict[str, list] = {}
     for v in prov.values():

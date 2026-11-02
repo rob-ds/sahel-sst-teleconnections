@@ -16,6 +16,7 @@ in the PNG filename and in the caption, never inside the image:
 """
 from __future__ import annotations
 
+import argparse
 import csv
 from collections import defaultdict
 
@@ -239,3 +240,10 @@ def make_figures(cfg, fields, sysmaps, args) -> None:
     figure_sliding(cfg, rows, out_dir / "figS18_footprint_similarity_sliding.png", args.dpi)
     figure_atl_maps(cfg, fields, sysmaps, args, out_dir / "figS19_atl_mode_windows_maps.png",
                     args.dpi)
+
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__,
+                            formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
+    raise SystemExit("This module is imported by obs_window_similarity.py. Run "
+                     "`python scripts/obs_window_similarity.py --stage figures` instead.")

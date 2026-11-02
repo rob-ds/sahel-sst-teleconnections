@@ -20,6 +20,7 @@ Usage:  conda run -n sahelsst python scripts/24_meanstate_bias.py
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import sys
 from pathlib import Path
@@ -96,6 +97,8 @@ def _pcorr(x, y, z):
 
 
 def main() -> int:
+    argparse.ArgumentParser(description=__doc__,
+                            formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     cfg = C.load_config()
     proc = C.data_dir("processed", cfg)
     mdir = C.data_dir("interim", cfg) / "metrics"

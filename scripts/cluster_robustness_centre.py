@@ -21,6 +21,7 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import importlib
 import sys
@@ -173,6 +174,8 @@ def fig9_table(cfg):
 
 # --------------------------------------------------------------------------- #
 def main() -> int:
+    argparse.ArgumentParser(description=__doc__,
+                            formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     cfg = C.load_config()
 
     # --- centres per analysis -------------------------------------------------

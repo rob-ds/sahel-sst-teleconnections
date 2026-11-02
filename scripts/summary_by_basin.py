@@ -16,6 +16,7 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -161,6 +162,8 @@ def build_table(cfg) -> pd.DataFrame:
 
 
 def main() -> int:
+    argparse.ArgumentParser(description=__doc__,
+                            formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     cfg = C.load_config()
     table = build_table(cfg)
     out = C.data_dir("interim", cfg) / "metrics" / "summary_by_basin.csv"
