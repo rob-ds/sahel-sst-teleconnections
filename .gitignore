@@ -48,12 +48,7 @@ htmlcov/
 *.log.prev
 *.log.prev2
 
-# --- Personal working note (do not version) ---
-retomar.md
-docs/title_abstract.md
-docs/private_note.md
-docs/results_draft.md
-docs/results_numbers.md
+# Private working notes are excluded locally in .git/info/exclude.
 
 # --- Manuscript draft (not published until acceptance) ---
 manuscript/
