@@ -16,7 +16,7 @@
 > the table of the main text and the dated decision sections keep the numbering of their date; map
 > them by content. The planned "S19+" entries are unrelated to the emitted figS18/figS19 (sliding
 > windows). CSV dumps kept their names (`fig7_stats.csv` belongs to `fig8_...png`).
-> ⚠️ This gives 10 figures + Table 1 = 11 display items, above the AAS limit of 10 noted below,
+> ⚠️ This gives 10 figures + Table 1 = 11 display items, above the limit of 10 noted below,
 > the reason the regions figure had been moved to the supplement on 2026-06-25.
 
 ## Analysis cube
@@ -41,7 +41,7 @@ pre-registered sectors per basin, metric weighted by `|Rg_obs|` + cos(lat) + mas
 LARGE SCALE — PAC χ₂₀₀ (dynamic), ATL/MED uvq₈₅₀ (moist); LOCAL — −∇·(qv)₈₅₀ uniform across the three
 (2026-06-22; mass `−∇·v₈₅₀` = supplementary robustness).
 
-## Manuscript (8 figures + Table 1 = 9 display items; AAS ≤10)
+## Manuscript (8 figures + Table 1 = 9 display items; limit ≤10)
 
 > **Renumbering (2026-06-24).** **F5 = amplitude/RPC** is inserted after the Taylor (F4) and
 > **F9 = mean-state bias** is added. The former F5–F7 (footprint, trajectories, synthesis) become
@@ -52,7 +52,7 @@ LARGE SCALE — PAC χ₂₀₀ (dynamic), ATL/MED uvq₈₅₀ (moist); LOCAL �
 > (auxiliary output `scatter_F7_causal`→`scatter_F8_causal`). **The DATED decision sections further
 > below keep the PRE-renumbering numbering** (read with the mapping above; the F1–F9 table is the source).
 
-> **F1 → SUPPLEMENT + cascade to manuscript numbering (2026-06-25, for AAS format).** AAS limits
+> **F1 → SUPPLEMENT + cascade to manuscript numbering (2026-06-25, for a journal format).** That format limits
 > to **≤10 display items**; F1–F9 + Table 1 = 10, at the limit. **F1 (regions and design) moves down to the supplement**
 > (→ **S0**; panel **B** = mechanism domains is kept), leaving the main text at **8 figures + Table 1
 > = 9**. **Disk and emitting scripts CASCADED** to the manuscript numbering (file ID = figure
