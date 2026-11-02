@@ -21,6 +21,7 @@ from sahelsst.config import load_config  # noqa: E402
 from sahelsst.data.cds import c3s_jobs, era5_jobs  # noqa: E402
 
 MIN_PER_FILE = 8  # queue+download estimate per file (s51 sst took ~8 min)
+FAIL_TOKENS = ("FAILED", "FALLO")  # current and pre-2026-10-30 logs
 
 
 def _gb(nbytes: float) -> float:
@@ -78,11 +79,11 @@ def main() -> int:
     if remaining and not parts:
         print(f"  Remaining: {remaining} files (~{remaining * MIN_PER_FILE / 60:.1f} h approx)")
 
-    # Failures recorded in the log.
+    # Failures recorded in the log. Logs written before 2026-10-30 say FALLO instead of FAILED.
     logf = Path(args.log)
     if logf.exists():
         fails = [ln.strip() for ln in logf.read_text(errors="ignore").splitlines()
-                 if "✗ FAILED" in ln or ("✗" in ln and ":" in ln and "FAILED" not in ln)]
+                 if "✗" in ln and (":" in ln or any(t in ln for t in FAIL_TOKENS))]
         uniq = sorted(set(fails))
         print(f"  Failed (in {logf.name}): {len(uniq)}")
         for f in uniq[:10]:
