@@ -1,4 +1,4 @@
-"""Source adapters → common model (D-16).
+"""Source adapters → common model.
 
 Each `adapt_*` opens a RAW source and returns an `xr.DataArray` in the common model:
 - canonical variable name (`model.CANON`), standard physical units;
@@ -20,7 +20,7 @@ import xarray as xr
 from . import model as M
 
 # --------------------------------------------------------------------------- #
-# Unit conversions (D-16). Validate magnitudes against real data.
+# Unit conversions. Validate magnitudes against real data.
 # --------------------------------------------------------------------------- #
 def _k_to_degc(da: xr.DataArray) -> xr.DataArray:
     out = da - 273.15
@@ -156,7 +156,7 @@ def adapt_gpcc(paths: list[str | Path]) -> xr.DataArray:
 # --------------------------------------------------------------------------- #
 # NorCPM1 (raw .nc4): dims (ensemble0=60, forecast_time1=7, lat=181, lon=360 0-360)
 # --------------------------------------------------------------------------- #
-# start months needed for leads 1-3 (Jun/May/Apr); Mar (lead 4) outside the cube (D-13)
+# start months needed for leads 1-3 (Jun/May/Apr); Mar (lead 4) outside the cube
 _NORCPM_START_MONTHS = (4, 5, 6)
 
 

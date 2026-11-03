@@ -1,6 +1,6 @@
 """Low-pass Butterworth filtering for interannual analysis.
 
-Port of ``lowButter.m`` (D-7). The original is sound -- 4th-order Butterworth,
+Port of ``lowButter.m``. The original is sound -- 4th-order Butterworth,
 zero-phase ``filtfilt``, with Mann (2004) "minimum slope" reflection padding at the
 boundaries -- so this is a faithful 1:1 port, parameterised via ``config.yaml``.
 
@@ -52,7 +52,7 @@ def lowpass_butter(anom: np.ndarray, cutoff_years: float, order: int = 4) -> np.
 
     Notes
     -----
-    MATLAB reference: ``lowButter.m`` (D-7). ``Wn = 2 / cutoff_years`` matches the MATLAB
+    MATLAB reference: ``lowButter.m``. ``Wn = 2 / cutoff_years`` matches the MATLAB
     normalisation (1 = Nyquist = 0.5 cycles/year for annual sampling). ``filtfilt`` is
     called with odd-reflection internal padding (``padlen = 3*(max(len(a),len(b))-1)``) to
     mirror MATLAB's ``filtfilt`` defaults; the outer Mann-2004 reflection is applied first.

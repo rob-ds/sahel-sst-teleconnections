@@ -1,4 +1,4 @@
-"""Tests for the D-10 SST-skill model-selection module (``sahelsst.analysis.sst_skill``)."""
+"""Tests for the SST-skill model-selection module (``sahelsst.analysis.sst_skill``)."""
 
 import numpy as np
 import pytest

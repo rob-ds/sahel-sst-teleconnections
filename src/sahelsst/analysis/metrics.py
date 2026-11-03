@@ -1,8 +1,8 @@
-"""Objective teleconnection metrics (D-12): M1 pattern fidelity, M2 coupling.
+"""Objective teleconnection metrics: M1 pattern fidelity, M2 coupling.
 
 M1 (beacon): similarity of a system's precip footprint vs OBS, measured with the **congruence
 coefficient** (UNCENTRED pattern correlation — captures shape and sign) as primary and the
-CENTRED pattern correlation as secondary. Weights `w = cos(lat)·|Rg_obs|` (D-12): `|Rg_obs|`
+CENTRED pattern correlation as secondary. Weights `w = cos(lat)·|Rg_obs|`: `|Rg_obs|`
 acts as a SOFT mask (measures where the observed teleconnection acts, with no tunable box
 edge) and cos(lat) weights area. Domain = SAHEL box ∩ valid points in OBS.
 

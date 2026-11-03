@@ -1,7 +1,7 @@
-"""SST prediction skill and forecast-system selection (D-10).
+"""SST prediction skill and forecast-system selection.
 
 Reworks the original model-selection step (significant-positive-ACC gridpoint count vs a
-Cochran sample-size threshold) into a defensible procedure, per the audit decision D-10:
+Cochran sample-size threshold) into the following procedure:
 
 * **Primary gate -- ACC field significance** (Livezey & Chen 1983) built from coupled
   Ebisuzaki phase-randomised surrogates, which respect the field's spatial autocorrelation,
@@ -112,7 +112,7 @@ def acc_pvalue_eff_dof(
 
 
 # --------------------------------------------------------------------------- #
-# Field significance (the D-10 replacement for Cochran)
+# Field significance (in place of the Cochran threshold)
 # --------------------------------------------------------------------------- #
 @dataclass
 class FieldSignificance:
@@ -157,7 +157,7 @@ def acc_field_significance(
     n_surrogates: int = 1000,
     seed: int | None = None,
 ) -> FieldSignificance:
-    """Monte Carlo field significance of positive ACC skill over a region (D-10, gate A+B+C).
+    """Monte Carlo field significance of positive ACC skill over a region (gate A+B+C).
 
     The observed statistic is the fraction of grid points whose positive ACC exceeds the
     one-sided critical value at ``point_alpha`` (using effective DOF). The null distribution
@@ -347,7 +347,7 @@ def select_systems(
     msss_gate: bool = False,
     msss_threshold: float = 0.0,
 ) -> list[SystemSelection]:
-    """Select forecast systems by SST skill across all study regions (D-10).
+    """Select forecast systems by SST skill across all study regions.
 
     Parameters
     ----------

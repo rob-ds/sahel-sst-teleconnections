@@ -1,14 +1,14 @@
 #!/usr/bin/env python
-"""SST↔precip teleconnection MCA over the cube (D-12 option A, Step A).
+"""SST↔precip teleconnection MCA over the cube (option A, Step A).
 
 For each cell — OBS (one per basin, no lead) and systems (system × basin × lead) — builds
 its own MCA (option A) and persists:
   - data/interim/mca/mca_scalars{,_detrend}.csv   : scalars per cell and mode (1,2):
-      SCF, rUV (=corr U,V → M2), sign, trend_corr_u/v (D-16 safeguard).
+      SCF, rUV (=corr U,V → M2), sign, trend_corr_u/v (trend safeguard).
   - data/interim/mca/mca_footprints{,_detrend}.nc : precip footprint (beacon, M1) on a common
       SAHEL grid — `precip_het` and `precip_het_sig` indexed by `cell` and `mode`.
 
-PRIMARY = full signal (D-16 rev. 2026-06-17); `--detrend` runs the attribution supplement.
+PRIMARY = full signal; `--detrend` runs the attribution supplement.
 
 Usage:
     python scripts/05_run_mca.py                 # PRIMARY (full signal)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F10 (manuscript) — closing the loop: mechanism fidelity governs RAINFALL SKILL (D-25).
+"""F10 (manuscript) — closing the loop: mechanism fidelity governs RAINFALL SKILL.
 
 Own figure of the closure (Results 3.7), two panels, no embedded number (the no. goes only in the
 caption). Recomputes NOTHING: reads the products of `scripts/29_rain_skill_a2.py`.

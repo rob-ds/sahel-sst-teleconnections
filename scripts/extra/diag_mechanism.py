@@ -33,7 +33,7 @@ from sahelsst.plotting import maps as MP
 BASINS = ("PAC", "ATL", "MED")
 # representative scalar per basin: (field, label, display scale factor). The METRIC is on the
 # full vector uvq850 in ATL/MED; the beacon shows the meridional component v·q (key to the
-# transport) as a scalar — the quiver of the full vector is added in D-14.
+# transport) as a scalar — the quiver of the full vector is added in the manuscript figures.
 REP = {"PAC": ("vpot200", "χ₂₀₀ (×10⁶ m² s⁻¹ / σU)", 1e-6),
        "ATL": ("vq850",   "v·q₈₅₀ (transport / σU)", 1.0),
        "MED":   ("vq850",   "v·q₈₅₀ (transport / σU)", 1.0)}

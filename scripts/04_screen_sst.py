@@ -1,13 +1,13 @@
 #!/usr/bin/env python
-"""SST skill screening (D-10) over the systems × basins × leads cube.
+"""SST skill screening over the systems × basins × leads cube.
 
 Reads the neutral `processed`, applies the field-significance gate of the point-wise ACC
-PER BASIN (D-13, no AND), reports the continuous scalar skill (area index) for the
+PER BASIN (no AND), reports the continuous scalar skill (area index) for the
 fidelity↔ACC scatter, and persists:
   - data/interim/screening/sst_screening{,_nodetrend}.csv   (flat table, one row per combo)
   - data/interim/screening/sst_masks{,_nodetrend}.nc        (FDR mask per combo, for S1)
 
-D-16 (revised 2026-06-17, operational predictability): the **PRIMARY is full signal**
+Operational predictability: the **PRIMARY is full signal**
 (unfiltered, no detrend) — the interannual high-pass is discarded (acausal) and linear
 detrending becomes an **attribution supplement**. By default the primary is run; `--detrend`
 runs the supplement. `--quick` reduces the surrogates for a test.
@@ -52,7 +52,7 @@ def main() -> int:
     nc_path = out_dir / f"sst_masks{suffix}.nc"
 
     systems = args.systems or SC.list_systems(cfg)
-    print(f"SST screening D-10 | detrend={args.detrend} | surrogates={n_surr} | "
+    print(f"SST screening | detrend={args.detrend} | surrogates={n_surr} | "
           f"{len(systems)} systems × 3 basins × {len(cfg['forecast']['analysis_leads'])} leads")
 
     def progress(rec: SC.ScreenRecord) -> None:

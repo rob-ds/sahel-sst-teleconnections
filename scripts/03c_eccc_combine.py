@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Combine the 2 components of each ECCC CanSIPS version into one system (D-11, 2026-06-22).
+"""Combine the 2 components of each ECCC CanSIPS version into one system (2026-06-22).
 
 CanSIPS is the COMBINATION of 2 models (CDS exposes them as separate systems). The operational
 product = their blend. Built here:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Assembly of teleconnection metrics (D-12) + central fidelity↔ACC scatter (M3).
+"""Assembly of teleconnection metrics + central fidelity↔ACC scatter (M3).
 
 TWO-FACET M1 (validated 2026-06-17): over the Sahel box the footprint is nearly uniform →
 congruence captures sign+amplitude of the RESPONSE (predictability) but pattern-corr ≈0; the
@@ -9,7 +9,7 @@ spatial structure (Guinea-Sahel dipole) lives in the larger domain. Hence M1 rep
 The other two combinations (congr_waf, pcorr_sahel) are also saved for reference.
 
 Combines per cell (system, basin, lead): M1 (2 facets) + M2 (rUV, SCF) + screening ACC
-(acc_index, passes) + trend_corr_u (D-16 safeguard).
+(acc_index, passes) + trend_corr_u (trend safeguard).
 Output: data/interim/metrics/metrics{,_detrend}.csv + central scatter (Y=m1_response) +
 bivariate fidelity scatter (response vs structure, towards F7).
 
@@ -49,7 +49,7 @@ def _read_csv(path):
 def _fingerprint(rows, path, filt):
     """System-specific footprint matrix: rows=systems, cols=basin×lead, colour=response fidelity.
 
-    Black outline = passes the ACC gate (D-10). Shows WHICH system does WHAT by basin/lead.
+    Black outline = passes the ACC gate. Shows WHICH system does WHAT by basin/lead.
     """
     import numpy as np
     systems = sorted({r["system"] for r in rows})

@@ -1,8 +1,8 @@
 """Shared statistical helpers: FDR control and effective sample size.
 
 These underpin the modern significance machinery requested in the audit:
-  * D-6  -- optional field/FDR significance for regression maps.
-  * D-10 -- effective degrees of freedom and field significance for model selection.
+  * optional field/FDR significance for regression maps.
+  * effective degrees of freedom and field significance for model selection.
 
 They are deliberately small and dependency-light so they can be reused by both the
 regression maps and the SST-skill model-selection module.
@@ -73,8 +73,7 @@ def lag1_autocorr(x: np.ndarray) -> float:
 def effective_sample_size(x: np.ndarray) -> float:
     """Effective sample size accounting for lag-1 autocorrelation.
 
-    ``n_eff = n * (1 - r1) / (1 + r1)`` (the standard AR(1) reduction). Relevant to D-3/
-    D-10: with only ~24 years -- and an 8-year Butterworth low-pass reddening the spectrum
+    ``n_eff = n * (1 - r1) / (1 + r1)`` (the standard AR(1) reduction). With only ~24 years -- and an 8-year Butterworth low-pass reddening the spectrum
     -- the temporal degrees of freedom are well below the nominal count, so significance
     tests on correlations/ACC must use ``n_eff`` rather than ``n``.
     """

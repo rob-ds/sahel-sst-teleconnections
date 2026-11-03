@@ -5,7 +5,7 @@ Per cell (system, basin, lead) resamples the 24 years (paired obs↔system, ~100
 and gets 95% CI of: m1_structure (pattern-corr @ WAfr, robust PRIMARY), m1_response
 (congruence @ Sahel, complementary), acc_index and r_uv.
 
-NOT-EVALUABLE flag (D-12 rev. 2026-06-17): by robustness of the OBSERVED MODE — a basin with
+NOT-EVALUABLE flag: by robustness of the OBSERVED MODE — a basin with
 obs SCF (mode 1) < SCF_MIN is marked as unreliable fidelity (the observed teleconnection is not
 a dominant mode; e.g. tATL/NSC). More defensible than the footprint FDR (too strict).
 
@@ -178,7 +178,7 @@ def main() -> int:
                        linewidths=0.5, zorder=3)
         ax.axhline(0, color="grey", lw=.6); ax.axvline(0, color="grey", lw=.6)
         ax.set_xlim(0, 1); ax.set_ylim(*ylim)
-        ax.set_xlabel("ACC of the basin SST index (skill, D-10) — 95% CI")
+        ax.set_xlabel("ACC of the basin SST index (skill) — 95% CI")
         ax.set_ylabel(ylabel)
         ax.set_title(f"M3+M4: {ylabel.split('—')[0].strip()} vs skill — {filt}", fontsize=11)
         leg = ([Line2D([], [], marker="o", color=COL[b], ls="", label=b) for b in BASINS] +

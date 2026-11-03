@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""F? (D-19 / amplitude) — is the low amplitude (σ-ratio<1), e.g. in MED, UNDERCONFIDENCE (signal-
+"""Amplitude — is the low amplitude (σ-ratio<1), e.g. in MED, UNDERCONFIDENCE (signal-
 to-noise paradox) rather than a fidelity failure? → Ratio of Predictable Components (RPC).
 
 Eade et al. 2014 / Scaife & Smith 2018. Per (system, basin, lead), with the PER-MEMBER basin SST

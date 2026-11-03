@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """F3 (manuscript) — OBSERVED mechanism (ERA5), two signatures per basin, regressed on U(mode 1).
 
-The TWO signatures of each teleconnection (D-17), with significance (permutation+FDR) on scalars:
+The TWO signatures of each teleconnection, with significance (permutation+FDR) on scalars:
 - **PAC** (dynamical pathway): pan-tropical χ₂₀₀ (Walker) + panel of −∇·(qv)₈₅₀ (mfc850, local
   signature UNIFIED across the three basins on 2026-06-22; mass −∇·v₈₅₀ = supplementary robustness).
 - **ATL/MED** (moist pathway): quiver of the uvq₈₅₀ flux + shading of −∇·(qv)₈₅₀ (convergence);

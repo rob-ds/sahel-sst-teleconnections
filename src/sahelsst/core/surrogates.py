@@ -5,7 +5,7 @@ Fourier phases. They provide the null distribution for significance tests that m
 respect the autocorrelation (red noise) of geophysical time series, instead of assuming
 independent samples. Used by:
 
-* the SST-skill field significance (D-10), and
+* the SST-skill field significance, and
 * (optionally) the regression-map significance, consistent with the manuscript, which
   evaluates time-series significance with the Ebisuzaki method.
 

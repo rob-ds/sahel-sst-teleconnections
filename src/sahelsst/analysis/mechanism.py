@@ -1,4 +1,4 @@
-"""Step B — MECHANISTIC facet of M1 (D-12). Circulation regressed onto U (SST mode 1).
+"""Step B — MECHANISTIC facet of M1. Circulation regressed onto U (SST mode 1).
 
 Closes M1 fidelity on the dynamical side: does the system reproduce the large-scale circulation
 RESPONSE to its own SST mode? Per basin, in the pre-registered sectors

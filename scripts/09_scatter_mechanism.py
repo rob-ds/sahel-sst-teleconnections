@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""M3 scatter with the MECHANISM as third dimension (Step B integrated in D-12/D-13).
+"""M3 scatter with the MECHANISM as third dimension (Step B integrated).
 
 Joins metrics{,_detrend}.csv (ACC skill + footprint fidelity) with mechanism{,_detrend}.csv
 (circulation fidelity) by (system, basin, lead) and draws the full causal chain
@@ -363,7 +363,7 @@ def main() -> int:
                     edgecolors="k" if r["passes"] else "none", linewidths=0.6, zorder=3)
     axA.axhline(0, color="grey", lw=.6)
     axA.set_xlim(0, 1); axA.set_ylim(-1, 1)
-    axA.set_xlabel("skill — ACC of the basin SST index (D-10)")
+    axA.set_xlabel("skill — ACC of the basin SST index")
     axA.set_ylabel("footprint STRUCTURE fidelity (m1_structure @WAfr)")
     axA.set_title("(a) central M3 + mechanism in colour")
     sm = plt.cm.ScalarMappable(cmap=MECH_CMAP,

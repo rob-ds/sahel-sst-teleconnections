@@ -1,7 +1,7 @@
 """Numerical tests for regression maps and their significance (``sahelsst.core.regression``).
 
-Covers the corrected significance testing (D-2), the Monte Carlo difference test (D-3),
-reproducibility/seeding (D-4) and the optional FDR control (D-6).
+Covers the corrected significance testing, the Monte Carlo difference test,
+reproducibility/seeding and the optional FDR control.
 """
 
 import numpy as np
@@ -53,7 +53,7 @@ def test_montecarlo_is_reproducible_with_seed():
     p1 = montecarlo_significance(u, field, n_permutations=500, seed=123)
     p2 = montecarlo_significance(u, field, n_permutations=500, seed=123)
     p3 = montecarlo_significance(u, field, n_permutations=500, seed=999)
-    np.testing.assert_array_equal(p1, p2)  # D-4: seeded -> reproducible
+    np.testing.assert_array_equal(p1, p2)  # seeded -> reproducible
     assert not np.array_equal(p1, p3)
 
 
@@ -70,7 +70,7 @@ def test_ttest_and_montecarlo_broadly_agree():
 
 
 def test_fdr_is_more_conservative():
-    """D-6: FDR control should never flag more points than the raw threshold."""
+    """FDR control should never flag more points than the raw threshold."""
     rng = np.random.default_rng(9)
     u = rng.standard_normal(60)
     betas = np.concatenate([np.full(5, 2.0), np.zeros(50)])  # few real, many null

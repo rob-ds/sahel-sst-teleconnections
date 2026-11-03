@@ -1,4 +1,4 @@
-"""Preprocessing (D-9 / D-16): source adapters + uniform pipeline.
+"""Preprocessing: source adapters + uniform pipeline.
 
 Flow: `adapters` normalizes each raw source (C3S, ERA5, NorCPM1, OISST, GPCC) to the
 common model (`model`); `pipeline` applies the uniform stages up to the NEUTRAL

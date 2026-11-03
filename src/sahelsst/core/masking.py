@@ -1,6 +1,6 @@
 """NaN handling between gridded fields and the ``(time, space)`` matrices used by the SVD.
 
-Port of ``removeNaN2.m`` (D-8): vectorised replacement of the original column loop.
+Port of ``removeNaN2.m``: vectorised replacement of the original column loop.
 
 The MCA/regression machinery operates on dense ``(time, space)`` matrices with no
 missing values. Real fields have land/ocean masks, so some grid columns are NaN for
@@ -31,7 +31,7 @@ def drop_nan_columns(field: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
     Notes
     -----
-    MATLAB reference: ``removeNaN2.m`` (D-8). The original looped over ``ns`` checking
+    MATLAB reference: ``removeNaN2.m``. The original looped over ``ns`` checking
     ``~isnan(sum(...))``; this is the vectorised equivalent and gives identical results.
     """
     field = np.asarray(field)

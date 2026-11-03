@@ -1,4 +1,4 @@
-"""Tests for the Butterworth interannual filter (``sahelsst.core.filtering``) -- D-7."""
+"""Tests for the Butterworth interannual filter (``sahelsst.core.filtering``)."""
 
 import numpy as np
 import pytest

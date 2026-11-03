@@ -2,12 +2,12 @@
 
 Port of ``MCA.m`` with two deliberate, documented divergences:
 
-* **D-1** -- the squared covariance fraction is ``s**2 / sum(s**2)`` (the canonical
+* the squared covariance fraction is ``s**2 / sum(s**2)`` (the canonical
   Bretherton et al. 1992 / Wallace et al. 1992 definition, and the one written in the
   manuscript ``SCF_k = lambda_k / sum(lambda_i)`` with ``lambda = s**2``). The original
   ``MCA.m`` returned ``s / sum(s)``, which is mislabelled and numerically different; SCF
   values quoted in the draft/Fig. 1 must be regenerated.
-* **D-5** -- the arbitrary SVD sign is fixed by a *deterministic* convention instead of
+* the arbitrary SVD sign is fixed by a *deterministic* convention instead of
   the original per-model manual sign-flipping scripts.
 
 The covariance matrix is divided by ``nt - 1`` so the singular values are interpretable
@@ -32,7 +32,7 @@ class McaResult:
         Standardised expansion coefficients (length ``time``) of the predictor field
         ``y`` and the predictand field ``z`` respectively.
     scf
-        Squared covariance fraction of this mode (D-1): ``s_mode**2 / sum(s**2)``.
+        Squared covariance fraction of this mode: ``s_mode**2 / sum(s**2)``.
     mode
         1-based mode index returned.
     left_pattern, right_pattern
@@ -43,7 +43,7 @@ class McaResult:
     scf_all
         Full SCF spectrum (one entry per mode), for tables/scree plots.
     sign
-        The +/-1 factor applied by the sign convention (D-5).
+        The +/-1 factor applied by the sign convention.
     """
 
     u: np.ndarray
@@ -60,12 +60,12 @@ class McaResult:
 def _resolve_sign(
     u: np.ndarray, left_pattern: np.ndarray, sign_reference: np.ndarray | None
 ) -> float:
-    """Deterministic sign convention (D-5).
+    """Deterministic sign convention.
 
     Default: make the largest-magnitude left-field loading positive -- fully reproducible
     and independent of any external data. If ``sign_reference`` (a length-``time`` index)
     is given, the sign is instead chosen so ``u`` correlates positively with it, which is
-    the physically anchored convention recommended in D-5 (e.g. a Mediterranean SST or
+    the physically anchored convention (e.g. a Mediterranean SST or
     Sahel rainfall index).
     """
     if sign_reference is not None:
@@ -99,7 +99,7 @@ def mca(
     mode
         1-based co-variability mode to return.
     sign_reference
-        Optional length-``time`` index for the deterministic sign convention (D-5).
+        Optional length-``time`` index for the deterministic sign convention.
 
     Returns
     -------
@@ -107,7 +107,7 @@ def mca(
 
     Notes
     -----
-    MATLAB reference: ``MCA_functions/MCA.m`` (D-1, D-5).
+    MATLAB reference: ``MCA_functions/MCA.m``.
     """
     y = np.asarray(y, dtype=float)
     z = np.asarray(z, dtype=float)
@@ -138,7 +138,7 @@ def mca(
     u = u / u.std(ddof=1)
     v = v / v.std(ddof=1)
 
-    # D-5: deterministic sign. Flipping a mode flips both singular vectors and both
+    # Deterministic sign. Flipping a mode flips both singular vectors and both
     # expansion coefficients together, so apply one factor to all four.
     sign = _resolve_sign(u, left_vec, sign_reference)
     u = sign * u
@@ -146,7 +146,7 @@ def mca(
     left_vec = sign * left_vec
     right_vec = sign * right_vec
 
-    # D-1: squared covariance fraction = s^2 / sum(s^2).
+    # Squared covariance fraction = s^2 / sum(s^2).
     scf_all = s**2 / np.sum(s**2)
 
     return McaResult(

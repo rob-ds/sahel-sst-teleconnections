@@ -20,8 +20,8 @@
 | NorCPM1 (BCCR) — NorCPM1 (i2) | operational | 1993–2020 | 1st of each month | ~30 | CAM4-Oslo — 1.9°×2.5°, 26 levels | BLOM — 1°, 53 levels | Bethke et al. (2021) |
 
 Notes:
-- *ECCC CanSIPSv3 (CanESM5.1 + GEM5.2-NEMO)*: 2 combined components (D-11)
-- *ECCC CanSIPSv2 (CanCM4i + GEM-NEMO)*: 2 combined components (D-11)
+- *ECCC CanSIPSv3 (CanESM5.1 + GEM5.2-NEMO)*: 2 combined components
+- *ECCC CanSIPSv2 (CanCM4i + GEM-NEMO)*: 2 combined components
 - *NCEP CFSv2*: no q850 → moisture mechanism not assessable; no sensitivity version
 - *BoM ACCESS-S2*: no sensitivity version
 - *NorCPM1 (BCCR) NorCPM1 (i2)*: research system (not C3S)

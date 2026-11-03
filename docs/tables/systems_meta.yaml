@@ -51,7 +51,7 @@ primary:
      init: "last and 5th-to-last day of the previous month", ensemble: "20 + 20 (combined)",
      atm: "CanESM5.1: T63 (~2.8°), 49 levels / GEM5.2: ~1.1°, 85 levels",
      ocean: "ORCA 1°, 45 / 50 levels", reference: "Lin et al. (2020); Sigmond et al. (2023)",
-     note: "2 combined components (D-11)"}
+     note: "2 combined components"}
   - {key: ncep_s2, centre: NCEP, system: "CFSv2", period: "1981–2010", init: "every 5 days, 4/day",
      ensemble: "24 (4/start)", atm: "NCEP GFS — T126 (~1°), 64 levels",
      ocean: "GFDL MOM4 — 0.25–0.5°, 40 levels", reference: "Saha et al. (2014)",
@@ -96,4 +96,4 @@ sensitivity:
      period: "1980–2010",
      init: "last day of the previous month", ensemble: "10 + 10 (combined)",
      atm: "CanCM4i: T63 / GEM-NEMO: ~1.4°†", ocean: "ORCA 1°†",
-     reference: "Lin et al. (2020)", note: "2 combined components (D-11)"}
+     reference: "Lin et al. (2020)", note: "2 combined components"}

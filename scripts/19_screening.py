@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-"""S1 (supplementary to F4) — SST skill screening (D-10): system × lead matrix per basin.
+"""S1 (supplementary to F4) — SST skill screening: system × lead matrix per basin.
 
 Per basin (panel), systems × lead matrix of the **SST-index ACC** (area mean of the box), with the
 **field gate** marked: GREY cell = does NOT pass (field-significance < level). It is the INPUT
 of the study (which systems have SST skill), separate from the fidelity result. Output figS1_.
 
-Data: data/interim/screening/sst_screening{,_detrend}.csv (`04_screen_sst.py`, D-10).
+Data: data/interim/screening/sst_screening{,_detrend}.csv (`04_screen_sst.py`).
 
 Usage:
     python scripts/19_screening.py

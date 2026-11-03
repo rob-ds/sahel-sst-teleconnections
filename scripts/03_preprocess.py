@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preprocessing (D-9 / D-16): raw → NEUTRAL `processed` (CF-NetCDF).
+"""Preprocessing: raw → NEUTRAL `processed` (CF-NetCDF).
 
 Orchestrates adapters + uniform pipeline. Resumable (skips what is present). Requires the
 `sahelsst` env (xesmf/windspharm) to run; `--dry-run` (enumeration) works in `base`.

@@ -1,19 +1,18 @@
-"""Wiring of the SST screening (D-10) to the neutral `processed` files (D-16).
+"""Wiring of the SST screening to the neutral `processed` files.
 
 `sst_skill.py` contains the pure SCIENCE (ACC, Monte Carlo field significance, MSSS) on
 `(time, space)` arrays. This module is the BRIDGE to the real data: it reads the files
 `data/processed/.../{sistema}_sst_lead{N}.nc` (ensemble mean, drift-corrected JAS anomalies,
 1° grid) and the observed SST (OISST), crops each BASIN, applies the optional detrend
-(analysis switch; **primary = full signal**, detrend = attribution supplement — D-16 rev.
-2026-06-17) and produces one record per **(system, basin, lead)**.
+(analysis switch; **primary = full signal**, detrend = attribution supplement) and produces one record per **(system, basin, lead)**.
 
-Decision D-13: the gate is **per basin** (not AND of the three) and the **broad set** of
+The gate is **per basin** (not AND of the three) and the **broad set** of
 combinations is kept for the fidelity↔ACC scatter. That is why it is NOT collapsed here with
 `select_systems` (which does AND across regions): the science is called per combination and a
 flat table is emitted.
 
 Besides the gate (field significance of the point-by-point ACC), a **continuous scalar skill** is
-reported per combination for the X axis of the scatter (D-13):
+reported per combination for the X axis of the scatter:
 - `acc_index`  : ACC of the area index (cos-lat mean of the basin) — Niño3.4 analogue.
 - `msss_index` : MSSS/Murphy of the same index (amplitude+bias, reinforces the ACC).
 """
@@ -125,7 +124,7 @@ def screen_combo(
     obs: xr.DataArray,
     cfg: dict,
     *,
-    detrend: bool = False,  # primary = full signal (D-16 rev. 2026-06-17)
+    detrend: bool = False,  # primary = full signal
     n_surrogates: int = 1000,
     seed: int | None = 0,
 ) -> tuple[ScreenRecord, xr.DataArray]:
@@ -136,7 +135,7 @@ def screen_combo(
     h, o = _align(h, o)
     o = o.sel(lat=h["lat"], lon=h["lon"])             # identical coords after the same crop
 
-    if detrend:                                        # analysis switch (D-16), each its own trend
+    if detrend:                                        # analysis switch, each its own trend
         h = P.linear_detrend(h)
         o = P.linear_detrend(o)
 
@@ -148,7 +147,7 @@ def screen_combo(
         n_surrogates=n_surrogates, seed=seed,
     )
 
-    # Continuous scalar skill (X axis of the D-13 scatter): basin cos-lat area index.
+    # Continuous scalar skill (X axis of the fidelity↔ACC scatter): basin cos-lat area index.
     h_idx = P.region_mean(h, spec["box"], spec.get("excludes"))
     o_idx = P.region_mean(o, spec["box"], spec.get("excludes"))
     acc_idx = float(S.acc_map(h_idx.values, o_idx.values))
@@ -172,12 +171,12 @@ def screen_all(
     systems: list[str] | None = None,
     basins: tuple[str, ...] = BASINS,
     leads: tuple[int, ...] | None = None,
-    detrend: bool = False,  # primary = full signal (D-16 rev. 2026-06-17)
+    detrend: bool = False,  # primary = full signal
     n_surrogates: int = 1000,
     seed: int | None = 0,
     progress=None,
 ) -> tuple[list[ScreenRecord], dict[str, xr.DataArray]]:
-    """Screening of the full cube systems × basins × leads. Gate per basin (D-13)."""
+    """Screening of the full cube systems × basins × leads. Gate per basin."""
     cfg = cfg or C.load_config()
     systems = systems or list_systems(cfg)
     leads = leads or tuple(cfg.get("forecast", {}).get("analysis_leads", (1, 2, 3)))

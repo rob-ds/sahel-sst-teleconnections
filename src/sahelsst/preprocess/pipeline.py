@@ -1,4 +1,4 @@
-"""Uniform preprocessing stages (D-16), applied identically to every adapted source.
+"""Uniform preprocessing stages, applied identically to every adapted source.
 
 Order (per field): ensemble mean → JAS extraction by lead → (derive χ/ψ/flux) →
 drift-corrected anomaly → 1° regrid. The resulting `processed` files are NEUTRAL.
@@ -15,7 +15,7 @@ import xarray as xr
 
 from . import model as M
 
-# lead → start month (D-13): lead 1=Jun, 2=May, 3=Apr (complete JAS with C3S fM 1-6)
+# lead → start month: lead 1=Jun, 2=May, 3=Apr (complete JAS with C3S fM 1-6)
 LEAD_TO_START = {1: 6, 2: 5, 3: 4}
 
 
@@ -60,7 +60,7 @@ def extract_jas_obs(da: xr.DataArray) -> xr.DataArray:
 
 
 # --------------------------------------------------------------------------- #
-# Per-member indices (M4): per-member ONLY for the key indices (D-16)
+# Per-member indices (M4): per-member ONLY for the key indices
 # --------------------------------------------------------------------------- #
 def region_mean(da: xr.DataArray, box, excludes=None) -> xr.DataArray:
     """Area mean (cos-lat) in a box [lon0,lon1,lat0,lat1], excluding sub-boxes."""
@@ -89,7 +89,7 @@ def member_indices(jas_members: xr.DataArray, regions: dict, baseline=M.BASELINE
 
 
 # --------------------------------------------------------------------------- #
-# Drift-corrected anomalies (D-16)
+# Drift-corrected anomalies
 # --------------------------------------------------------------------------- #
 def anomaly_drift(da: xr.DataArray, baseline=M.BASELINE) -> xr.DataArray:
     """Anomaly vs OWN climatology per (lead, point) [forecast] or per point [obs].
@@ -108,7 +108,7 @@ def anomaly_drift(da: xr.DataArray, baseline=M.BASELINE) -> xr.DataArray:
 def derive_circulation(u: xr.DataArray, v: xr.DataArray) -> dict[str, xr.DataArray]:
     """χ (velocity potential), ψ (streamfunction) and divergent wind from GLOBAL (u, v).
 
-    LINEAR operations → they commute with the detrend (D-16). Requires `windspharm`.
+    LINEAR operations → they commute with the detrend. Requires `windspharm`.
     """
     from windspharm.xarray import VectorWind  # lazy
     w = VectorWind(u, v)
@@ -139,7 +139,7 @@ def _add_bounds(ds: xr.Dataset) -> xr.Dataset:
 
 
 def regrid_to_1deg(da: xr.DataArray, method: str = "bilinear") -> xr.DataArray:
-    """Regrid to the common 1° grid (D-16). `method`: 'bilinear' (smooth) | 'conservative' (precip).
+    """Regrid to the common 1° grid. `method`: 'bilinear' (smooth) | 'conservative' (precip).
 
     MASKED regrid recommended for SST/precip (avoid contaminating coasts) — TODO: pass mask.
     """
@@ -166,7 +166,7 @@ def regrid_to_1deg(da: xr.DataArray, method: str = "bilinear") -> xr.DataArray:
 # ANALYSIS LAYER (not baked into processed): detrend + standardization
 # --------------------------------------------------------------------------- #
 def linear_detrend(da: xr.DataArray, dim: str = "year") -> xr.DataArray:
-    """Removes the linear trend per point along `dim` (D-16). Analysis switch."""
+    """Removes the linear trend per point along `dim`. Analysis switch."""
     coef = da.polyfit(dim=dim, deg=1)
     trend = xr.polyval(da[dim], coef.polyfit_coefficients)
     return da - trend
@@ -174,6 +174,6 @@ def linear_detrend(da: xr.DataArray, dim: str = "year") -> xr.DataArray:
 
 def standardize_precip(da: xr.DataArray, dim: str = "year"
                        ) -> tuple[xr.DataArray, xr.DataArray]:
-    """z-score per point along `dim` (precip only, D-16). Returns (z, std)."""
+    """z-score per point along `dim` (precip only). Returns (z, std)."""
     std = da.std(dim, keep_attrs=False)
     return da / std, std

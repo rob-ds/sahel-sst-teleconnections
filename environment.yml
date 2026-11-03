@@ -18,7 +18,7 @@ dependencies:
   - esmpy=8.9.1
   - cartopy=0.25.0
   - matplotlib=3.10.9
-  - windspharm=2.0.0  # ψ/χ, divergent/rotational wind (derived fields, D-16)
+  - windspharm=2.0.0  # ψ/χ, divergent/rotational wind (derived fields)
   # --- data download ---
   - cdsapi=0.7.7  # ERA5 + C3S seasonal (Climate Data Store)
   - requests=2.34.2

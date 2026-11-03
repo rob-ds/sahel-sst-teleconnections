@@ -1,20 +1,20 @@
-"""Wiring of the SST↔precip teleconnection MCA (D-12, option A) to the `processed` files.
+"""Wiring of the SST↔precip teleconnection MCA (option A) to the `processed` files.
 
-`core/mca.py` and `core/regression.py` contain the pure SCIENCE (MCA SVD with D-1/D-5,
-regression maps with significance D-2/D-4/D-6). This module is the BRIDGE: for each cell of the
+`core/mca.py` and `core/regression.py` contain the pure SCIENCE (MCA by SVD,
+regression maps with their significance). This module is the BRIDGE: for each cell of the
 cube (basin, lead) — OBS — or (system, basin, lead) — systems — it sets up the MCA between the
 basin SST and the Sahel precip and returns the teleconnection block.
 
-OPTION A (D-12): each case uses ITS OWN pair of expansion coefficients `U`/`V`; `U_obs` is never
+OPTION A: each case uses ITS OWN pair of expansion coefficients `U`/`V`; `U_obs` is never
 imposed on model fields. For a system, `mca_cell(...)` runs its own MCA.
 
-Conventions (D-16 rev. 2026-06-17, identical to D-10):
+Conventions (identical to the SST screening):
 - SST enters in physical units (anomaly); precip is STANDARDIZED z-score per point.
 - filtering: **PRIMARY = full signal** (unfiltered, no detrend); the interannual high-pass is
   discarded (acausal → operationally unrealizable) and the linear detrend is an **attribution
   supplement**. Safeguard: `trend_corr` measures whether the leading mode is the trend (see
   below).
-- mode sign (D-5) anchored to the basin SST area index → U>0 = warm basin.
+- mode sign anchored to the basin SST area index → U>0 = warm basin.
 - years 1993–2016, 1° grid, columns with NaN removed (`core/masking`).
 
 Maps returned per cell (mode 1 and 2):
@@ -67,7 +67,7 @@ def _prep_field(da: xr.DataArray, spec: dict, *, detrend: bool, standardize: boo
     if detrend:
         sub = P.linear_detrend(sub)
     if standardize:
-        sub, _ = P.standardize_precip(sub)         # z-score per point (precip only, D-16)
+        sub, _ = P.standardize_precip(sub)         # z-score per point (precip only)
         # near-zero variance points (e.g. Sahara, precip≈0) → inf; set to NaN so `drop_nan_columns`
         # removes them (regression is impossible where there is no variability).
         sub = sub.where(np.isfinite(sub))
@@ -88,7 +88,7 @@ class TeleconnectionCell:
     scf: np.ndarray                # (mode,)
     r_uv: np.ndarray               # (mode,)  corr(U,V) -> M2
     sign: np.ndarray               # (mode,)
-    trend_corr_u: np.ndarray       # (mode,)  corr(U, linear ramp) -> D-16 safeguard
+    trend_corr_u: np.ndarray       # (mode,)  corr(U, linear ramp) -> trend safeguard
     trend_corr_v: np.ndarray       # (mode,)  corr(V, linear ramp)
     sst_homog: xr.DataArray        # (mode, lat, lon) slope; .significant separate
     precip_het: xr.DataArray       # (mode, lat, lon) BEACON
@@ -113,7 +113,7 @@ def mca_cell(
     cfg: dict | None = None,
     sst_obs: xr.DataArray | None = None,
     precip_obs: xr.DataArray | None = None,
-    detrend: bool = False,   # primary = full signal (D-16 rev. 2026-06-17)
+    detrend: bool = False,   # primary = full signal
     n_permutations: int = 1000,
     seed: int | None = 0,
 ) -> TeleconnectionCell:
@@ -141,14 +141,14 @@ def mca_cell(
     y_valid_arr, y_mask = MK.drop_nan_columns(y_st.values)    # (time, ny)
     z_valid_arr, z_mask = MK.drop_nan_columns(z_st.values)    # (time, nz)
 
-    # sign anchor (D-5): cos-lat area index of the basin SST
+    # sign anchor: cos-lat area index of the basin SST
     sst_for_idx = SC.crop_basin(sst_da, sst_spec)
     if detrend:
         sst_for_idx = P.linear_detrend(sst_for_idx)
     sst_idx = P.region_mean(sst_for_idx, sst_spec["box"], sst_spec.get("excludes"))
     sst_idx = sst_idx.sel(year=yrs).values
 
-    # centred linear ramp for the trend-contamination diagnostic (D-16)
+    # centred linear ramp for the trend-contamination diagnostic
     ramp = np.arange(len(yrs), dtype=float)
     ramp = ramp - ramp.mean()
 

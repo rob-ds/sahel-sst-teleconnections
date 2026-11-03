@@ -4,8 +4,8 @@ CMCC,SPS4 (CMCC-CM3),primary,30,,False
 CMCC,SPS3.5 (CMCC-CM2),sensitivity,40,,False
 DWD,GCFS2.2,primary,30,,False
 DWD,GCFS2.1,sensitivity,30,,False
-ECCC,CanSIPSv3 (CanESM5.1 + GEM5.2-NEMO),primary,20 + 20 (combinados),2 componentes combinados (D-11),False
-ECCC,CanSIPSv2 (CanCM4i + GEM-NEMO),sensitivity,10 + 10 (combinados),2 componentes combinados (D-11),False
+ECCC,CanSIPSv3 (CanESM5.1 + GEM5.2-NEMO),primary,20 + 20 (combinados),2 componentes combinados,False
+ECCC,CanSIPSv2 (CanCM4i + GEM-NEMO),sensitivity,10 + 10 (combinados),2 componentes combinados,False
 ECMWF,SEAS5.1,primary,25,,False
 ECMWF,SEAS5,sensitivity,25,,False
 JMA,CPS4,primary,10,,False

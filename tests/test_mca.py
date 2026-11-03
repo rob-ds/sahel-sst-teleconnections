@@ -1,7 +1,7 @@
 """Numerical tests for the MCA core (``sahelsst.core.mca``).
 
-Covers the deliberate divergences from ``MCA.m``: the corrected SCF definition (D-1) and
-the deterministic sign convention (D-5), plus recovery of a known coupled mode.
+Covers the deliberate divergences from ``MCA.m``: the corrected SCF definition and
+the deterministic sign convention, plus recovery of a known coupled mode.
 """
 
 import numpy as np
@@ -22,7 +22,7 @@ def _coupled_fields(seed=0, nt=40, ny=12, nz=9, strength=3.0):
 
 
 def test_scf_is_squared_singular_fraction():
-    """D-1: scf must be s**2 / sum(s**2), not s / sum(s)."""
+    """scf must be s**2 / sum(s**2), not s / sum(s)."""
     y, z, _ = _coupled_fields()
     res = mca(y, z, mode=1)
 
@@ -57,7 +57,7 @@ def test_dominant_mode_recovers_latent_series():
 
 
 def test_sign_convention_is_deterministic():
-    """D-5: default sign is reproducible (largest |left loading| positive)."""
+    """Default sign is reproducible (largest |left loading| positive)."""
     y, z, _ = _coupled_fields()
     res = mca(y, z, mode=1)
     idx = int(np.argmax(np.abs(res.left_pattern)))

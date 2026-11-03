@@ -1,7 +1,7 @@
-"""COMMON data model of the preprocessing (D-16) and convention constants.
+"""COMMON data model of the preprocessing and convention constants.
 
 Every source adapter (`adapters.py`) returns fields in this model; the uniform pipeline
-(`pipeline.py`) operates on it. Conventions (D-16):
+(`pipeline.py`) operates on it. Conventions:
 
 - 1° grid (lon −180..180, ascending lat), canonical variable names, physical units;
 - `processed` = NEUTRAL: ensemble mean, JAS by lead, **drift-corrected** anomalies
@@ -34,7 +34,7 @@ CANON_FROM_DOWNLOAD = {
     "specific_humidity": "q",
 }
 
-# --- DERIVED fields (D-16): computed on the GLOBAL grid with windspharm -----------------
+# --- DERIVED fields: computed on the GLOBAL grid with windspharm -----------------
 DERIVED = {
     "chi":   "velocity_potential",
     "psi":   "atmosphere_horizontal_streamfunction",
@@ -48,10 +48,10 @@ DERIVED = {
 # --- Canonical dimensions --------------------------------------------------------------
 DIM_TIME, DIM_LEAD, DIM_LAT, DIM_LON, DIM_MEMBER = "year", "lead", "lat", "lon", "member"
 
-# --- Common period / climatology (D-16) ------------------------------------------------
+# --- Common period / climatology ------------------------------------------------
 BASELINE = (1993, 2016)        # years for climatology and study
 SEASON_MONTHS = (7, 8, 9)      # JAS
-ANALYSIS_LEADS = (1, 2, 3)     # D-13 (complete JAS with C3S leadtime 1-6)
+ANALYSIS_LEADS = (1, 2, 3)     # complete JAS with C3S leadtime 1-6
 
 
 def target_grid_1deg() -> xr.Dataset:

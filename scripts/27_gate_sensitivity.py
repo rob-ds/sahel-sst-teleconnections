@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-"""Table S1 (D-19) — sensitivity of the SST GATE: does the fidelity conclusion change if the gate
+"""Table S1 — sensitivity of the SST GATE: does the fidelity conclusion change if the gate
 also requires amplitude (σ-ratio / MSSS) besides phase (ACC)?  (Decision 2026-06-24: OUTPUT =
 TABLE, not figure — the result is 18 numbers; the bar figure was retired.)
 
-D-19 sets the gate = **ACC alone** (predictability of the forcing; amplitude is calibratable and
+The gate is **ACC alone** (predictability of the forcing; amplitude is calibratable and
 U,V fidelity is insensitive to amplitude). Robustness test: re-apply three gates and check that the
 **per-basin verdict does not change** (PAC reproduces the mechanism; ATL/MED do not), so that the
 ACC-alone choice is not what sustains the result:

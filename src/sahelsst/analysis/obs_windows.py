@@ -11,7 +11,7 @@ processed exactly as `scripts/03_preprocess.py` processes the observations
 (adapt -> JAS annual mean -> anomaly against the window's own climatology -> 1 deg grid),
 and the decomposition itself is `analysis.mca_teleconnection.mca_cell` with
 ``system="obs"`` and the window fields injected, so the basin/Sahel domains, the precip
-standardisation, the MCA, the D-5 sign convention and the regression maps are the very
+standardisation, the MCA, the sign convention and the regression maps are the very
 code the manuscript runs.
 
 The long SST and the pre-1981 GPCC decades are read only here, to build the observed
@@ -120,7 +120,7 @@ def observed_mode(
 
     Straight call into the manuscript's `mca_cell` with the window's own anomalies, so the
     SST basin domain, the Sahel/West Africa precipitation domains, the JAS season, the
-    per-point precip standardisation, the MCA (D-1), the sign convention (D-5, anchored on
+    per-point precip standardisation, the MCA, the sign convention (anchored on
     the basin SST area index) and the regression of both fields on U are identical to the
     manuscript's observed decomposition. Only the window and the SST product differ.
     """

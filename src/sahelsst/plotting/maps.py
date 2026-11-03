@@ -1,7 +1,7 @@
 """Map helpers (cartopy) shared by diagnostic and manuscript figures.
 
 Common machinery: axes with coastlines/gridlines, divergent field centred on zero, significance
-stippling (the pattern is not hidden — D-12: M1 measures the shape), region boxes and shared
+stippling (the pattern is not hidden: M1 measures the shape), region boxes and shared
 colorbar. Style conventions (agreed 2026-06-17): precip → BrBG (wet green / dry brown),
 SST → RdBu_r; significance = stippling; PlateCarree projection (regional; the pan-tropical
 PAC mechanism will use a wide extent).

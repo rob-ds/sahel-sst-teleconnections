@@ -3,14 +3,14 @@
 Ports of ``RGttest.m``, ``RGvarsig.m``, ``difRGttest1/2.m``, ``RgMontecarlo(2).m`` and
 ``difRgMontecarlo.m``, with the deliberate, documented divergences from the audit:
 
-* **D-2** -- significance of a regression map is tested properly (a permutation test on
+* significance of a regression map is tested properly (a permutation test on
   the regression slope, or a t-test on the correlation), *not* the original paired
   ``ttest(U, x_i)``, which compared the means of two series rather than the relationship.
-* **D-3** -- significance of a *difference* of regressions uses a permutation test
+* significance of a *difference* of regressions uses a permutation test
   (``difRgMontecarlo`` -> ``RgMontecarlo``), not ``ttest2`` on the products ``U.*x``.
-* **D-4** -- Monte Carlo is vectorised, seeded (reproducible), with ``n_permutations``
+* Monte Carlo is vectorised, seeded (reproducible), with ``n_permutations``
   configurable (default 1000, vs the original unseeded 300).
-* **D-6** -- a single significance method for the whole study, with optional
+* a single significance method for the whole study, with optional
   field/FDR control (Wilks 2016) via :func:`sahelsst.core.stats.benjamini_hochberg`.
 
 Convention: ``u`` is a (standardised) MCA expansion coefficient ``(time,)`` and ``field``
@@ -80,7 +80,7 @@ def montecarlo_significance(
 
     The null is built by shuffling the time ordering of ``u`` and recomputing the slope at
     every column; the p-value is the fraction of permutations whose ``|slope|`` reaches or
-    exceeds the observed ``|slope|``. Vectorised over permutations and seeded (D-4).
+    exceeds the observed ``|slope|``. Vectorised over permutations and seeded.
     """
     u_c = _as_index(u)
     field = np.asarray(field, dtype=float)
@@ -118,15 +118,15 @@ def regression_map(
     field
         Anomaly field, shape ``(time, space)`` (NaN columns dropped beforehand).
     method
-        ``"montecarlo"`` (permutation, D-2/D-4, default) or ``"ttest"`` (t-test on the
+        ``"montecarlo"`` (permutation, default) or ``"ttest"`` (t-test on the
         Pearson correlation, ``t = r*sqrt((n-2)/(1-r**2))``, ``df = n-2``).
     level
         Confidence level in percent (e.g. 95).
     n_permutations, seed
-        Monte Carlo settings (D-4).
+        Monte Carlo settings.
     fdr
         If True, build ``significant`` with Benjamini--Hochberg FDR control at
-        ``alpha = 1 - level/100`` instead of the raw pointwise threshold (D-6).
+        ``alpha = 1 - level/100`` instead of the raw pointwise threshold.
 
     Returns
     -------
@@ -134,7 +134,7 @@ def regression_map(
 
     Notes
     -----
-    MATLAB reference: ``RGttest.m`` / ``RGvarsig.m`` (D-2, D-4, D-6).
+    MATLAB reference: ``RGttest.m`` / ``RGvarsig.m``.
     """
     u_c = _as_index(u)
     field = np.asarray(field, dtype=float)
@@ -192,11 +192,11 @@ def regression_diff(
     each field's index is shuffled independently, the difference of slopes is recomputed,
     and the p-value is the fraction of permutations with ``|diff|`` >= the observed
     ``|diff|`` (two-tailed, seeded, vectorised). Replaces the ``ttest2``-of-products proxy
-    in ``difRGttest1/2.m`` (D-3).
+    in ``difRGttest1/2.m``.
 
     Notes
     -----
-    MATLAB reference: ``difRgMontecarlo.m`` -> ``RgMontecarlo.m`` (D-3, D-4).
+    MATLAB reference: ``difRgMontecarlo.m`` -> ``RgMontecarlo.m``.
     """
     field1 = np.asarray(field1, dtype=float)
     field2 = np.asarray(field2, dtype=float)
