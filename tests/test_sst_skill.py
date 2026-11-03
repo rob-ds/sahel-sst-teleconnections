@@ -93,7 +93,7 @@ def test_msss_negative_for_overamplified_but_correlated():
 
 
 # --------------------------------------------------------------------------- #
-# Field significance (the Cochran replacement)
+# Field significance (in place of the Cochran threshold)
 # --------------------------------------------------------------------------- #
 def test_field_significance_passes_for_skillful_field():
     rng = np.random.default_rng(5)
@@ -109,9 +109,9 @@ def test_field_significance_passes_for_skillful_field():
 
 def test_field_significance_controls_false_positives_under_no_skill():
     """No-skill but spatially-autocorrelated hindcasts: the field test must NOT pass often,
-    even though a naive significant-gridpoint count (Cochran-style) would over-reject."""
+    even though a count of locally significant grid points alone would flag them often."""
     passes = 0
-    naive_would_flag = 0
+    count_flags = 0
     n_trials = 8
     for t in range(n_trials):
         rng = np.random.default_rng(100 + t)
@@ -119,10 +119,10 @@ def test_field_significance_controls_false_positives_under_no_skill():
         hind = _obs_field(rng)  # independent of obs, same spatial autocorrelation
         fs = acc_field_significance(hind, obs, n_surrogates=200, seed=200 + t)
         passes += fs.passes
-        # a naive criterion "any locally-significant points present" fires often by chance
-        naive_would_flag += fs.n_significant > 0
+        # the criterion "any locally significant points present" fires often by chance
+        count_flags += fs.n_significant > 0
     assert passes <= 2                  # field test keeps false positives ~ at/below alpha
-    assert naive_would_flag >= n_trials // 2  # naive count is fooled by spatial structure
+    assert count_flags >= n_trials // 2  # the count alone responds to spatial structure
 
 
 # --------------------------------------------------------------------------- #

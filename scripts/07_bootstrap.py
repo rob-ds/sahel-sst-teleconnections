@@ -7,7 +7,7 @@ and gets 95% CI of: m1_structure (pattern-corr @ WAfr, robust PRIMARY), m1_respo
 
 NOT-EVALUABLE flag: by robustness of the OBSERVED MODE — a basin with
 obs SCF (mode 1) < SCF_MIN is marked as unreliable fidelity (the observed teleconnection is not
-a dominant mode; e.g. tATL/NSC). More defensible than the footprint FDR (too strict).
+a dominant mode; e.g. tATL/NSC). Used instead of the footprint FDR, which flags few points.
 
 Output: data/interim/metrics/bootstrap{,_detrend}.csv (CI per cell) +
 bootstrap_reps{,_detrend}.npz (values PER REPLICATE, needed for the CI of multi-model

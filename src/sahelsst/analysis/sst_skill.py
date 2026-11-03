@@ -1,12 +1,12 @@
 """SST prediction skill and forecast-system selection.
 
-Reworks the original model-selection step (significant-positive-ACC gridpoint count vs a
-Cochran sample-size threshold) into the following procedure:
+The MATLAB model-selection step compared the count of grid points with significant positive ACC
+with a Cochran sample-size threshold. This module uses instead:
 
 * **Primary gate -- ACC field significance** (Livezey & Chen 1983) built from coupled
   Ebisuzaki phase-randomised surrogates, which respect the field's spatial autocorrelation,
-  replacing Cochran's formula (whose independence assumption is violated by spatially
-  autocorrelated grid points).
+  in place of Cochran's formula, which assumes independent grid points while SST grid points
+  are spatially autocorrelated.
 * **Effective degrees of freedom** in the pointwise ACC test (Bretherton et al. 1999),
   because n = 24 years and the 8-year low-pass reddens the spectrum.
 * **FDR control** (Wilks 2016) for the pointwise significance map (Fig. 1).
@@ -165,7 +165,7 @@ def acc_field_significance(
     preserve its spatial autocorrelation) correlated against the fixed observations. The
     region passes if the observed fraction exceeds the ``level`` percentile of the null.
 
-    MATLAB reference (replaced): the significant-ACC count vs Cochran SSS.
+    MATLAB reference: the significant-ACC count vs the Cochran sample size.
     """
     hindcast = np.asarray(hindcast, dtype=float)
     obs = np.asarray(obs, dtype=float)

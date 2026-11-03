@@ -1,15 +1,15 @@
 """Regression maps onto MCA expansion coefficients, with significance.
 
 Ports of ``RGttest.m``, ``RGvarsig.m``, ``difRGttest1/2.m``, ``RgMontecarlo(2).m`` and
-``difRgMontecarlo.m``, with the deliberate, documented divergences from the audit:
+``difRgMontecarlo.m``, with these differences:
 
-* significance of a regression map is tested properly (a permutation test on
-  the regression slope, or a t-test on the correlation), *not* the original paired
-  ``ttest(U, x_i)``, which compared the means of two series rather than the relationship.
+* significance of a regression map is tested on the relationship (a permutation test on
+  the regression slope, or a t-test on the correlation). The MATLAB code used a paired
+  ``ttest(U, x_i)``, which compares the means of the two series.
 * significance of a *difference* of regressions uses a permutation test
   (``difRgMontecarlo`` -> ``RgMontecarlo``), not ``ttest2`` on the products ``U.*x``.
 * Monte Carlo is vectorised, seeded (reproducible), with ``n_permutations``
-  configurable (default 1000, vs the original unseeded 300).
+  configurable (default 1000; the MATLAB code used 300 without a seed).
 * a single significance method for the whole study, with optional
   field/FDR control (Wilks 2016) via :func:`sahelsst.core.stats.benjamini_hochberg`.
 

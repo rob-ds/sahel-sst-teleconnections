@@ -1,14 +1,13 @@
 """Maximum Covariance Analysis (MCA) via SVD.
 
-Port of ``MCA.m`` with two deliberate, documented divergences:
+Port of ``MCA.m`` with two differences:
 
 * the squared covariance fraction is ``s**2 / sum(s**2)`` (the canonical
   Bretherton et al. 1992 / Wallace et al. 1992 definition, and the one written in the
-  manuscript ``SCF_k = lambda_k / sum(lambda_i)`` with ``lambda = s**2``). The original
-  ``MCA.m`` returned ``s / sum(s)``, which is mislabelled and numerically different; SCF
-  values quoted in the draft/Fig. 1 must be regenerated.
+  manuscript ``SCF_k = lambda_k / sum(lambda_i)`` with ``lambda = s**2``). ``MCA.m``
+  returns ``s / sum(s)``, a different quantity under the same name.
 * the arbitrary SVD sign is fixed by a *deterministic* convention instead of
-  the original per-model manual sign-flipping scripts.
+  the per-model manual sign flips of the MATLAB scripts.
 
 The covariance matrix is divided by ``nt - 1`` so the singular values are interpretable
 as covariances; this rescaling does not affect the expansion coefficients, the spatial

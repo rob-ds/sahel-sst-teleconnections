@@ -1,8 +1,8 @@
 """Low-pass Butterworth filtering for interannual analysis.
 
-Port of ``lowButter.m``. The original is sound -- 4th-order Butterworth,
+Port of ``lowButter.m``: 4th-order Butterworth,
 zero-phase ``filtfilt``, with Mann (2004) "minimum slope" reflection padding at the
-boundaries -- so this is a faithful 1:1 port, parameterised via ``config.yaml``.
+boundaries. The port is 1:1, parameterised via ``config.yaml``.
 
 The *interannual* (high-pass) signal used throughout the study is
 ``total - lowpass`` (see :func:`interannual`).

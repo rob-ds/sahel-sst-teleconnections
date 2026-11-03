@@ -1,6 +1,6 @@
 """Numerical tests for the MCA core (``sahelsst.core.mca``).
 
-Covers the deliberate divergences from ``MCA.m``: the corrected SCF definition and
+Covers the differences from ``MCA.m``: the SCF definition and
 the deterministic sign convention, plus recovery of a known coupled mode.
 """
 
@@ -31,9 +31,9 @@ def test_scf_is_squared_singular_fraction():
     expected = s[0] ** 2 / np.sum(s**2)
 
     assert res.scf == pytest.approx(expected)
-    # and NOT the mislabelled MATLAB quantity s/sum(s)
-    wrong = s[0] / np.sum(s)
-    assert abs(res.scf - wrong) > 1e-6
+    # and not the MATLAB quantity s/sum(s)
+    matlab_scf = s[0] / np.sum(s)
+    assert abs(res.scf - matlab_scf) > 1e-6
     assert res.scf_all.sum() == pytest.approx(1.0)
 
 

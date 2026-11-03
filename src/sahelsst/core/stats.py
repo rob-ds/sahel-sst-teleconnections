@@ -1,6 +1,6 @@
 """Shared statistical helpers: FDR control and effective sample size.
 
-These underpin the modern significance machinery requested in the audit:
+These support the significance tests of the package:
   * optional field/FDR significance for regression maps.
   * effective degrees of freedom and field significance for model selection.
 
@@ -32,7 +32,7 @@ def benjamini_hochberg(pvalues: np.ndarray, alpha: float = 0.05) -> np.ndarray:
 
     Notes
     -----
-    Wilks (2016, *BAMS*) recommends FDR control over naive pointwise testing for maps,
+    Wilks (2016, *BAMS*) recommends FDR control over uncorrected pointwise testing for maps,
     because counting raw significant gridpoints ignores spatial multiplicity. The global
     test rejects the field null if **any** point survives, and the surviving points are
     those with ``p <= p_threshold`` where ``p_threshold`` is the largest BH cutoff.

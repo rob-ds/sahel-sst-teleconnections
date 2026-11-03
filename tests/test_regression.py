@@ -1,6 +1,6 @@
 """Numerical tests for regression maps and their significance (``sahelsst.core.regression``).
 
-Covers the corrected significance testing, the Monte Carlo difference test,
+Covers the significance test on the slope, the Monte Carlo difference test,
 reproducibility/seeding and the optional FDR control.
 """
 

@@ -22,7 +22,7 @@ UNCERTAINTY — resampling axis (justified): the estimand is a correlation ACROS
 the CI95 comes from a CLUSTER BOOTSTRAP over SYSTEMS (I resample the 15/14 systems with
 replacement, keeping their cells together), n=1000, seed=0. Captures the spread between systems,
 which is the population we generalise to. (The year bootstrap of bootstrap_fidelity would give the
-CI of ONE cell — wrong axis for a cross-cell correlation.)
+CI of ONE cell, not of a correlation across cells.)
 
 Outputs (data/interim/metrics/):
   acc_a2.csv, acc_a2_detrend.csv          — per-cell (system,basin,lead,acc_a2,acc_a2_self,n_sahel)

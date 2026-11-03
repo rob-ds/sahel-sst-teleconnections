@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Preprocessing of the MOISTURE FLUX (qu, qv) — fixes the nonlinear calculation (bug 2026-06-22).
+"""Preprocessing of the MOISTURE FLUX (qu, qv) from the full fields (since 2026-06-22).
 
-Moisture flux is NONlinear: (uq)' ≈ ū·q' + q̄·u' + u'q'. Computing it as a product of anomalies
-(u'·q') —what `mechanism.build_field` did— gives only the 2nd-order eddy term and
-**underestimates the moisture teleconnection** (ATL/MED). Here it is computed properly: q·u and
+Moisture flux is NONlinear: (uq)' ≈ ū·q' + q̄·u' + u'q'. A product of anomalies (u'·q'), as
+`mechanism.build_field` computed it before 2026-06-22, keeps only the 2nd-order term and gives a
+smaller moisture teleconnection (ATL/MED). Here the flux is computed as q·u and
 q·v on the FULL field (JAS mean, ensemble mean for forecasts) and THEN drift-corrected anomaly
 + regrid.
 

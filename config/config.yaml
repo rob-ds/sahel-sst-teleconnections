@@ -1,7 +1,6 @@
 # =====================================================================
 # Central pipeline configuration. A single source of truth for paths,
 # periods, regions and models. Read by the scripts.
-# (Initial draft — adjust to the exact values of the MATLAB study.)
 # =====================================================================
 
 # LOGICAL paths (relative to the repo root). The code only uses these. The PHYSICAL paths
