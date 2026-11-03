@@ -11,7 +11,7 @@ teleconnection, its mechanism and the resulting rainfall skill.
 - Paper: in preparation (`PAPER_REFERENCE`)
 - Code archive: `ZENODO_CODE_DOI`
 - Derived data: `ZENODO_DATA_DOI`
-- Method decisions, with their dates: `docs/methodology_decisions.md`
+- Conventions needed to reproduce the analysis: `docs/methods_notes.md`
 
 ## Install
 

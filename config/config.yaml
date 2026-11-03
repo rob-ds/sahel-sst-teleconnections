@@ -27,7 +27,7 @@ mca:
     butter_order: 4
 
 significance:
-  method: montecarlo   # see docs/methodology_decisions.md (D-2, D-4)
+  method: montecarlo   # permutation test on regression slopes (docs/methods_notes.md)
   level: 95            # %
   n_permutations: 1000 # MATLAB used 300 (see D-4)
 
