@@ -13,6 +13,11 @@ against the C3S systems, which holds ranks and in-range flags, never NorCPM1's o
 Reference: tests/reference/manuscript_numbers.csv (id, description, value, tolerance), checked by
 tests/test_manuscript_numbers.py.
 
+A group whose input data are missing (no `data/interim`, or no raw GPCC for the undefined
+precipitation points) is skipped with a warning; the rest are compared. The report ends with
+"N compared, M skipped, K mismatches", and the exit code is non-zero only when K > 0. `--write`
+refuses to run while a group is skipped, so the reference never loses rows.
+
 Usage:
     python scripts/manuscript_numbers.py            # compare and report
     python scripts/manuscript_numbers.py --write    # rewrite it, after a deliberate change
@@ -229,6 +234,22 @@ GROUPS = {
 }
 
 
+def _gpcc_raw_files(cfg):
+    """Raw GPCC decade files of 1993-2016, as `undefined_precip_points.build_tables` reads them."""
+    paths = (C.data_dir("raw", cfg) / "gpcc").glob("full_data_monthly_v2022_*_10.nc")
+    return [p for p in paths if 1991 <= int(p.name.split("_")[4]) <= 2011]
+
+
+def missing_inputs(group, cfg=None):
+    """What a group needs and cannot find, as a short text; None when it can run."""
+    cfg = cfg or C.load_config()
+    if not (C.data_dir("interim", cfg) / "metrics").is_dir():
+        return "data/interim is absent"
+    if group == "undefined_precip" and not _gpcc_raw_files(cfg):
+        return "raw GPCC files are absent"
+    return None
+
+
 def collect(group, cfg=None):
     """Regenerated rows of one group."""
     return GROUPS[group](cfg or C.load_config())
@@ -264,7 +285,13 @@ def main() -> int:
     ap.add_argument("--write", action="store_true", help="rewrite the reference file")
     args = ap.parse_args()
     cfg = C.load_config()
-    rows = [r for g in GROUPS for r in collect(g, cfg)]
+    skipped = {g: why for g in GROUPS if (why := missing_inputs(g, cfg))}
+    for g, why in skipped.items():
+        print(f"WARNING: skipping group {g}: {why}")
+    if args.write and skipped:
+        print("ERROR: --write needs every group; the reference was not changed")
+        return 2
+    rows = [r for g in GROUPS if g not in skipped for r in collect(g, cfg)]
     if args.write:
         REFERENCE.parent.mkdir(parents=True, exist_ok=True)
         with open(REFERENCE, "w", newline="", encoding="utf-8") as fh:
@@ -273,8 +300,13 @@ def main() -> int:
             w.writerows(rows)
         print(f"OK -> {REFERENCE}  ({len(rows)} numbers)")
         return 0
-    problems = compare(rows, read_reference())
-    print("\n".join(problems) or f"OK: {len(rows)} numbers match the reference")
+    reference = read_reference()
+    kept = [r for r in reference if r["id"].split(":")[0] not in skipped]
+    problems = compare(rows, kept)
+    if problems:
+        print("\n".join(problems))
+    n_skipped = len(reference) - len(kept)
+    print(f"{len(rows)} compared, {n_skipped} skipped, {len(problems)} mismatches")
     return 1 if problems else 0
 
 

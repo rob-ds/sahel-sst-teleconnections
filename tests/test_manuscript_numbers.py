@@ -20,7 +20,6 @@ if str(ROOT / "scripts") not in sys.path:
 MN = importlib.import_module("manuscript_numbers")
 CFG = C.load_config()
 HAS_INTERIM = (C.data_dir("interim", CFG) / "metrics").is_dir()
-HAS_RAW_GPCC = (C.data_dir("raw", CFG) / "gpcc").is_dir()
 
 requires_interim = pytest.mark.skipif(not HAS_INTERIM, reason="data/interim is absent")
 
@@ -59,8 +58,9 @@ def test_a_median_over_cells_is_not_a_count():
 @requires_interim
 @pytest.mark.parametrize("group", list(MN.GROUPS))
 def test_group_matches_reference(group):
-    if group == "undefined_precip" and not HAS_RAW_GPCC:
-        pytest.skip("raw GPCC is absent")
+    why = MN.missing_inputs(group, CFG)
+    if why:
+        pytest.skip(why)
     reference = [r for r in MN.read_reference() if r["id"].split(":")[0] == group]
     assert reference, f"no reference rows for {group}"
     problems = MN.compare(MN.collect(group, CFG), reference)
