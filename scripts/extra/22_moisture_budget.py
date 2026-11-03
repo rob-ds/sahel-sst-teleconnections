@@ -8,8 +8,8 @@ congruence per basin/system):
 Needs the climatological mean state (03d). PAC included (its local signature is also mfc850).
 
 Uso:
-    python scripts/22_moisture_budget.py            # lead 1
-    python scripts/22_moisture_budget.py --lead 1 --detrend
+    python scripts/extra/22_moisture_budget.py            # lead 1
+    python scripts/extra/22_moisture_budget.py --lead 1 --detrend
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 import numpy as np
 import matplotlib

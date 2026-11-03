@@ -6,10 +6,10 @@ one system/lead (row 2), in the three basins (columns), with significance stippl
 validate Step A by eye and set the style. Diagnostic → figures/diagnostic/.
 
 Usage:
-    python scripts/diag_beacon.py                       # ecmwf_s51 lead1, full signal
-    python scripts/diag_beacon.py --system norcpm1 --lead 1
-    python scripts/diag_beacon.py --detrend            # uses the attribution supplement
-    python scripts/diag_beacon.py --mode 2
+    python scripts/extra/diag_beacon.py                       # ecmwf_s51 lead1, full signal
+    python scripts/extra/diag_beacon.py --system norcpm1 --lead 1
+    python scripts/extra/diag_beacon.py --detrend            # uses the attribution supplement
+    python scripts/extra/diag_beacon.py --mode 2
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import csv
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 import matplotlib
 matplotlib.use("Agg")

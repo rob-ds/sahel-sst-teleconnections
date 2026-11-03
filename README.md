@@ -67,8 +67,13 @@ cp paths.local.yaml.example paths.local.yaml    # then edit the paths
 python scripts/setup_storage.py                 # creates the symlinks; safe to re-run
 ```
 
+`python scripts/download_status.py` reports the progress of the CDS download: files done, volume,
+the file in progress and the failures recorded in the log.
+
 The derived tables behind the manuscript are in the Zenodo dataset above. They exclude NorCPM1 per
 cell (see its `README_data.md`), so the full pipeline below needs the source data.
+`python scripts/build_zenodo_data.py` builds that package in `release/zenodo_data/` from a complete
+`data/interim`.
 
 ## Run the pipeline
 
@@ -176,6 +181,7 @@ non-zero only on mismatches. It also runs as part of `pytest`. See `tests/refere
 ```
 config/config.yaml   periods, regions, systems, significance settings
 scripts/             pipeline steps, figures and tables; the prefix is the pipeline order
+scripts/extra/       exploratory scripts, not used for the paper
 src/sahelsst/        installable package: core statistics, data, preprocessing, analysis, plotting
 tests/               pytest suite and the reference numbers
 docs/                method decisions, figure plan, tables

@@ -12,8 +12,8 @@ signatures AGREE, and only PAC has the mechanism closed end to end.
 PRIMARY = full signal; `--detrend` = attribution supplement.
 
 Usage:
-    python scripts/12_scatter_coherence.py
-    python scripts/12_scatter_coherence.py --detrend
+    python scripts/extra/12_scatter_coherence.py
+    python scripts/extra/12_scatter_coherence.py --detrend
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ import csv
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 import numpy as np
 import matplotlib

@@ -7,8 +7,8 @@ with significance stippling. Computes the MCA on the fly (the SST patterns are n
 because they live on different grids per basin). Diagnostic → figures/diagnostic/.
 
 Usage:
-    python scripts/diag_sst.py --system ecmwf_s51 --lead 1
-    python scripts/diag_sst.py --mode 2 --detrend
+    python scripts/extra/diag_sst.py --system ecmwf_s51 --lead 1
+    python scripts/extra/diag_sst.py --mode 2 --detrend
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 import matplotlib
 matplotlib.use("Agg")
