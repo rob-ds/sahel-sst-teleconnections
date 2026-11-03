@@ -30,7 +30,6 @@ significance:
   method: montecarlo   # see docs/methodology_decisions.md (D-2, D-4)
   level: 95            # %
   n_permutations: 1000 # MATLAB used 300 (see D-4)
-  random_seed: 20240601
 
 # Regional boxes [lon_min, lon_max, lat_min, lat_max] in the -180..180 longitude convention.
 # VERIFIED (2026-06-04) against the original MATLAB (1°x1° grid; lat=-90+(i-1), lon=-180+(i-1)):
