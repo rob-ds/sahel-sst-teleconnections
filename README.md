@@ -8,6 +8,7 @@ systems (15 from C3S plus NorCPM1). It runs a Maximum Covariance Analysis betwee
 precipitation for 1993-2016, then measures how well each system reproduces the observed
 teleconnection, its mechanism and the resulting rainfall skill.
 
+- Paper: in preparation (`PAPER_REFERENCE`)
 - Code archive: `ZENODO_CODE_DOI`
 - Derived data: `ZENODO_DATA_DOI`
 - Method decisions, with their dates: `docs/methodology_decisions.md`
@@ -27,6 +28,26 @@ On another platform, use `conda env create -f environment.yml`. It pins the dire
 only, so transitive packages can differ.
 
 Without data, the tests that need `data/interim` skip.
+
+## Quick check without raw data
+
+```bash
+conda create -n sahelsst --file conda-linux-64.lock
+conda activate sahelsst
+pip install --no-deps -e .
+pytest                          # 64 pass, 18 skip without data
+```
+
+The 18 that skip need the `data/interim` written by the full pipeline:
+
+- `tests/test_manuscript_numbers.py`, 7 tests: the regression of the quoted numbers. Its
+  `undefined_precip` group also needs the raw GPCC files.
+- `tests/test_cluster_bootstrap.py`, 11 tests: the cluster bootstrap over systems on the real cells.
+
+The derived tables are in the Zenodo dataset (`ZENODO_DATA_DOI`); its `SHA256SUMS` checks the
+download. They are for reading and reuse: they leave out the NorCPM1 rows and the NetCDF fields, so
+neither the regression test nor the data tests run from them. To run those, rebuild `data/interim`
+with the pipeline below.
 
 ## Data
 
@@ -53,6 +74,15 @@ cell (see its `README_data.md`), so the full pipeline below needs the source dat
 
 Run in this order. Each step reads what the previous ones wrote. `--detrend` runs the supplementary
 branch on linearly detrended fields.
+
+Disk and time, from the June 2026 runs:
+
+- Disk: raw downloads more than 40 GB (the download logs record 40.8 GB for 20 of the files),
+  `data/processed` 7.5 GB, `data/interim` 0.12 GB.
+- Downloads: hours to days, set by the CDS queue. One batch of 16 requests took about 7 h.
+- Processing on 8 cores: about a day. The longest steps are `03b_moisture_flux.py` and
+  `03d_mean_state.py`, about 4 h each, and each bootstrap run takes about 30 min. The logs do not
+  time every step.
 
 ```bash
 python scripts/01_download.py --source all
@@ -137,8 +167,9 @@ python scripts/cluster_robustness_centre.py
 ```
 
 `python scripts/manuscript_numbers.py` then recomputes 860 quoted numbers from `data/interim` and
-compares them with `tests/reference/manuscript_numbers.csv`. It also runs as part of `pytest`.
-See `tests/reference/README.md`.
+compares them with `tests/reference/manuscript_numbers.csv`. It ends with "N compared, M skipped,
+K mismatches": a group whose data are missing is skipped with a warning, and the exit code is
+non-zero only on mismatches. It also runs as part of `pytest`. See `tests/reference/README.md`.
 
 ## Layout
 
