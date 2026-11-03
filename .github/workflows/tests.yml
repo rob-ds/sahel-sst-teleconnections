@@ -1,0 +1,18 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          auto-activate-base: true
+      - run: conda create -y -n sahelsst --file conda-linux-64.lock
+      - run: |
+          conda activate sahelsst
+          pip install --no-deps -e .
+          pytest -q -rs
