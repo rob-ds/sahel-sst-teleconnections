@@ -16,6 +16,8 @@ import cartopy.feature as cfeature
 import numpy as np
 import xarray as xr
 
+from sahelsst.plotting import style as STY
+
 FIGURE_DIR = Path(__file__).resolve().parents[3] / "figures" / "diagnostic"
 
 
@@ -40,8 +42,8 @@ CMAP = {"precip": "BrBG", "sst": "RdBu_r", "msl": "RdBu_r", "wind": "RdBu_r"}
 PROJ = ccrs.PlateCarree()
 
 
-def make_map_ax(ax, extent=None, *, coast_lw=0.6, land=False, gridlines=True,
-                labels_left=True, labels_bottom=True, label_size=7):
+def make_map_ax(ax, extent=None, *, coast_lw=STY.LW_COAST, land=False, gridlines=True,
+                labels_left=True, labels_bottom=True, label_size=STY.FS_TICK):
     """Configures a cartopy axis: coastlines, (land), extent and labelled gridlines."""
     ax.add_feature(cfeature.COASTLINE, linewidth=coast_lw)
     if land:
@@ -49,7 +51,7 @@ def make_map_ax(ax, extent=None, *, coast_lw=0.6, land=False, gridlines=True,
     if extent is not None:
         ax.set_extent(extent, crs=PROJ)
     if gridlines:
-        gl = ax.gridlines(draw_labels=True, linewidth=0.6, color="0.6", alpha=0.5)
+        gl = ax.gridlines(draw_labels=True, linewidth=STY.LW_GRID, color="0.6", alpha=0.6)
         gl.top_labels = False
         gl.right_labels = False
         gl.left_labels = labels_left
@@ -89,13 +91,14 @@ def crop_aspect(box, target):
     return [lon0, lon1, lat0, lat1]
 
 
-def panel_label(ax, lab, *, loc="upper left", size=13):
+def panel_label(ax, lab, *, loc="upper left", size=STY.FS_LETTER):
     """Panel letter '(x)' inside a corner of the axis, on a white background."""
     x, ha = (0.025, "left") if "left" in loc else (0.975, "right")
     y, va = (0.95, "top") if "upper" in loc else (0.06, "bottom")
     ax.text(x, y, f"({lab})", transform=ax.transAxes, va=va, ha=ha,
             fontsize=size, fontweight="bold", zorder=10,
-            bbox=dict(boxstyle="square,pad=0.2", fc="white", ec="0.4", alpha=1.0))
+            bbox=dict(boxstyle="square,pad=0.18", fc="white", ec="0.4", lw=STY.LW_EDGE,
+                      alpha=1.0))
 
 
 def plot_field(ax, da: xr.DataArray, *, kind="precip", vmax=None, levels=None,
@@ -117,7 +120,7 @@ def plot_field(ax, da: xr.DataArray, *, kind="precip", vmax=None, levels=None,
     return m
 
 
-def stipple(ax, sig: xr.DataArray, *, marker=".", size=3, color="k", step=1):
+def stipple(ax, sig: xr.DataArray, *, marker=".", size=1.5, color="k", step=1):
     """Dots where `sig` is finite (significant). Does not hide the background field."""
     a = sig.transpose("lat", "lon")
     lon, lat = np.meshgrid(a.lon.values, a.lat.values)
@@ -161,7 +164,7 @@ def quiver_field(ax, px, py, *, step=2, scale=None, width=0.006, color="k", zord
     return Q, mag
 
 
-def quiver_key(ax, Q, ref, label, *, scale, loc="lower right", size=8.5,
+def quiver_key(ax, Q, ref, label, *, scale, loc="lower right", size=STY.FS_ANNOT,
                box_w=0.36, box_h=0.16, pad=0.015):
     """Reference arrow (quiverkey) of magnitude `ref` on a white box in a corner.
 
@@ -172,14 +175,14 @@ def quiver_key(ax, Q, ref, label, *, scale, loc="lower right", size=8.5,
     x0 = 1 - pad - box_w if "right" in loc else pad
     y0 = 1 - pad - box_h if "upper" in loc else pad
     ax.add_patch(mpatches.Rectangle((x0, y0), box_w, box_h, transform=ax.transAxes,
-                                    fc="white", ec="0.4", lw=0.8, zorder=8))
+                                    fc="white", ec="0.4", lw=STY.LW_EDGE, zorder=8))
     alen = ref / scale                                   # arrow length (fraction of width)
     # labelpos='E' anchors the arrow TIP at (X, Y) and puts the label to its right
     ax.quiverkey(Q, x0 + 0.02 + alen, y0 + box_h / 2, ref, label, labelpos="E",
                  coordinates="axes", labelsep=0.05, fontproperties={"size": size}, zorder=9)
 
 
-def region_box(ax, box, *, ec="k", lw=1.3, ls="-"):
+def region_box(ax, box, *, ec="k", lw=1.0, ls="-"):
     """Draws the [lon0, lon1, lat0, lat1] box of a region."""
     import matplotlib.patches as mpatches
     lon0, lon1, lat0, lat1 = box
@@ -201,7 +204,8 @@ def shared_colorbar(fig, mappable, axes, *, label="", decimals=1, **kw):
     """Shared colorbar for a set of axes."""
     cb = fig.colorbar(mappable, ax=axes, fraction=kw.pop("fraction", 0.025),
                       pad=kw.pop("pad", 0.02), **kw)
-    cb.set_label(label, size=9)
-    cb.ax.tick_params(labelsize=8)
+    cb.set_label(label, size=STY.FS_LABEL)
+    cb.ax.tick_params(labelsize=STY.FS_TICK, width=STY.LW_FRAME, length=2)
+    cb.outline.set_linewidth(STY.LW_FRAME)
     fmt_cbar(cb, decimals=decimals)
     return cb
