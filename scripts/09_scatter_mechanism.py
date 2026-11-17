@@ -101,7 +101,7 @@ def _legend_handles(one_to_one=False):
                  label="filled: robust mean"),
           Line2D([], [], marker="o", mfc="none", mec="0.35", mew=0.9, ls="", ms=5,
                  label="open: CI crosses 0"),
-          Line2D([], [], color="0.3", ls="--", lw=0.9, label="fit (gate-passing)")])
+          Line2D([], [], color="0.3", ls="--", lw=0.9, label="fit (passes SST skill test)")])
     if one_to_one:
         h.append(Line2D([], [], color="0.6", ls=":", lw=0.5, label="1:1 (equal signatures)"))
     return h
@@ -129,7 +129,7 @@ def _draw_causal(ax, rows, mlabel, legend=True):
         rr = np.corrcoef(xs, ys)[0, 1]
         xx = np.linspace(xs.min(), xs.max(), 50)
         ax.plot(xx, b0 + b1 * xx, color="0.3", lw=0.9, ls="--",
-                label=f"fit (gate-passing): r={rr:+.2f}")
+                label=f"fit (passes SST skill test): r={rr:+.2f}")
     ax.axhline(0, color="grey", lw=STY.LW_GRID); ax.axvline(0, color="grey", lw=STY.LW_GRID)
     ax.set_xlim(-0.6, 1); ax.set_ylim(-1, 1)
     ax.set_xlabel(mlabel)
@@ -182,7 +182,7 @@ def _synthesis(rows, figd, suffix, filt, mlabel, mtag, dpi):
     stp = C.data_dir("interim", C.load_config()) / "metrics" / f"fig6_stats{mtag}{suffix}.csv"
     rfit = {r["basin"]: float(r["value"]) for r in csv.DictReader(open(stp))
             if r["panel"] == "a" and r["statistic"] == "fit_gate_r"}
-    axA.text(0.98, 0.03, "r (gate-passing): " + " · ".join(
+    axA.text(0.98, 0.03, "r (passes SST skill test):\n" + " · ".join(
                  f"{'all' if b == 'ALL' else b} {rfit[b]:+.2f}" for b in ("ALL",) + BASINS),
              transform=axA.transAxes, ha="right", va="bottom", fontsize=STY.FS_ANNOT, zorder=10,
              bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="0.5", lw=STY.LW_EDGE,
@@ -372,7 +372,7 @@ def main() -> int:
     legA = ([Line2D([], [], marker=BMK[b], color="0.3", ls="", label=b) for b in BASINS] +
             [Line2D([], [], marker="o", color="0.3", ls="", ms=np.sqrt(LSZ[l]),
                     label=f"lead {l}") for l in (1, 2, 3)] +
-            [Line2D([], [], marker="o", mfc="0.6", mec="k", ls="", label="passes gate")])
+            [Line2D([], [], marker="o", mfc="0.6", mec="k", ls="", label="passes SST skill test")])
     axA.legend(handles=legA, fontsize=8, ncol=2, loc="lower right")
 
     # (b) causal link mechanism → footprint
@@ -389,14 +389,14 @@ def main() -> int:
         rr = np.corrcoef(xs, ys)[0, 1]
         xx = np.linspace(xs.min(), xs.max(), 50)
         axB.plot(xx, b0 + b1 * xx, color="0.3", lw=1.2, ls="--",
-                 label=f"fit (gate-passing): r={rr:+.2f}")
+                 label=f"fit (passes SST skill test): r={rr:+.2f}")
     axB.axhline(0, color="grey", lw=.6); axB.axvline(0, color="grey", lw=.6)
     axB.set_xlim(-0.3, 1); axB.set_ylim(-1, 1)
     axB.set_xlabel(mlabel)
     axB.set_ylabel("footprint structure fidelity (m1_structure @WAfr)")
     axB.set_title("(b) causal link: mechanism → rainfall response")
     legB = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
-            [Line2D([], [], color="0.3", ls="--", label="fit (gate-passing)")])
+            [Line2D([], [], color="0.3", ls="--", label="fit (passes SST skill test)")])
     axB.legend(handles=legB, fontsize=8, loc="lower right")
 
     fig.suptitle(f"Fidelity chain skill → mechanism → footprint (mode 1) — {filt}",

@@ -56,8 +56,8 @@ ROWS = [("b_mfc", "total\n" r"$\delta(-\nabla\!\cdot\bar{q}\bar{V})$"),
         ("b_mfc_thermo", "thermodynamic\n" r"$-\nabla\!\cdot(\bar{V}\cdot\delta\bar{q})$"),
         ("b_mfc_dyn", "dynamic\n" r"$-\nabla\!\cdot(\bar{q}\cdot\delta\bar{V})$"),
         ("b_mfc_trans", "cross term\n" r"$-\nabla\!\cdot(\delta\bar{V}\cdot\delta\bar{q})$")]
-FID = {"mech": ("mech", "MECHANISM fidelity", ("mech_lo", "mech_hi")),
-       "fp": ("fp", "footprint STRUCTURE fidelity", ("fp_lo", "fp_hi"))}
+FID = {"mech": ("mech", "mechanism fidelity", ("mech_lo", "mech_hi")),
+       "fp": ("fp", "footprint structure fidelity", ("fp_lo", "fp_hi"))}
 
 
 def _resid(y, x):

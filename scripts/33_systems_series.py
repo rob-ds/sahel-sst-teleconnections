@@ -125,7 +125,7 @@ def main() -> int:
                Line2D([], [], color=COL["ATL"], lw=1.6, ls="-", label="system (basin colour)"),
                Line2D([], [], color="k", lw=1.4, ls="-", label="observed (black)"),
                plt.Rectangle((0, 0), 1, 1, fc="0.92", ec="0.6", lw=STY.LW_EDGE,
-                             label="fails SST gate")]
+                             label="fails SST skill test")]
     fig.legend(handles=handles, loc="center", ncol=5, fontsize=STY.FS_LEGEND, frameon=False,
                bbox_to_anchor=(0.5, (LEG_H / 2) / Hmm), columnspacing=1.6)
 

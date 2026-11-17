@@ -57,8 +57,8 @@ XTERM = {"mfc": r"$\delta(-\nabla\!\cdot\bar{q}\bar{V})$",
 BIAS = {"mfc": ("b_mfc", "climatological moisture-flux convergence bias  −∇·(q̄V̄)"),
         "q": ("b_q", "mean low-level humidity bias  q̄₈₅₀"),
         "wind": ("b_wind", "mean low-level wind bias  |V̄₈₅₀|")}
-FID = {"mech": ("mech", "MECHANISM fidelity", ("mech_lo", "mech_hi")),
-       "fp": ("fp", "footprint STRUCTURE fidelity", ("fp_lo", "fp_hi"))}
+FID = {"mech": ("mech", "mechanism fidelity", ("mech_lo", "mech_hi")),
+       "fp": ("fp", "footprint structure fidelity", ("fp_lo", "fp_hi"))}
 
 
 def _resid(y, x):

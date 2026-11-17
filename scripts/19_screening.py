@@ -95,8 +95,9 @@ def main() -> int:
             ax.set_yticklabels(labels if j == 0 else [""] * len(systems), fontsize=STY.FS_TICK)
             ax.tick_params(length=0)
             if mrow == 0:
-                ax.set_title(f"{basin}  ({npass} pass gate)", fontsize=STY.FS_TITLE,
-                             color=COL[basin], fontweight="bold")
+                # two lines, right-aligned: the panel letter sits at the upper left
+                ax.set_title(f"{basin}\n{npass} pass SST skill test", fontsize=STY.FS_TITLE,
+                             color=COL[basin], fontweight="bold", loc="right")
             ax.text(0.0, 1.015, f"({'abcdef'[mrow * 3 + j]})", transform=ax.transAxes,
                     va="bottom", ha="left", fontsize=STY.FS_LETTER, fontweight="bold")
         # metric label to the left of the row

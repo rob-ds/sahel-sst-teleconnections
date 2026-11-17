@@ -141,8 +141,8 @@ def main() -> int:
     leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=4.5, label=b) for b in BASINS] +
            [Line2D([], [], marker="o", color="0.4", ls="", ms=np.sqrt(SZ[l]),
                    label=f"lead {l}") for l in LEADS] +
-           [Line2D([], [], marker="o", mfc="0.4", mec="0.25", mew=STY.LW_EDGE, ls="", ms=4.5, label="passes gate"),
-            Line2D([], [], marker="o", mfc="none", mec="0.4", mew=0.8, ls="", ms=4.5, label="fails gate"),
+           [Line2D([], [], marker="o", mfc="0.4", mec="0.25", mew=STY.LW_EDGE, ls="", ms=4.5, label="passes SST skill test"),
+            Line2D([], [], marker="o", mfc="none", mec="0.4", mew=0.8, ls="", ms=4.5, label="fails SST skill test"),
             Line2D([], [], marker="*", color="k", ls="", ms=7, label="obs")])
     fig.legend(handles=leg, fontsize=STY.FS_LEGEND, loc="lower center", ncol=9, frameon=False,
                columnspacing=1.0, handletextpad=0.3, bbox_to_anchor=(0.5, 0.0))
