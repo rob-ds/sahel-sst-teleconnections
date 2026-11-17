@@ -27,19 +27,20 @@ import matplotlib.pyplot as plt
 
 from sahelsst import config as C
 from sahelsst.plotting import maps as MP
+from sahelsst.plotting import style as STY
 from sahelsst import systems as SY
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 CMAP = "RdBu_r"; VMIN, VMAX = -1.0, 1.0
-plt.rcParams["hatch.linewidth"] = 0.6        # thin diagonals (ACC gate), same as F6
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
-    MP.add_output_args(ap, 600)
+    MP.add_output_args(ap, STY.DPI)
     args = ap.parse_args()
+    STY.apply()       # hatch.linewidth = LW_HATCH (thin diagonals of the ACC gate, as F6)
 
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
@@ -55,7 +56,8 @@ def main() -> int:
     norm = plt.Normalize(VMIN, VMAX)
     metrics = [("acc_index", "SST-index ACC"),
                ("msss_index", "SST-index MSSS (Murphy)")]
-    fig, axes = plt.subplots(2, 3, figsize=(13, 15))
+    fig, axes = plt.subplots(2, 3, figsize=STY.size(STY.FULL_W, 190),
+                             gridspec_kw=dict(hspace=0.09, wspace=0.12))
     for mrow, (mkey, mlabel) in enumerate(metrics):
         for j, basin in enumerate(BASINS):
             ax = axes[mrow, j]
@@ -76,7 +78,7 @@ def main() -> int:
                     npass += passes
                     # visual language of F6: full colour ALWAYS + thin black edge
                     ax.add_patch(plt.Rectangle((k - .5, i - .5), 1, 1, fill=False,
-                                               edgecolor="k", linewidth=0.5, zorder=4))
+                                               edgecolor="k", linewidth=STY.LW_EDGE, zorder=4))
                     if passes:                       # passes gate → triangular stamp ↗
                         t = 0.34
                         ax.add_patch(plt.Polygon([(k + .5 - t, i - .5), (k + .5, i - .5),
@@ -86,31 +88,30 @@ def main() -> int:
                         ax.add_patch(plt.Rectangle((k - .5, i - .5), 1, 1, fill=False, hatch="/////",
                                                    edgecolor="k", linewidth=0, zorder=3.5))
                     ax.text(k, i, f"{float(r[mkey]):+.2f}", ha="center", va="center",
-                            fontsize=8.5, color="k", zorder=6)
+                            fontsize=STY.FS_ANNOT, color="k", zorder=6)
             ax.set_xticks([0, 1, 2])
-            ax.set_xticklabels(["L1", "L2", "L3"] if mrow == 1 else [""] * 3, fontsize=8)
+            ax.set_xticklabels(["L1", "L2", "L3"] if mrow == 1 else [""] * 3, fontsize=STY.FS_TICK)
             ax.set_yticks(range(len(systems)))
-            ax.set_yticklabels(labels if j == 0 else [""] * len(systems), fontsize=7)
+            ax.set_yticklabels(labels if j == 0 else [""] * len(systems), fontsize=STY.FS_TICK)
             ax.tick_params(length=0)
             if mrow == 0:
-                ax.set_title(f"{basin}  ({npass} pass gate)", fontsize=11,
+                ax.set_title(f"{basin}  ({npass} pass gate)", fontsize=STY.FS_TITLE,
                              color=COL[basin], fontweight="bold")
             ax.text(0.0, 1.015, f"({'abcdef'[mrow * 3 + j]})", transform=ax.transAxes,
-                    va="bottom", ha="left", fontsize=12, fontweight="bold")
+                    va="bottom", ha="left", fontsize=STY.FS_LETTER, fontweight="bold")
         # metric label to the left of the row
-        axes[mrow, 0].text(-0.62, 0.5, mlabel, transform=axes[mrow, 0].transAxes,
-                           rotation=90, va="center", ha="center", fontsize=14, fontweight="bold")
+        # (as a y label, so it sits clear of the system names whatever their width)
+        axes[mrow, 0].set_ylabel(mlabel, fontsize=STY.FS_TITLE, fontweight="bold", labelpad=4)
 
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
     cb = fig.colorbar(sm, ax=axes, location="bottom", orientation="horizontal",
                       fraction=0.030, pad=0.05, shrink=0.45, aspect=40)
-    cb.set_label("SST-index skill (ACC / MSSS; 1 = perfect, 0 = climatology)", size=12)
-    cb.ax.tick_params(labelsize=10)
+    cb.set_label("SST-index skill (ACC / MSSS; 1 = perfect, 0 = climatology)", size=STY.FS_LABEL)
+    cb.ax.tick_params(labelsize=STY.FS_TICK, width=STY.LW_FRAME, length=2)
+    cb.outline.set_linewidth(STY.LW_FRAME)
     # no embedded title: figure number, "grey = fails gate" and signal/detrend → to the caption
     out = MP.figure_dir(args) / f"figS1_screening{suffix}.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
-    print(f"OK -> {out}")
+    STY.save(fig, out, dpi=args.dpi)
     return 0
 
 

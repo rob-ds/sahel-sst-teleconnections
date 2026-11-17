@@ -27,20 +27,30 @@ from matplotlib.lines import Line2D
 
 from sahelsst import config as C
 from sahelsst.plotting import maps as MP
+from sahelsst.plotting import style as STY
 from sahelsst import systems as SY
 from sahelsst.analysis import screening as SC
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 SNUM = {1: "S4", 2: "S7", 3: "S10"}    # no. of supplementary per lead (series)
+# layout at final size (mm), as 31_systems_sst.py: two blocks of systems side by side (Table 1
+# order runs down the left block, then down the right one), each block = 3 basin columns;
+# system name above its row, rU/rZ above each panel
+GAP_BLOCK, GAP_COL, GAP_ROW = 2.0, 3.2, 1.0
+YLAB_W = 4.0                          # y tick labels left of each block
+NAME_H, R_H, PANEL_H = 3.4, 3.0, 16.0  # name strip, rU/rZ strip, series panel
+HEAD_H, XLAB_H, LEG_H = 4.2, 4.0, 6.0  # basin titles; x tick labels; legend
+LW_SYS_U, LW_SYS_Z, LW_OBS_U, LW_OBS_Z = 0.9, 0.75, 0.7, 0.6
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--lead", type=int, default=1)
     ap.add_argument("--detrend", action="store_true")
-    MP.add_output_args(ap, 300)
+    MP.add_output_args(ap, STY.DPI)
     args = ap.parse_args()
+    STY.apply()
 
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
@@ -55,55 +65,72 @@ def main() -> int:
     passes = {(r["system"], r["basin"], int(r["lead"])): (r["acc_passes"] == "True") for r in met}
 
     n = len(systems)
-    fig = plt.figure(figsize=(9.6, 0.78 * n + 1.4))
-    gs = fig.add_gridspec(n + 1, 3, height_ratios=[1] * n + [0.4],
-                          left=0.21, right=0.99, top=0.975, bottom=0.05, hspace=0.18, wspace=0.10)
-    for i, s in enumerate(systems):
+    nblk = 2
+    nrow = -(-n // nblk)                                   # rows per block
+    W = STY.FULL_W / STY.MM                                # 160 mm
+    nb = len(BASINS)
+    pw = (W - 2 * YLAB_W - GAP_BLOCK - nblk * (nb - 1) * GAP_COL - 1.0) / (nblk * nb)
+    pitch = NAME_H + R_H + PANEL_H + GAP_ROW
+    Hmm = HEAD_H + nrow * pitch + XLAB_H + LEG_H
+    fig = plt.figure(figsize=STY.size(STY.FULL_W, Hmm))
+
+    def box(x, y, w, h):                                   # mm from the top-left -> fraction
+        return [x / W, 1 - (y + h) / Hmm, w / W, h / Hmm]
+
+    blk_w = YLAB_W + nb * pw + (nb - 1) * GAP_COL
+    for k, s in enumerate(systems):
+        bi, i = divmod(k, nrow)
+        x0 = 0.5 + bi * (blk_w + GAP_BLOCK) + YLAB_W
+        y0 = HEAD_H + i * pitch + NAME_H + R_H
+        last = (i == nrow - 1) or (k == n - 1)
         for j, b in enumerate(BASINS):
-            ax = fig.add_subplot(gs[i, j])
+            xj = x0 + j * (pw + GAP_COL)
+            ax = fig.add_axes(box(xj, y0, pw, PANEL_H))
             cell = f"{s}_{b}_lead{args.lead}"
             gated = passes.get((s, b, args.lead), False)
             if not gated:
                 ax.set_facecolor("0.92")                  # grey = does not pass gate
-            ax.axhline(0, color="0.7", lw=0.4)
+            ax.axhline(0, color="0.7", lw=STY.LW_GRID)
             uo = exp["u"].sel(cell=f"obs_{b}").values
             vo = exp["v"].sel(cell=f"obs_{b}").values
             # colour = source (basin = system, black = obs); style = variable (solid U, dashed Z)
             if cell in cells:
                 us = exp["u"].sel(cell=cell).values
                 vs = exp["v"].sel(cell=cell).values
-                ax.plot(yrs, us, color=COL[b], lw=1.3)
-                ax.plot(yrs, vs, color=COL[b], lw=1.0, ls="--")
-                # temporal system↔obs fidelity: predictor (rU) and response (rZ), on one line
+                ax.plot(yrs, us, color=COL[b], lw=LW_SYS_U)
+                ax.plot(yrs, vs, color=COL[b], lw=LW_SYS_Z, ls="--")
+                # temporal system-obs fidelity: predictor (rU) and response (rZ), above the panel
                 ru = float(np.corrcoef(us, uo)[0, 1])
                 rv = float(np.corrcoef(vs, vo)[0, 1])
-                ax.text(0.985, 0.03, f"rU {ru:+.2f}   rZ {rv:+.2f}", transform=ax.transAxes,
-                        va="bottom", ha="right", fontsize=5.5, color="0.15")
-            ax.plot(yrs, uo, color="k", lw=0.9)
-            ax.plot(yrs, vo, color="k", lw=0.8, ls="--")
+                fig.text((xj + pw) / W, 1 - (y0 - 0.4) / Hmm, f"rU {ru:+.2f}  rZ {rv:+.2f}",
+                         va="bottom", ha="right", fontsize=STY.FS_ANNOT, color="0.15")
+            ax.plot(yrs, uo, color="k", lw=LW_OBS_U)
+            ax.plot(yrs, vo, color="k", lw=LW_OBS_Z, ls="--")
             ax.set_xlim(yrs.min(), yrs.max()); ax.set_ylim(-3, 3)
             ax.set_yticks([-2, 0, 2]); ax.set_xticks([1995, 2005, 2015])
-            ax.tick_params(labelsize=6, labelbottom=(i == n - 1), labelleft=(j == 0))
-            ax.grid(axis="x", color="0.9", lw=0.4)
-            if i == 0:
-                ax.set_title(b, fontsize=12, color=COL[b], fontweight="bold", pad=5)
-            if j == 0:
-                ax.text(-0.16, 0.5, SY.display_name(s), transform=ax.transAxes,
-                        va="center", ha="right", fontsize=7)
+            ax.tick_params(labelsize=STY.FS_TICK, labelbottom=last, labelleft=(j == 0))
+            ax.grid(axis="x", color="0.9", lw=STY.LW_GRID)
+            if i == 0:                                     # basin title above the first row
+                fig.text((xj + pw / 2) / W, 1 - (HEAD_H - 0.8) / Hmm, b,
+                         ha="center", va="bottom", color=COL[b], fontweight="bold",
+                         fontsize=STY.FS_TITLE)
+            if j == 0:                                     # system name above its row
+                fig.text(xj / W, 1 - (y0 - R_H - 0.2) / Hmm, SY.display_name(s),
+                         va="bottom", ha="left", fontsize=STY.FS_LABEL)
 
     # shared legend below
-    lax = fig.add_subplot(gs[n, :]); lax.axis("off")
     # factorised legend: style = variable (solid/dashed), colour = source (basin/black)
-    handles = [Line2D([], [], color="0.35", lw=1.6, ls="-", label="U (SST)"),
-               Line2D([], [], color="0.35", lw=1.6, ls="--", label="Z (rainfall)"),
-               Line2D([], [], color=COL["ATL"], lw=2.4, ls="-", label="system (basin colour)"),
-               Line2D([], [], color="k", lw=2.0, ls="-", label="observed (black)"),
-               plt.Rectangle((0, 0), 1, 1, fc="0.92", ec="0.6", label="fails SST gate")]
-    lax.legend(handles=handles, loc="center", ncol=5, fontsize=9, frameon=False)
+    handles = [Line2D([], [], color="0.35", lw=1.2, ls="-", label="U (SST)"),
+               Line2D([], [], color="0.35", lw=1.2, ls="--", label="Z (rainfall)"),
+               Line2D([], [], color=COL["ATL"], lw=1.6, ls="-", label="system (basin colour)"),
+               Line2D([], [], color="k", lw=1.4, ls="-", label="observed (black)"),
+               plt.Rectangle((0, 0), 1, 1, fc="0.92", ec="0.6", lw=STY.LW_EDGE,
+                             label="fails SST gate")]
+    fig.legend(handles=handles, loc="center", ncol=5, fontsize=STY.FS_LEGEND, frameon=False,
+               bbox_to_anchor=(0.5, (LEG_H / 2) / Hmm), columnspacing=1.6)
 
     out = MP.figure_dir(args) / f"fig{SNUM[args.lead]}_systems_series_L{args.lead}{suffix}.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
+    STY.save(fig, out, dpi=args.dpi)
     print(f"OK -> {out}  ({n} systems × 3 basins, lead {args.lead})")
     return 0
 

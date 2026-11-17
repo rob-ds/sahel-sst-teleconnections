@@ -28,12 +28,15 @@ import xarray as xr
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
+from cartopy.mpl.gridliner import Gridliner
 
 from sahelsst import config as C
 from sahelsst.analysis import screening as SC
 from sahelsst.analysis import mca_teleconnection as MT
 from sahelsst.analysis import mechanism as ME
 from sahelsst.plotting import maps as MP
+from sahelsst.plotting import style as STY
 
 CHI_CMAP = "RdBu_r"
 MOIST_CMAP = "BrBG"
@@ -55,16 +58,17 @@ def _mmm(pats):
     return mean, agree
 
 
-def _stipple_agree(ax, mean, agree):
-    MP.stipple(ax, mean.where(agree >= AGREE), size=2, step=2)
+def _stipple_agree(ax, mean, agree, size):
+    MP.stipple(ax, mean.where(agree >= AGREE), size=size, step=2)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--lead", type=int, default=1)
     ap.add_argument("--detrend", action="store_true")
-    MP.add_output_args(ap, 300)
+    MP.add_output_args(ap, STY.DPI)
     args = ap.parse_args()
+    STY.apply()
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
     box = lambda b, lo: ME._sector(cfg, b, local=lo)[0]
@@ -135,22 +139,25 @@ def main() -> int:
     asp = lambda bx: (bx[1] - bx[0]) / (bx[3] - bx[2])
     bxs = [box("PAC", True), box("ATL", False), box("MED", False)]
 
-    fig = plt.figure(figsize=(16, 9))
-    gs = fig.add_gridspec(2, 1, height_ratios=[0.85, 1.3], hspace=0.30)
-    gtop = gs[0].subgridspec(2, 1, height_ratios=[1, 0.08], hspace=0.32)
+    # same layout as F3 (15_); less space between the rows, which carry no titles here
+    fig = plt.figure(figsize=STY.size(STY.FULL_W, 88))
+    gs = fig.add_gridspec(2, 1, height_ratios=[0.85, 1.3], hspace=0.12)
+    gtop = gs[0].subgridspec(2, 1, height_ratios=[1, 0.08], hspace=0.62)
     gbot = gs[1].subgridspec(2, 3, height_ratios=[1, 0.05],
-                             width_ratios=[asp(bx) for bx in bxs], hspace=0.30, wspace=0.14)
+                             width_ratios=[asp(bx) for bx in bxs], hspace=0.04, wspace=0.14)
 
     # (a) PAC large-scale χ₂₀₀ — multi-model composite
     axP = fig.add_subplot(gtop[0], projection=MP.PROJ)
     mP = MP.plot_field(axP, chi_m * 1e-6, kind="msl", cmap=CHI_CMAP, vmax=chi_vmax)
-    _stipple_agree(axP, chi_m * 1e-6, chi_a)
-    MP.make_map_ax(axP, extent=box("PAC", False), label_size=11)
+    _stipple_agree(axP, chi_m * 1e-6, chi_a, size=0.5)
+    MP.make_map_ax(axP, extent=box("PAC", False))
     MP.panel_label(axP, "a")
     caxP = fig.add_subplot(gtop[1]); MP._noop = None
     p = caxP.get_position(); caxP.set_position([p.x0 + p.width * 0.275, p.y0, p.width * 0.45, p.height])
     cbP = fig.colorbar(mP, cax=caxP, orientation="horizontal")
-    cbP.set_label(CHI_LAB, fontsize=11); cbP.ax.tick_params(labelsize=10); MP.fmt_cbar(cbP, decimals=1)
+    cbP.set_label(CHI_LAB, fontsize=STY.FS_LABEL); MP.fmt_cbar(cbP, decimals=1)
+    cbP.ax.tick_params(labelsize=STY.FS_TICK, width=STY.LW_FRAME, length=2)
+    cbP.outline.set_linewidth(STY.LW_FRAME)
 
     # (b) PAC local | (c) ATL | (d) MED — −∇·(qV)₈₅₀ + flux quiver on ATL/MED
     # No in-image titles: what each panel shows, and over how many systems, lives in the
@@ -161,25 +168,31 @@ def main() -> int:
         mean = (mfcP_m if b == "PAC" else wet[b]["m"]) * 1e8
         agr = mfcP_a if b == "PAC" else wet[b]["a"]
         mM = MP.plot_field(ax, mean, kind="precip", cmap=MOIST_CMAP, vmax=MFC_VMAX)
-        _stipple_agree(ax, mean, agr)
+        _stipple_agree(ax, mean, agr, size=0.4)
         if b != "PAC":
-            Q, _ = MP.quiver_field(ax, wet[b]["px"], wet[b]["py"], step=2, scale=QSCALE)
-            MP.quiver_key(ax, Q, QREF, QLAB, scale=QSCALE, loc=QLOC[b])
-            MP.region_box(ax, box(b, True), ec="k", lw=1.4, ls="--")
-        MP.make_map_ax(ax, extent=bx, labels_left=(c == 0), label_size=11, coast_lw=1.1)
+            Q, _ = MP.quiver_field(ax, wet[b]["px"], wet[b]["py"], step=2, scale=QSCALE,
+                                    width=0.005)
+            MP.quiver_key(ax, Q, QREF, QLAB, scale=QSCALE, loc=QLOC[b],
+                          box_w=0.47, box_h=0.25)
+            MP.region_box(ax, box(b, True), ec="k", lw=0.8, ls="--")
+        MP.make_map_ax(ax, extent=bx, labels_left=(c == 0))
+        if b == "ATL":   # 10° labels collide at print size: label every 20°, keep 10° lines (as F3)
+            [g for g in ax.artists if isinstance(g, Gridliner)][-1].xlocator = mticker.FixedLocator([-40, -20, 0, 20])
+            ax.gridlines(draw_labels=False, xlocs=range(-40, 31, 10), ylocs=[],
+                         linewidth=STY.LW_GRID, color="0.6", alpha=0.6)
         MP.panel_label(ax, "bcd"[c])
     caxM = fig.add_subplot(gbot[1, :])
     p = caxM.get_position(); caxM.set_position([p.x0 + p.width * 0.275, p.y0, p.width * 0.45, p.height])
     cbM = fig.colorbar(mM, cax=caxM, orientation="horizontal", ticks=[-1, -0.5, 0, 0.5, 1])
-    cbM.set_label(MFC_LAB, fontsize=11); cbM.ax.tick_params(labelsize=10)
+    cbM.set_label(MFC_LAB, fontsize=STY.FS_LABEL)
+    cbM.ax.tick_params(labelsize=STY.FS_TICK, width=STY.LW_FRAME, length=2)
+    cbM.outline.set_linewidth(STY.LW_FRAME)
 
     print(f"systems averaged per panel (for the caption): (a) chi200 PAC n={n_chi}, "
           f"(b) mfc850 PAC local n={n_mfcP}, (c) ATL n={wet['ATL']['n']}, (d) MED n={wet['MED']['n']}")
 
     out = MP.figure_dir(args) / f"figS13_systems_mechanism{suffix}.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
-    print(f"OK -> {out}")
+    STY.save(fig, out, dpi=args.dpi)
     return 0
 
 

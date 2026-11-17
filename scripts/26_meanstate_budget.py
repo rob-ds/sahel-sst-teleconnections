@@ -34,34 +34,30 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.transforms as mtransforms
 from matplotlib.lines import Line2D
 
 from sahelsst import config as C
 from sahelsst.plotting import maps as MP
+from sahelsst.plotting import style as STY
 from sahelsst.analysis import mechanism as ME
 from sahelsst.core import stats as ST
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"PAC": "o", "ATL": "s", "MED": "^"}
-LSZ = {1: 130, 2: 80, 3: 45}
+LSZ = {1: 30, 2: 18, 3: 10}       # size = lead, as F8 (25_)
 N_BOOT, SEED = 1000, 0            # cluster bootstrap over systems, as scripts/29_rain_skill_a2.py
 TERM = {"b_mfc": "total", "b_mfc_thermo": "thermodynamic", "b_mfc_dyn": "dynamic",
         "b_mfc_trans": "transient"}   # CSV names; the figure labels b_mfc_trans "cross term"
 # rows = terms of the bias budget (total = thermo + dynamic + transient)
-ROWS = [("b_mfc", "total\nδ(−∇·q̄V̄)"),
-        ("b_mfc_thermo", "thermodynamic\n−∇·(V̄·δq̄)"),
-        ("b_mfc_dyn", "dynamic\n−∇·(q̄·δV̄)"),
-        ("b_mfc_trans", "cross term\n−∇·(δV̄·δq̄)")]
+# (mathtext: the combining macron of q̄/V̄ is misplaced in Arial-metric fonts at print size)
+ROWS = [("b_mfc", "total\n" r"$\delta(-\nabla\!\cdot\bar{q}\bar{V})$"),
+        ("b_mfc_thermo", "thermodynamic\n" r"$-\nabla\!\cdot(\bar{V}\cdot\delta\bar{q})$"),
+        ("b_mfc_dyn", "dynamic\n" r"$-\nabla\!\cdot(\bar{q}\cdot\delta\bar{V})$"),
+        ("b_mfc_trans", "cross term\n" r"$-\nabla\!\cdot(\delta\bar{V}\cdot\delta\bar{q})$")]
 FID = {"mech": ("mech", "MECHANISM fidelity", ("mech_lo", "mech_hi")),
        "fp": ("fp", "footprint STRUCTURE fidelity", ("fp_lo", "fp_hi"))}
-
-
-def _plet(ax, letter):
-    """Panel letter (standard format): white box in the upper-left corner."""
-    ax.text(0.04, 0.95, f"({letter})", transform=ax.transAxes, va="top", ha="left",
-            fontsize=11, fontweight="bold", zorder=10,
-            bbox=dict(boxstyle="square,pad=0.22", fc="white", ec="0.4", lw=0.6))
 
 
 def _resid(y, x):
@@ -74,15 +70,16 @@ def _resid(y, x):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--fidelity", choices=list(FID), default="mech")
-    MP.add_output_args(ap, 600)
+    MP.add_output_args(ap, STY.DPI)
     args = ap.parse_args()
+    STY.apply()
     cfg = C.load_config()
     fcol, flab, (lo_k, hi_k) = FID[args.fidelity]
 
     rec = list(csv.DictReader(open(C.data_dir("interim", cfg) / "metrics" / "meanstate_bias.csv")))
     stats = []
     nrow = len(ROWS)
-    fig, axes = plt.subplots(nrow, 3, figsize=(14.5, 4.2 * nrow), sharey=True)
+    fig, axes = plt.subplots(nrow, 3, figsize=STY.size(STY.FULL_W, 205), sharey=True)
 
     for j, b in enumerate(BASINS):
         sub = [r for r in rec if r["basin"] == b]
@@ -95,21 +92,21 @@ def main() -> int:
             ax = axes[i, j]
             x = [float(r[tk]) for r in sub]
             ex = _resid(x, acc)
-            ax.axhline(0, color="0.8", lw=.6); ax.axvline(0, color="0.8", lw=.6)
+            ax.axhline(0, color="0.8", lw=STY.LW_GRID); ax.axvline(0, color="0.8", lw=STY.LW_GRID)
             for n, r in enumerate(sub):
                 lead = int(r["lead"])
                 if r.get(lo_k) not in (None, ""):
                     ax.plot([ex[n]] * 2, [float(r[lo_k]) - pred[n], float(r[hi_k]) - pred[n]],
-                            color=c, lw=0.5, alpha=0.22, zorder=2)
+                            color=c, lw=0.4, alpha=0.3, zorder=2)
                 robust = (r.get("mech_robust") == "1") if args.fidelity == "mech" \
                     else ME.is_robust(r.get("fp_lo"))
                 ax.scatter(ex[n], ey[n], marker=BMK[b], s=LSZ[lead],
                            facecolor=c if robust else "none",
                            edgecolors="0.25" if robust else c,
-                           linewidths=0.8 if robust else 2.0, alpha=0.9, zorder=3)
+                           linewidths=STY.LW_EDGE if robust else 0.9, alpha=0.9, zorder=3)
             sl, ic = np.polyfit(ex, ey, 1)
             xx = np.linspace(ex.min(), ex.max(), 50)
-            ax.plot(xx, sl * xx + ic, color="0.3", lw=1.5, ls="--", zorder=2)
+            ax.plot(xx, sl * xx + ic, color="0.3", lw=0.9, ls="--", zorder=2)
             pr = np.corrcoef(ex, ey)[0, 1]
             A, X, Y = (np.asarray(v, float) for v in (acc, x, y))
             lo, hi = ST.cluster_bootstrap_ci([r["system"] for r in sub],
@@ -120,16 +117,15 @@ def main() -> int:
             # "partial r" box in the upper RIGHT corner; panel letter upper left
             ax.text(0.96, 0.95, f"partial r | ACC = {pr:+.2f}\n95% CI [{lo:+.2f}, {hi:+.2f}]",
                     transform=ax.transAxes,
-                    va="top", ha="right", fontsize=9, bbox=dict(boxstyle="round", fc="white",
-                    ec=c, alpha=0.9))
-            _plet(ax, "abcdefghijkl"[i * 3 + j])
+                    va="top", ha="right", fontsize=STY.FS_ANNOT,
+                    bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=c, lw=STY.LW_EDGE, alpha=0.9))
+            STY.panel_letter(ax, "abcdefghijkl"[i * 3 + j])
             if i == 0:
-                ax.set_title(b, fontsize=13, color=c, fontweight="bold", pad=8)
-            if j == 0:
-                ax.annotate(tlab, xy=(-0.30, 0.5), xycoords="axes fraction", rotation=90,
-                            ha="center", va="center", fontsize=10, fontweight="bold", color="0.2")
+                ax.set_title(b, color=c, fontweight="bold")
+            if j == 0:   # term of the row as the y label: it clears the tick labels by itself
+                ax.set_ylabel(tlab, fontsize=STY.FS_LABEL, fontweight="bold", color="0.2")
             if i == nrow - 1:
-                ax.set_xlabel("mean-state bias amplitude  (residual | ACC)", fontsize=9)
+                ax.set_xlabel("mean-state bias amplitude\n(residual | ACC)", labelpad=13)   # below the ×1e-n offset
 
     # pooled row per term (CSV only): residuals on ACC over all cells, clusters = systems
     A = np.array([float(r["acc"]) for r in rec]); Y = np.array([float(r[fcol]) for r in rec])
@@ -173,24 +169,31 @@ def main() -> int:
     ylo, yhi = axes[0, 0].get_ylim()
     axes[0, 0].set_ylim(ylo, yhi + 0.20 * (yhi - ylo))
 
-    fig.text(0.045, 0.5, f"{flab}  (residual | ACC)", rotation=90, va="center", ha="center",
-             fontsize=11)
+    fig.subplots_adjust(left=0.13, right=0.99, top=0.965, bottom=0.115, wspace=0.08, hspace=0.22)
+    # fidelity label left of the row labels: offset in points from the left column (fonts are in
+    # points, so the gap survives STY.save's rescaling), centred on the column in figure fraction
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    off = max(ax.get_window_extent(r).x0 - ax.get_tightbbox(r).x0 for ax in axes[:, 0])
+    off = off * 72 / fig.dpi + 4
+    ymid = (axes[0, 0].get_position().y1 + axes[-1, 0].get_position().y0) / 2
+    fig.text(0, ymid, f"{flab}  (residual | ACC)", rotation=90, va="center", ha="right",
+             fontsize=STY.FS_LABEL,
+             transform=mtransforms.blended_transform_factory(axes[0, 0].transAxes, fig.transFigure)
+             + mtransforms.ScaledTranslation(-off / 72, 0, fig.dpi_scale_trans))
     # shared legend below, one row, no frame; improved items (filled/open as F7/F8)
-    handles = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
-                for l in (1, 2, 3)] +
-               [Line2D([], [], marker="o", mfc="0.35", mec="k", mew=1.0, ls="", ms=10,
+    handles = ([Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), mew=STY.LW_EDGE,
+                       label=f"lead {l}") for l in (1, 2, 3)] +
+               [Line2D([], [], marker="o", mfc="0.35", mec="k", mew=STY.LW_EDGE, ls="", ms=5,
                        label="filled: robust mech (95% CI ∌ 0)"),
-                Line2D([], [], marker="o", mfc="none", mec="0.35", mew=2.2, ls="", ms=10,
+                Line2D([], [], marker="o", mfc="none", mec="0.35", mew=0.9, ls="", ms=5,
                        label="open: CI crosses 0"),
-                Line2D([], [], color="0.3", ls="--", label="partial fit | ACC")])
-    fig.legend(handles=handles, fontsize=9, loc="lower center", ncol=len(handles), frameon=False,
-               bbox_to_anchor=(0.5, 0.005), handletextpad=0.5, columnspacing=1.4)
+                Line2D([], [], color="0.3", ls="--", lw=0.9, label="partial fit | ACC")])
+    fig.legend(handles=handles, fontsize=STY.FS_LEGEND, loc="lower center", ncol=len(handles),
+               frameon=False, bbox_to_anchor=(0.5, 0.0), handletextpad=0.4, columnspacing=1.2)
     # no embedded title: the figure number lives only in the manuscript caption
-    fig.tight_layout(rect=(0.06, 0.035, 1, 0.99))
     out = MP.figure_dir(args) / f"figS15_budget_{args.fidelity}.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
-    print(f"OK -> {out}")
+    STY.save(fig, out, dpi=args.dpi)
     return 0
 
 
