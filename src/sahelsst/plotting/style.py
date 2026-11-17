@@ -38,7 +38,7 @@ FS_LETTER = 9.5                   # panel letters, bold
 LW_MIN = 0.25
 LW_GRID = 0.35                    # map gridlines, reference lines in grey
 LW_HATCH = 0.4                    # hatching (ACC gate)
-LW_FRAME = 0.5                    # axes frames, colorbar outline, ticks
+LW_FRAME = 0.6                    # axes frames, colorbar outline, ticks (colorbar dividers = half)
 LW_COAST = 0.45                   # coastlines
 LW_EDGE = 0.45                    # marker edges, box edges
 LW_LINE = 0.9                     # data lines
@@ -140,6 +140,7 @@ def save(fig, path, *, width: float = FULL_W, dpi: float = DPI, pad: float = 0.0
     Warns when the result is taller than MAX_H."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    fig.set_dpi(dpi)                 # measure the layout as it will be rasterised
     if fit:
         fit_width(fig, width, pad=pad)
     fig.savefig(path, dpi=dpi, bbox_inches="tight", pad_inches=pad)

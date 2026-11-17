@@ -36,12 +36,13 @@ from matplotlib.lines import Line2D
 
 from sahelsst import config as C
 from sahelsst.plotting import maps as MP
+from sahelsst.plotting import style as STY
 from sahelsst.analysis import mechanism as ME
 
 BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marker = basin
-LSZ = {1: 130, 2: 80, 3: 45}                          # size = lead (convention: larger = less lag)
+LSZ = {1: 30, 2: 18, 3: 10}                           # size = lead (convention: larger = less lag)
 # Spectral_r: diverging WITHOUT white (blue=−, green-yellow≈0, red=+) → everything coloured
 MECH_CMAP = "Spectral_r"; MECH_VMIN, MECH_VMAX = -1.0, 1.0
 # mechanism metric to show: combined (headline) or each signature separately (supplementary)
@@ -54,13 +55,6 @@ MLABEL = {"combined": "MECHANISM fidelity (mean large-scale + local)",
 
 def _read(path):
     return list(csv.DictReader(open(path)))
-
-
-def _plet(ax, letter):
-    """Panel letter (standard format): white box in the upper-left corner."""
-    ax.text(0.025, 0.975, f"({letter})", transform=ax.transAxes, va="top", ha="left",
-            fontsize=13, fontweight="bold", zorder=10,
-            bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
 
 
 def _faceted(rows, figd, suffix, filt, mlabel, mtag):
@@ -97,6 +91,22 @@ def _faceted(rows, figd, suffix, filt, mlabel, mtag):
     return 0
 
 
+def _legend_handles(one_to_one=False):
+    """Key shared by the causal panel and F7: basin, lead, fill = robust, fit (+ 1:1 line)."""
+    h = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=5, mew=STY.LW_EDGE, label=b)
+          for b in BASINS] +
+         [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), mew=STY.LW_EDGE,
+                 label=f"lead {l}") for l in (1, 2, 3)] +
+         [Line2D([], [], marker="o", mfc="0.35", mec="k", mew=STY.LW_EDGE, ls="", ms=5,
+                 label="filled: robust mean"),
+          Line2D([], [], marker="o", mfc="none", mec="0.35", mew=0.9, ls="", ms=5,
+                 label="open: CI crosses 0"),
+          Line2D([], [], color="0.3", ls="--", lw=0.9, label="fit (gate-passing)")])
+    if one_to_one:
+        h.append(Line2D([], [], color="0.6", ls=":", lw=0.5, label="1:1 (equal signatures)"))
+    return h
+
+
 def _draw_causal(ax, rows, mlabel, legend=True):
     """Draw the causal link mechanism→footprint in `ax` (2D CI + fill=robust).
 
@@ -105,53 +115,46 @@ def _draw_causal(ax, rows, mlabel, legend=True):
         c = COL[r["basin"]]
         if r["mech_lo"] is not None:                          # 95% CI as segments (lo–hi)
             ax.plot([r["mech_lo"], r["mech_hi"]], [r["fp_structure"]] * 2, color=c,
-                    lw=0.5, alpha=0.22, zorder=2)
+                    lw=0.4, alpha=0.3, zorder=2)
         if r["fp_lo"] is not None:
-            ax.plot([r["mech"]] * 2, [r["fp_lo"], r["fp_hi"]], color=c, lw=0.5, alpha=0.22, zorder=2)
+            ax.plot([r["mech"]] * 2, [r["fp_lo"], r["fp_hi"]], color=c, lw=0.4, alpha=0.3, zorder=2)
         ax.scatter(r["mech"], r["fp_structure"], marker=BMK[r["basin"]], s=LSZ[r["lead"]],
                    facecolor=c if r["robust"] else "none",
                    edgecolors="0.25" if r["robust"] else c,
-                   linewidths=0.8 if r["robust"] else 2.2, alpha=0.9, zorder=3)
+                   linewidths=STY.LW_EDGE if r["robust"] else 0.9, alpha=0.9, zorder=3)
     xs = np.array([r["mech"] for r in rows if r["passes"]])
     ys = np.array([r["fp_structure"] for r in rows if r["passes"]])
     if len(xs) > 2:
         b1, b0 = np.polyfit(xs, ys, 1)
         rr = np.corrcoef(xs, ys)[0, 1]
         xx = np.linspace(xs.min(), xs.max(), 50)
-        ax.plot(xx, b0 + b1 * xx, color="0.3", lw=1.4, ls="--",
+        ax.plot(xx, b0 + b1 * xx, color="0.3", lw=0.9, ls="--",
                 label=f"fit (gate-passing): r={rr:+.2f}")
-    ax.axhline(0, color="grey", lw=.6); ax.axvline(0, color="grey", lw=.6)
+    ax.axhline(0, color="grey", lw=STY.LW_GRID); ax.axvline(0, color="grey", lw=STY.LW_GRID)
     ax.set_xlim(-0.6, 1); ax.set_ylim(-1, 1)
     ax.set_xlabel(mlabel)
     ax.set_ylabel("footprint STRUCTURE fidelity")
     if legend:
-        leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=9, label=b) for b in BASINS] +
-               [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]),
-                       label=f"lead {l}") for l in (1, 2, 3)] +
-               [Line2D([], [], marker="o", mfc="0.35", mec="k", mew=1.0, ls="", ms=10,
-                       label="filled: robust mean"),
-                Line2D([], [], marker="o", mfc="none", mec="0.35", mew=2.2, ls="", ms=10,
-                       label="open: CI crosses 0"),
-                Line2D([], [], color="0.3", ls="--", label="fit (gate-passing)")])
-        ax.legend(handles=leg, fontsize=9, ncol=2, loc="lower right", framealpha=0.92,
+        ax.legend(handles=_legend_handles(), fontsize=STY.FS_LEGEND, ncol=2, loc="lower right",
+                  framealpha=0.92,
                   borderpad=0.6, labelspacing=0.6, handletextpad=0.5, columnspacing=1.2)
 
 
 def _draw_coherence(ax, rows):
     """Draw the signature coherence (large scale vs local) in `ax`; fill = robust."""
-    ax.plot([-1, 1], [-1, 1], ls=":", color="0.6", lw=1.0, zorder=1)        # 1:1 (key in legend)
+    ax.plot([-1, 1], [-1, 1], ls=":", color="0.6", lw=0.5, zorder=1)        # 1:1 (key in legend)
     for r in rows:
         c = COL[r["basin"]]
         if r["large_lo"] is not None:                          # 95% CI per signature (lo–hi)
             ax.plot([r["large_lo"], r["large_hi"]], [r["local"]] * 2, color=c,
-                    lw=0.5, alpha=0.22, zorder=2)
+                    lw=0.4, alpha=0.3, zorder=2)
             ax.plot([r["large"]] * 2, [r["local_lo"], r["local_hi"]], color=c,
-                    lw=0.5, alpha=0.22, zorder=2)
+                    lw=0.4, alpha=0.3, zorder=2)
         ax.scatter(r["large"], r["local"], marker=BMK[r["basin"]], s=LSZ[r["lead"]],
                    facecolor=c if r["robust"] else "none",
                    edgecolors="0.25" if r["robust"] else c,
-                   linewidths=0.8 if r["robust"] else 2.2, alpha=0.9, zorder=3)
-    ax.axhline(0, color="grey", lw=.6); ax.axvline(0, color="grey", lw=.6)
+                   linewidths=STY.LW_EDGE if r["robust"] else 0.9, alpha=0.9, zorder=3)
+    ax.axhline(0, color="grey", lw=STY.LW_GRID); ax.axvline(0, color="grey", lw=STY.LW_GRID)
     ax.set_xlim(-1, 1); ax.set_ylim(-1, 1); ax.set_aspect("equal")
     ax.set_xlabel("large-scale mechanism fidelity")
     ax.set_ylabel("local mechanism fidelity")
@@ -172,42 +175,37 @@ def _causal(rows, figd, suffix, filt, mlabel, mtag):
 
 def _synthesis(rows, figd, suffix, filt, mlabel, mtag, dpi):
     """TWO-panel F7: (a) causal link mechanism→footprint; (b) signature coherence."""
-    fig, (axA, axB) = plt.subplots(1, 2, figsize=(14.5, 7.0))
+    fig, (axA, axB) = plt.subplots(1, 2, figsize=STY.size(STY.FULL_W, 86))
     _draw_causal(axA, rows, mlabel, legend=False)         # shared legend outside
-    _plet(axA, "a")
+    STY.panel_letter(axA, "a")
     # fit correlations over gate-passing cells, read from the dump written by `_dump` (not hard-coded)
     stp = C.data_dir("interim", C.load_config()) / "metrics" / f"fig6_stats{mtag}{suffix}.csv"
     rfit = {r["basin"]: float(r["value"]) for r in csv.DictReader(open(stp))
             if r["panel"] == "a" and r["statistic"] == "fit_gate_r"}
     axA.text(0.98, 0.03, "r (gate-passing): " + " · ".join(
                  f"{'all' if b == 'ALL' else b} {rfit[b]:+.2f}" for b in ("ALL",) + BASINS),
-             transform=axA.transAxes, ha="right", va="bottom", fontsize=9.5, zorder=10,
-             bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="0.5", lw=0.6, alpha=0.92))
+             transform=axA.transAxes, ha="right", va="bottom", fontsize=STY.FS_ANNOT, zorder=10,
+             bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="0.5", lw=STY.LW_EDGE,
+                       alpha=0.92))
     _draw_coherence(axB, rows)
-    _plet(axB, "b")
+    STY.panel_letter(axB, "b")
 
     # SHARED legend (applies to both panels), outside and below, in a single row;
     # includes the key for the dotted 1:1 line of panel (b)
-    handles = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=9, label=b) for b in BASINS] +
-               [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]),
-                       label=f"lead {l}") for l in (1, 2, 3)] +
-               [Line2D([], [], marker="o", mfc="0.35", mec="k", mew=1.0, ls="", ms=10,
-                       label="filled: robust mean"),
-                Line2D([], [], marker="o", mfc="none", mec="0.35", mew=2.2, ls="", ms=10,
-                       label="open: CI crosses 0"),
-                Line2D([], [], color="0.3", ls="--", label="fit (gate-passing)"),
-                Line2D([], [], color="0.6", ls=":", label="1:1 (equal signatures)")])
-    fig.legend(handles=handles, loc="lower center", ncol=len(handles), fontsize=9,
-               bbox_to_anchor=(0.5, 0.045), frameon=False,
-               handletextpad=0.5, columnspacing=1.1, borderpad=0.7)
-    fig.subplots_adjust(bottom=0.16)
+    # at print size the 11 items do not fit in one row: two rows, symbols (basin, lead) on the
+    # first and line/fill keys on the second
+    handles = _legend_handles(one_to_one=True)
+    kw = dict(loc="lower center", fontsize=STY.FS_LEGEND, frameon=False,
+              handletextpad=0.4, columnspacing=1.4)
+    fig.add_artist(fig.legend(handles=handles[:6], ncol=6, bbox_to_anchor=(0.5, 0.055), **kw))
+    fig.legend(handles=handles[6:], ncol=5, bbox_to_anchor=(0.5, 0.0), **kw)
+    fig.subplots_adjust(left=0.08, right=0.99, top=0.98, bottom=0.21, wspace=0.25)
     # No in-image text (neither a figure title nor panel titles): what each panel shows lives
     # only in the manuscript caption. This holds for BOTH outputs of this function (F7 and S14).
     # combined = body (F7); combined+detrend = supplementary S14 (interannual attribution of F7).
     prefix = "figS14" if (suffix == "_detrend" and mtag == "") else "fig7"
     out = figd / f"{prefix}_mechanism_synthesis{mtag}{suffix}.png"
-    fig.savefig(out, dpi=dpi, bbox_inches="tight")
-    print(f"OK -> {out}")
+    STY.save(fig, out, dpi=dpi)
     return 0
 
 
@@ -291,8 +289,9 @@ def main() -> int:
                          "synthesis=F7 manuscript 2 panels (causal + coherence)")
     ap.add_argument("--metric", choices=["combined", "min", "large", "local"], default="combined",
                     help="combined=mean; min=minimum (candidate headline); large/local=signature")
-    MP.add_output_args(ap, 600)
+    MP.add_output_args(ap, STY.DPI)
     args = ap.parse_args()
+    STY.apply()
 
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""

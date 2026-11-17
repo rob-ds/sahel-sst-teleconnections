@@ -35,6 +35,7 @@ from matplotlib.lines import Line2D
 
 from sahelsst import config as C
 from sahelsst.plotting import maps as MP
+from sahelsst.plotting import style as STY
 from sahelsst import systems as SY
 from sahelsst.analysis import screening as SC
 from sahelsst.preprocess import pipeline as P
@@ -43,7 +44,8 @@ BASINS = ("PAC", "ATL", "MED")
 REGION = {"PAC": "ETPAC", "ATL": "ETATL", "MED": "MED"}
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"PAC": "o", "ATL": "s", "MED": "^"}
-LSZ = {1: 130, 2: 80, 3: 45}
+LSZ = {1: 30, 2: 18, 3: 10}                        # size = lead, as Fig. 8
+MSZ = 75                                           # basin-median marker
 LEADS = (1, 2, 3)
 NBOOT = 1000
 
@@ -52,13 +54,6 @@ def _obs_idx(cfg, basin):
     spec = SC.basin_spec(cfg, basin)
     o = SC.crop_basin(SC.load_obs_sst(cfg), spec)
     return P.region_mean(o, spec["box"], spec.get("excludes"))
-
-
-def _plet(ax, letter):
-    """Panel letter (standard format): white box in the upper-left corner."""
-    ax.text(0.025, 0.975, f"({letter})", transform=ax.transAxes, va="top", ha="left",
-            fontsize=13, fontweight="bold", zorder=10,
-            bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
 
 
 def _dump(path, rows):
@@ -125,8 +120,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--supp", action="store_true",
                     help="supplementary figure S16: ACC/PC decomposition + ensemble-corrected RPC")
-    MP.add_output_args(ap, 600)
+    MP.add_output_args(ap, STY.DPI)
     args = ap.parse_args()
+    STY.apply()
     cfg = C.load_config()
     proc = C.data_dir("processed", cfg)
     systems = SC.list_systems(cfg)
@@ -255,45 +251,45 @@ def main() -> int:
     # ---- S16 (supplementary to F9): ACC/PC decomposition + finite-ensemble-corrected RPC ----
     if args.supp:
         med2 = lambda sub, k: np.median([r[k] for r in sub])  # noqa: E731
-        fig, (axA, axB) = plt.subplots(1, 2, figsize=(13.6, 6.4))
+        fig, (axA, axB) = plt.subplots(1, 2, figsize=STY.size(STY.FULL_W, 80))
         # --- panel (a): ACC vs PC; the diagonal ACC=PC is RPC=1 (breaks down the why of each
         # regime)
-        axA.grid(True, color="0.88", lw=0.6); axA.set_axisbelow(True)
-        axA.plot([0, 1.05], [0, 1.05], ls="--", color="0.5", lw=1.1, zorder=1)
+        axA.grid(True, color="0.88", lw=STY.LW_GRID); axA.set_axisbelow(True)
+        axA.plot([0, 1.05], [0, 1.05], ls="--", color="0.5", lw=0.6, zorder=1)
         for r in rec:
             c = COL[r["basin"]]
             rob = (r["rpc_lo"] > 1) or (r["rpc_hi"] < 1)
             axA.scatter(r["pc"], r["acc"], marker=BMK[r["basin"]], s=LSZ[r["lead"]],
                         facecolor=c if rob else "none", edgecolors="0.25" if rob else c,
-                        linewidths=0.7 if rob else 1.6, alpha=0.9, zorder=2)
+                        linewidths=STY.LW_EDGE if rob else 0.9, alpha=0.9, zorder=2)
         for b in BASINS:
             sub = [r for r in rec if r["basin"] == b]
-            axA.scatter(med2(sub, "pc"), med2(sub, "acc"), marker=BMK[b], s=340, facecolor=COL[b],
-                        edgecolors="0.25", linewidths=1.3, alpha=0.65, zorder=5)
+            axA.scatter(med2(sub, "pc"), med2(sub, "acc"), marker=BMK[b], s=MSZ, facecolor=COL[b],
+                        edgecolors="0.25", linewidths=0.7, alpha=0.65, zorder=5)
         # above the diagonal: ACC>PC → RPC>1 (underconfident); below: ACC<PC → RPC<1 (overconfident)
         axA.text(0.05, 0.80, "ACC > PC\n→ RPC > 1 (underconfident)", transform=axA.transAxes,
-                 ha="left", va="top", fontsize=8.5, color="0.35", style="italic")
+                 ha="left", va="top", fontsize=STY.FS_ANNOT, color="0.35", style="italic")
         axA.text(0.30, 0.06, "ACC < PC\n→ RPC < 1 (overconfident)", transform=axA.transAxes,
-                 ha="left", va="bottom", fontsize=8.5, color="0.35", style="italic")
-        axA.set_xlabel("predictable component  PC = σ(ens. mean) / σ(member)", fontsize=12)
-        axA.set_ylabel("skill  ACC (ensemble mean, obs)", fontsize=12)
+                 ha="left", va="bottom", fontsize=STY.FS_ANNOT, color="0.35", style="italic")
+        axA.set_xlabel("predictable component  PC = σ(ens. mean) / σ(member)")
+        axA.set_ylabel("skill  ACC (ensemble mean, obs)")
         axA.set_xlim(0, 1.05); axA.set_ylim(0, 1.05)   # same cap → 1:1 ends at top right
-        axA.tick_params(labelsize=11); _plet(axA, "a")
+        STY.panel_letter(axA, "a")
         # --- panel (b): RPC raw vs finite-ensemble-corrected (defence: the correction is
         # negligible)
-        axB.grid(True, color="0.88", lw=0.6); axB.set_axisbelow(True)
-        axB.axhline(1, color="0.5", lw=1.0, ls=":", zorder=1)
-        axB.axvline(1, color="0.5", lw=1.0, ls=":", zorder=1)
+        axB.grid(True, color="0.88", lw=STY.LW_GRID); axB.set_axisbelow(True)
+        axB.axhline(1, color="0.5", lw=0.6, ls=":", zorder=1)
+        axB.axvline(1, color="0.5", lw=0.6, ls=":", zorder=1)
         blo, bhi = _span([r[k] for r in rec for k in ("rpc", "rpc_corr")])   # every cell drawn
-        axB.plot([blo, bhi], [blo, bhi], ls="--", color="0.5", lw=1.1, zorder=1)
+        axB.plot([blo, bhi], [blo, bhi], ls="--", color="0.5", lw=0.6, zorder=1)
         for r in rec:
             c = COL[r["basin"]]
             axB.scatter(r["rpc"], r["rpc_corr"], marker=BMK[r["basin"]], s=LSZ[r["lead"]],
                         facecolor=c, edgecolors="none", alpha=0.5, zorder=2)
         for b in BASINS:
             sub = [r for r in rec if r["basin"] == b]
-            axB.scatter(med2(sub, "rpc"), med2(sub, "rpc_corr"), marker=BMK[b], s=340,
-                        facecolor=COL[b], edgecolors="0.25", linewidths=1.3, alpha=0.65, zorder=5)
+            axB.scatter(med2(sub, "rpc"), med2(sub, "rpc_corr"), marker=BMK[b], s=MSZ,
+                        facecolor=COL[b], edgecolors="0.25", linewidths=0.7, alpha=0.65, zorder=5)
         # annotation built from figS17_stats.csv written above (no hard-coded numbers)
         st = {r["basin"]: r for r in csv.DictReader(open(mdir / "figS17_stats.csv"))}
         pool = st["POOLED"]
@@ -314,37 +310,34 @@ def main() -> int:
         # short lines keep the block in the empty lower-right half-plane (all points lie on the 1:1);
         # the white box only hides grid lines there, never a point
         axB.text(0.97, 0.04, "\n".join(lines), transform=axB.transAxes, ha="right", va="bottom",
-                 fontsize=8.5, color="0.2", zorder=6,
-                 bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="0.7", lw=0.6, alpha=0.92))
-        axB.set_xlabel("RPC (raw)", fontsize=12)
-        axB.set_ylabel("RPC (ensemble-size corrected)", fontsize=12)
+                 fontsize=STY.FS_ANNOT, color="0.2", zorder=6,
+                 bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="0.7", lw=STY.LW_EDGE, alpha=0.92))
+        axB.set_xlabel("RPC (raw)")
+        axB.set_ylabel("RPC (ensemble-size corrected)")
         axB.set_xlim(blo, bhi); axB.set_ylim(blo, bhi)
-        axB.tick_params(labelsize=11); _plet(axB, "b")
-        leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=9, label=b) for b in BASINS] +
-               [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]) * 0.7,
+        STY.panel_letter(axB, "b")
+        leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=5, label=b) for b in BASINS] +
+               [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), mew=STY.LW_EDGE,
                        label=f"lead {l}") for l in LEADS] +
-               [Line2D([], [], marker="o", color="0.2", mfc="0.6", ls="", ms=11,
-                       label="basin median"),
-                Line2D([], [], color="0.5", ls="--", label="1:1  (a: RPC = 1)")])
-        fig.legend(handles=leg, loc="lower center", ncol=len(leg), fontsize=9,
-                   bbox_to_anchor=(0.5, -0.02), frameon=False, handletextpad=0.5, columnspacing=1.4)
-        fig.subplots_adjust(bottom=0.16, wspace=0.22)
-        fout = MP.figure_dir(args) / "figS16_rpc_decomp.png"
-        fout.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(fout, dpi=args.dpi, bbox_inches="tight")
-        print(f"OK -> {fout}")
+               [Line2D([], [], marker="o", color="0.2", mfc="0.6", ls="", ms=np.sqrt(MSZ),
+                       mew=0.7, label="basin median"),
+                Line2D([], [], color="0.5", ls="--", lw=0.6, label="1:1  (a: RPC = 1)")])
+        fig.legend(handles=leg, loc="lower center", ncol=len(leg), fontsize=STY.FS_LEGEND,
+                   bbox_to_anchor=(0.5, 0.0), frameon=False, handletextpad=0.4, columnspacing=1.0)
+        fig.subplots_adjust(left=0.08, right=0.99, top=0.98, bottom=0.21, wspace=0.25)
+        STY.save(fig, MP.figure_dir(args) / "figS16_rpc_decomp.png", dpi=args.dpi)
         return 0
 
     # ---- figure: σ-ratio (amplitude) vs RPC (calibration) with the three regimes ----
-    fig = plt.figure(figsize=(13.5, 7.2))
+    fig = plt.figure(figsize=STY.size(STY.FULL_W, 100))
     gs = fig.add_gridspec(2, 2, width_ratios=[7, 1], height_ratios=[1, 7],
                           wspace=0.015, hspace=0.015)
     ax = fig.add_subplot(gs[1, 0])
     axtop = fig.add_subplot(gs[0, 0], sharex=ax)
     axright = fig.add_subplot(gs[1, 1], sharey=ax)
-    ax.grid(True, color="0.88", lw=0.6); ax.set_axisbelow(True)     # grey vertical+horizontal grid
-    ax.axhline(1, color="0.5", lw=1.0, ls="--", zorder=1)
-    ax.axvline(1, color="0.5", lw=1.0, ls=":", zorder=1)
+    ax.grid(True, color="0.88", lw=STY.LW_GRID); ax.set_axisbelow(True)     # grey vertical+horizontal grid
+    ax.axhline(1, color="0.5", lw=0.6, ls="--", zorder=1)
+    ax.axvline(1, color="0.5", lw=0.6, ls=":", zorder=1)
     ax.axvspan(0.0, 0.8, color="#9c3324", alpha=0.05, zorder=0)     # amplitude deficit
     for r in rec:                                    # spread in F7 style: fill=robust / open
         c = COL[r["basin"]]
@@ -352,24 +345,23 @@ def main() -> int:
         ax.scatter(r["sigma_ratio"], r["rpc"], marker=BMK[r["basin"]], s=LSZ[r["lead"]],
                    facecolor=c if rob else "none",
                    edgecolors="0.25" if rob else c,
-                   linewidths=0.7 if rob else 1.6, alpha=0.9, zorder=2)
+                   linewidths=STY.LW_EDGE if rob else 0.9, alpha=0.9, zorder=2)
     for b in BASINS:                                 # basin median
         sub = [r for r in rec if r["basin"] == b]
         mx, my = med(sub, "sigma_ratio"), med(sub, "rpc")
         rlo, rhi, slo, shi = bstat[b]                # 2-D CI95 cross + F7-style median marker
         ax.errorbar(mx, my, yerr=[[my - rlo], [rhi - my]], xerr=[[mx - slo], [shi - mx]],
-                    fmt="none", ecolor="0.2", elinewidth=1.4, capsize=4, zorder=4)
+                    fmt="none", ecolor="0.2", elinewidth=0.8, capsize=2, capthick=0.8, zorder=4)
         # opaque white base: hides the whisker stretch falling inside the median polygon
-        ax.scatter(mx, my, marker=BMK[b], s=340, color="white", edgecolors="none", zorder=4.6)
-        ax.scatter(mx, my, marker=BMK[b], s=340, facecolor=COL[b], edgecolors="0.25",
-                   linewidths=1.3, alpha=0.65, zorder=5)
+        ax.scatter(mx, my, marker=BMK[b], s=MSZ, color="white", edgecolors="none", zorder=4.6)
+        ax.scatter(mx, my, marker=BMK[b], s=MSZ, facecolor=COL[b], edgecolors="0.25",
+                   linewidths=0.7, alpha=0.65, zorder=5)
     # regime interpretation (MED calibratable / ATL overconfident / PAC calibrated) and the
     # conventional
     # band threshold σ-ratio<0.8 → to the caption / main text, not embedded in the figure
-    ax.set_xlabel("amplitude  σ-ratio  =  σ(ensemble mean) / σ(obs)", fontsize=13)
+    ax.set_xlabel("amplitude  σ-ratio  =  σ(ensemble mean) / σ(obs)")
     ax.set_ylabel("RPC  =  ACC / predictable component\n(>1 underconfident,  <1 overconfident)",
-                  fontsize=13)
-    ax.tick_params(labelsize=12)
+)
     ax.set_xlim(left=0.0)                            # no white gap below σ-ratio=0
     ylim = _span([r["rpc"] for r in rec] + [bstat[b][k] for b in BASINS for k in (0, 1)])
     ax.set_ylim(*ylim)                               # every cell drawn; right box plot shares this axis
@@ -379,7 +371,9 @@ def main() -> int:
     def _box(axm, data, vert):
         bp = axm.boxplot(data, vert=vert, positions=range(len(BASINS)), widths=0.55,
                          patch_artist=True, showfliers=False, whis=(5, 95),
-                         medianprops=dict(color="0.15", lw=1.4))
+                         medianprops=dict(color="0.15", lw=0.8),
+                         whiskerprops=dict(lw=0.6), capprops=dict(lw=0.6),
+                         boxprops=dict(lw=STY.LW_EDGE))
         for k, b in enumerate(BASINS):
             bp["boxes"][k].set(facecolor=COL[b], alpha=0.55, edgecolor=COL[b])
             bp["whiskers"][2 * k].set_color(COL[b]); bp["whiskers"][2 * k + 1].set_color(COL[b])
@@ -398,24 +392,22 @@ def main() -> int:
     axtop.tick_params(left=False, bottom=False); axright.tick_params(left=False, bottom=False)
 
     # SHARED legend outside, one row below the panel (no frame), as F7/F8
-    leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=9, label=b) for b in BASINS] +
-           [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]) * 0.7,
+    leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=5, label=b) for b in BASINS] +
+           [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), mew=STY.LW_EDGE,
                    label=f"lead {l}") for l in LEADS] +
-           [Line2D([], [], marker="o", mfc="0.35", mec="0.25", mew=0.7, ls="", ms=10,
+           [Line2D([], [], marker="o", mfc="0.35", mec="0.25", mew=STY.LW_EDGE, ls="", ms=5,
                    label="filled: RPC CI ∌ 1 (robust)"),
-            Line2D([], [], marker="o", mfc="none", mec="0.35", mew=1.8, ls="", ms=10,
+            Line2D([], [], marker="o", mfc="none", mec="0.35", mew=0.9, ls="", ms=5,
                    label="open: RPC CI crosses 1"),
-            Line2D([], [], marker="o", color="0.2", mfc="0.6", ls="", ms=12,
+            Line2D([], [], marker="o", color="0.2", mfc="0.6", ls="", ms=np.sqrt(MSZ), mew=0.7,
                    label="basin median ± 95% CI (2-D)"),
-            Line2D([], [], color="0.5", ls="--", label="RPC = 1 (calibrated)"),
-            Line2D([], [], color="0.5", ls=":", label="σ-ratio = 1 (full amplitude)")])
-    fig.legend(handles=leg, loc="lower center", ncol=6, fontsize=9,
-               bbox_to_anchor=(0.5, -0.07), frameon=False, handletextpad=0.5, columnspacing=1.4)
+            Line2D([], [], color="0.5", ls="--", lw=0.6, label="RPC = 1 (calibrated)"),
+            Line2D([], [], color="0.5", ls=":", lw=0.6, label="σ-ratio = 1 (full amplitude)")])
+    fig.legend(handles=leg, loc="lower center", ncol=6, fontsize=STY.FS_LEGEND,
+               bbox_to_anchor=(0.5, 0.0), frameon=False, handletextpad=0.4, columnspacing=1.0)
+    fig.subplots_adjust(left=0.1, right=0.99, top=0.99, bottom=0.2)
     # no embedded title: that text opens the figure caption in the manuscript
-    fout = MP.figure_dir(args) / "fig9_rpc_amplitude.png"
-    fout.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(fout, dpi=args.dpi, bbox_inches="tight")
-    print(f"OK -> {fout}")
+    STY.save(fig, MP.figure_dir(args) / "fig9_rpc_amplitude.png", dpi=args.dpi)
     return 0
 
 

@@ -27,12 +27,15 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
+from cartopy.mpl.gridliner import Gridliner
 
 from sahelsst import config as C
 from sahelsst.analysis import screening as SC
 from sahelsst.analysis import mca_teleconnection as MT
 from sahelsst.analysis import mechanism as ME
 from sahelsst.plotting import maps as MP
+from sahelsst.plotting import style as STY
 
 CHI_CMAP = "RdBu_r"     # χ₂₀₀ (upper-level dynamics)
 MASS_CMAP = "PuOr"      # PAC local: −∇·(qv)₈₅₀ (mfc850, unif. 2026-06-22), own colormap (≠ ATL/MED)
@@ -58,7 +61,7 @@ def _pvmax(da):
 def _hcbar(fig, m, ax, label, **kw):
     cb = fig.colorbar(m, ax=ax, orientation="horizontal",
                       fraction=kw.get("fraction", 0.05), pad=kw.get("pad", 0.1))
-    cb.set_label(label, size=11); cb.ax.tick_params(labelsize=10)
+    cb.set_label(label, size=STY.FS_LABEL); cb.ax.tick_params(labelsize=STY.FS_TICK)
     MP.fmt_cbar(cb, decimals=1); return cb
 
 
@@ -74,8 +77,9 @@ def main() -> int:
     ap.add_argument("--detrend", action="store_true")
     ap.add_argument("--no-sig", action="store_true", help="no significance (fast)")
     ap.add_argument("--n-permutations", type=int, default=1000)   # uniform with the science path
-    MP.add_output_args(ap, 300)
+    MP.add_output_args(ap, STY.DPI)
     args = ap.parse_args()
+    STY.apply()
     sig = not args.no_sig
 
     cfg = C.load_config()
@@ -115,23 +119,25 @@ def main() -> int:
     asp = lambda bx: (bx[1] - bx[0]) / (bx[3] - bx[2])
     bxs = [box("PAC", True), box("ATL", False), box("MED", False)]
 
-    fig = plt.figure(figsize=(16, 9))
-    gs = fig.add_gridspec(2, 1, height_ratios=[0.85, 1.3], hspace=0.30)
-    gtop = gs[0].subgridspec(2, 1, height_ratios=[1, 0.08], hspace=0.32)
+    fig = plt.figure(figsize=STY.size(STY.FULL_W, 92))
+    gs = fig.add_gridspec(2, 1, height_ratios=[0.85, 1.3], hspace=0.22)
+    gtop = gs[0].subgridspec(2, 1, height_ratios=[1, 0.08], hspace=0.62)
     gbot = gs[1].subgridspec(2, 3, height_ratios=[1, 0.05],
-                             width_ratios=[asp(bx) for bx in bxs], hspace=0.30, wspace=0.14)
+                             width_ratios=[asp(bx) for bx in bxs], hspace=0.04, wspace=0.14)
 
     # (a) PAC large-scale χ₂₀₀ pan-tropical (Walker) — full width
     axP = fig.add_subplot(gtop[0], projection=MP.PROJ)
     mP = MP.plot_field(axP, chi * 1e-6, kind="msl", cmap=CHI_CMAP, vmax=chi_vmax)
     if sig:
-        MP.stipple(axP, chi_s, size=2.5, step=2)
-    MP.make_map_ax(axP, extent=box("PAC", False), label_size=11)
-    axP.set_title(r"PAC $\cdot$ large-scale: $\chi_{200}$ (Walker cell)", fontsize=13)
+        MP.stipple(axP, chi_s, size=0.5, step=2)
+    MP.make_map_ax(axP, extent=box("PAC", False))
+    axP.set_title(r"PAC $\cdot$ large-scale: $\chi_{200}$ (Walker cell)")
     MP.panel_label(axP, "a")
     caxP = fig.add_subplot(gtop[1]); _cbar_center(caxP, 0.45)
     cbP = fig.colorbar(mP, cax=caxP, orientation="horizontal")
-    cbP.set_label(CHI_LAB, fontsize=11); cbP.ax.tick_params(labelsize=10); MP.fmt_cbar(cbP, decimals=1)
+    cbP.set_label(CHI_LAB, fontsize=STY.FS_LABEL); MP.fmt_cbar(cbP, decimals=1)
+    cbP.ax.tick_params(labelsize=STY.FS_TICK, width=STY.LW_FRAME, length=2)
+    cbP.outline.set_linewidth(STY.LW_FRAME)
 
     # (b) PAC local | (c) ATL | (d) MED — shading −∇·(qV)₈₅₀ (common range) + quiver on ATL/MED
     titles = [r"PAC $\cdot$ local: $-\nabla\!\cdot(q\mathbf{V})_{850}$",
@@ -144,23 +150,29 @@ def main() -> int:
         sigf = mfcP_s if b == "PAC" else wet[b]["mfc_s"]
         mM = MP.plot_field(ax, field, kind="precip", cmap=MOIST_CMAP, vmax=MFC_VMAX)
         if sig:
-            MP.stipple(ax, sigf, size=2, step=2)
+            MP.stipple(ax, sigf, size=0.4, step=2)
         if b != "PAC":
-            Q, _ = MP.quiver_field(ax, wet[b]["px"], wet[b]["py"], step=2, scale=QSCALE)
-            MP.quiver_key(ax, Q, QREF, QLAB, scale=QSCALE, loc=QLOC[b])
-            MP.region_box(ax, box(b, True), ec="k", lw=1.4, ls="--")
-        MP.make_map_ax(ax, extent=bx, labels_left=(c == 0), label_size=11, coast_lw=1.1)
-        ax.set_title(ttl, fontsize=12)
+            Q, _ = MP.quiver_field(ax, wet[b]["px"], wet[b]["py"], step=2, scale=QSCALE,
+                                    width=0.005)
+            MP.quiver_key(ax, Q, QREF, QLAB, scale=QSCALE, loc=QLOC[b],
+                          box_w=0.47, box_h=0.25)
+            MP.region_box(ax, box(b, True), ec="k", lw=0.8, ls="--")
+        MP.make_map_ax(ax, extent=bx, labels_left=(c == 0))
+        if b == "ATL":   # 10° labels collide at print size: label every 20°, keep 10° lines
+            [g for g in ax.artists if isinstance(g, Gridliner)][-1].xlocator = mticker.FixedLocator([-40, -20, 0, 20])
+            ax.gridlines(draw_labels=False, xlocs=range(-40, 31, 10), ylocs=[],
+                         linewidth=STY.LW_GRID, color="0.6", alpha=0.6)
+        ax.set_title(ttl)
         MP.panel_label(ax, "bcd"[c])
     caxM = fig.add_subplot(gbot[1, :]); _cbar_center(caxM, 0.45)
     cbM = fig.colorbar(mM, cax=caxM, orientation="horizontal", ticks=[-1, -0.5, 0, 0.5, 1])
-    cbM.set_label(MFC_LAB, fontsize=11); cbM.ax.tick_params(labelsize=10)
+    cbM.set_label(MFC_LAB, fontsize=STY.FS_LABEL)
+    cbM.ax.tick_params(labelsize=STY.FS_TICK, width=STY.LW_FRAME, length=2)
+    cbM.outline.set_linewidth(STY.LW_FRAME)
 
     suffix = "_detrend" if args.detrend else ""
     out = MP.figure_dir(args) / f"fig3_mechanism_obs{suffix}.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
-    print(f"OK -> {out}")
+    STY.save(fig, out, dpi=args.dpi)
     return 0
 
 

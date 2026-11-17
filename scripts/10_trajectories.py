@@ -25,11 +25,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-plt.rcParams["hatch.linewidth"] = 0.6       # thin diagonals (ACC gate)
-plt.rcParams["axes.linewidth"] = 0.6        # thin panel frames
-
 from sahelsst import config as C
 from sahelsst.plotting import maps as MP
+from sahelsst.plotting import style as STY
 from sahelsst import systems as SY
 from sahelsst.analysis import mechanism as ME
 
@@ -45,8 +43,8 @@ MLABEL = {"combined": "MECHANISM fidelity (mean large-scale + local)",
           "large": "large-scale mechanism fidelity (congruence)",
           "local": "local mechanism fidelity (congruence)"}
 # GLOBAL size convention: larger = less lag (lead 1 largest, shrinks with lag)
-SZ = {1: 130, 2: 80, 3: 40}          # cloud (individual points, opaque)
-MSZ = {1: 340, 2: 240, 3: 150}       # multi-model mean diamond (with transparency)
+SZ = {1: 22, 2: 13, 3: 6}            # cloud (individual points, opaque)
+MSZ = {1: 60, 2: 42, 3: 27}          # multi-model mean diamond (with transparency)
 
 
 def _read(path):
@@ -56,12 +54,10 @@ def _read(path):
 def _plet(ax, letter, *, inside=True):
     """Panel letter (a)-(f). inside=True → white box inside (scatter); False → above (matrix)."""
     if inside:
-        ax.text(0.025, 0.975, f"({letter})", transform=ax.transAxes, va="top", ha="left",
-                fontsize=13, fontweight="bold", zorder=10,
-                bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
+        STY.panel_letter(ax, letter)
     else:
         ax.text(0.0, 1.012, f"({letter})", transform=ax.transAxes, va="bottom", ha="left",
-                fontsize=13, fontweight="bold")
+                fontsize=STY.FS_LETTER, fontweight="bold")
 
 
 def _robust_set(mdir, suffix, metric):
@@ -108,10 +104,10 @@ def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False,
             is_rob = (not desat) or ((sys_, basin, ld) in robust)
             if is_rob:
                 ax.scatter(x, y, s=SZ[ld], c=[mc], cmap=cmap, norm=norm, marker=BMK[basin],
-                           alpha=0.95, edgecolors="0.2", linewidths=0.7, zorder=3)
+                           alpha=0.95, edgecolors="0.2", linewidths=STY.LW_EDGE, zorder=3)
             else:                                # not robust → hollow, coloured outline
                 ax.scatter(x, y, s=SZ[ld], marker=BMK[basin], facecolors="none",
-                           edgecolors=[cmap(norm(mc))], linewidths=2.2, alpha=0.95, zorder=2)
+                           edgecolors=[cmap(norm(mc))], linewidths=0.9, alpha=0.95, zorder=2)
     mean = []
     for ld in (1, 2, 3):
         cs = [p for (b, _), v in traj.items() if b == basin for p in v if p[0] == ld]
@@ -121,51 +117,52 @@ def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False,
         mean.append((ld, np.mean([c[1] for c in cs]), np.mean([c[2] for c in cs]),
                      np.mean([c[3] for c in cs]), ic))
     mx = [m[1] for m in mean]; my = [m[2] for m in mean]
-    ax.plot(mx, my, "-", color="0.2", lw=2.4, alpha=0.6, zorder=4, solid_capstyle="round")
+    ax.plot(mx, my, "-", color="0.2", lw=1.2, alpha=0.6, zorder=4, solid_capstyle="round")
     if len(mean) >= 2:
         ax.annotate("", xy=(mx[-1], my[-1]), xytext=(mx[-2], my[-2]),
-                    arrowprops=dict(arrowstyle="-|>", color="0.2", lw=2.4, alpha=0.6,
-                                    mutation_scale=20), zorder=4)
+                    arrowprops=dict(arrowstyle="-|>", color="0.2", lw=1.2, alpha=0.6,
+                                    mutation_scale=9), zorder=4)
     for (ld, x, y, mc, ic) in mean:
         if ic is not None:        # 95% CI of the multi-model MEAN (paired year bootstrap)
             ax.errorbar(x, y, xerr=[[max(0, x - ic[0])], [max(0, ic[1] - x)]],
                         yerr=[[max(0, y - ic[2])], [max(0, ic[3] - y)]], fmt="none",
-                        ecolor="0.25", elinewidth=1.0, capsize=2.5, alpha=0.75, zorder=6)
+                        ecolor="0.25", elinewidth=0.6, capsize=1.2, capthick=0.6, alpha=0.75, zorder=6)
         ax.scatter(x, y, s=MSZ[ld], c=[mc], cmap=cmap, norm=norm, marker=BMK[basin], alpha=0.5,
-                   edgecolors="k", linewidths=1.6, zorder=7)
-        ax.annotate(f"L{ld}", (x, y), fontsize=11.5, fontweight="bold",
-                    xytext=(7, 7), textcoords="offset points", zorder=8)
+                   edgecolors="k", linewidths=0.8, zorder=7)
+        ax.annotate(f"L{ld}", (x, y), fontsize=STY.FS_ANNOT, fontweight="bold",
+                    xytext=(3, 3), textcoords="offset points", zorder=8)
     ax.set_axisbelow(True)
-    ax.grid(True, color="0.85", lw=0.6, zorder=0)         # grey grid H+V
-    ax.axhline(0, color="0.55", lw=0.8, zorder=0.5)       # null structure reference
+    ax.grid(True, color="0.85", lw=STY.LW_GRID, zorder=0)         # grey grid H+V
+    ax.axhline(0, color="0.55", lw=STY.LW_GRID + 0.15, zorder=0.5)       # null structure reference
     ax.set_xlim(0, 1); ax.set_ylim(-1, 1)
-    ax.set_xlabel("SST skill (ACC of the basin SST index)", fontsize=13)
+    ax.set_xlabel("SST skill\n(ACC of the basin SST index)", fontsize=STY.FS_LABEL)
     if ylabel:
-        ax.set_ylabel("footprint STRUCTURE fidelity", fontsize=14)
-    ax.tick_params(labelsize=12, labelleft=ylabel)        # larger axis numbers; Y only left panel
+        ax.set_ylabel("footprint STRUCTURE fidelity", fontsize=STY.FS_LABEL)
+    ax.tick_params(labelsize=STY.FS_TICK, labelleft=ylabel)        # larger axis numbers; Y only left panel
     if legend:
         mk = BMK[basin]                                   # own legend; marker = basin
         leg = ([Line2D([], [], marker=mk, color="0.5", ls="", ms=np.sqrt(SZ[l]),
-                       label=f"lead {l}") for l in (1, 2, 3)] +
-               [Line2D([], [], marker=mk, mfc="0.6", mec="k", ls="", ms=11, alpha=0.6,
+                       mew=STY.LW_EDGE, label=f"lead {l}") for l in (1, 2, 3)] +
+               [Line2D([], [], marker=mk, mfc="0.6", mec="k", mew=0.8, ls="", ms=np.sqrt(MSZ[2]), alpha=0.6,
                        label="multi-model mean")])
         if desat:
-            leg.append(Line2D([], [], marker=mk, mfc="none", mec="0.3", mew=2.0, ls="", ms=9,
+            leg.append(Line2D([], [], marker=mk, mfc="none", mec="0.3", mew=0.9, ls="", ms=np.sqrt(SZ[1]),
                               label="not robust (hollow)"))
-        ax.legend(handles=leg, fontsize=8, loc="lower right", framealpha=0.45,
-                  borderpad=0.6, labelspacing=0.5, handletextpad=0.5)
+        ax.legend(handles=leg, fontsize=STY.FS_LEGEND, loc="lower right", frameon=True,
+                  framealpha=0.45, edgecolor="0.8", borderpad=0.4, labelspacing=0.3,
+                  handletextpad=0.3, handlelength=1.2)
 
 
 def _mark_cell(ax, j, i, style):
     """Highlight a ROBUST cell (mechanism CI does NOT cross 0) with the chosen style."""
     if style == "border":
         ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fill=False, edgecolor="k",
-                                   linewidth=2.0, zorder=4))
+                                   linewidth=1.0, zorder=4))
     elif style == "hatch":
         ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fill=False, hatch="////",
                                    edgecolor="k", linewidth=0, zorder=2.5))
     elif style == "asterisk":
-        ax.text(j + 0.34, i - 0.30, "*", ha="center", va="center", fontsize=10,
+        ax.text(j + 0.34, i - 0.30, "*", ha="center", va="center", fontsize=STY.FS_ANNOT,
                 color="k", zorder=4)
 
 
@@ -190,7 +187,7 @@ def _fingerprint(ax, basin, cell, systems, cmap, norm, *, ylabels=False,
                 # full colour ALWAYS (meaningful bar) + uniform black border. ROBUST → triangular
                 # stamp in the upper-right corner. Diagonal hatch = does NOT pass ACC gate.
                 ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fill=False,
-                                           edgecolor="k", linewidth=0.6, zorder=4))
+                                           edgecolor="k", linewidth=STY.LW_EDGE, zorder=4))
                 if not passes:
                     ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fill=False, hatch="/////",
                                                edgecolor="k", linewidth=0, zorder=3.5))
@@ -210,11 +207,11 @@ def _fingerprint(ax, basin, cell, systems, cmap, norm, *, ylabels=False,
                     txtcol = "k"
                     if is_rob:                            # robust → highlight (border)
                         _mark_cell(ax, j, i, mark)
-            ax.text(j, i, f"{val:+.2f}", ha="center", va="center", fontsize=10.5,
+            ax.text(j, i, f"{val:+.2f}", ha="center", va="center", fontsize=STY.FS_ANNOT,
                     color=txtcol, zorder=5)
-    ax.set_xticks([0, 1, 2]); ax.set_xticklabels(["L1", "L2", "L3"], fontsize=12)
+    ax.set_xticks([0, 1, 2]); ax.set_xticklabels(["L1", "L2", "L3"], fontsize=STY.FS_TICK)
     ax.set_yticks(range(len(systems)))
-    ax.set_yticklabels([SY.display_name(s) if ylabels else "" for s in systems], fontsize=10)
+    ax.set_yticklabels([SY.display_name(s) if ylabels else "" for s in systems], fontsize=STY.FS_TICK)
     ax.tick_params(length=0)
 
 
@@ -229,8 +226,9 @@ def main() -> int:
     ap.add_argument("--ic-mark", choices=["desat", "border", "hatch", "asterisk", "greynum", "none"],
                     default="desat", help="ROBUSTNESS encoding (mechanism CI does not cross 0); "
                     "desat=greys the non-robust (canonical), border=border on robust")
-    MP.add_output_args(ap, 600)
+    MP.add_output_args(ap, STY.DPI)
     args = ap.parse_args()
+    STY.apply()
 
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
@@ -368,45 +366,44 @@ def main() -> int:
     ctag = "" if args.cmap == MECH_CMAP else f"_{args.cmap}"   # style test tag
 
     if not args.no_fingerprint:
-        fig = plt.figure(figsize=(16, 11))
-        gs = fig.add_gridspec(2, 3, height_ratios=[1, 1.55], hspace=0.16, wspace=0.1,
-                              left=0.07, right=0.98, top=0.95, bottom=0.10)
+        fig = plt.figure(figsize=STY.size(STY.FULL_W, 175))
+        gs = fig.add_gridspec(2, 3, height_ratios=[1, 1.55], hspace=0.24, wspace=0.12,
+                              left=0.16, right=0.995, top=0.96, bottom=0.11)
         for j, basin in enumerate(BASINS):
             axs = fig.add_subplot(gs[0, j])
             _scatter(axs, basin, traj, cmap, norm, ylabel=(j == 0), legend=True,
                      robust=robust, mark=args.ic_mark, mmic=mmic)
-            axs.set_title(basin, fontsize=16, color=COL[basin], fontweight="bold")
+            axs.set_title(basin, color=COL[basin], fontweight="bold")
             _plet(axs, "abc"[j])
             axf = fig.add_subplot(gs[1, j])
             _fingerprint(axf, basin, cell, systems, cmap, norm, ylabels=(j == 0),
                          robust=robust, mark=args.ic_mark)
             _plet(axf, "def"[j], inside=False)
         sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
-        cax = fig.add_axes([0.27, 0.036, 0.46, 0.030])     # horizontal, centred, ~46% of width
+        cax = fig.add_axes([0.33, 0.058, 0.5, 0.013])     # horizontal, centred, ~46% of width
         cb = fig.colorbar(sm, cax=cax, orientation="horizontal",
                           ticks=[-1, -0.5, 0, 0.5, 1])
-        cb.set_label(MLABEL[args.metric], size=14)         # same as "footprint STRUCTURE fidelity"
-        cb.ax.tick_params(labelsize=13)
+        cb.set_label(MLABEL[args.metric], size=STY.FS_LABEL)         # same as "footprint STRUCTURE fidelity"
+        cb.ax.tick_params(labelsize=STY.FS_TICK)
         # no embedded title: the figure number lives only in the manuscript caption.
         # combined = body (F6); large/local = supplementary S11/S12 (per-signature replicas).
         SUP = {"large": "S11", "local": "S12"}
         prefix = f"fig{SUP[args.metric]}" if args.metric in SUP else "fig6"
         out = figd / f"{prefix}_trajectories_fingerprint{mtag}{imtag}{suffix}{ctag}.png"
     else:
-        fig, axes = plt.subplots(1, 3, figsize=(16, 5.6), sharex=True, sharey=True)
+        fig, axes = plt.subplots(1, 3, figsize=STY.size(STY.FULL_W, 62), sharex=True, sharey=True)
         for k, (ax, basin) in enumerate(zip(axes, BASINS)):
             _scatter(ax, basin, traj, cmap, norm, ylabel=(basin == BASINS[0]),
                      legend=True, robust=robust, mark=args.ic_mark, mmic=mmic)
-            ax.set_title(basin, fontsize=12, color=COL[basin], fontweight="bold")
+            ax.set_title(basin, color=COL[basin], fontweight="bold")
             _plet(ax, "abc"[k])
         sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
         cb = fig.colorbar(sm, ax=axes, fraction=0.022, pad=0.015)
-        cb.set_label(MLABEL[args.metric], size=9)
+        cb.set_label(MLABEL[args.metric], size=STY.FS_LABEL)
         # no embedded title
         out = figd / f"fig6_trajectories{mtag}{suffix}.png"
 
-    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
-    print(f"OK -> {out}")
+    STY.save(fig, out, dpi=args.dpi)
     return 0
 
 

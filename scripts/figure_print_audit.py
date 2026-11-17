@@ -67,8 +67,10 @@ def _hatch(gc):
         _line(gc.get_hatch_linewidth(), "hatch")
 
 
-_orig = {k: getattr(RendererAgg, k) for k in
-         ("draw_text", "draw_path", "draw_markers", "draw_path_collection")}
+# draw_text / draw_path are Python methods of RendererAgg; draw_markers and
+# draw_path_collection are bound per instance to the C++ renderer in _update_methods, so they
+# are wrapped there.
+_orig = {k: getattr(RendererAgg, k) for k in ("draw_text", "draw_path", "_update_methods")}
 
 
 def draw_text(self, gc, x, y, s, prop, angle, ismath=False, mtext=None):
@@ -87,27 +89,35 @@ def draw_path(self, gc, path, transform, rgbFace=None):
     return _orig["draw_path"](self, gc, path, transform, rgbFace)
 
 
-def draw_markers(self, gc, marker_path, marker_trans, path, trans, rgbFace=None):
-    if gc.get_linewidth() > 0 and _visible(gc.get_rgb()):
-        _line(gc.get_linewidth(), "marker edge")
-    return _orig["draw_markers"](self, gc, marker_path, marker_trans, path, trans, rgbFace)
+def _update_methods(self):
+    _orig["_update_methods"](self)
+    c_markers, c_coll = self.draw_markers, self.draw_path_collection
 
+    def draw_markers(gc, marker_path, marker_trans, path, trans, rgbFace=None):
+        if gc.get_linewidth() > 0 and _visible(gc.get_rgb()):
+            _line(gc.get_linewidth(), "marker edge")
+        return c_markers(gc, marker_path, marker_trans, path, trans, rgbFace)
 
-def draw_path_collection(self, gc, *args, **kw):
-    edgecolors, linewidths = args[6], args[7]
-    if len(edgecolors):
-        for i, lw in enumerate(linewidths if len(linewidths) else [gc.get_linewidth()]):
-            if lw > 0 and _visible(tuple(edgecolors[i % len(edgecolors)])):
-                _line(lw, "collection edge")
-    _hatch(gc)
-    return _orig["draw_path_collection"](self, gc, *args, **kw)
+    def draw_path_collection(gc, *args, **kw):
+        edgecolors, linewidths = args[6], args[7]
+        if len(edgecolors):
+            for i, lw in enumerate(linewidths if len(linewidths) else [gc.get_linewidth()]):
+                if lw > 0 and _visible(tuple(edgecolors[i % len(edgecolors)])):
+                    _line(lw, "collection edge")
+        _hatch(gc)
+        return c_coll(gc, *args, **kw)
+
+    self.draw_markers, self.draw_path_collection = draw_markers, draw_path_collection
 
 
 def _label(a) -> str:
     name = type(a).__name__
     for get in ("get_label", "get_text"):
         f = getattr(a, get, None)
-        v = f() if f else ""
+        try:
+            v = f() if f else ""
+        except TypeError:                         # e.g. ContourSet.get_text(lev, fmt)
+            v = ""
         if isinstance(v, str) and v and not v.startswith("_"):
             return f"{name}[{v[:25]}]"
     ax = getattr(a, "axes", None)
@@ -140,6 +150,8 @@ def audit(fig, dpi) -> dict:
     for k in _orig:
         setattr(RendererAgg, k, globals()[k])
     wrapped = _wrap(fig)
+    fig.canvas.__dict__.pop("renderer", None)     # force a fresh renderer (hooked methods)
+    fig.canvas._lastKey = None
     try:
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")

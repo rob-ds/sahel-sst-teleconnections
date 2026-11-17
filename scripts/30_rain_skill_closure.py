@@ -33,27 +33,22 @@ from matplotlib.lines import Line2D
 
 from sahelsst import config as C
 from sahelsst.plotting import maps as MP
+from sahelsst.plotting import style as STY
 from sahelsst.analysis import mechanism as ME
 
 BAS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"PAC": "o", "ATL": "s", "MED": "^"}
-LSZ = {1: 130, 2: 80, 3: 45}                       # size = lead (+ large = - lag), as F6/F7/F9
-
-
-def _plet(ax, lab):
-    """Panel letter (standard format F6–F9): white box in the upper-left corner."""
-    ax.text(0.025, 0.975, f"({lab})", transform=ax.transAxes, va="top", ha="left", fontsize=13,
-            fontweight="bold", zorder=10,
-            bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="0.4", lw=0.6))
+LSZ = {1: 30, 2: 18, 3: 10}                        # size = lead (+ large = - lag), as F6/F7/F9
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true",
                     help="S17: detrend replica of F10 (interannual closure; detrend-45 partition)")
-    MP.add_output_args(ap, 600)
+    MP.add_output_args(ap, STY.DPI)
     args = ap.parse_args()
+    STY.apply()
     sfx = "_detrend" if args.detrend else ""
     part = "detrend-45" if args.detrend else "primary-45"
     cfg = C.load_config()
@@ -96,15 +91,14 @@ def main() -> int:
     prim = (pd.read_csv(M / "a2_skill_link.csv")
               .query(f"metric=='a2' and partition=='{part}'").set_index("scope"))
 
-    plt.rcParams.update({"font.size": 11})
-    fig, (axS, axB) = plt.subplots(1, 2, figsize=(13.6, 5.9),
-                                   gridspec_kw=dict(width_ratios=[1.05, 1.0], wspace=0.18))
-    fig.subplots_adjust(left=0.065, right=0.99, top=0.95, bottom=0.24)
+    fig, (axS, axB) = plt.subplots(1, 2, figsize=STY.size(STY.FULL_W, 80),
+                                   gridspec_kw=dict(width_ratios=[1.05, 1.0], wspace=0.22))
+    fig.subplots_adjust(left=0.08, right=0.99, top=0.98, bottom=0.27)
 
     # (a) scatter fidelity -> rainfall skill (marker = basin, size = lead, F7/F9 style;
     #     fill = robust combined fidelity (CI95 ∌ 0) / open = crosses 0)
-    axS.grid(True, color="0.88", lw=0.6); axS.set_axisbelow(True)
-    axS.axhline(0, color="0.55", lw=0.8, zorder=1)
+    axS.grid(True, color="0.88", lw=STY.LW_GRID); axS.set_axisbelow(True)
+    axS.axhline(0, color="0.55", lw=0.5, zorder=1)
     for b in BAS:
         d = df[df.basin == b]
         rob = d.robust.values
@@ -113,31 +107,31 @@ def main() -> int:
         axS.scatter(d.fidelity, d.acc_a2, marker=BMK[b], s=[LSZ[l] for l in d.lead],
                     facecolor=[COL[b] if r else "white" for r in rob],
                     edgecolors=["0.25" if r else COL[b] for r in rob],
-                    linewidths=[0.5 if r else 1.5 for r in rob], alpha=0.9, zorder=3)
+                    linewidths=[STY.LW_EDGE if r else 0.9 for r in rob], alpha=0.9, zorder=3)
         sl, ic = np.polyfit(d.fidelity, d.acc_a2, 1)     # line through ALL (the partial-r universe)
         xx = np.linspace(d.fidelity.min(), d.fidelity.max(), 30)
-        axS.plot(xx, sl * xx + ic, color=COL[b], lw=2.4, zorder=4)
-    axS.set_xlabel("mechanism fidelity  (congruence)", fontsize=12)
-    axS.set_ylabel(r"rainfall skill   ACC($Z_\mathrm{sys}$, $Z_\mathrm{obs}$)", fontsize=12)
+        axS.plot(xx, sl * xx + ic, color=COL[b], lw=1.2, zorder=4)
+    axS.set_xlabel("mechanism fidelity  (congruence)")
+    axS.set_ylabel(r"rainfall skill   ACC($Z_\mathrm{sys}$, $Z_\mathrm{obs}$)")
     txt = "partial $r\\,|\\,$ACC$_\\mathrm{SST}$\n" + "\n".join(
         [rf"{b}: {prim.loc[b].r_part:+.2f} [{prim.loc[b].r_part_lo:+.2f}, {prim.loc[b].r_part_hi:+.2f}]"
          for b in BAS]
         + [rf"pool: {prim.loc['POOLED'].r_part:+.2f} "
            rf"[{prim.loc['POOLED'].r_part_lo:+.2f}, {prim.loc['POOLED'].r_part_hi:+.2f}]"])
-    axS.text(0.035, 0.885, txt, transform=axS.transAxes, va="top", ha="left", fontsize=9.5,
-             bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="0.6", alpha=.93))
-    axS.tick_params(labelsize=11)
-    _plet(axS, "a")
+    axS.text(0.02, 0.885, txt, transform=axS.transAxes, va="top", ha="left", fontsize=STY.FS_ANNOT,
+             bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="0.6", lw=STY.LW_EDGE, alpha=.93))
+    STY.panel_letter(axS, "a")
     # legend BELOW panel (a), as F7/F8/F9: basin + lead + filled/open
-    handles_a = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=8, label=b) for b in BAS] +
-                 [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]) * 0.7,
+    handles_a = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=5, label=b) for b in BAS] +
+                 [Line2D([], [], marker="o", color="0.5", ls="", ms=np.sqrt(LSZ[l]), mew=STY.LW_EDGE,
                          label=f"lead {l}") for l in (1, 2, 3)] +
-                 [Line2D([], [], marker="o", mfc="0.35", mec="0.25", mew=0.7, ls="", ms=9,
+                 [Line2D([], [], marker="o", mfc="0.35", mec="0.25", mew=STY.LW_EDGE, ls="", ms=5,
                          label="filled: robust fidelity (CI ∌ 0)"),
-                  Line2D([], [], marker="o", mfc="white", mec="0.35", mew=1.6, ls="", ms=9,
+                  Line2D([], [], marker="o", mfc="white", mec="0.35", mew=0.9, ls="", ms=5,
                          label="open: CI crosses 0")])
-    axS.legend(handles=handles_a, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.13),
-               ncol=4, frameon=False, handletextpad=.3, columnspacing=1.1, labelspacing=.4)
+    axS.legend(handles=handles_a, fontsize=STY.FS_LEGEND, loc="upper center",
+               bbox_to_anchor=(0.5, -0.17), ncol=4, frameon=False, handletextpad=.3,
+               columnspacing=0.9, labelspacing=.4)
 
     # (b) unique-contribution bars
     groups = ["PAC", "ATL", "MED", "POOLED"]
@@ -147,27 +141,27 @@ def main() -> int:
         return ([prim.loc[g][col] - prim.loc[g][col + "_lo"] for g in groups],
                 [prim.loc[g][col + "_hi"] - prim.loc[g][col] for g in groups])
 
-    axB.grid(True, axis="y", color="0.88", lw=0.6); axB.set_axisbelow(True)
-    axB.axhline(0, color="0.4", lw=.8)
+    axB.grid(True, axis="y", color="0.88", lw=STY.LW_GRID); axB.set_axisbelow(True)
+    axB.axhline(0, color="0.4", lw=0.5)
     axB.bar(xp - w / 2, [prim.loc[g].fid_g_sst for g in groups], w, yerr=err("fid_g_sst"),
-            capsize=4, color="#2a7f62", ec="0.2", lw=.6, error_kw=dict(lw=1.2),
+            capsize=2, color="#2a7f62", ec="0.2", lw=STY.LW_EDGE, error_kw=dict(lw=0.7, capthick=0.7),
             label=r"fidelity $|$ ACC$_\mathrm{SST}$")
     axB.bar(xp + w / 2, [prim.loc[g].sst_g_fid for g in groups], w, yerr=err("sst_g_fid"),
-            capsize=4, color="#c4c4c4", ec="0.2", lw=.6, error_kw=dict(lw=1.2),
+            capsize=2, color="#c4c4c4", ec="0.2", lw=STY.LW_EDGE, error_kw=dict(lw=0.7, capthick=0.7),
             label=r"SST skill $|$ fidelity")
-    axB.set_xticks(xp); axB.set_xticklabels(groups, fontsize=11)
-    axB.set_ylabel("unique partial $r$", fontsize=12); axB.tick_params(labelsize=11)
-    axB.legend(fontsize=9.5, loc="upper center", bbox_to_anchor=(0.5, -0.10), ncol=2,
+    axB.set_xticks(xp); axB.set_xticklabels(groups)
+    axB.set_ylabel("unique partial $r$")
+    # headroom above the tallest whisker so the panel letter does not sit on it
+    ylo, yhi = axB.get_ylim()
+    axB.set_ylim(ylo, yhi + 0.12 * (yhi - ylo))
+    axB.legend(fontsize=STY.FS_LEGEND, loc="upper center", bbox_to_anchor=(0.5, -0.10), ncol=2,
                frameon=False, handletextpad=.4, columnspacing=1.4)
     # interpretation ("the predictor's unique contribution collapses to ~0") → caption / main text
-    _plet(axB, "b")
+    STY.panel_letter(axB, "b")
 
     # Z notation note → to the manuscript caption, not embedded in the figure
     fname = "figS17_rain_skill_detrend" if args.detrend else "fig10_rain_skill_closure"
-    out = MP.figure_dir(args) / f"{fname}.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
-    print(f"OK -> {out}")
+    STY.save(fig, MP.figure_dir(args) / f"{fname}.png", dpi=args.dpi)
     return 0
 
 

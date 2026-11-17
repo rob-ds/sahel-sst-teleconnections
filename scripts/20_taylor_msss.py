@@ -30,6 +30,7 @@ from matplotlib.lines import Line2D
 
 from sahelsst import config as C
 from sahelsst.plotting import maps as MP
+from sahelsst.plotting import style as STY
 from sahelsst.analysis import screening as SC
 from sahelsst.analysis import sst_skill as S
 from sahelsst.preprocess import pipeline as P
@@ -38,7 +39,7 @@ BASINS = ("PAC", "ATL", "MED")
 COL = {"PAC": "#d1495b", "ATL": "#3a7ca5", "MED": "#e3a008"}
 BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marker = basin (consistent with F6/F7/F8)
 LEADS = (1, 2, 3)
-SZ = {1: 85, 2: 45, 3: 22}      # size = lead (convention: + large = - lag)
+SZ = {1: 26, 2: 15, 3: 8}      # size = lead (convention: + large = - lag)
 
 
 def _decomp(cfg, basin, system, lead, o_idx):
@@ -52,8 +53,9 @@ def _decomp(cfg, basin, system, lead, o_idx):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true")
-    MP.add_output_args(ap, 600)
+    MP.add_output_args(ap, STY.DPI)
     args = ap.parse_args()
+    STY.apply()
     cfg = C.load_config()
     suffix = "_detrend" if args.detrend else ""
     systems = SC.list_systems(cfg)
@@ -90,60 +92,63 @@ def main() -> int:
     MS = 2 * RG * np.cos(TG) - RG ** 2          # centred MSSS = 2aR - a^2 (colour shading)
     RMSE = np.sqrt(RG ** 2 + 1 - 2 * RG * np.cos(TG))   # normalised RMSE (arcs centred on obs)
 
-    fig = plt.figure(figsize=(15.5, 5.8))
+    fig = plt.figure(figsize=STY.size(STY.FULL_W, 62))
     cs = None
     for j, b in enumerate(BASINS):
         ax = fig.add_subplot(1, 3, j + 1, projection="polar")
         ax.set_thetamin(0); ax.set_thetamax(90)
         ax.set_theta_zero_location("E"); ax.set_theta_direction(1)
         ax.set_rlim(0, rmax)
+        ax.set_yticks(np.arange(0, 1.61, 0.2))   # σ-ratio ticks as in the larger rendering
         ax.set_xticks([])                        # remove the degree ticks/lines (0–90°)
-        ax.tick_params(axis="y", labelsize=10, pad=7)   # σ-ratio (radial): + large and separated
-        ax.yaxis.grid(True, color="0.55", linewidth=0.7, alpha=0.9)   # darker σ circles
+        ax.tick_params(axis="y", labelsize=STY.FS_TICK, pad=3)   # σ-ratio (radial): + large and separated
+        ax.yaxis.grid(True, color="0.55", linewidth=STY.LW_GRID, alpha=0.9)   # darker σ circles
         # MSSS as colour shading (background)
         cs = ax.contourf(TG, RG, MS, levels=np.linspace(-0.4, 1.0, 15), cmap="BrBG", alpha=0.45,
                          zorder=0, extend="min")
         # contours = RMSE (arcs centred on ★ obs)
         cl = ax.contour(TG, RG, RMSE, levels=[0.25, 0.5, 0.75, 1.0, 1.25, 1.5], colors="0.35",
-                        linewidths=0.6, zorder=1)
-        ax.clabel(cl, fontsize=8.5, fmt="RMSE=%.2f")
+                        linewidths=0.4, zorder=1)
+        # label positions pinned on each arc (angle seen from ★ obs), so that no arc loses its label
+        phi = {0.25: 90, 0.5: 135, 0.75: 145, 1.0: 128, 1.25: 105, 1.5: 116}
+        xy = [(1 + d * np.cos(np.deg2rad(f)), d * np.sin(np.deg2rad(f))) for d, f in phi.items()]
+        ax.clabel(cl, fontsize=STY.FS_ANNOT, fmt="RMSE=%.2f", inline_spacing=2,
+                  manual=[(np.arctan2(y, x), np.hypot(x, y)) for x, y in xy])
         # correlation grid (radii at constant R): faint lines, values in BLACK
         for R in (0.2, 0.4, 0.6, 0.8, 0.9, 0.95):
             th = np.arccos(R)
-            ax.plot([th, th], [0, rmax], color="0.55", lw=0.7, zorder=0.5)
-            ax.text(th, rmax * 1.06, f"{R}", fontsize=10, color="k", ha="center", va="center")
-        ax.plot(0, 1.0, marker="*", color="k", ms=16, zorder=6, clip_on=False)   # ★ obs (full)
+            ax.plot([th, th], [0, rmax], color="0.55", lw=STY.LW_GRID, zorder=0.5)
+            ax.text(th, rmax * 1.06, f"{R}", fontsize=STY.FS_TICK, color="k", ha="center", va="center")
+        ax.plot(0, 1.0, marker="*", color="k", ms=8, zorder=6, clip_on=False)   # ★ obs (full)
         for (s, ld), d in D[b].items():
             R = float(np.clip(d.correlation, 0, 1)); a = float(d.sigma_ratio)
             passes = gate.get((s, b, ld), False)
             ax.scatter(np.arccos(R), a, s=SZ[ld], marker=BMK[b],
                        facecolor=COL[b] if passes else "none",
                        edgecolor="0.25" if passes else COL[b],
-                       linewidths=0.6 if passes else 1.6, alpha=0.85, zorder=4)
-        ax.set_title(b, fontsize=13, color=COL[b], fontweight="bold", pad=18)
-        ax.text(np.deg2rad(45), rmax * 1.13, "correlation", fontsize=11, color="k",
+                       linewidths=STY.LW_EDGE if passes else 0.8, alpha=0.85, zorder=4)
+        ax.set_title(b, color=COL[b], fontweight="bold", pad=10)
+        ax.text(np.deg2rad(45), rmax * 1.13, "correlation", fontsize=STY.FS_LABEL, color="k",
                 ha="center", va="center", rotation=-45)
-        ax.set_xlabel("σ model / σ obs", fontsize=11, labelpad=30)
-        ax.text(0.02, 0.97, f"({'abc'[j]})", transform=ax.transAxes, va="top", ha="left",
-                fontsize=13, fontweight="bold", zorder=10,
-                bbox=dict(boxstyle="square,pad=0.2", fc="white", ec="0.4", alpha=1.0))
+        ax.set_xlabel("σ model / σ obs", labelpad=14)
+        STY.panel_letter(ax, "abc"[j], x=0.02, y=0.97)
 
+    fig.subplots_adjust(wspace=0.32)
     cbar = fig.colorbar(cs, ax=fig.get_axes(), location="right", fraction=0.026, pad=0.02,
                         shrink=0.9, extend="min")
-    cbar.set_label("MSSS (centred)", fontsize=12); cbar.ax.tick_params(labelsize=10)
-    leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
-           [Line2D([], [], marker="o", color="0.4", ls="", ms=np.sqrt(SZ[l]) * 0.8,
+    cbar.set_label("MSSS (centred)"); cbar.ax.tick_params(labelsize=STY.FS_TICK)
+    cbar.outline.set_linewidth(STY.LW_FRAME)
+    leg = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=4.5, label=b) for b in BASINS] +
+           [Line2D([], [], marker="o", color="0.4", ls="", ms=np.sqrt(SZ[l]),
                    label=f"lead {l}") for l in LEADS] +
-           [Line2D([], [], marker="o", mfc="0.4", mec="0.4", ls="", ms=9, label="passes gate"),
-            Line2D([], [], marker="o", mfc="none", mec="0.4", ls="", ms=9, label="fails gate"),
-            Line2D([], [], marker="*", color="k", ls="", ms=14, label="obs")])
-    fig.legend(handles=leg, fontsize=11, loc="lower center", ncol=9, frameon=False,
-               columnspacing=1.4, handletextpad=0.4, bbox_to_anchor=(0.5, 0.03))
+           [Line2D([], [], marker="o", mfc="0.4", mec="0.25", mew=STY.LW_EDGE, ls="", ms=4.5, label="passes gate"),
+            Line2D([], [], marker="o", mfc="none", mec="0.4", mew=0.8, ls="", ms=4.5, label="fails gate"),
+            Line2D([], [], marker="*", color="k", ls="", ms=7, label="obs")])
+    fig.legend(handles=leg, fontsize=STY.FS_LEGEND, loc="lower center", ncol=9, frameon=False,
+               columnspacing=1.0, handletextpad=0.3, bbox_to_anchor=(0.5, 0.0))
     # method note (shading=MSSS, arcs=RMSE, angle=correlation, radius=σ-ratio) → goes to the CAPTION
     out = MP.figure_dir(args) / f"fig4_taylor_msss{suffix}.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=args.dpi, bbox_inches="tight")
-    print(f"OK -> {out}")
+    STY.save(fig, out, dpi=args.dpi)
     return 0
 
 
