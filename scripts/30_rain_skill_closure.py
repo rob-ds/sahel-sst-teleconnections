@@ -42,6 +42,38 @@ BMK = {"PAC": "o", "ATL": "s", "MED": "^"}
 LSZ = {1: 30, 2: 18, 3: 10}                        # size = lead (+ large = - lag), as F6/F7/F9
 
 
+def _free_corner_text(ax, txt, x, y, r_pt, margin_pt=3.0, max_raise=6):
+    """Statistics box placed where it covers no marker (markers of radius `r_pt` points at data
+    x, y). Candidates, in order: beside the panel letter (upper left), below it, upper right,
+    lower right, lower left. If all are occupied the upper y limit is raised by 8 % of the
+    range and the candidates are tried again (only empty space is added above the data)."""
+    corners = [((0.12, 0.98), "top", "left"), ((0.02, 0.885), "top", "left"),
+               ((0.98, 0.98), "top", "right"), ((0.98, 0.02), "bottom", "right"),
+               ((0.02, 0.02), "bottom", "left")]
+    fig = ax.figure
+    for _ in range(max_raise + 1):
+        fig.canvas.draw()
+        rend = fig.canvas.get_renderer()
+        k = fig.dpi / 72.0
+        pts = ax.transData.transform(np.column_stack([x, y]))
+        pad = (np.asarray(r_pt) + margin_pt) * k
+        for (cx, cy), va, ha in corners:
+            t = ax.text(cx, cy, txt, transform=ax.transAxes, va=va, ha=ha,
+                        fontsize=STY.FS_ANNOT, zorder=6,
+                        bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="0.6",
+                                  lw=STY.LW_EDGE, alpha=.93))
+            t.draw(rend)                       # sizes the bbox patch around the text
+            bb = t.get_bbox_patch().get_window_extent(rend)
+            hit = ((pts[:, 0] + pad > bb.x0) & (pts[:, 0] - pad < bb.x1) &
+                   (pts[:, 1] + pad > bb.y0) & (pts[:, 1] - pad < bb.y1))
+            if not hit.any():
+                return t
+            t.remove()
+        lo, hi = ax.get_ylim()
+        ax.set_ylim(lo, hi + 0.08 * (hi - lo))
+    raise RuntimeError("no marker-free place for the statistics box")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--detrend", action="store_true",
@@ -118,8 +150,8 @@ def main() -> int:
          for b in BAS]
         + [rf"pool: {prim.loc['POOLED'].r_part:+.2f} "
            rf"[{prim.loc['POOLED'].r_part_lo:+.2f}, {prim.loc['POOLED'].r_part_hi:+.2f}]"])
-    axS.text(0.02, 0.885, txt, transform=axS.transAxes, va="top", ha="left", fontsize=STY.FS_ANNOT,
-             bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="0.6", lw=STY.LW_EDGE, alpha=.93))
+    _free_corner_text(axS, txt, df.fidelity.values, df.acc_a2.values,
+                      np.sqrt([LSZ[l] for l in df.lead]) / 2)
     STY.panel_letter(axS, "a")
     # legend BELOW panel (a), as F7/F8/F9: basin + lead + filled/open
     handles_a = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", ms=5, label=b) for b in BAS] +

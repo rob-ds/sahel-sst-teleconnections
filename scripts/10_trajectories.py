@@ -38,8 +38,8 @@ BMK = {"PAC": "o", "ATL": "s", "MED": "^"}        # marker = basin (consistent w
 MECH_CMAP = "Spectral_r"; MECH_VMIN, MECH_VMAX = -1.0, 1.0
 # mechanism metric to show: combined (headline) or each signature separately (supplementary)
 MKEY = {"combined": "mean", "min": "min", "large": "large", "local": "local"}
-MLABEL = {"combined": "MECHANISM fidelity (mean large-scale + local)",
-          "min": "MECHANISM fidelity (min large-scale/local)",
+MLABEL = {"combined": "mechanism fidelity (mean of large-scale and local)",
+          "min": "mechanism fidelity (min of large-scale and local)",
           "large": "large-scale mechanism fidelity (congruence)",
           "local": "local mechanism fidelity (congruence)"}
 # GLOBAL size convention: larger = less lag (lead 1 largest, shrinks with lag)
@@ -89,6 +89,27 @@ def _robust_source(mdir, suffix, metric):
     return (name, [(r["system"], r["basin"], r["lead"]) for r in _read(p)]) if p.exists() else None
 
 
+def _lead_labels(ax, pts, row=0.86, step=0.09):
+    """L1/L2/L3 labels of the multi-model means, set in a row in the empty upper part of the
+    panel (axes fraction `row`) with a thin leader line to each marker: the means sit too
+    close together, inside the cloud of systems, for labels next to them.
+    Positions are in axes fraction (stable when the figure is fitted to the page width);
+    labels are ordered by the x of their marker so the leaders do not cross."""
+    if not pts:
+        return
+    frac = ax.transLimits.transform                # data -> axes fraction (needs the limits)
+    order = sorted(pts, key=lambda p: p[1])
+    fx = [frac((x, y)) for _, x, y in order]
+    top = row
+    xc = min(max(np.mean([f[0] for f in fx]), step * 1.5), 1 - step * 1.5)
+    for i, (ld, x, y) in enumerate(order):
+        ax.annotate(f"L{ld}", (x, y), xytext=(xc + (i - (len(order) - 1) / 2) * step, top),
+                    textcoords="axes fraction", ha="center", va="bottom",
+                    fontsize=STY.FS_ANNOT, fontweight="bold", zorder=8,
+                    arrowprops=dict(arrowstyle="-", color="0.25", lw=0.45,
+                                    shrinkA=1.0, shrinkB=np.sqrt(MSZ[ld]) / 2))
+
+
 def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False,
              robust=None, mark="desat", mmic=None):
     """Cloud (all models×leads, size=lead) + arrow of the multi-model mean L1→L3.
@@ -129,15 +150,14 @@ def _scatter(ax, basin, traj, cmap, norm, *, ylabel=False, legend=False,
                         ecolor="0.25", elinewidth=0.6, capsize=1.2, capthick=0.6, alpha=0.75, zorder=6)
         ax.scatter(x, y, s=MSZ[ld], c=[mc], cmap=cmap, norm=norm, marker=BMK[basin], alpha=0.5,
                    edgecolors="k", linewidths=0.8, zorder=7)
-        ax.annotate(f"L{ld}", (x, y), fontsize=STY.FS_ANNOT, fontweight="bold",
-                    xytext=(3, 3), textcoords="offset points", zorder=8)
     ax.set_axisbelow(True)
     ax.grid(True, color="0.85", lw=STY.LW_GRID, zorder=0)         # grey grid H+V
     ax.axhline(0, color="0.55", lw=STY.LW_GRID + 0.15, zorder=0.5)       # null structure reference
     ax.set_xlim(0, 1); ax.set_ylim(-1, 1)
+    _lead_labels(ax, [(m[0], m[1], m[2]) for m in mean])
     ax.set_xlabel("SST skill\n(ACC of the basin SST index)", fontsize=STY.FS_LABEL)
     if ylabel:
-        ax.set_ylabel("footprint STRUCTURE fidelity", fontsize=STY.FS_LABEL)
+        ax.set_ylabel("footprint structure fidelity", fontsize=STY.FS_LABEL)
     ax.tick_params(labelsize=STY.FS_TICK, labelleft=ylabel)        # larger axis numbers; Y only left panel
     if legend:
         mk = BMK[basin]                                   # own legend; marker = basin
@@ -383,7 +403,7 @@ def main() -> int:
         cax = fig.add_axes([0.33, 0.058, 0.5, 0.013])     # horizontal, centred, ~46% of width
         cb = fig.colorbar(sm, cax=cax, orientation="horizontal",
                           ticks=[-1, -0.5, 0, 0.5, 1])
-        cb.set_label(MLABEL[args.metric], size=STY.FS_LABEL)         # same as "footprint STRUCTURE fidelity"
+        cb.set_label(MLABEL[args.metric], size=STY.FS_LABEL)         # same case as "footprint structure fidelity"
         cb.ax.tick_params(labelsize=STY.FS_TICK)
         # no embedded title: the figure number lives only in the manuscript caption.
         # combined = body (F6); large/local = supplementary S11/S12 (per-signature replicas).

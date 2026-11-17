@@ -47,8 +47,8 @@ LSZ = {1: 30, 2: 18, 3: 10}                           # size = lead (convention:
 MECH_CMAP = "Spectral_r"; MECH_VMIN, MECH_VMAX = -1.0, 1.0
 # mechanism metric to show: combined (headline) or each signature separately (supplementary)
 MKEY = {"combined": "mean", "min": "min", "large": "large", "local": "local"}
-MLABEL = {"combined": "MECHANISM fidelity (mean large-scale + local)",
-          "min": "MECHANISM fidelity (min large-scale/local)",
+MLABEL = {"combined": "mechanism fidelity (mean of large-scale and local)",
+          "min": "mechanism fidelity (min of large-scale and local)",
           "large": "large-scale mechanism fidelity (congruence)",
           "local": "local mechanism fidelity (congruence)"}
 
@@ -72,7 +72,7 @@ def _faceted(rows, figd, suffix, filt, mlabel, mtag):
         ax.set_xlim(0, 1); ax.set_ylim(-1, 1)
         ax.set_xlabel("skill — ACC of SST index")
         ax.set_title(basin, fontsize=12, color=COL[basin], fontweight="bold")
-    axes[0].set_ylabel("footprint STRUCTURE fidelity\n(m1_structure @WAfr)")
+    axes[0].set_ylabel("footprint structure fidelity\n(m1_structure @WAfr)")
     # size=lead legend (in the first panel)
     leg = [Line2D([], [], marker="o", color="0.4", ls="", ms=np.sqrt(LSZ[l]), label=f"lead {l}")
            for l in (1, 2, 3)]
@@ -133,7 +133,7 @@ def _draw_causal(ax, rows, mlabel, legend=True):
     ax.axhline(0, color="grey", lw=STY.LW_GRID); ax.axvline(0, color="grey", lw=STY.LW_GRID)
     ax.set_xlim(-0.6, 1); ax.set_ylim(-1, 1)
     ax.set_xlabel(mlabel)
-    ax.set_ylabel("footprint STRUCTURE fidelity")
+    ax.set_ylabel("footprint structure fidelity")
     if legend:
         ax.legend(handles=_legend_handles(), fontsize=STY.FS_LEGEND, ncol=2, loc="lower right",
                   framealpha=0.92,
@@ -363,7 +363,7 @@ def main() -> int:
     axA.axhline(0, color="grey", lw=.6)
     axA.set_xlim(0, 1); axA.set_ylim(-1, 1)
     axA.set_xlabel("skill — ACC of the basin SST index")
-    axA.set_ylabel("footprint STRUCTURE fidelity (m1_structure @WAfr)")
+    axA.set_ylabel("footprint structure fidelity (m1_structure @WAfr)")
     axA.set_title("(a) central M3 + mechanism in colour")
     sm = plt.cm.ScalarMappable(cmap=MECH_CMAP,
                                norm=plt.Normalize(MECH_VMIN, MECH_VMAX))
@@ -393,7 +393,7 @@ def main() -> int:
     axB.axhline(0, color="grey", lw=.6); axB.axvline(0, color="grey", lw=.6)
     axB.set_xlim(-0.3, 1); axB.set_ylim(-1, 1)
     axB.set_xlabel(mlabel)
-    axB.set_ylabel("footprint STRUCTURE fidelity (m1_structure @WAfr)")
+    axB.set_ylabel("footprint structure fidelity (m1_structure @WAfr)")
     axB.set_title("(b) causal link: mechanism → rainfall response")
     legB = ([Line2D([], [], marker=BMK[b], color=COL[b], ls="", label=b) for b in BASINS] +
             [Line2D([], [], color="0.3", ls="--", label="fit (gate-passing)")])
