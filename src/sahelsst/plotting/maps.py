@@ -92,10 +92,10 @@ def crop_aspect(box, target):
 
 
 def panel_label(ax, lab, *, loc="upper left", size=STY.FS_LETTER):
-    """Panel letter '(x)' inside a corner of the axis, on a white background."""
+    """Panel letter '(x)' inside a corner of the axis, on a white background. Returns the text."""
     x, ha = (0.025, "left") if "left" in loc else (0.975, "right")
     y, va = (0.95, "top") if "upper" in loc else (0.06, "bottom")
-    ax.text(x, y, f"({lab})", transform=ax.transAxes, va=va, ha=ha,
+    return ax.text(x, y, f"({lab})", transform=ax.transAxes, va=va, ha=ha,
             fontsize=size, fontweight="bold", zorder=10,
             bbox=dict(boxstyle="square,pad=0.18", fc="white", ec="0.4", lw=STY.LW_EDGE,
                       alpha=1.0))

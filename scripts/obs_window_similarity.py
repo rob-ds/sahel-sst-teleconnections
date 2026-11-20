@@ -37,6 +37,7 @@ import xarray as xr
 
 from sahelsst import config as C
 from sahelsst.plotting import maps as MP
+from sahelsst.plotting import style as STY
 from sahelsst.analysis import metrics as M
 from sahelsst.analysis import obs_windows as OW
 
@@ -87,7 +88,8 @@ def system_cells(foot: xr.DataArray, basin: str,
 
 def gate_cells(cfg: dict, basin: str, lead: int, suffix: str = "",
                keep: set[str] | None = None) -> list[str]:
-    """Cells entering the Fig. 5 multi-model composite: the ACC gate passers at that lead."""
+    """Cells entering the Fig. 5 multi-model composite: those passing the SST skill test at
+    that lead."""
     path = C.data_dir("interim", cfg) / "metrics" / f"metrics{suffix}.csv"
     return [f"{r['system']}_{basin}_lead{lead}"
             for r in csv.DictReader(open(path))
@@ -198,7 +200,8 @@ def stage_control(cfg, fields, sysmaps, args) -> None:
 # Stage: sliding windows
 # --------------------------------------------------------------------------- #
 def _composites(cfg, sysmaps, basin, leads, suffix, keep):
-    """Fig. 5 multi-model composite (one model one vote over the ACC gate passers) per lead."""
+    """Fig. 5 multi-model composite per lead (one model one vote over the cells passing the
+    SST skill test)."""
     have = set(str(c) for c in sysmaps["rain"]["cell"].values)
     comp = {}
     for lead in leads:
@@ -445,7 +448,7 @@ def main() -> int:
                     help="use the manuscript's detrended supplement instead of the primary")
     ap.add_argument("--all-systems", action="store_true",
                     help="score the 16 systems instead of the 15 behind Fig. 6 / Fig. 10")
-    MP.add_output_args(ap, 140)
+    MP.add_output_args(ap, STY.DPI)
     args = ap.parse_args()
     args.suffix = "_detrend" if args.detrend else ""
 
@@ -461,7 +464,7 @@ def main() -> int:
     sysmaps = load_system_maps(cfg, args.suffix)
     args.keep = None if args.all_systems else figure_systems(cfg)
     print(f"systems scored: {'all 16' if args.keep is None else f'{len(args.keep)} (Fig. 6 set)'}"
-          f"; composite = Fig. 5 (ACC gate passers, one model one vote)")
+          f"; composite = Fig. 5 (cells passing the SST skill test, one model one vote)")
 
     if args.stage in ("control", "all"):
         stage_control(cfg, fields, sysmaps, args)

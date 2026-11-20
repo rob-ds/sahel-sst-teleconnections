@@ -27,6 +27,7 @@ import matplotlib.pyplot as plt
 
 from sahelsst import config as C
 from sahelsst.plotting import maps as MP
+from sahelsst.plotting import style as STY
 from sahelsst.analysis import obs_windows as OW
 
 BASINS = ("PAC", "ATL", "MED")
@@ -89,7 +90,7 @@ def figure_sliding(cfg, rows, out_path, dpi):
     over West Africa, where the Guinea-Sahel dipole lives). The SST map is the third line, so
     a shift in the predictor pattern can be told apart from a shift in the rainfall response.
     """
-    fig, axes = plt.subplots(len(BASINS), 1, figsize=(12, 11.5), sharex=True)
+    fig, axes = plt.subplots(len(BASINS), 1, figsize=STY.size(STY.FULL_W, 175), sharex=True)
     handles = None
     for i, (ax, basin) in enumerate(zip(axes, BASINS)):
         rain = _series(rows, basin, "rain", "sahel")
@@ -101,43 +102,44 @@ def figure_sliding(cfg, rows, out_path, dpi):
         # carries the text, so the two lines are not read as two more sliding windows.
         for y0, y1 in STAGES:
             xc = (y0 + y1) / 2
-            ax.axvline(xc, color="0.45", lw=1.0, ls=(0, (6, 3)), zorder=1)
+            ax.axvline(xc, color="0.45", lw=STY.LW_EDGE, ls=(0, (6, 3)), zorder=1)
             if i == 0:
                 ax.text(xc - 0.7, 0.02, f"stage {y0}\u2013{y1}",
                         transform=ax.get_xaxis_transform(), rotation=90, rotation_mode="anchor",
-                        ha="left", va="bottom", fontsize=7.5, color="0.35", zorder=4)
-        ax.axhline(0, color="0.5", lw=0.8)
+                        ha="left", va="bottom", fontsize=STY.FS_ANNOT, color="0.35", zorder=4)
+        ax.axhline(0, color="0.5", lw=STY.LW_GRID)
 
         ax.fill_between(x, rain["p10"], rain["p90"], color=COL[basin], alpha=0.18, lw=0,
                         label=f"10th\u201390th percentile across the {rain['n_cells']} cells")
-        ax.plot(x, rain["median"], color=COL[basin], lw=2.4,
+        ax.plot(x, rain["median"], color=COL[basin], lw=1.3,
                 label="rainfall footprint at the Sahel box")
-        ax.plot(x, struct["median"], color=COL[basin], lw=1.5, ls=(0, (4, 1.5)),
+        ax.plot(x, struct["median"], color=COL[basin], lw=0.9, ls=(0, (4, 1.5)),
                 label="footprint structure over West Africa")
-        ax.plot(x, sst["median"], color="0.15", lw=1.4, ls=(0, (1, 1.2)),
+        ax.plot(x, sst["median"], color="0.15", lw=0.9, ls=(0, (1, 1.2)),
                 label="SST map over the MCA domain")
         ax.set_ylim(-1.05, 1.05)
-        ax.set_ylabel("similarity to the observed mode\nof that window", fontsize=9)
+        ax.set_ylabel("similarity to the observed mode\nof that window")
         # Panel letter in the style of the other supplementary figures, with the basin name
         # immediately to its right on the same line.
-        MP.panel_label(ax, "abc"[i])
-        ax.text(0.062, 0.95, basin, transform=ax.transAxes, fontsize=14, fontweight="bold",
-                color=COL[basin], va="top", ha="left")
+        lab = MP.panel_label(ax, "abc"[i])
+        ax.annotate(basin, xy=(1, 0.5), xycoords=lab, xytext=(3, 0), textcoords="offset points",
+                    fontsize=STY.FS_LETTER, fontweight="bold", color=COL[basin],
+                    va="center", ha="left", zorder=10)
 
         ax2 = ax.twinx()
-        ax2.plot(x, rain["ruz"], color="#6a1b9a", lw=1.5, ls="-", alpha=0.85,
+        ax2.plot(x, rain["ruz"], color="#6a1b9a", lw=0.8, ls="-", alpha=0.85,
                  label="observed rUZ of the window")
         ax2.set_ylim(0, 1.0)
-        ax2.set_ylabel("observed rUZ", fontsize=9, color="#6a1b9a")
-        ax2.tick_params(axis="y", labelcolor="#6a1b9a", labelsize=8)
+        ax2.set_ylabel("observed rUZ", color="#6a1b9a")
+        ax2.tick_params(axis="y", labelcolor="#6a1b9a")
 
         ax3 = ax.twinx()
-        ax3.spines["right"].set_position(("outward", 46))
-        ax3.plot(x, rain["gauges"], color="#2e7d32", lw=1.4, ls="-", alpha=0.85,
+        ax3.spines["right"].set_position(("outward", 30))
+        ax3.plot(x, rain["gauges"], color="#2e7d32", lw=0.8, ls="-", alpha=0.85,
                  label="GPCC gauges per Sahel land cell")
         ax3.set_ylim(0, max(1.0, float(np.nanmax(rain["gauges"])) * 1.2))
-        ax3.set_ylabel("GPCC gauges per Sahel land cell", fontsize=9, color="#2e7d32")
-        ax3.tick_params(axis="y", labelcolor="#2e7d32", labelsize=8)
+        ax3.set_ylabel("GPCC gauges per Sahel land cell", color="#2e7d32")
+        ax3.tick_params(axis="y", labelcolor="#2e7d32")
 
         if handles is None:
             handles = [ax.get_legend_handles_labels(), ax2.get_legend_handles_labels(),
@@ -145,8 +147,8 @@ def figure_sliding(cfg, rows, out_path, dpi):
 
     hs = sum((h for h, _ in handles), [])
     labs = sum((lb for _, lb in handles), [])
-    fig.legend(hs, labs, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, 0.995),
-               ncol=3, framealpha=0.95)
+    fig.legend(hs, labs, fontsize=STY.FS_LEGEND, loc="upper center", bbox_to_anchor=(0.5, 1.0),
+               ncol=3, frameon=False, columnspacing=1.2, handlelength=2.2)
     # The coordinate stays the window CENTRE (a half-integer: 1921-1944 is centred at 1932.5);
     # only the labels change, and they sit on real windows, every TICK_STEP-th one from the
     # first, so both ends of the record are labelled.
@@ -158,10 +160,9 @@ def figure_sliding(cfg, rows, out_path, dpi):
     axes[-1].set_xlabel("24-year window")
     # No suptitle: what is compared, which observations are used and what the dashed lines
     # mark live only in the manuscript caption.
-    fig.tight_layout(rect=(0, 0, 1, 0.945))
-    fig.savefig(out_path, dpi=dpi, bbox_inches="tight")
+    fig.tight_layout(rect=(0, 0, 1, 0.95), h_pad=0.8)
+    STY.save(fig, out_path, dpi=dpi)
     plt.close(fig)
-    print(f"OK -> {out_path}")
 
 
 # --------------------------------------------------------------------------- #
@@ -194,8 +195,8 @@ def figure_atl_maps(cfg, fields, sysmaps, args, out_path, dpi):
 
     # Column widths in proportion to each domain's aspect, so the two columns end up the
     # same height with no letterboxing (cartopy keeps the geographic aspect).
-    fig = plt.figure(figsize=(13.5, 9.5))
-    gs = fig.add_gridspec(3, 2, height_ratios=[1, 1, 1], hspace=0.22, wspace=0.10,
+    fig = plt.figure(figsize=STY.size(STY.FULL_W, 125))
+    gs = fig.add_gridspec(3, 2, height_ratios=[1, 1, 1], hspace=0.42, wspace=0.08,
                           width_ratios=[(sst_dom[1] - sst_dom[0]) / (sst_dom[3] - sst_dom[2]),
                                         (pcp_dom[1] - pcp_dom[0]) / (pcp_dom[3] - pcp_dom[2])])
     letters = "abcdef"
@@ -204,37 +205,37 @@ def figure_atl_maps(cfg, fields, sysmaps, args, out_path, dpi):
         ax1 = fig.add_subplot(gs[i, 0], projection=MP.PROJ)
         m_s = MP.plot_field(ax1, p["sst"], kind="sst", vmax=vmax_s)
         if p["sst_sig"] is not None:
-            MP.stipple(ax1, p["sst_sig"], size=4, step=2)
-        MP.region_box(ax1, cfg["regions"]["ATL"]["box"], ec="k", lw=1.6, ls="--")
-        MP.make_map_ax(ax1, extent=sst_dom, labels_bottom=(i == 2), label_size=9)
+            MP.stipple(ax1, p["sst_sig"], size=0.8, step=2)
+        MP.region_box(ax1, cfg["regions"]["ATL"]["box"], ec="k", lw=0.8, ls="--")
+        MP.make_map_ax(ax1, extent=sst_dom, labels_bottom=(i == 2))
         MP.panel_label(ax1, letters[i * 2])
-        ax1.set_title(f"{title}, homogeneous SST", fontsize=10)
+        ax1.set_title(f"{title}\nhomogeneous SST", fontsize=STY.FS_LABEL)
 
         ax2 = fig.add_subplot(gs[i, 1], projection=MP.PROJ)
         m_p = MP.plot_field(ax2, p["rain"], kind="precip", vmax=vmax_p)
         if p["rain_sig"] is not None:
-            MP.stipple(ax2, p["rain_sig"], size=4, step=2)
-        MP.region_box(ax2, cfg["regions"]["SAHEL"]["box"], ec="k", lw=1.6, ls="--")
+            MP.stipple(ax2, p["rain_sig"], size=0.8, step=2)
+        MP.region_box(ax2, cfg["regions"]["SAHEL"]["box"], ec="k", lw=0.8, ls="--")
         MP.make_map_ax(ax2, extent=pcp_dom, labels_bottom=(i == 2), labels_left=False,
-                       label_size=9, land=True)
+                       land=True)
         MP.panel_label(ax2, letters[i * 2 + 1])
         # SCF as a percentage, as in Fig. 2 ("SCF = 97%"); rUZ is left as it was.
         note = ("" if not np.isfinite(p["scf"])
-                else f"  (SCF {100 * p['scf']:.0f}%, rUZ {p['ruz']:+.2f})")
-        ax2.set_title(f"{title}, rainfall footprint{note}", fontsize=10)
+                else f" (SCF {100 * p['scf']:.0f}%, rUZ {p['ruz']:+.2f})")
+        ax2.set_title(f"{title}\nrainfall footprint{note}", fontsize=STY.FS_LABEL)
 
     MP.shared_colorbar(fig, m_s, [fig.axes[0], fig.axes[2], fig.axes[4]],
                        label="SST regressed on U (°C per s.d.)", decimals=2)
     MP.shared_colorbar(fig, m_p, [fig.axes[1], fig.axes[3], fig.axes[5]],
                        label="standardised rainfall regressed on U (per s.d.)", decimals=2)
     # No suptitle: the figure number and what it compares live only in the caption.
-    fig.savefig(out_path, dpi=dpi, bbox_inches="tight")
+    STY.save(fig, out_path, dpi=dpi)
     plt.close(fig)
-    print(f"OK -> {out_path}")
 
 
 # --------------------------------------------------------------------------- #
 def make_figures(cfg, fields, sysmaps, args) -> None:
+    STY.apply()
     out_dir = MP.figure_dir(args)
     rows = _read_windows(cfg)
     figure_sliding(cfg, rows, out_dir / "figS18_footprint_similarity_sliding.png", args.dpi)
