@@ -1,7 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "sahel-sst-teleconnections: SST-forced teleconnections to Sahel rainfall in seasonal forecast systems"
+title: 'sahel-sst-teleconnections: code for "Mechanism fidelity as a bottleneck for SST-driven monsoon rainfall predictability: application to the Sahel"'
 abstract: >-
+  Code for the paper "Mechanism fidelity as a bottleneck for SST-driven monsoon rainfall
+  predictability: application to the Sahel" (submitted).
   Analysis code for the SST-forced teleconnections to Sahel rainfall from the tropical Pacific,
   tropical Atlantic and Mediterranean, in observations, ERA5 and 16 seasonal forecast systems.
   Maximum Covariance Analysis of SST against JAS Sahel precipitation for 1993-2016, with measures

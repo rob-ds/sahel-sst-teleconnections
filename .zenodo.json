@@ -1,6 +1,6 @@
 {
-  "title": "sahel-sst-teleconnections: SST-forced teleconnections to Sahel rainfall in seasonal forecast systems",
-  "description": "Analysis code for the SST-forced teleconnections to Sahel rainfall from the tropical Pacific, tropical Atlantic and Mediterranean, in observations, ERA5 and 16 seasonal forecast systems. Maximum Covariance Analysis of SST against JAS Sahel precipitation for 1993-2016, with measures of teleconnection fidelity, mechanism and rainfall skill.",
+  "title": "sahel-sst-teleconnections: code for \"Mechanism fidelity as a bottleneck for SST-driven monsoon rainfall predictability: application to the Sahel\"",
+  "description": "Code for the paper \"Mechanism fidelity as a bottleneck for SST-driven monsoon rainfall predictability: application to the Sahel\" (submitted). Analysis code for the SST-forced teleconnections to Sahel rainfall from the tropical Pacific, tropical Atlantic and Mediterranean, in observations, ERA5 and 16 seasonal forecast systems. Maximum Covariance Analysis of SST against JAS Sahel precipitation for 1993-2016, with measures of teleconnection fidelity, mechanism and rainfall skill.",
   "upload_type": "software",
   "creators": [
     {

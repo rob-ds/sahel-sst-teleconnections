@@ -8,7 +8,7 @@ systems (15 from C3S plus NorCPM1). It runs a Maximum Covariance Analysis betwee
 precipitation for 1993-2016, then measures how well each system reproduces the observed
 teleconnection, its mechanism and the resulting rainfall skill.
 
-- Paper: in preparation (`PAPER_REFERENCE`)
+- Paper: "Mechanism fidelity as a bottleneck for SST-driven monsoon rainfall predictability: application to the Sahel", submitted (`PAPER_REFERENCE`)
 - Code archive: `ZENODO_CODE_DOI`
 - Derived data: `ZENODO_DATA_DOI`
 - Conventions needed to reproduce the analysis: `docs/methods_notes.md`

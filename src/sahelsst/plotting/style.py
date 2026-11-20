@@ -1,8 +1,8 @@
 """Print typesetting shared by the manuscript figures.
 
 Every figure is drawn at its final printed size, so a nominal font size or line width is the
-printed one: no reduction factor between the PNG and the page. The targets follow the journal
-(Advances in Atmospheric Sciences): ~9 pt Arial, lines >= 0.2 pt, 300-600 dpi at final size.
+printed one: no reduction factor between the PNG and the page. The targets are common journal
+artwork requirements: ~9 pt Arial, lines >= 0.2 pt, 300-600 dpi at final size.
 
     from sahelsst.plotting import style as ST
     ST.apply()                                   # once, before creating figures
