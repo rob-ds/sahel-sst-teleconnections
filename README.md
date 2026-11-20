@@ -35,12 +35,12 @@ Without data, the tests that need `data/interim` skip.
 conda create -n sahelsst --file conda-linux-64.lock
 conda activate sahelsst
 pip install --no-deps -e .
-pytest                          # 64 pass, 18 skip without data
+pytest                          # 64 pass, 19 skip without data
 ```
 
-The 18 that skip need the `data/interim` written by the full pipeline:
+The 19 that skip need the `data/interim` written by the full pipeline:
 
-- `tests/test_manuscript_numbers.py`, 7 tests: the regression of the quoted numbers. Its
+- `tests/test_manuscript_numbers.py`, 8 tests: the regression of the quoted numbers. Its
   `undefined_precip` group also needs the raw GPCC files.
 - `tests/test_cluster_bootstrap.py`, 11 tests: the cluster bootstrap over systems on the real cells.
 
@@ -171,7 +171,7 @@ python scripts/norcpm1_vs_c3s.py
 python scripts/cluster_robustness_centre.py
 ```
 
-`python scripts/manuscript_numbers.py` then recomputes 860 quoted numbers from `data/interim` and
+`python scripts/manuscript_numbers.py` then recomputes 863 quoted numbers from `data/interim` and
 compares them with `tests/reference/manuscript_numbers.csv`. It ends with "N compared, M skipped,
 K mismatches": a group whose data are missing is skipped with a warning, and the exit code is
 non-zero only on mismatches. It also runs as part of `pytest`. See `tests/reference/README.md`.

@@ -859,3 +859,6 @@ partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:r_without,"
 partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:ci_lo_without,"rainfall_skill_sst_given_fidelity, POOLED-w, ci_lo_without",-0.16,0.005
 partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:ci_hi_without,"rainfall_skill_sst_given_fidelity, POOLED-w, ci_hi_without",0.21,0.005
 partial_r_without_norcpm1:rainfall_skill_sst_given_fidelity:POOLED-w:delta_r,"rainfall_skill_sst_given_fidelity, POOLED-w, delta_r",-0.04,0.005
+obs_windows:ATL:1942-1964:median_pattern_corr,"Fig. S18, ATL footprint structure over West Africa vs observed 1942-1964, median pattern correlation",0.54,0.005
+obs_windows:ATL:1965-1987:median_pattern_corr,"Fig. S18, ATL footprint structure over West Africa vs observed 1965-1987, median pattern correlation",0.43,0.005
+obs_windows:ATL:1993-2016:median_pattern_corr,"Fig. S18, ATL footprint structure over West Africa vs observed 1993-2016, median pattern correlation",0.28,0.005

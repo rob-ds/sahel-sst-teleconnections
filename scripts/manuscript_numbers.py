@@ -7,8 +7,9 @@ quotes, and the reference keeps that rounded value with a tolerance of half a un
 decimal (zero for counts), so a number passes exactly when it would be quoted unchanged.
 
 Groups: the per-basin summary, Table 2 of the manuscript, predictor independence, stippling
-fraction, undefined precipitation points (the only group that also needs raw GPCC) and NorCPM1
-against the C3S systems, which holds ranks and in-range flags, never NorCPM1's own values.
+fraction, undefined precipitation points (the only group that also needs raw GPCC), NorCPM1
+against the C3S systems, which holds ranks and in-range flags, never NorCPM1's own values, and the
+Atlantic footprint structure against the fixed observed windows (Fig. S18).
 
 Reference: tests/reference/manuscript_numbers.csv (id, description, value, tolerance), checked by
 tests/test_manuscript_numbers.py.
@@ -223,6 +224,27 @@ def _partial_r_without_norcpm1(cfg):
     return out
 
 
+OBS_WINDOWS_FIXED = "footprint_similarity_fixed.csv"
+FIXED_WINDOWS = ((1942, 1964), (1965, 1987), (1993, 2016))
+
+
+def _obs_windows(cfg):
+    """Median centred pattern correlation of the systems' Atlantic rainfall footprint over West
+    Africa against the observed footprint of each fixed window (written by
+    `obs_window_similarity.py --stage fixed`)."""
+    table = pd.read_csv(C.data_dir("interim", cfg) / OBS_WINDOWS_FIXED)
+    sel = table[(table.basin == "ATL") & (table.field == "rain") & (table.domain == "west_africa")]
+    out = []
+    for y0, y1 in FIXED_WINDOWS:
+        row = sel[(sel.window_start == y0) & (sel.window_end == y1)]
+        assert len(row) == 1, f"{OBS_WINDOWS_FIXED}: no single ATL row for {y0}-{y1}"
+        out.append(_entry(f"obs_windows:ATL:{y0}-{y1}:median_pattern_corr",
+                          f"Fig. S18, ATL footprint structure over West Africa vs observed "
+                          f"{y0}-{y1}, median pattern correlation",
+                          row.median_pattern_corr.iloc[0], 2))
+    return out
+
+
 GROUPS = {
     "summary": _summary,
     "table2": _table2,
@@ -231,6 +253,7 @@ GROUPS = {
     "undefined_precip": _undefined_precip,
     "norcpm1_vs_c3s": _norcpm1_vs_c3s,
     "partial_r_without_norcpm1": _partial_r_without_norcpm1,
+    "obs_windows": _obs_windows,
 }
 
 
@@ -247,6 +270,8 @@ def missing_inputs(group, cfg=None):
         return "data/interim is absent"
     if group == "undefined_precip" and not _gpcc_raw_files(cfg):
         return "raw GPCC files are absent"
+    if group == "obs_windows" and not (C.data_dir("interim", cfg) / OBS_WINDOWS_FIXED).is_file():
+        return f"{OBS_WINDOWS_FIXED} is absent"
     return None
 
 
