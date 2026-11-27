@@ -48,7 +48,7 @@ def _pattern(system, lead, basin, field, cfg, sst_obs, pcp_obs, detrend, nperm):
         sst_da, pcp_da = SC.load_sst(system, lead, cfg), MT.load_precip(system, lead, cfg)
     yrs, u = ME.mode1_u(sst_da, pcp_da, cfg, basin, detrend=detrend)
     fld = ME.build_field(field, ME._source(system, lead, cfg))
-    return ME.regress_on_u(fld, u, yrs, box, sig=True, n_permutations=nperm)
+    return ME.regress_on_u(fld, u, yrs, box, sig=True, n_permutations=nperm, detrend=detrend)
 
 
 def main() -> int:

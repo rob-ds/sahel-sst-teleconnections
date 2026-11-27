@@ -30,6 +30,7 @@ import xarray as xr
 from .. import config as C
 from ..core import masking as MK
 from ..core import regression as RG
+from ..preprocess import pipeline as P
 from . import screening as SC
 from . import mca_teleconnection as MT
 from . import metrics as MM
@@ -165,16 +166,28 @@ def mode1_u(sst_da, pcp_da, cfg, basin, *, detrend=False):
 # --------------------------------------------------------------------------- #
 # Regression of a field onto U inside the sector
 # --------------------------------------------------------------------------- #
+def _sector_field(field_da: xr.DataArray, box, years, detrend: bool) -> xr.DataArray:
+    """Crops `box` and selects `years`; with `detrend` removes the linear trend per point.
+
+    The trend is removed over exactly the years that enter the regression, with the same
+    `linear_detrend` applied to SST and precip on the MCA side, so a detrended run has no trend
+    on either side of the regression (also inside the year bootstrap, where U is re-estimated on
+    resampled years and is no longer orthogonal to a ramp).
+    """
+    sub = SC.crop_basin(field_da, {"box": box, "excludes": None}).sel(year=years)
+    return P.linear_detrend(sub) if detrend else sub
+
+
 def regress_on_u(field_da: xr.DataArray, u: np.ndarray, years, box, *,
-                 sig: bool = False, n_permutations: int = 1000, seed: int = 0):
+                 sig: bool = False, n_permutations: int = 1000, seed: int = 0,
+                 detrend: bool = False):
     """Crops `box`, aligns `years`, regresses each point onto U. Returns pattern (lat,lon).
 
     With `sig=True` adds the significant pattern (permutation+FDR) for figures. Circulation
-    fields are fully global (no NaN), so obs and system share the grid 1:1.
+    fields are fully global (no NaN), so obs and system share the grid 1:1. `detrend` must match
+    the `detrend` used to compute U (see `_sector_field`).
     """
-    spec = {"box": box, "excludes": None}
-    sub = SC.crop_basin(field_da, spec).sel(year=years)
-    st = SC.to_time_space(sub)                          # (year, space)
+    st = SC.to_time_space(_sector_field(field_da, box, years, detrend))   # (year, space)
     arr, mask = MK.drop_nan_columns(st.values)
     if sig:
         rg = RG.regression_map(u, arr, n_permutations=n_permutations, seed=seed, fdr=True)
@@ -189,20 +202,20 @@ def regress_on_u(field_da: xr.DataArray, u: np.ndarray, years, box, *,
     return slope_da.rename("slope")
 
 
-def _field_vectors(name, src, u, years, box):
+def _field_vectors(name, src, u, years, box, detrend=False):
     """Regression pattern(s) stacked to (space,) + lat per point, for the congruence."""
     fld = build_field(name, src)
     if name in VECTOR_FIELDS:
         fx, fy = fld
-        px = regress_on_u(fx, u, years, box)
-        py = regress_on_u(fy, u, years, box)
+        px = regress_on_u(fx, u, years, box, detrend=detrend)
+        py = regress_on_u(fy, u, years, box, detrend=detrend)
         lat = SC.to_time_space(SC.crop_basin(fx, {"box": box, "excludes": None})
                                .sel(year=years[:1]))["lat"].values
         p = np.concatenate([px.stack(s=("lat", "lon")).values,
                             py.stack(s=("lat", "lon")).values])
         latv = np.concatenate([lat, lat])
         return p, latv
-    p = regress_on_u(fld, u, years, box)
+    p = regress_on_u(fld, u, years, box, detrend=detrend)
     stp = p.stack(s=("lat", "lon"))
     return stp.values, stp["lat"].values
 
@@ -227,7 +240,7 @@ def source_patterns(system, basin, lead, *, cfg, sst_da, precip_da, detrend=Fals
     fields = f if fields is None else fields
     yrs, u = mode1_u(sst_da, precip_da, cfg, basin, detrend=detrend)
     src = _source(system, lead, cfg)
-    return {f: _field_vectors(f, src, u, yrs, box) for f in fields}
+    return {f: _field_vectors(f, src, u, yrs, box, detrend) for f in fields}
 
 
 def compare_patterns(obs_pats: dict, sys_pats: dict, fields) -> dict:
@@ -280,16 +293,17 @@ def mechanism_cell(system, basin, lead, *, cfg=None, sst_obs=None, precip_obs=No
 # Year bootstrap (uniform obs↔system) of the MECHANISM metric.
 # windspharm/derived fields are computed ONCE; the loop only re-regresses onto resampled U.
 # --------------------------------------------------------------------------- #
-def _field_timeseries(name, src, years, box):
-    """Raw circulation field (year, space) in the sector + lat per point.
+def _field_timeseries(name, src, years, box, detrend=False):
+    """Circulation field (year, space) in the sector + lat per point.
 
-    Vector (divwind200/uvq850) → the two components concatenated along space.
+    Vector (divwind200/uvq850) → the two components concatenated along space. With `detrend`
+    the field is detrended over `years` (the full sample) BEFORE any resampling, as the MCA
+    inputs are.
     """
     fld = build_field(name, src)
 
     def _cs(da):
-        sub = SC.crop_basin(da, {"box": box, "excludes": None}).sel(year=years)
-        st = SC.to_time_space(sub)
+        st = SC.to_time_space(_sector_field(da, box, years, detrend))
         return st.values, st["lat"].values
 
     if name in VECTOR_FIELDS:
@@ -327,8 +341,8 @@ def bootstrap_mechanism(system, basin, lead, *, cfg=None, sst_obs=None, precip_o
     sidx_o = obs_cf["sidx"].sel(year=yrs).values
 
     # circulation fields (year, space), derived ONCE; common finite points obs∩system
-    field_o, lat = _field_timeseries(name, _source("obs", lead, cfg), yrs, box)
-    field_s, _ = _field_timeseries(name, _source(system, lead, cfg), yrs, box)
+    field_o, lat = _field_timeseries(name, _source("obs", lead, cfg), yrs, box, detrend)
+    field_s, _ = _field_timeseries(name, _source(system, lead, cfg), yrs, box, detrend)
     common = np.isfinite(field_o).all(0) & np.isfinite(field_s).all(0)
     field_o = field_o[:, common]; field_s = field_s[:, common]
     cos = np.cos(np.deg2rad(lat[common]))
@@ -379,8 +393,8 @@ def bootstrap_mechanism_combined(system, basin, lead, *, cfg=None, sst_obs=None,
     src_o, src_s = _source("obs", lead, cfg), _source(system, lead, cfg)
 
     def _prep(name, box):
-        fo, lat = _field_timeseries(name, src_o, yrs, box)
-        fs, _ = _field_timeseries(name, src_s, yrs, box)
+        fo, lat = _field_timeseries(name, src_o, yrs, box, detrend)
+        fs, _ = _field_timeseries(name, src_s, yrs, box, detrend)
         common = np.isfinite(fo).all(0) & np.isfinite(fs).all(0)
         return fo[:, common], fs[:, common], np.cos(np.deg2rad(lat[common]))
 

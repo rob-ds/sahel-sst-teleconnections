@@ -4,7 +4,7 @@ data/footprint_similarity_window_contrast.csv,20,0,1741
 data/footprint_similarity_windows.csv,32850,2190,5074095
 data/mca/mca_scalars.csv,276,18,35032
 data/mca/mca_scalars_detrend.csv,276,18,36490
-data/metrics/a2_skill_link.csv,25,0,6283
+data/metrics/a2_skill_link.csv,25,0,6290
 data/metrics/acc_a2.csv,135,9,8090
 data/metrics/acc_a2_detrend.csv,135,9,8078
 data/metrics/bootstrap.csv,135,9,37269
@@ -13,7 +13,7 @@ data/metrics/cluster_by_centre.csv,30,0,4151
 data/metrics/fig5_multimodel.csv,9,0,2200
 data/metrics/fig5_points.csv,126,9,10761
 data/metrics/fig6_points.csv,126,9,33160
-data/metrics/fig6_points_detrend.csv,126,9,32995
+data/metrics/fig6_points_detrend.csv,126,9,32986
 data/metrics/fig6_stats.csv,62,0,1905
 data/metrics/fig6_stats_detrend.csv,62,0,1901
 data/metrics/fig7_loso.csv,56,4,5831
@@ -31,12 +31,12 @@ data/metrics/meanstate_bias.csv,126,9,39558
 data/metrics/mechanism.csv,129,9,13659
 data/metrics/mechanism_boot.csv,129,9,17484
 data/metrics/mechanism_boot_combined.csv,126,9,32914
-data/metrics/mechanism_boot_combined_detrend.csv,126,9,32708
-data/metrics/mechanism_boot_detrend.csv,147,9,19910
+data/metrics/mechanism_boot_combined_detrend.csv,126,9,32720
+data/metrics/mechanism_boot_detrend.csv,129,9,17401
 data/metrics/mechanism_boot_local.csv,126,9,17417
-data/metrics/mechanism_detrend.csv,129,9,13495
+data/metrics/mechanism_detrend.csv,129,9,13503
 data/metrics/mechanism_local.csv,126,9,13041
-data/metrics/mechanism_local_detrend.csv,126,9,12975
+data/metrics/mechanism_local_detrend.csv,126,9,12969
 data/metrics/metrics.csv,135,9,25378
 data/metrics/metrics_detrend.csv,135,9,25791
 data/metrics/partial_r_without_norcpm1.csv,14,0,2965
@@ -45,7 +45,7 @@ data/metrics/rpc_amplitude.csv,135,9,23161
 data/metrics/stippling_fraction.csv,3,0,884
 data/metrics/summary_by_basin.csv,31,0,5092
 data/metrics/toggle_moisture.csv,84,6,6279
-data/metrics/toggle_moisture_detrend.csv,96,6,5221
+data/metrics/toggle_moisture_detrend.csv,84,6,6219
 data/metrics/undefined_precip_points.csv,42,0,2085
 data/metrics/undefined_precip_summary.csv,4,0,483
 data/obs_window_control.csv,10,0,1460
@@ -53,3 +53,4 @@ data/obs_window_mode_diagnostics.csv,147,9,17614
 data/screening/sst_screening.csv,135,9,12884
 data/screening/sst_screening_detrend.csv,135,9,12902
 data/screening/taylor_points.csv,135,9,7359
+data/screening/taylor_points_detrend.csv,135,9,7359

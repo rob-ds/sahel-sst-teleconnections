@@ -43,14 +43,16 @@ MOIST_CMAP = "BrBG"     # ATL/MED: MOISTURE convergence (green=converges)
 PCTL = 96               # percentile for vmax (contrast robust to outliers)
 
 
-def _scalar(name, box, u, yrs, src, sig, nperm):
-    r = ME.regress_on_u(ME.build_field(name, src), u, yrs, box, sig=sig, n_permutations=nperm)
+def _scalar(name, box, u, yrs, src, sig, nperm, detrend):
+    r = ME.regress_on_u(ME.build_field(name, src), u, yrs, box, sig=sig, n_permutations=nperm,
+                        detrend=detrend)
     return r if sig else (r, None)
 
 
-def _vector(name, box, u, yrs, src):
+def _vector(name, box, u, yrs, src, detrend):
     fx, fy = ME.build_field(name, src)
-    return ME.regress_on_u(fx, u, yrs, box), ME.regress_on_u(fy, u, yrs, box)
+    return (ME.regress_on_u(fx, u, yrs, box, detrend=detrend),
+            ME.regress_on_u(fy, u, yrs, box, detrend=detrend))
 
 
 def _pvmax(da):
@@ -90,13 +92,14 @@ def main() -> int:
 
     # --- patterns ---
     yP, uP = U["PAC"]
-    chi, chi_s = _scalar("vpot200", box("PAC", False), uP, yP, src, sig, nperm)
-    mfcP, mfcP_s = _scalar("mfc850", box("PAC", True), uP, yP, src, sig, nperm)   # uniform local
+    chi, chi_s = _scalar("vpot200", box("PAC", False), uP, yP, src, sig, nperm, args.detrend)
+    mfcP, mfcP_s = _scalar("mfc850", box("PAC", True), uP, yP, src, sig, nperm,
+                             args.detrend)   # uniform local
     wet = {}
     for b in ("ATL", "MED"):
         yb, ub = U[b]
-        mfc, mfc_s = _scalar("mfc850", box(b, False), ub, yb, src, sig, nperm)
-        px, py = _vector("uvq850", box(b, False), ub, yb, src)
+        mfc, mfc_s = _scalar("mfc850", box(b, False), ub, yb, src, sig, nperm, args.detrend)
+        px, py = _vector("uvq850", box(b, False), ub, yb, src, args.detrend)
         wet[b] = dict(mfc=mfc, mfc_s=mfc_s, px=px, py=py)
     chi_vmax = float(np.ceil(_pvmax(chi * 1e-6)))
     MFC_VMAX = 1.0                                  # COMMON range −∇·(qV)₈₅₀ = -1..1 (×10⁻⁸)

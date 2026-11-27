@@ -88,7 +88,7 @@ def main() -> int:
                 sst_s = SC.load_sst(s, args.lead, cfg); pcp_s = MT.load_precip(s, args.lead, cfg)
                 yrs, u = ME.mode1_u(sst_s, pcp_s, cfg, b, detrend=args.detrend)
                 p = ME.regress_on_u(ME.build_field(name, ME._source(s, args.lead, cfg)),
-                                    u, yrs, box(b, local))
+                                    u, yrs, box(b, local), detrend=args.detrend)
                 pats.append(p)
             except Exception as e:                          # var missing / level masked
                 print(f"  skip {s} {b} {name}: {e}")
@@ -104,8 +104,8 @@ def main() -> int:
                 sst_s = SC.load_sst(s, args.lead, cfg); pcp_s = MT.load_precip(s, args.lead, cfg)
                 yrs, u = ME.mode1_u(sst_s, pcp_s, cfg, b, detrend=args.detrend)
                 fx, fy = ME.build_field(name, ME._source(s, args.lead, cfg))
-                pxs.append(ME.regress_on_u(fx, u, yrs, box(b, False)))
-                pys.append(ME.regress_on_u(fy, u, yrs, box(b, False)))
+                pxs.append(ME.regress_on_u(fx, u, yrs, box(b, False), detrend=args.detrend))
+                pys.append(ME.regress_on_u(fy, u, yrs, box(b, False), detrend=args.detrend))
             except Exception as e:
                 print(f"  skip {s} {b} {name}: {e}")
         return pxs, pys

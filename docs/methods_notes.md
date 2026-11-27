@@ -133,8 +133,11 @@ All intervals are 95 % percentile intervals, with 1000 replicates and seed 0 unl
 
 The primary analysis uses the full signal, without filtering or detrending. The supplementary
 branch (`--detrend`) removes a least-squares linear trend at each grid point over 1993-2016 before
-the MCA, the regressions and the sign index (`linear_detrend`). It is applied in the analysis
-layer; the files in `data/processed` are never detrended.
+the MCA, the regressions and the sign index (`linear_detrend`). This includes every circulation
+field regressed onto U for the mechanism signatures, in the point estimate and in the year
+bootstrap (before resampling); until 2026-11-24 those fields kept their trend, which left the point
+fidelities unchanged but leaked into the bootstrap intervals. It is applied in the analysis layer;
+the files in `data/processed` are never detrended.
 
 ## Domains
 
