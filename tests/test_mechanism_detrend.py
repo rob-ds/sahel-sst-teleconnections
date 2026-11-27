@@ -53,6 +53,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(ME, "_sector", lambda cfg, basin, local=False: (BOX, ["mslp"]))
     monkeypatch.setattr(ME.SC, "load_sst", lambda system, lead, cfg: "sys")
     monkeypatch.setattr(MT, "load_precip", lambda system, lead, cfg: None)
+    monkeypatch.setattr(MT, "load_obs_precip", lambda cfg: None)
     monkeypatch.setattr(MT, "_cell_fields",
                         lambda sst, pcp, cfg, basin, *, detrend: cf[sst])
     trend = {"amp": 0.0}

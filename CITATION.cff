@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: 'sahel-sst-teleconnections: code for "Mechanism fidelity as a bottleneck for SST-driven monsoon rainfall predictability: application to the Sahel"'
+title: 'sahel-sst-teleconnections: code for "Mechanism fidelity as a bottleneck for monsoon rainfall predictability: a multi-system attribution for SST-driven teleconnections to the Sahel"'
 abstract: >-
-  Code for the paper "Mechanism fidelity as a bottleneck for SST-driven monsoon rainfall
-  predictability: application to the Sahel" (submitted).
+  Code for the paper "Mechanism fidelity as a bottleneck for monsoon rainfall predictability: a
+  multi-system attribution for SST-driven teleconnections to the Sahel" (submitted).
   Analysis code for the SST-forced teleconnections to Sahel rainfall from the tropical Pacific,
   tropical Atlantic and Mediterranean, in observations, ERA5 and 16 seasonal forecast systems.
   Maximum Covariance Analysis of SST against JAS Sahel precipitation for 1993-2016, with measures
@@ -14,7 +14,8 @@ authors:
     family-names: Suárez-Moreno
     orcid: "https://orcid.org/0000-0001-6389-7060"
     affiliation: Universidad de Cantabria
-version: "1.0.0"
+version: "1.0-submitted"
+date-released: "2026-11-27"
 license: MIT
 repository-code: "https://github.com/rob-ds/sahel-sst-teleconnections"
 keywords:
@@ -27,3 +28,14 @@ keywords:
   - Mediterranean
   - maximum covariance analysis
   - seasonal forecasting
+preferred-citation:
+  type: article
+  title: "Mechanism fidelity as a bottleneck for monsoon rainfall predictability: a multi-system attribution for SST-driven teleconnections to the Sahel"
+  authors:
+    - given-names: Roberto
+      family-names: Suárez-Moreno
+      orcid: "https://orcid.org/0000-0001-6389-7060"
+    - given-names: Lea
+      family-names: Svendsen
+      orcid: "https://orcid.org/0000-0002-0181-3332"
+  status: submitted

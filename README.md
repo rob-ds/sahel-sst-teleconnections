@@ -1,17 +1,28 @@
 # sahel-sst-teleconnections
 
-[![DOI](https://zenodo.org/badge/DOI/ZENODO_CODE_DOI.svg)](https://doi.org/ZENODO_CODE_DOI)
-
 Analysis code for the SST-forced teleconnections to Sahel rainfall from three ocean basins (tropical
 Pacific, tropical Atlantic and Mediterranean) in observations, ERA5 and 16 seasonal forecast
 systems (15 from C3S plus NorCPM1). It runs a Maximum Covariance Analysis between SST and JAS Sahel
 precipitation for 1993-2016, then measures how well each system reproduces the observed
 teleconnection, its mechanism and the resulting rainfall skill.
 
-- Paper: "Mechanism fidelity as a bottleneck for SST-driven monsoon rainfall predictability: application to the Sahel", submitted (`PAPER_REFERENCE`)
-- Code archive: `ZENODO_CODE_DOI`
-- Derived data: `ZENODO_DATA_DOI`
+- Paper: "Mechanism fidelity as a bottleneck for monsoon rainfall predictability: a multi-system
+  attribution for SST-driven teleconnections to the Sahel", Suárez-Moreno and Svendsen, submitted
 - Conventions needed to reproduce the analysis: `docs/methods_notes.md`
+
+## Reproduce the submitted version
+
+The version submitted for peer review is the tag `v1.0-submitted`:
+
+```bash
+git clone https://github.com/rob-ds/sahel-sst-teleconnections.git
+cd sahel-sst-teleconnections
+git checkout v1.0-submitted
+```
+
+Then set up the environment ([Install](#install)), get the data ([Data](#data)) and run the steps
+in the order of [Run the pipeline](#run-the-pipeline), the [Figures](#figures) and
+[Check the numbers](#check-the-numbers).
 
 ## Install
 
@@ -35,7 +46,7 @@ Without data, the tests that need `data/interim` skip.
 conda create -n sahelsst --file conda-linux-64.lock
 conda activate sahelsst
 pip install --no-deps -e .
-pytest                          # 64 pass, 19 skip without data
+pytest                          # 67 pass, 19 skip without data
 ```
 
 The 19 that skip need the `data/interim` written by the full pipeline:
@@ -44,10 +55,10 @@ The 19 that skip need the `data/interim` written by the full pipeline:
   `undefined_precip` group also needs the raw GPCC files.
 - `tests/test_cluster_bootstrap.py`, 11 tests: the cluster bootstrap over systems on the real cells.
 
-The derived tables are in the Zenodo dataset (`ZENODO_DATA_DOI`); its `SHA256SUMS` checks the
-download. They are for reading and reuse: they leave out the NorCPM1 rows and the NetCDF fields, so
-neither the regression test nor the data tests run from them. To run those, rebuild `data/interim`
-with the pipeline below.
+The derived tables will be in a Zenodo dataset, built from `release/zenodo_data/`; its
+`SHA256SUMS` checks the download. They are for reading and reuse: they leave out the NorCPM1 rows
+and the NetCDF fields, so neither the regression test nor the data tests run from them. To run
+those, rebuild `data/interim` with the pipeline below.
 
 ## Data
 
@@ -70,7 +81,7 @@ python scripts/setup_storage.py                 # creates the symlinks; safe to 
 `python scripts/download_status.py` reports the progress of the CDS download: files done, volume,
 the file in progress and the failures recorded in the log.
 
-The derived tables behind the manuscript are in the Zenodo dataset above. They exclude NorCPM1 per
+The derived tables behind the manuscript go in the Zenodo dataset. They exclude NorCPM1 per
 cell (see its `README_data.md`), so the full pipeline below needs the source data.
 `python scripts/build_zenodo_data.py` builds that package in `release/zenodo_data/` from a complete
 `data/interim`.
@@ -80,14 +91,15 @@ cell (see its `README_data.md`), so the full pipeline below needs the source dat
 Run in this order. Each step reads what the previous ones wrote. `--detrend` runs the supplementary
 branch on linearly detrended fields.
 
-Disk and time, from the June 2026 runs:
+Disk and time, from the 2026 runs:
 
 - Disk: raw downloads more than 40 GB (the download logs record 40.8 GB for 20 of the files),
   `data/processed` 7.5 GB, `data/interim` 0.12 GB.
 - Downloads: hours to days, set by the CDS queue. One batch of 16 requests took about 7 h.
-- Processing on 8 cores: about a day. The longest steps are `03b_moisture_flux.py` and
-  `03d_mean_state.py`, about 4 h each, and each bootstrap run takes about 30 min. The logs do not
-  time every step.
+- Processing on 8 cores: about a day or more. The longest steps are `03b_moisture_flux.py` and
+  `03d_mean_state.py`, about 4 h each. Each run of `11_bootstrap_mechanism.py` or
+  `14_bootstrap_combined.py` takes about 1.5-2 h (the November 2026 `--detrend` runs took 1 h 45 min
+  and 2 h on 12 cores). The logs do not time every step.
 
 ```bash
 python scripts/01_download.py --source all
@@ -184,7 +196,7 @@ scripts/             pipeline steps, figures and tables; the prefix is the pipel
 scripts/extra/       exploratory scripts, not used for the paper
 src/sahelsst/        installable package: core statistics, data, preprocessing, analysis, plotting
 tests/               pytest suite and the reference numbers
-docs/                method decisions, figure plan, tables
+docs/                methods notes, data provenance, tables
 ```
 
 ## Citation and license

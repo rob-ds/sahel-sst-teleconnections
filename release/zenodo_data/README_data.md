@@ -4,7 +4,7 @@ Derived statistics behind the manuscript figures and tables: skill, MCA scalars,
 fidelity, mechanism, mean-state bias, amplitude, rainfall skill and their uncertainty, per forecast
 system, basin and lead, plus the aggregates computed from them.
 
-- Authors: Roberto Suárez-Moreno (ORCID 0000-0001-6389-7060), Lea Svendsen (ORCID: ORCID_LEA)
+- Authors: Roberto Suárez-Moreno (ORCID 0000-0001-6389-7060), Lea Svendsen (ORCID 0000-0002-0181-3332)
 - Dataset DOI: `ZENODO_DATA_DOI`
 - Code: `ZENODO_CODE_DOI`, https://github.com/rob-ds/sahel-sst-teleconnections
 - Licence of this dataset: CC BY 4.0, except for the terms of the sources below
