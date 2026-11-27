@@ -4,7 +4,8 @@
 Copies the CSVs of `data/interim` (not `_stale_2026-06/`) to `release/zenodo_data/data/`, keeping
 their relative paths. NorCPM1 was provided by its team and is not redistributable until they
 confirm otherwise, so every row that names it in any column is dropped, and `EXCLUDED` files stay
-out because each of their rows describes it. Kept rows are written back field by field, with the
+out because each of their rows describes it. `ORPHANED` files (no tracked script writes them)
+stay out too. Kept rows are written back field by field, with the
 numbers untouched. The script then checks that no name of the system is left and writes
 MANIFEST.csv and SHA256SUMS.
 
@@ -29,6 +30,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from sahelsst import config as C
 
 EXCLUDED = {"metrics/norcpm1_vs_c3s.csv", "metrics/norcpm1_vs_c3s_summary.csv"}
+# No tracked script writes these (the moisture toggle was deleted in 884c958) and the paper does not
+# use them, so they stay out of the package even if a copy is left in data/interim.
+ORPHANED = {"metrics/toggle_moisture.csv", "metrics/toggle_moisture_detrend.csv"}
 NAMES = re.compile(r"norcpm|noresm", re.IGNORECASE)
 HEADER_OK = {"metrics/partial_r_without_norcpm1.csv"}     # C3S-only sample, named in its file name
 
@@ -65,7 +69,7 @@ def main() -> int:
     manifest = []
     for src in sorted(idir.rglob("*.csv")):
         rel = src.relative_to(idir).as_posix()
-        if rel.startswith("_stale") or rel in EXCLUDED:
+        if rel.startswith("_stale") or rel in EXCLUDED or rel in ORPHANED:
             continue
         dest = ddir / rel
         kept, removed = _copy_filtered(src, dest)
