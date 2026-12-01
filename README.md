@@ -12,12 +12,13 @@ teleconnection, its mechanism and the resulting rainfall skill.
 
 ## Reproduce the submitted version
 
-The version submitted for peer review is the tag `v1.0-submitted`:
+The version submitted for peer review is the tag `v1.0.1-submitted`. It is the code of
+`v1.0-submitted` with the data download notes added to this README:
 
 ```bash
 git clone https://github.com/rob-ds/sahel-sst-teleconnections.git
 cd sahel-sst-teleconnections
-git checkout v1.0-submitted
+git checkout v1.0.1-submitted
 ```
 
 Then set up the environment ([Install](#install)), get the data ([Data](#data)) and run the steps
@@ -66,10 +67,44 @@ Nothing under `data/raw`, `data/interim` or `data/processed` is in this reposito
 
 | Source | How to get it |
 |---|---|
-| C3S seasonal hindcasts, ERA5 | `scripts/01_download.py`. Needs a [CDS API key](https://cds.climate.copernicus.eu/how-to-api) in `~/.cdsapirc` |
-| NOAA OISST v2.1, GPCC v2022 | `scripts/02_download_obs.py` |
-| NorCPM1 | From the NorCPM team on request. Set `norcpm1_raw` in `paths.local.yaml` |
-| HadISST1, long GPCC record | Only for Figs. S18 and S19. Set `hadisst_raw` in `paths.local.yaml` |
+| C3S seasonal hindcasts, ERA5 | `scripts/01_download.py`. Needs a [CDS API key](https://cds.climate.copernicus.eu/how-to-api) in `~/.cdsapirc`. Before the first request, accept the license of each dataset on its CDS web page: `reanalysis-era5-single-levels-monthly-means`, `reanalysis-era5-pressure-levels-monthly-means`, `seasonal-monthly-single-levels` and `seasonal-monthly-pressure-levels` |
+| NOAA OISST v2.1, GPCC v2022 | `scripts/02_download_obs.py`. GPCC is downloaded for 1921-2020. Only Figs. S18 and S19 use the decades before 1981 |
+| NorCPM1 | Provided by the NorCPM team, from whom they are available on request (Bethke et al. 2021). Set `norcpm1_raw` in `paths.local.yaml`. See [NorCPM1](#norcpm1) below |
+| HadISST1 | Only for Figs. S18 and S19. Download `HadISST_sst.nc.gz` from the [Met Office Hadley Centre](https://www.metoffice.gov.uk/hadobs/hadisst/data/download.html), decompress it and set `hadisst_raw` in `paths.local.yaml`. The code reads this monthly 1° file as it is |
+
+### NorCPM1
+
+This version needs NorCPM1 for the full pipeline. If `norcpm1_raw` is not set,
+`03_preprocess.py --source all` processes the other sources, reports the NorCPM1 jobs as failed and
+exits with an error. `03b_moisture_flux.py` and `03d_mean_state.py` report NorCPM1 as failed and go
+on with the other systems.
+
+The NorCPM1 reforecasts (setup i2) are provided by the NorCPM team, from whom they are available on
+request. Reference: Bethke et al. (2021). `adapt_norcpm1` in `src/sahelsst/preprocess/adapters.py`
+reads one file per variable and start date:
+
+```
+<norcpm1_raw>/monthly/netcdf/norcpm-cf-system1_hindcast1_<YYYY><MM>15/<variable>_bccr_1_<YYYY>_<M>.nc4
+```
+
+- `<YYYY>` runs from 1993 to 2016.
+- The start months are April, May and June: `<MM>` is `04`, `05`, `06` and `<M>` is `4`, `5`, `6`.
+- `<variable>` is one of `sea_surface_temperature`, `total_precipitation`,
+  `mean_sea_level_pressure`, `u200_component_of_wind`, `u850_component_of_wind`,
+  `v200_component_of_wind`, `v850_component_of_wind` and `specific_humidity_850`.
+- Each file holds one data variable with dimensions `ensemble0`, `forecast_time1`, `g0_lat_2` and
+  `g0_lon_3`.
+
+The NorCPM1 tree also has a `monthly/netcdf_derived` folder. The code does not read it.
+
+Without NorCPM1, the C3S, ERA5 and observation steps run per source:
+`03_preprocess.py --source c3s` (or `era5`, `oisst`, `gpcc`) and `03b_moisture_flux.py --source c3s`
+(or `era5`). `03d_mean_state.py` has no `--source` option. The steps from `04_screen_sst.py` on use
+the systems they find in `data/processed`, so they would run with 15 systems. This version has not
+been run that way. Some outputs assume 16 systems: the stippling in Fig. 5 (at least 12 systems),
+`scripts/norcpm1_vs_c3s.py` and the number check against `tests/reference/manuscript_numbers.csv`.
+
+### Storage
 
 Storage defaults to `data/` inside the repository. To use external drives:
 
