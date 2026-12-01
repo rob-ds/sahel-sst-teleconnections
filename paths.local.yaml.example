@@ -20,7 +20,8 @@ interim:   "/path/to/disk/interim-data"
 processed: "/path/to/disk/processed-data"
 
 # External NorCPM1 dataset (not downloaded from the CDS; obtained separately). Point to the root
-# containing monthly/{netcdf,netcdf_derived}. Leave it empty if you do not use NorCPM1.
+# containing monthly/netcdf, the only folder the code reads (see the README, section NorCPM1).
+# Leave it empty if you do not use NorCPM1.
 norcpm1_raw: "/path/to/NorCPM_NorESM1_ME"
 
 # Long SST product (HadISST1 monthly, 1deg) for the sliding-window observed reference
